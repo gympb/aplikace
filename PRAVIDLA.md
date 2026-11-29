@@ -216,7 +216,7 @@ portfolio/
 
 **Kontrola a seznam prací.** Skript `nastroje/portfolio-index.py` (spouští se automaticky po každé změně ve složce `portfolio/`, ručně `python3 nastroje/portfolio-index.py`) ověří strukturu a názvy, velikost, přítomnost `index.html` a cizí zdroje, doplní `noindex` a sestaví `portfolio/index.json`. Práci s chybou ani s varováním (cizí zdroj) neuvede v seznamu. Varování může vyučující potvrdit přidáním cesty práce do `portfolio/povolene.json`. `portfolio/index.json` se nikdy nepíše ručně.
 
-## 12. Odkazy na aplikace jiných tvůrců
+## 12. Zajímavé weby a aplikace (odkazy na cizí tvůrce)
 
 Zajímavé aplikace a stránky jiných tvůrců se uvádějí na samostatné stránce `odkazy/` (https://aplikace.gympb.cz/odkazy/). Nepatří do `katalog.json`, nepočítají se mezi naše aplikace a na úvodní stránce na ně vede jen odkaz v patičce.
 
