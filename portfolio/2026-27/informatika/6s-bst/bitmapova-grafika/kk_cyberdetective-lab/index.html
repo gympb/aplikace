@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="cs" class="dark">
+<head>
+<meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberDetective Lab v2.0 – Forenzní Obrazová Analýza</title>
+    <!-- Tailwind CSS -->
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="../../../../../../assets/portfolio/fa/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="stylesheet" href="../../../../../../assets/portfolio/pisma/pisma.css">
+
+    <style>
+        body {
+            background-color: #050811;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(0, 243, 255, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(176, 38, 255, 0.05) 0%, transparent 40%),
+                linear-gradient(rgba(15, 23, 42, 0.6) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(15, 23, 42, 0.6) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        }
+
+        /* Glassmorphism Styling */
+        .hud-glass {
+            background: rgba(13, 19, 36, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 243, 255, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .hud-glass-interactive {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .hud-glass-interactive:hover {
+            border-color: rgba(0, 243, 255, 0.4);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        /* Neon Glows */
+        .glow-cyan { box-shadow: 0 0 15px rgba(0, 243, 255, 0.3); }
+        .glow-purple { box-shadow: 0 0 15px rgba(176, 38, 255, 0.3); }
+        .glow-amber { box-shadow: 0 0 15px rgba(255, 183, 0, 0.3); }
+        .text-glow-cyan { text-shadow: 0 0 8px rgba(0, 243, 255, 0.6); }
+
+        /* Police Tape Accent */
+        .police-stripe {
+            background: repeating-linear-gradient(
+                -45deg,
+                #ffb700,
+                #ffb700 12px,
+                #050811 12px,
+                #050811 24px
+            );
+        }
+
+        /* LED Subpixels */
+        .subpixel-r { background-color: rgba(255, 0, 64, 0.9); box-shadow: 0 0 8px rgba(255, 0, 64, 0.8); }
+        .subpixel-g { background-color: rgba(0, 255, 102, 0.9); box-shadow: 0 0 8px rgba(0, 255, 102, 0.8); }
+        .subpixel-b { background-color: rgba(0, 243, 255, 0.9); box-shadow: 0 0 8px rgba(0, 243, 255, 0.8); }
+
+        /* Crisp Pixel Rendering */
+        canvas {
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #050811; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 243, 255, 0.2); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(0, 243, 255, 0.5); }
+    </style>
+<style id="gp-tw">*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Inter,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.\!container{width:100%!important}.container{width:100%}@media (min-width:640px){.\!container{max-width:640px!important}.container{max-width:640px}}@media (min-width:768px){.\!container{max-width:768px!important}.container{max-width:768px}}@media (min-width:1024px){.\!container{max-width:1024px!important}.container{max-width:1024px}}@media (min-width:1280px){.\!container{max-width:1280px!important}.container{max-width:1280px}}@media (min-width:1536px){.\!container{max-width:1536px!important}.container{max-width:1536px}}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.-bottom-10{bottom:-2.5rem}.-right-10{right:-2.5rem}.bottom-6{bottom:1.5rem}.right-6{right:1.5rem}.top-0{top:0}.z-10{z-index:10}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-12{margin-top:3rem}.mt-2{margin-top:.5rem}.block{display:block}.flex{display:flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-1\.5{height:.375rem}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-14{height:3.5rem}.h-28{height:7rem}.h-32{height:8rem}.h-64{height:16rem}.h-7{height:1.75rem}.h-auto{height:auto}.h-full{height:100%}.min-h-\[320px\]{min-height:320px}.min-h-screen{min-height:100vh}.w-11{width:2.75rem}.w-3{width:.75rem}.w-64{width:16rem}.w-full{width:100%}.min-w-\[170px\]{min-width:170px}.max-w-3xl{max-width:48rem}.max-w-7xl{max-width:80rem}.max-w-full{max-width:100%}.flex-1{flex:1 1 0%}.flex-grow{flex-grow:1}.translate-y-4{--tw-translate-y:1rem}.transform,.translate-y-4{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-crosshair{cursor:crosshair}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-6>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem*var(--tw-space-y-reverse))}.space-y-8>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-slate-800\/60>:not([hidden])~:not([hidden]){border-color:rgba(30,41,59,.6)}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-sm{border-radius:.125rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-cyan-300\/40{border-color:rgba(103,232,249,.4)}.border-cyan-400\/40{border-color:rgba(34,211,238,.4)}.border-cyan-500\/20{border-color:rgba(6,182,212,.2)}.border-cyan-500\/30{border-color:rgba(6,182,212,.3)}.border-cyan-500\/40{border-color:rgba(6,182,212,.4)}.border-cyan-800\/50{border-color:rgba(21,94,117,.5)}.border-emerald-500\/40{border-color:rgba(16,185,129,.4)}.border-emerald-800\/50{border-color:rgba(6,95,70,.5)}.border-pink-500\/30{border-color:rgba(236,72,153,.3)}.border-purple-800\/50{border-color:rgba(107,33,168,.5)}.border-rose-500\/40{border-color:rgba(244,63,94,.4)}.border-rose-800\/50{border-color:rgba(159,18,57,.5)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85/var(--tw-border-opacity,1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59/var(--tw-border-opacity,1))}.border-slate-800\/80{border-color:rgba(30,41,59,.8)}.border-slate-900{--tw-border-opacity:1;border-color:rgb(15 23 42/var(--tw-border-opacity,1))}.border-white\/10{border-color:hsla(0,0%,100%,.1)}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0/var(--tw-bg-opacity,1))}.bg-black\/70{background-color:rgba(0,0,0,.7)}.bg-cyan-500{--tw-bg-opacity:1;background-color:rgb(6 182 212/var(--tw-bg-opacity,1))}.bg-cyan-500\/10{background-color:rgba(6,182,212,.1)}.bg-cyan-500\/20{background-color:rgba(6,182,212,.2)}.bg-cyan-950\/60{background-color:rgba(8,51,68,.6)}.bg-emerald-950\/50{background-color:rgba(2,44,34,.5)}.bg-emerald-950\/60{background-color:rgba(2,44,34,.6)}.bg-hudBg{--tw-bg-opacity:1;background-color:rgb(5 8 17/var(--tw-bg-opacity,1))}.bg-hudBg\/80{background-color:rgba(5,8,17,.8)}.bg-pink-500{--tw-bg-opacity:1;background-color:rgb(236 72 153/var(--tw-bg-opacity,1))}.bg-purple-950\/60{background-color:rgba(59,7,100,.6)}.bg-rose-950\/50{background-color:rgba(76,5,25,.5)}.bg-rose-950\/60{background-color:rgba(76,5,25,.6)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-slate-900\/40{background-color:rgba(15,23,42,.4)}.bg-slate-900\/90{background-color:rgba(15,23,42,.9)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23/var(--tw-bg-opacity,1))}.bg-slate-950\/40{background-color:rgba(2,6,23,.4)}.bg-slate-950\/80{background-color:rgba(2,6,23,.8)}.bg-slate-950\/90{background-color:rgba(2,6,23,.9)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-gradient-stops))}.from-cyan-500{--tw-gradient-from:#06b6d4 var(--tw-gradient-from-position);--tw-gradient-to:rgba(6,182,212,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.via-purple-600{--tw-gradient-to:rgba(147,51,234,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#9333ea var(--tw-gradient-via-position),var(--tw-gradient-to)}.to-emerald-500{--tw-gradient-to:#10b981 var(--tw-gradient-to-position)}.p-1{padding:.25rem}.p-1\.5{padding:.375rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-1\.5{padding-bottom:.375rem}.pb-2{padding-bottom:.5rem}.pb-4{padding-bottom:1rem}.pb-6{padding-bottom:1.5rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.pt-3{padding-top:.75rem}.pt-6{padding-top:1.5rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:JetBrains Mono,monospace}.font-sans{font-family:Inter,sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-wide{letter-spacing:.025em}.tracking-wider{letter-spacing:.05em}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.text-black{--tw-text-opacity:1;color:rgb(0 0 0/var(--tw-text-opacity,1))}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249/var(--tw-text-opacity,1))}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238/var(--tw-text-opacity,1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}.text-neonAmber{--tw-text-opacity:1;color:rgb(255 183 0/var(--tw-text-opacity,1))}.text-neonCyan{--tw-text-opacity:1;color:rgb(0 243 255/var(--tw-text-opacity,1))}.text-pink-400{--tw-text-opacity:1;color:rgb(244 114 182/var(--tw-text-opacity,1))}.text-purple-300{--tw-text-opacity:1;color:rgb(216 180 254/var(--tw-text-opacity,1))}.text-purple-400{--tw-text-opacity:1;color:rgb(192 132 252/var(--tw-text-opacity,1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175/var(--tw-text-opacity,1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133/var(--tw-text-opacity,1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249/var(--tw-text-opacity,1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240/var(--tw-text-opacity,1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.accent-cyan-400{accent-color:#22d3ee}.accent-cyan-500{accent-color:#06b6d4}.accent-emerald-500{accent-color:#10b981}.accent-purple-400{accent-color:#c084fc}.accent-rose-500{accent-color:#f43f5e}.accent-slate-400{accent-color:#94a3b8}.opacity-0{opacity:0}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-2xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgba(0,0,0,.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color)}.shadow-inner,.shadow-lg{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.blur{--tw-blur:blur(8px)}.blur,.blur-3xl{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.blur-3xl{--tw-blur:blur(64px)}.grayscale{--tw-grayscale:grayscale(100%)}.grayscale,.invert{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.invert{--tw-invert:invert(100%)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur{--tw-backdrop-blur:blur(8px)}.backdrop-blur,.backdrop-blur-md{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px)}.backdrop-filter{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1)}.duration-150,.transition-colors{transition-duration:.15s}.duration-200{transition-duration:.2s}.duration-300{transition-duration:.3s}.selection\:bg-cyan-500 ::-moz-selection{--tw-bg-opacity:1;background-color:rgb(6 182 212/var(--tw-bg-opacity,1))}.selection\:bg-cyan-500 ::selection{--tw-bg-opacity:1;background-color:rgb(6 182 212/var(--tw-bg-opacity,1))}.selection\:text-black ::-moz-selection{--tw-text-opacity:1;color:rgb(0 0 0/var(--tw-text-opacity,1))}.selection\:text-black ::selection{--tw-text-opacity:1;color:rgb(0 0 0/var(--tw-text-opacity,1))}.selection\:bg-cyan-500::-moz-selection{--tw-bg-opacity:1;background-color:rgb(6 182 212/var(--tw-bg-opacity,1))}.selection\:bg-cyan-500::selection{--tw-bg-opacity:1;background-color:rgb(6 182 212/var(--tw-bg-opacity,1))}.selection\:text-black::-moz-selection{--tw-text-opacity:1;color:rgb(0 0 0/var(--tw-text-opacity,1))}.selection\:text-black::selection{--tw-text-opacity:1;color:rgb(0 0 0/var(--tw-text-opacity,1))}.hover\:bg-cyan-400:hover{--tw-bg-opacity:1;background-color:rgb(34 211 238/var(--tw-bg-opacity,1))}.hover\:bg-cyan-900\/60:hover{background-color:rgba(22,78,99,.6)}.hover\:bg-emerald-900\/60:hover{background-color:rgba(6,78,59,.6)}.hover\:bg-purple-900\/60:hover{background-color:rgba(88,28,135,.6)}.hover\:bg-rose-900\/60:hover{background-color:rgba(136,19,55,.6)}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.hover\:bg-slate-900:hover{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.hover\:bg-slate-900\/50:hover{background-color:rgba(15,23,42,.5)}.hover\:text-cyan-400:hover{--tw-text-opacity:1;color:rgb(34 211 238/var(--tw-text-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.focus\:border-cyan-400:focus{--tw-border-opacity:1;border-color:rgb(34 211 238/var(--tw-border-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}@media (min-width:640px){.sm\:w-auto{width:auto}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:p-6{padding:1.5rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}}@media (min-width:768px){.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}}@media (min-width:1024px){.lg\:col-span-2{grid-column:span 2/span 2}.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:h-20{height:5rem}.lg\:w-auto{width:auto}.lg\:flex-none{flex:none}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}.lg\:p-8{padding:2rem}.lg\:px-8{padding-left:2rem;padding-right:2rem}.lg\:py-0{padding-top:0;padding-bottom:0}}</style>
+<!-- gp-ramec:css --><style>
+.gp-bar,.gp-foot{align-self:stretch;width:100%;box-sizing:border-box;background:#111;color:#c9c9c9;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:10px 16px;text-align:left}
+.gp-bar a,.gp-foot a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.gp-bar a:hover,.gp-foot a:hover{color:#ff972e}
+.gp-bar{background:transparent;color:inherit;padding:10px 16px 0}
+.gp-bar a{color:inherit;opacity:.85}
+.gp-bar a:hover{opacity:1;color:inherit}
+.gp-foot{margin-top:32px;position:relative;z-index:1}
+.gp-in{max-width:720px;margin:0 auto;display:flex;flex-wrap:wrap;gap:2px 14px}
+</style><!-- /gp-ramec:css -->
+</head>
+<body class="text-slate-200 font-sans min-h-screen flex flex-col antialiased selection:bg-cyan-500 selection:text-black">
+<!-- gp-ramec:bar --><div class="gp-bar"><div class="gp-in"><a href="../../../../../#/2026-27/informatika/6s-bst/bitmapova-grafika">← Zpět do portfolia</a></div></div><!-- /gp-ramec:bar -->
+
+
+    <!-- Police Tape Top Accent -->
+    <div class="h-1.5 w-full police-stripe"></div>
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="sticky top-0 z-50 hud-glass border-b border-cyan-500/20 bg-hudBg/80 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between h-auto lg:h-20 py-3 lg:py-0 gap-3">
+            
+            <!-- Branding -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 via-purple-600 to-emerald-500 flex items-center justify-center shadow-lg glow-cyan border border-cyan-300/40">
+                    <i class="fa-solid fa-fingerprint text-2xl text-black"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-bold text-xl tracking-wider uppercase text-neonCyan font-mono text-glow-cyan">CyberDetective Lab</h1>
+                        <span class="text-[10px] bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 px-2 py-0.5 rounded font-mono font-semibold uppercase">v2.0 HUD</span>
+                    </div>
+                    <p class="text-xs text-slate-400 font-mono">Forenzní analýza digitálních obrazových důkazů</p>
+                </div>
+            </div>
+
+            <!-- Nav Tabs -->
+            <nav class="flex bg-slate-950/90 p-1.5 rounded-xl border border-slate-800 w-full lg:w-auto overflow-x-auto">
+                <button id="btn-tab-theory" onclick="switchTab('theory')" class="flex-1 lg:flex-none flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-lg transition-all duration-200 bg-cyan-500 text-black font-mono font-bold shadow glow-cyan">
+                    <i class="fa-solid fa-book-bookmark"></i> Forenzní Kurz
+                </button>
+                <button id="btn-tab-mixer" onclick="switchTab('mixer')" class="flex-1 lg:flex-none flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-lg text-slate-400 hover:text-cyan-400 font-mono transition duration-200">
+                    <i class="fa-solid fa-sliders"></i> Míchač Subpixelů
+                </button>
+                <button id="btn-tab-lab" onclick="switchTab('lab')" class="flex-1 lg:flex-none flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-lg text-slate-400 hover:text-cyan-400 font-mono transition duration-200">
+                    <i class="fa-solid fa-microscope"></i> Laboratoř Snímků
+                </button>
+                <button id="btn-tab-quiz" onclick="switchTab('quiz')" class="flex-1 lg:flex-none flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-lg text-slate-400 hover:text-cyan-400 font-mono transition duration-200">
+                    <i class="fa-solid fa-shield-halved"></i> Prověrka Analytika
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+
+        <!-- System Toast Notification -->
+        <div id="toast" class="fixed bottom-6 right-6 hud-glass text-cyan-300 px-4 py-3 rounded-xl shadow-2xl text-xs font-mono flex items-center gap-3 transition-all duration-300 opacity-0 translate-y-4 pointer-events-none z-50 border border-cyan-400/40 glow-cyan">
+            <i class="fa-solid fa-circle-info text-cyan-400 text-base"></i>
+            <span id="toast-text">Forenzní subsystém v2.0 inicializován.</span>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MODULE 1: THEORY & INTERACTIVE DEMOS       -->
+        <!-- ========================================== -->
+        <section id="tab-theory" class="space-y-8">
+            
+            <!-- Hero Banner -->
+            <div class="hud-glass rounded-2xl p-6 relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative z-10">
+                    <div>
+                        <div class="flex items-center gap-2 text-neonCyan text-xs font-mono mb-1 uppercase tracking-wider">
+                            <i class="fa-solid fa-terminal"></i> Spis #404-PX // Příručka Vyšetřovatele
+                        </div>
+                        <h2 class="text-2xl font-bold text-white font-mono tracking-wide">Fyzikální a Digitální Principy Obrazových Důkazů</h2>
+                        <p class="text-slate-400 text-sm mt-1 max-w-3xl leading-relaxed">
+                            Při vyšetřování kybernetického zločinu i fyzických kriminálních činů je digitální snímek klíčovým důkazem. Získejte odborné teoretické základy a otestujte si jejich principy v interaktivních simulátorech.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5 Lessons Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                <!-- Lesson 1: Raster vs Vector & Movie Myth -->
+                <div class="hud-glass hud-glass-interactive rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-bold text-neonCyan font-mono flex items-center gap-2">
+                                <span class="bg-cyan-500/10 text-cyan-400 p-2 rounded-lg border border-cyan-500/30"><i class="fa-solid fa-vector-square"></i></span>
+                                1. Rastr vs. Vektor & Mýtus "ENHANCE"
+                            </h3>
+                            <span class="text-xs bg-slate-900 border border-slate-700 text-slate-300 px-2 py-1 rounded font-mono">LEKCE 01</span>
+                        </div>
+                        <p class="text-xs text-slate-300 mb-4 leading-relaxed">
+                            Hollywoodské filmy často zobrazují detektivy, kteří na zrnitém záběru z bezpečnostní kamery zakřičí <em>„Zaostři a přibliž!“</em> (Enhance!). Ve skutečnosti jsou fotografické důkazy **rastrové** – tvořené pevným počtem pixelů.
+                        </p>
+                        <div class="space-y-2 text-xs mb-4">
+                            <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+                                <strong class="text-cyan-400 font-mono flex items-center gap-1.5 mb-1"><i class="fa-solid fa-border-all"></i> Rastrový obraz (Bitmapa):</strong>
+                                <span class="text-slate-400 leading-tight block">Mřížka barevných bodů (JPEG, PNG). Zvětšením nezískáte chybějící detaily, pouze zvětšíte jednotlivé pixely.</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+                                <strong class="text-purple-400 font-mono flex items-center gap-1.5 mb-1"><i class="fa-solid fa-draw-polygon"></i> Vektorový obraz:</strong>
+                                <span class="text-slate-400 leading-tight block">Zapsán pomocí matematických křivek a rovnic (SVG). Lze jej nekonečně zvětšovat bez ztráty ostrých hran (plánky místa činu).</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lesson 2: Resolution Simulator -->
+                <div class="hud-glass hud-glass-interactive rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-lg font-bold text-neonCyan font-mono flex items-center gap-2">
+                                <span class="bg-cyan-500/10 text-cyan-400 p-2 rounded-lg border border-cyan-500/30"><i class="fa-solid fa-magnifying-glass"></i></span>
+                                2. Simulátor Pixelové Mřížky (Zoom)
+                            </h3>
+                            <span class="text-xs bg-slate-900 border border-slate-700 text-slate-300 px-2 py-1 rounded font-mono">LEKCE 02</span>
+                        </div>
+                        <p class="text-xs text-slate-300 mb-3">
+                            Vyzkoušejte si optické zvětšení snímku SPZ vozidla podezřelého. Sledujte, jak se s rostoucím přiblížením projevuje pixelizace.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-950/90 p-4 rounded-xl border border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between text-xs font-mono">
+                            <span class="text-slate-400">Optický zoom záznamu:</span>
+                            <span id="zoom-val" class="text-neonAmber font-bold">100 % (Původní)</span>
+                        </div>
+                        <div class="h-32 bg-black rounded-lg overflow-hidden relative flex items-center justify-center border border-slate-800">
+                            <canvas id="canvas-zoom-demo" width="280" height="120" class="rounded"></canvas>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-magnifying-glass-minus text-slate-500 text-xs"></i>
+                            <input type="range" id="zoom-slider" min="1" max="12" value="1" step="0.5" class="w-full accent-cyan-400 cursor-pointer">
+                            <i class="fa-solid fa-magnifying-glass-plus text-cyan-400 text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lesson 3: RGB vs CMYK Spectrometer -->
+                <div class="hud-glass hud-glass-interactive rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-lg font-bold text-neonCyan font-mono flex items-center gap-2">
+                                <span class="bg-cyan-500/10 text-cyan-400 p-2 rounded-lg border border-cyan-500/30"><i class="fa-solid fa-palette"></i></span>
+                                3. Barevné Modely (RGB vs. CMYK)
+                            </h3>
+                            <span class="text-xs bg-slate-900 border border-slate-700 text-slate-300 px-2 py-1 rounded font-mono">LEKCE 03</span>
+                        </div>
+                        <p class="text-xs text-slate-300 mb-3 leading-relaxed">
+                            Forenzní analytik musí rozlišovat barvy na obrazovce od barev tištěného znaleckého posudku:
+                        </p>
+                        <div class="grid grid-cols-2 gap-3 mb-3 text-xs">
+                            <div class="p-2.5 rounded-lg bg-slate-950/80 border border-cyan-500/30">
+                                <strong class="text-cyan-400 font-mono block mb-1">RGB (Aditivní):</strong>
+                                <span class="text-slate-400 text-[11px]">Červená + Zelená + Modrá světla. Smícháním vzniká bílá. Používá se pro kamery a displeje.</span>
+                            </div>
+                            <div class="p-2.5 rounded-lg bg-slate-950/80 border border-pink-500/30">
+                                <strong class="text-pink-400 font-mono block mb-1">CMYK (Subtraktivní):</strong>
+                                <span class="text-slate-400 text-[11px]">Azurová + Purpurová + Žlutá + Černá. Odraz světla od papíru. Používá se pro tisk.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950/90 p-3.5 rounded-xl border border-slate-800 space-y-2">
+                        <div class="flex justify-between items-center text-xs font-mono">
+                            <span class="text-slate-400">Interaktivní mísení světla / pigmentu:</span>
+                            <div class="flex gap-1.5">
+                                <button onclick="setMixerMode('rgb')" id="mode-rgb-btn" class="px-2.5 py-1 rounded text-[10px] font-bold font-mono bg-cyan-500 text-black shadow glow-cyan">RGB</button>
+                                <button onclick="setMixerMode('cmyk')" id="mode-cmyk-btn" class="px-2.5 py-1 rounded text-[10px] font-bold font-mono bg-slate-800 text-slate-400 hover:text-white">CMYK</button>
+                            </div>
+                        </div>
+                        <div class="h-28 bg-black rounded-lg flex items-center justify-center relative overflow-hidden border border-slate-800">
+                            <canvas id="canvas-color-mix" width="260" height="110"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lesson 4: Forensic DPI/PPI Calculator -->
+                <div class="hud-glass hud-glass-interactive rounded-2xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-lg font-bold text-neonCyan font-mono flex items-center gap-2">
+                                <span class="bg-cyan-500/10 text-cyan-400 p-2 rounded-lg border border-cyan-500/30"><i class="fa-solid fa-ruler-combined"></i></span>
+                                4. Kalkulačka Tiskového Rozlišení (DPI)
+                            </h3>
+                            <span class="text-xs bg-slate-900 border border-slate-700 text-slate-300 px-2 py-1 rounded font-mono">LEKCE 04</span>
+                        </div>
+                        <p class="text-xs text-slate-300 mb-3 leading-relaxed">
+                            Přepočet pixelů na centimetrové rozměry tiskového důkazu. **PPI** udává mřížku displeje, **DPI** hustotu tiskových bodů. Pro soudní spisy je minimem **300 DPI**.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-950/90 p-4 rounded-xl border border-slate-800 space-y-3 font-mono text-xs">
+                        <div class="text-neonAmber font-bold border-b border-slate-800 pb-1.5 flex items-center gap-2">
+                            <i class="fa-solid fa-calculator"></i> Kalkulátor tiskového spisu
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="text-[10px] text-slate-400 block mb-1">Šířka (px)</label>
+                                <input type="number" id="calc-px-w" value="1920" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-slate-200 text-xs focus:border-cyan-400 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-400 block mb-1">Výška (px)</label>
+                                <input type="number" id="calc-px-h" value="1080" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-slate-200 text-xs focus:border-cyan-400 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-slate-400 block mb-1">Hustota (DPI)</label>
+                                <select id="calc-dpi" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-slate-200 text-xs focus:border-cyan-400 focus:outline-none">
+                                    <option value="72">72 DPI (Obrazovka)</option>
+                                    <option value="150">150 DPI (Náhled)</option>
+                                    <option value="300" selected>300 DPI (Soudní tisk)</option>
+                                    <option value="600">600 DPI (Kriminalistický detail)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="bg-slate-900/90 p-2.5 rounded-lg border border-cyan-500/30 flex justify-between items-center text-[11px]">
+                            <span class="text-slate-400">Výsledný tiskový rozměr:</span>
+                            <span id="calc-result" class="text-neonCyan font-bold">16.26 × 9.14 cm</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lesson 5: Format Comparison Matrix -->
+                <div class="hud-glass hud-glass-interactive rounded-2xl p-6 lg:col-span-2 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-lg font-bold text-neonCyan font-mono flex items-center gap-2">
+                                <span class="bg-cyan-500/10 text-cyan-400 p-2 rounded-lg border border-cyan-500/30"><i class="fa-solid fa-file-code"></i></span>
+                                5. Matice Obrazových Formátů & Důkazní Hodnoty
+                            </h3>
+                            <span class="text-xs bg-slate-900 border border-slate-700 text-slate-300 px-2 py-1 rounded font-mono">LEKCE 05</span>
+                        </div>
+                        <p class="text-xs text-slate-300 mb-3">
+                            Volba formátu určuje, zda snímek obsahuje neporušené fotony z optického snímače (RAW), nebo ztrátově zkreslená data (JPEG).
+                        </p>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-slate-800">
+                        <table class="w-full text-left text-xs font-mono">
+                            <thead class="bg-slate-950 text-slate-400 border-b border-slate-800">
+                                <tr>
+                                    <th class="p-3">Formát</th>
+                                    <th class="p-3">Typ Komprese</th>
+                                    <th class="p-3">Průhlednost (Alfa)</th>
+                                    <th class="p-3">Využití v Kriminalistice</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/60 bg-slate-950/40 text-slate-300">
+                                <tr class="hover:bg-slate-900/50">
+                                    <td class="p-3 font-bold text-neonAmber">RAW</td>
+                                    <td class="p-3 text-emerald-400">Žádná (Surová data)</td>
+                                    <td class="p-3 text-slate-500">Ne</td>
+                                    <td class="p-3">Nejzávažnější originální fotografický důkaz z fotoaparátu.</td>
+                                </tr>
+                                <tr class="hover:bg-slate-900/50">
+                                    <td class="p-3 font-bold text-cyan-400">PNG</td>
+                                    <td class="p-3 text-emerald-400">Bezztrátová</td>
+                                    <td class="p-3 text-emerald-400">Ano</td>
+                                    <td class="p-3">Exporty detailů, otisků prstů a textových dokumentů.</td>
+                                </tr>
+                                <tr class="hover:bg-slate-900/50">
+                                    <td class="p-3 font-bold text-amber-400">JPEG</td>
+                                    <td class="p-3 text-rose-400">Ztrátová (Artefakty)</td>
+                                    <td class="p-3 text-slate-500">Ne</td>
+                                    <td class="p-3">Běžné kamery. Pozor na ztrátu dat a kompresní bloky!</td>
+                                </tr>
+                                <tr class="hover:bg-slate-900/50">
+                                    <td class="p-3 font-bold text-purple-400">SVG</td>
+                                    <td class="p-3 text-cyan-400">Vektorový zápis</td>
+                                    <td class="p-3 text-emerald-400">Ano</td>
+                                    <td class="p-3">Vektorové schematické plánky místa činu a dráhy Střely.</td>
+                                </tr>
+                                <tr class="hover:bg-slate-900/50">
+                                    <td class="p-3 font-bold text-slate-300">WebP / AVIF</td>
+                                    <td class="p-3 text-emerald-400">Bezztrátová i Ztrátová</td>
+                                    <td class="p-3 text-emerald-400">Ano</td>
+                                    <td class="p-3">Moderní webové formáty používané v síťových zálohách.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- MODULE 2: SUBPIXEL MIXER                   -->
+        <!-- ========================================== -->
+        <section id="tab-mixer" class="hidden space-y-6">
+            <div class="hud-glass rounded-2xl p-6">
+                
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6 border-b border-slate-800 pb-4">
+                    <div>
+                        <div class="flex items-center gap-2 text-neonCyan text-xs font-mono mb-1 uppercase tracking-wider">
+                            <i class="fa-solid fa-microchip"></i> Spektrometrická analýza LCD / OLED panelu
+                        </div>
+                        <h2 class="text-2xl font-bold text-white font-mono">Mikroskopický Míchač Subpixelů</h2>
+                        <p class="text-slate-400 text-sm mt-1">
+                            Displeje zobrazují barvu skládáním světla miniaturních LED diod (Subpixelů). Nastavte intenzity a sledujte mikroskopickou simulaci obrazovky.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                    <!-- Controls -->
+                    <div class="lg:col-span-5 bg-slate-950/90 p-5 rounded-xl border border-slate-800 space-y-4">
+                        <h3 class="text-xs font-bold font-mono text-neonCyan border-b border-slate-800 pb-2 uppercase tracking-wider">Úroveň kanálů (0–255)</h3>
+                        
+                        <!-- RED -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-mono">
+                                <span class="text-rose-400 font-bold flex items-center gap-1.5"><i class="fa-solid fa-circle"></i> Červený (R)</span>
+                                <span id="val-r" class="text-slate-200">255</span>
+                            </div>
+                            <input type="range" id="slide-r" min="0" max="255" value="255" oninput="updateMixer()" class="w-full accent-rose-500 cursor-pointer">
+                        </div>
+
+                        <!-- GREEN -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-mono">
+                                <span class="text-emerald-400 font-bold flex items-center gap-1.5"><i class="fa-solid fa-circle"></i> Zelený (G)</span>
+                                <span id="val-g" class="text-slate-200">180</span>
+                            </div>
+                            <input type="range" id="slide-g" min="0" max="255" value="180" oninput="updateMixer()" class="w-full accent-emerald-500 cursor-pointer">
+                        </div>
+
+                        <!-- BLUE -->
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-mono">
+                                <span class="text-cyan-400 font-bold flex items-center gap-1.5"><i class="fa-solid fa-circle"></i> Modrý (B)</span>
+                                <span id="val-b" class="text-slate-200">0</span>
+                            </div>
+                            <input type="range" id="slide-b" min="0" max="255" value="0" oninput="updateMixer()" class="w-full accent-cyan-500 cursor-pointer">
+                        </div>
+
+                        <!-- ALPHA -->
+                        <div class="space-y-1 pt-2 border-t border-slate-800">
+                            <div class="flex justify-between text-xs font-mono">
+                                <span class="text-slate-400 font-bold flex items-center gap-1.5"><i class="fa-solid fa-droplet"></i> Krytí (Alfa)</span>
+                                <span id="val-a" class="text-slate-200">100 %</span>
+                            </div>
+                            <input type="range" id="slide-a" min="0" max="100" value="100" oninput="updateMixer()" class="w-full accent-slate-400 cursor-pointer">
+                        </div>
+
+                        <!-- Color Codes Breakdown -->
+                        <div class="pt-3 grid grid-cols-2 gap-2 text-xs font-mono">
+                            <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800">
+                                <span class="text-slate-500 block text-[10px]">HEX Kód:</span>
+                                <span id="code-hex" class="text-neonAmber font-bold text-sm">#FFB400</span>
+                            </div>
+                            <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800">
+                                <span class="text-slate-500 block text-[10px]">RGBA Kód:</span>
+                                <span id="code-rgba" class="text-neonCyan font-bold text-xs">rgba(255,180,0,1)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visualizations -->
+                    <div class="lg:col-span-7 space-y-4 flex flex-col justify-between">
+                        
+                        <!-- Macro Color Box -->
+                        <div class="bg-slate-950/90 p-4 rounded-xl border border-slate-800">
+                            <div class="flex justify-between text-xs font-mono text-slate-400 mb-2">
+                                <span>Optická barva (Lidské oko):</span>
+                                <span id="color-name-tag" class="text-neonCyan font-bold">Oranžově-žlutá</span>
+                            </div>
+                            <div id="color-preview-box" class="h-28 rounded-lg border border-slate-700 shadow-inner flex items-center justify-center transition-colors duration-150">
+                                <span id="color-preview-text" class="font-mono text-xs bg-black/70 px-3 py-1.5 rounded-md text-white backdrop-blur border border-white/10">Výsledný pixel</span>
+                            </div>
+                        </div>
+
+                        <!-- Subpixel LED Grid -->
+                        <div class="bg-slate-950/90 p-4 rounded-xl border border-slate-800">
+                            <div class="flex justify-between text-xs font-mono text-slate-400 mb-3">
+                                <span class="flex items-center gap-1.5"><i class="fa-solid fa-microscope text-neonCyan"></i> Fyzický osvit LED diod (9 sousedních pixelů):</span>
+                                <span class="text-slate-500">Zvětšení 500x</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-3 p-3 bg-black rounded-lg border border-slate-900" id="subpixel-grid">
+                                <!-- Generated by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- MODULE 3: FORENSIC IMAGE LAB              -->
+        <!-- ========================================== -->
+        <section id="tab-lab" class="hidden space-y-6">
+            <div class="hud-glass rounded-2xl p-6">
+                
+                <!-- Action Bar -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-6 border-b border-slate-800">
+                    <div>
+                        <div class="flex items-center gap-2 text-neonCyan text-xs font-mono mb-1 uppercase tracking-wider">
+                            <i class="fa-solid fa-flask"></i> Analytické pracoviště #01
+                        </div>
+                        <h2 class="text-2xl font-bold text-white font-mono">Forenzní Obrazový Rekonstruktor</h2>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        <label class="cursor-pointer bg-cyan-500 hover:bg-cyan-400 text-black px-4 py-2 rounded-xl font-bold text-xs font-mono flex items-center gap-2 shadow glow-cyan transition">
+                            <i class="fa-solid fa-upload"></i> Nahrát fotografii důkazu
+                            <input type="file" id="lab-file-input" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                        </label>
+                        <button onclick="loadSampleImage()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-4 py-2 rounded-xl text-xs font-mono flex items-center gap-2 transition">
+                            <i class="fa-solid fa-image text-cyan-400"></i> Výchozí snímek z kamery
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                    <!-- Left Column: Main Canvas & Filters -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="bg-slate-950/90 p-3 rounded-xl border border-slate-800 relative">
+                            <div class="flex justify-between items-center text-xs font-mono text-slate-400 mb-2 px-1">
+                                <span class="flex items-center gap-1.5"><i class="fa-solid fa-display text-neonCyan"></i> Obrazový Náhled:</span>
+                                <span id="img-dimensions" class="text-neonCyan font-bold">0 × 0 px</span>
+                            </div>
+
+                            <!-- Image Main Canvas -->
+                            <div class="relative overflow-hidden rounded-lg bg-black flex items-center justify-center border border-slate-800 min-h-[320px]" id="canvas-container">
+                                <canvas id="lab-canvas" class="cursor-crosshair max-w-full h-auto"></canvas>
+                            </div>
+
+                            <p class="text-[11px] text-slate-500 mt-2 font-mono flex items-center gap-1.5">
+                                <i class="fa-solid fa-circle-info text-cyan-400"></i> Najeďte myší na snímek pro aktivaci mřížky pixelového inspektoru.
+                            </p>
+                        </div>
+
+                        <!-- Filter Controls -->
+                        <div class="bg-slate-950/90 p-4 rounded-xl border border-slate-800 space-y-4 font-mono">
+                            <h3 class="text-xs font-bold text-neonCyan border-b border-slate-800 pb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-sliders"></i> Separace kanálů & Forenzní Filtry
+                            </h3>
+                            
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                <button onclick="setLabFilter('normal')" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold border border-slate-700">Normál</button>
+                                <button onclick="setLabFilter('red')" class="p-2 rounded-lg bg-rose-950/60 hover:bg-rose-900/60 text-rose-300 text-[11px] font-bold border border-rose-800/50">Pouze Červená</button>
+                                <button onclick="setLabFilter('green')" class="p-2 rounded-lg bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 text-[11px] font-bold border border-emerald-800/50">Pouze Zelená</button>
+                                <button onclick="setLabFilter('blue')" class="p-2 rounded-lg bg-cyan-950/60 hover:bg-cyan-900/60 text-cyan-300 text-[11px] font-bold border border-cyan-800/50">Pouze Modrá</button>
+                                <button onclick="setLabFilter('grayscale')" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-[11px] font-bold border border-slate-700">Stupně Šedi</button>
+                                <button onclick="setLabFilter('invert')" class="p-2 rounded-lg bg-purple-950/60 hover:bg-purple-900/60 text-purple-300 text-[11px] font-bold border border-purple-800/50">Inverze</button>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                                <div>
+                                    <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                                        <span>Degradace (Pixelizace):</span>
+                                        <span id="val-pixelate" class="text-neonAmber font-bold">1 (Původní)</span>
+                                    </div>
+                                    <input type="range" id="slide-pixelate" min="1" max="32" value="1" oninput="applyEffects()" class="w-full accent-cyan-400 cursor-pointer">
+                                </div>
+                                <div>
+                                    <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                                        <span>Posterizace (Kvantování):</span>
+                                        <span id="val-posterize" class="text-neonCyan font-bold">Vypnuto</span>
+                                    </div>
+                                    <input type="range" id="slide-posterize" min="2" max="255" value="255" oninput="applyEffects()" class="w-full accent-purple-400 cursor-pointer">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Inspector & Spectrogram -->
+                    <div class="lg:col-span-5 space-y-4">
+                        
+                        <!-- Pixel Inspector 11x11 -->
+                        <div class="bg-slate-950/90 p-4 rounded-xl border border-slate-800 font-mono">
+                            <div class="flex justify-between items-center border-b border-slate-800 pb-2 mb-3">
+                                <h3 class="text-xs font-bold text-neonCyan flex items-center gap-1.5">
+                                    <i class="fa-solid fa-crosshair"></i> Pixelový Inspektor 11×11
+                                </h3>
+                                <span id="inspector-coords" class="text-[10px] bg-slate-900 text-slate-400 px-2 py-0.5 rounded border border-slate-800">X: 0, Y: 0</span>
+                            </div>
+
+                            <div class="flex items-center gap-4">
+                                <!-- Magnified Canvas Grid -->
+                                <canvas id="inspector-canvas" width="121" height="121" class="border border-cyan-500/40 rounded-lg shadow-lg bg-black"></canvas>
+
+                                <!-- Pixel Details -->
+                                <div class="flex-1 space-y-2 text-xs">
+                                    <div class="flex items-center justify-between bg-slate-900 p-2 rounded-lg border border-slate-800">
+                                        <span class="text-slate-500 text-[10px]">HEX:</span>
+                                        <span id="inspect-hex" class="text-neonAmber font-bold">#000000</span>
+                                    </div>
+                                    <div class="flex items-center justify-between bg-slate-900 p-2 rounded-lg border border-slate-800 text-[11px]">
+                                        <span class="text-rose-400">R: <strong id="inspect-r" class="text-slate-200">0</strong></span>
+                                        <span class="text-emerald-400">G: <strong id="inspect-g" class="text-slate-200">0</strong></span>
+                                        <span class="text-cyan-400">B: <strong id="inspect-b" class="text-slate-200">0</strong></span>
+                                    </div>
+                                    <div id="inspect-color-swatch" class="h-7 rounded-lg border border-slate-700 bg-black flex items-center justify-center text-[10px] text-slate-400">
+                                        Vzorek barvy
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Technical Spectrogram & Stats -->
+                        <div class="bg-slate-950/90 p-4 rounded-xl border border-slate-800 font-mono space-y-3">
+                            <h3 class="text-xs font-bold text-neonCyan border-b border-slate-800 pb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-chart-column"></i> Spektrální Analýza & Paměť
+                            </h3>
+
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800">
+                                    <span class="text-slate-500 block text-[10px]">Celkem pixelů:</span>
+                                    <span id="stat-total-px" class="text-white font-bold">0 px</span>
+                                </div>
+                                <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800">
+                                    <span class="text-slate-500 block text-[10px]">Nekomprimovaná paměť:</span>
+                                    <span id="stat-memory" class="text-neonAmber font-bold">0 MB</span>
+                                </div>
+                            </div>
+
+                            <!-- RGB Channel Histogram Graph -->
+                            <div class="pt-2">
+                                <div class="flex justify-between items-center text-[11px] text-slate-400 mb-1">
+                                    <span>Spektrální RGB Histogram:</span>
+                                    <span class="text-[10px] text-slate-500">Distribuce jasů 0-255</span>
+                                </div>
+                                <div class="h-28 bg-black rounded-lg border border-slate-800 relative overflow-hidden p-1">
+                                    <canvas id="histogram-canvas" width="300" height="100" class="w-full h-full"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- MODULE 4: CERTIFICATION QUIZ              -->
+        <!-- ========================================== -->
+        <section id="tab-quiz" class="hidden space-y-6">
+            <div class="hud-glass rounded-2xl p-6">
+                
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6 border-b border-slate-800 pb-6">
+                    <div>
+                        <div class="flex items-center gap-2 text-neonCyan text-xs font-mono mb-1 uppercase tracking-wider">
+                            <i class="fa-solid fa-user-shield"></i> Certifikační Oddělení
+                        </div>
+                        <h2 class="text-2xl font-bold text-white font-mono">Prověrka Způsobilosti Forenzního Analytika</h2>
+                        <p class="text-slate-400 text-sm mt-1">
+                            Odpovězte na 10 praktických otázek. Po odevzdání získáte přesné skóre, udělenou hodnost a detailní zdůvodnění.
+                        </p>
+                    </div>
+
+                    <div id="quiz-score-badge" class="hidden bg-slate-950 border border-cyan-500/40 p-3.5 rounded-xl font-mono text-center min-w-[170px] shadow glow-cyan">
+                        <span class="text-[10px] text-slate-400 block uppercase">Výsledné skóre</span>
+                        <span id="quiz-score-text" class="text-2xl font-bold text-neonCyan">0 / 10</span>
+                        <span id="quiz-rank-text" class="text-[11px] text-neonAmber block mt-0.5 font-bold">Kandidát</span>
+                    </div>
+                </div>
+
+                <!-- Quiz Form -->
+                <form id="quiz-form" onsubmit="evaluateQuiz(event)" class="space-y-6">
+                    <div id="quiz-container" class="space-y-6">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <div class="pt-6 border-t border-slate-800 flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <p class="text-xs text-slate-400 font-mono flex items-center gap-2">
+                            <i class="fa-solid fa-triangle-exclamation text-neonAmber"></i> Pro úspěšné udělení hodnosti je vyžadováno alespoň 70 %.
+                        </p>
+                        <div class="flex gap-3 w-full sm:w-auto">
+                            <button type="button" onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl border border-slate-700 text-slate-300 font-mono text-xs hover:bg-slate-800 transition">
+                                Resetovat odpovědi
+                            </button>
+                            <button type="submit" id="quiz-submit-btn" class="px-6 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-mono font-bold text-xs shadow glow-cyan transition">
+                                Odevzdat k vyhodnocení
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-slate-800/80 bg-hudBg py-6 mt-12 text-center text-xs text-slate-500 font-mono">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-shield text-neonCyan"></i>
+                <span>CyberDetective Lab v2.0 // Forenzní výukový subsystém</span>
+            </div>
+            <span>Všechny operace probíhají lokálně v prohlížeči Chrome.</span>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // ==========================================
+        // 1. NAVIGATION & TOASTS
+        // ==========================================
+        function switchTab(tabId) {
+            ['theory', 'mixer', 'lab', 'quiz'].forEach(id => {
+                const sec = document.getElementById(`tab-${id}`);
+                const btn = document.getElementById(`btn-tab-${id}`);
+                if (id === tabId) {
+                    sec.classList.remove('hidden');
+                    btn.className = "flex-1 lg:flex-none flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-lg transition duration-200 bg-cyan-500 text-black font-mono font-bold shadow glow-cyan";
+                } else {
+                    sec.classList.add('hidden');
+                    btn.className = "flex-1 lg:flex-none flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-wider rounded-lg text-slate-400 hover:text-cyan-400 font-mono transition duration-200";
+                }
+            });
+
+            if (tabId === 'lab') {
+                setTimeout(() => { if(!labLoaded) loadSampleImage(); }, 50);
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').innerText = message;
+            toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+            }, 3000);
+        }
+
+        // ==========================================
+        // 2. DEMO LESSONS LOGIC
+        // ==========================================
+        const zoomCanvas = document.getElementById('canvas-zoom-demo');
+        const zoomCtx = zoomCanvas ? zoomCanvas.getContext('2d') : null;
+        const zoomSlider = document.getElementById('zoom-slider');
+
+        function drawZoomDemo() {
+            if(!zoomCtx) return;
+            const zoom = parseFloat(zoomSlider.value);
+            document.getElementById('zoom-val').innerText = `${Math.round(zoom * 100)} % ${zoom > 4 ? '(Pixelizace)' : ''}`;
+
+            const w = zoomCanvas.width;
+            const h = zoomCanvas.height;
+            zoomCtx.clearRect(0,0,w,h);
+
+            // Draw fake license plate
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 50;
+            tempCanvas.height = 30;
+            const tctx = tempCanvas.getContext('2d');
+
+            tctx.fillStyle = '#0f172a';
+            tctx.fillRect(0,0,50,30);
+            tctx.fillStyle = '#ffffff';
+            tctx.fillRect(5, 5, 40, 20);
+            tctx.fillStyle = '#00f3ff';
+            tctx.fillRect(5, 5, 8, 20);
+            tctx.fillStyle = '#000000';
+            tctx.font = 'bold 10px monospace';
+            tctx.fillText('7A2 94', 15, 18);
+
+            zoomCtx.imageSmoothingEnabled = false;
+            const sw = 50 / zoom;
+            const sh = 30 / zoom;
+            const sx = (50 - sw) / 2;
+            const sy = (30 - sh) / 2;
+
+            zoomCtx.drawImage(tempCanvas, sx, sy, sw, sh, 0, 0, w, h);
+        }
+
+        if (zoomSlider) {
+            zoomSlider.addEventListener('input', drawZoomDemo);
+            drawZoomDemo();
+        }
+
+        // Color Mixer Demo (RGB / CMYK)
+        let currentMixMode = 'rgb';
+        const mixCanvas = document.getElementById('canvas-color-mix');
+        const mixCtx = mixCanvas ? mixCanvas.getContext('2d') : null;
+
+        function setMixerMode(mode) {
+            currentMixMode = mode;
+            document.getElementById('mode-rgb-btn').className = mode === 'rgb' ? "px-2.5 py-1 rounded text-[10px] font-bold font-mono bg-cyan-500 text-black shadow glow-cyan" : "px-2.5 py-1 rounded text-[10px] font-bold font-mono bg-slate-800 text-slate-400 hover:text-white";
+            document.getElementById('mode-cmyk-btn').className = mode === 'cmyk' ? "px-2.5 py-1 rounded text-[10px] font-bold font-mono bg-pink-500 text-black shadow glow-purple" : "px-2.5 py-1 rounded text-[10px] font-bold font-mono bg-slate-800 text-slate-400 hover:text-white";
+            drawColorMix();
+        }
+
+        function drawColorMix() {
+            if(!mixCtx) return;
+            const w = mixCanvas.width;
+            const h = mixCanvas.height;
+            mixCtx.clearRect(0,0,w,h);
+
+            if (currentMixMode === 'rgb') {
+                mixCtx.globalCompositeOperation = 'screen';
+                mixCtx.fillStyle = 'rgba(255, 0, 64, 1)';
+                mixCtx.beginPath(); mixCtx.arc(w/2 - 20, h/2 - 12, 28, 0, Math.PI*2); mixCtx.fill();
+                mixCtx.fillStyle = 'rgba(0, 255, 102, 1)';
+                mixCtx.beginPath(); mixCtx.arc(w/2 + 20, h/2 - 12, 28, 0, Math.PI*2); mixCtx.fill();
+                mixCtx.fillStyle = 'rgba(0, 243, 255, 1)';
+                mixCtx.beginPath(); mixCtx.arc(w/2, h/2 + 15, 28, 0, Math.PI*2); mixCtx.fill();
+            } else {
+                mixCtx.globalCompositeOperation = 'multiply';
+                mixCtx.fillStyle = 'rgba(0, 243, 255, 1)';
+                mixCtx.beginPath(); mixCtx.arc(w/2 - 20, h/2 - 12, 28, 0, Math.PI*2); mixCtx.fill();
+                mixCtx.fillStyle = 'rgba(255, 0, 255, 1)';
+                mixCtx.beginPath(); mixCtx.arc(w/2 + 20, h/2 - 12, 28, 0, Math.PI*2); mixCtx.fill();
+                mixCtx.fillStyle = 'rgba(255, 255, 0, 1)';
+                mixCtx.beginPath(); mixCtx.arc(w/2, h/2 + 15, 28, 0, Math.PI*2); mixCtx.fill();
+            }
+            mixCtx.globalCompositeOperation = 'source-over';
+        }
+        drawColorMix();
+
+        // DPI Calculator
+        function updateDpiCalc() {
+            const pxW = parseFloat(document.getElementById('calc-px-w').value) || 0;
+            const pxH = parseFloat(document.getElementById('calc-px-h').value) || 0;
+            const dpi = parseFloat(document.getElementById('calc-dpi').value) || 300;
+
+            const cmW = (pxW / dpi) * 2.54;
+            const cmH = (pxH / dpi) * 2.54;
+
+            document.getElementById('calc-result').innerText = `${cmW.toFixed(2)} × ${cmH.toFixed(2)} cm`;
+        }
+        ['calc-px-w', 'calc-px-h', 'calc-dpi'].forEach(id => {
+            const el = document.getElementById(id);
+            if(el) el.addEventListener('input', updateDpiCalc);
+        });
+
+        // ==========================================
+        // 3. SUBPIXEL MIXER LOGIC
+        // ==========================================
+        function updateMixer() {
+            const r = parseInt(document.getElementById('slide-r').value);
+            const g = parseInt(document.getElementById('slide-g').value);
+            const b = parseInt(document.getElementById('slide-b').value);
+            const a = parseInt(document.getElementById('slide-a').value);
+
+            document.getElementById('val-r').innerText = r;
+            document.getElementById('val-g').innerText = g;
+            document.getElementById('val-b').innerText = b;
+            document.getElementById('val-a').innerText = `${a} %`;
+
+            const hexR = r.toString(16).padStart(2, '0').toUpperCase();
+            const hexG = g.toString(16).padStart(2, '0').toUpperCase();
+            const hexB = b.toString(16).padStart(2, '0').toUpperCase();
+            const hexCode = `#${hexR}${hexG}${hexB}`;
+            const rgbaCode = `rgba(${r}, ${g}, ${b}, ${(a/100).toFixed(2)})`;
+
+            document.getElementById('code-hex').innerText = hexCode;
+            document.getElementById('code-rgba').innerText = rgbaCode;
+
+            const box = document.getElementById('color-preview-box');
+            box.style.backgroundColor = rgbaCode;
+
+            // Generate LED Grid
+            const grid = document.getElementById('subpixel-grid');
+            grid.innerHTML = '';
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'bg-slate-950 p-1.5 rounded-md border border-slate-900 flex gap-1 justify-center items-center h-14';
+                
+                const opacityR = (r / 255) * (a / 100);
+                const opacityG = (g / 255) * (a / 100);
+                const opacityB = (b / 255) * (a / 100);
+
+                cell.innerHTML = `
+                    <div class="subpixel-r w-3 h-10 rounded-sm transition-all" style="opacity: ${opacityR}"></div>
+                    <div class="subpixel-g w-3 h-10 rounded-sm transition-all" style="opacity: ${opacityG}"></div>
+                    <div class="subpixel-b w-3 h-10 rounded-sm transition-all" style="opacity: ${opacityB}"></div>
+                `;
+                grid.appendChild(cell);
+            }
+        }
+        updateMixer();
+
+        // ==========================================
+        // 4. FORENSIC IMAGE LAB LOGIC
+        // ==========================================
+        let labCanvas = document.getElementById('lab-canvas');
+        let labCtx = labCanvas ? labCanvas.getContext('2d', { willReadFrequently: true }) : null;
+        let originalImageData = null;
+        let labLoaded = false;
+        let activeFilter = 'normal';
+
+        function loadSampleImage() {
+            labCanvas.width = 640;
+            labCanvas.height = 380;
+            
+            // Draw evidence scene on canvas
+            labCtx.fillStyle = '#050811';
+            labCtx.fillRect(0,0,640,380);
+
+            // Buildings
+            labCtx.fillStyle = '#0f172a';
+            labCtx.fillRect(40, 120, 130, 260);
+            labCtx.fillRect(210, 80, 180, 300);
+            labCtx.fillRect(430, 150, 160, 230);
+
+            // Windows
+            labCtx.fillStyle = '#ffb700';
+            for(let i=0; i<6; i++) {
+                labCtx.fillRect(60 + (i%2)*45, 150 + Math.floor(i/2)*45, 18, 24);
+                labCtx.fillRect(235 + (i%3)*45, 110 + Math.floor(i/3)*45, 18, 24);
+            }
+
+            // Neons & Police car
+            labCtx.fillStyle = '#ff2a6d';
+            labCtx.fillRect(230, 310, 45, 18);
+            labCtx.fillStyle = '#00f3ff';
+            labCtx.fillRect(280, 310, 45, 18);
+
+            // Tape overlay
+            labCtx.save();
+            labCtx.translate(0, 315);
+            labCtx.rotate(-0.04);
+            labCtx.fillStyle = '#ffb700';
+            labCtx.fillRect(-10, 0, 700, 28);
+            labCtx.fillStyle = '#050811';
+            labCtx.font = 'bold 12px JetBrains Mono';
+            labCtx.fillText('POLICE LINE - DO NOT CROSS - FORENSIC EVIDENCE #9042', 15, 18);
+            labCtx.restore();
+
+            originalImageData = labCtx.getImageData(0, 0, labCanvas.width, labCanvas.height);
+            labLoaded = true;
+            document.getElementById('img-dimensions').innerText = `${labCanvas.width} × ${labCanvas.height} px`;
+            
+            applyEffects();
+            showToast("Nahrán výchozí fotografický důkaz.");
+        }
+
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const img = new Image();
+                img.onload = function() {
+                    let w = img.width;
+                    let h = img.height;
+                    if(w > 800) { h = Math.round((h * 800) / w); w = 800; }
+                    labCanvas.width = w;
+                    labCanvas.height = h;
+                    labCtx.drawImage(img, 0, 0, w, h);
+                    originalImageData = labCtx.getImageData(0, 0, w, h);
+                    labLoaded = true;
+                    document.getElementById('img-dimensions').innerText = `${w} × ${h} px`;
+                    applyEffects();
+                    showToast("Vlastní fotografický důkaz načten.");
+                }
+                img.src = evt.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function setLabFilter(filter) {
+            activeFilter = filter;
+            applyEffects();
+        }
+
+        function applyEffects() {
+            if (!originalImageData || !labCtx) return;
+
+            const pixelateVal = parseInt(document.getElementById('slide-pixelate').value);
+            const posterizeVal = parseInt(document.getElementById('slide-posterize').value);
+
+            document.getElementById('val-pixelate').innerText = pixelateVal === 1 ? '1 (Původní)' : `${pixelateVal}x redukce`;
+            document.getElementById('val-posterize').innerText = posterizeVal === 255 ? 'Vypnuto' : `${posterizeVal} úrovní`;
+
+            const w = labCanvas.width;
+            const h = labCanvas.height;
+
+            const workCanvas = document.createElement('canvas');
+            workCanvas.width = w;
+            workCanvas.height = h;
+            const workCtx = workCanvas.getContext('2d');
+            workCtx.putImageData(originalImageData, 0, 0);
+
+            // Pixelation
+            if (pixelateVal > 1) {
+                const smallW = Math.max(1, Math.floor(w / pixelateVal));
+                const smallH = Math.max(1, Math.floor(h / pixelateVal));
+                
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = smallW;
+                tempCanvas.height = smallH;
+                const tempCtx = tempCanvas.getContext('2d');
+                tempCtx.drawImage(workCanvas, 0, 0, smallW, smallH);
+
+                workCtx.imageSmoothingEnabled = false;
+                workCtx.drawImage(tempCanvas, 0, 0, smallW, smallH, 0, 0, w, h);
+            }
+
+            // Filters & Posterize
+            const imgData = workCtx.getImageData(0, 0, w, h);
+            const data = imgData.data;
+
+            for (let i = 0; i < data.length; i += 4) {
+                let r = data[i];
+                let g = data[i+1];
+                let b = data[i+2];
+
+                if (activeFilter === 'red') { g = 0; b = 0; }
+                else if (activeFilter === 'green') { r = 0; b = 0; }
+                else if (activeFilter === 'blue') { r = 0; g = 0; }
+                else if (activeFilter === 'grayscale') {
+                    const avg = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+                    r = avg; g = avg; b = avg;
+                }
+                else if (activeFilter === 'invert') {
+                    r = 255 - r; g = 255 - g; b = 255 - b;
+                }
+
+                if (posterizeVal < 255) {
+                    const step = 255 / (posterizeVal - 1);
+                    r = Math.round(Math.round(r / step) * step);
+                    g = Math.round(Math.round(g / step) * step);
+                    b = Math.round(Math.round(b / step) * step);
+                }
+
+                data[i] = r;
+                data[i+1] = g;
+                data[i+2] = b;
+            }
+
+            labCtx.putImageData(imgData, 0, 0);
+            updateLabStats(w, h);
+            drawHistogram(imgData);
+        }
+
+        // Eyedropper Inspector
+        const inspectorCanvas = document.getElementById('inspector-canvas');
+        const inspectorCtx = inspectorCanvas ? inspectorCanvas.getContext('2d') : null;
+
+        if (labCanvas) {
+            labCanvas.addEventListener('mousemove', handleLabInspect);
+            labCanvas.addEventListener('click', handleLabInspect);
+        }
+
+        function handleLabInspect(e) {
+            if (!labLoaded || !labCtx) return;
+            const rect = labCanvas.getBoundingClientRect();
+            const scaleX = labCanvas.width / rect.width;
+            const scaleY = labCanvas.height / rect.height;
+
+            const x = Math.floor((e.clientX - rect.left) * scaleX);
+            const y = Math.floor((e.clientY - rect.top) * scaleY);
+
+            document.getElementById('inspector-coords').innerText = `X: ${x}, Y: ${y}`;
+
+            const pixel = labCtx.getImageData(x, y, 1, 1).data;
+            const r = pixel[0], g = pixel[1], b = pixel[2];
+
+            document.getElementById('inspect-r').innerText = r;
+            document.getElementById('inspect-g').innerText = g;
+            document.getElementById('inspect-b').innerText = b;
+
+            const hex = `#${r.toString(16).padStart(2,'0')}${g.toString(16).padStart(2,'0')}${b.toString(16).padStart(2,'0')}`.toUpperCase();
+            document.getElementById('inspect-hex').innerText = hex;
+
+            const swatch = document.getElementById('inspect-color-swatch');
+            swatch.style.backgroundColor = hex;
+            swatch.innerText = hex;
+
+            if (inspectorCtx) {
+                inspectorCtx.imageSmoothingEnabled = false;
+                inspectorCtx.clearRect(0, 0, 121, 121);
+                inspectorCtx.drawImage(labCanvas, Math.max(0, x - 5), Math.max(0, y - 5), 11, 11, 0, 0, 121, 121);
+
+                inspectorCtx.strokeStyle = '#00f3ff';
+                inspectorCtx.lineWidth = 1;
+                inspectorCtx.strokeRect(55, 55, 11, 11);
+            }
+        }
+
+        function updateLabStats(w, h) {
+            const totalPx = w * h;
+            const bytes = totalPx * 4;
+            const mb = (bytes / (1024 * 1024)).toFixed(2);
+
+            document.getElementById('stat-total-px').innerText = `${totalPx.toLocaleString('cs-CZ')} px`;
+            document.getElementById('stat-memory').innerText = `${mb} MB`;
+        }
+
+        function drawHistogram(imgData) {
+            const histCanvas = document.getElementById('histogram-canvas');
+            if(!histCanvas) return;
+            const hCtx = histCanvas.getContext('2d');
+            const w = histCanvas.width;
+            const h = histCanvas.height;
+
+            hCtx.clearRect(0, 0, w, h);
+
+            const rHist = new Array(256).fill(0);
+            const gHist = new Array(256).fill(0);
+            const bHist = new Array(256).fill(0);
+
+            const data = imgData.data;
+            for(let i = 0; i < data.length; i += 4) {
+                rHist[data[i]]++;
+                gHist[data[i+1]]++;
+                bHist[data[i+2]]++;
+            }
+
+            const max = Math.max(...rHist, ...gHist, ...bHist);
+            hCtx.globalCompositeOperation = 'screen';
+            
+            // R
+            hCtx.fillStyle = 'rgba(255, 42, 109, 0.65)';
+            for(let i=0; i<256; i++) {
+                const val = (rHist[i] / max) * h;
+                hCtx.fillRect(i * (w/256), h - val, w/256, val);
+            }
+
+            // G
+            hCtx.fillStyle = 'rgba(0, 255, 102, 0.65)';
+            for(let i=0; i<256; i++) {
+                const val = (gHist[i] / max) * h;
+                hCtx.fillRect(i * (w/256), h - val, w/256, val);
+            }
+
+            // B
+            hCtx.fillStyle = 'rgba(0, 243, 255, 0.65)';
+            for(let i=0; i<256; i++) {
+                const val = (bHist[i] / max) * h;
+                hCtx.fillRect(i * (w/256), h - val, w/256, val);
+            }
+
+            hCtx.globalCompositeOperation = 'source-over';
+        }
+
+        // ==========================================
+        // 5. CERTIFICATION QUIZ LOGIC (10 QUESTIONS)
+        // ==========================================
+        const quizQuestions = [
+            {
+                q: "1. Ve filmu detektiv zakřičí 'Enhance!' a nekonečně zaostří SPZ z nekvalitní kamery. Je to u rastrového snímku možné?",
+                options: [
+                    "Ano, algoritmy dopočítají jakýkoliv skrytý detail zcela přesně.",
+                    "Ne, rastrový snímek má pevný počet pixelů. Při zvětšení dochází k pixelizaci.",
+                    "Ano, ale pouze na monitoru s vysokým rozlišením 4K."
+                ],
+                answer: 1,
+                explain: "Rastrový obraz má stálou mřížku bodů. Zvětšením nelze vytvořit nová naměřená fotonová data – projevuje se pouze pixelizace."
+            },
+            {
+                q: "2. Jaký je zásadní rozdíl mezi barevným modelem RGB a CMYK?",
+                options: [
+                    "RGB je určen pro tisk spisu, zatímco CMYK se používá pro kamery.",
+                    "RGB funguje na aditivním mísení světla (displeje), CMYK na subtraktivním odrazu pigmentů (tisk).",
+                    "RGB neobsahuje modrou složku, CMYK ano."
+                ],
+                answer: 1,
+                explain: "RGB skládá barevná světla na displeji. CMYK míchá tiskové barvy na papíře."
+            },
+            {
+                q: "3. Jaké tiskové rozlišení (DPI) je uznáváno jako oficiální standard pro soudní znalecké posudky?",
+                options: [
+                    "72 DPI (Standard starých obrazovek)",
+                    "300 DPI (Vysoce detailní tiskový standard)",
+                    "1200 DPI (Používá se výhradně u skenerů otisků)"
+                ],
+                answer: 1,
+                explain: "Pro ostrý tisk fotografií bez viditelných rasterizačních bodů se vyžaduje minimálně 300 DPI."
+            },
+            {
+                q: "4. Kolik bajtů paměti zabírá 1 nekomprimovaný pixel v 24-bitovém True Color formátu?",
+                options: [
+                    "1 bajt (8 bitů)",
+                    "3 bajty (8 bitů Red, 8 bitů Green, 8 bitů Blue)",
+                    "4 bajty (vždy včetně Alfa kanálu)"
+                ],
+                answer: 1,
+                explain: "24 bitů = 3 bajty (1 bajt pro každý ze tří barevných kanálů RGB)."
+            },
+            {
+                q: "5. Který z následujících formátů je Vektorový a umožňuje nekonečné zvětšování plánku místa činu?",
+                options: [
+                    "SVG (Scalable Vector Graphics)",
+                    "JPEG (Joint Photographic Experts Group)",
+                    "PNG (Portable Network Graphics)"
+                ],
+                answer: 0,
+                explain: "SVG ukládá grafiku v podobě matematických geometrií a křivek."
+            },
+            {
+                q: "6. Proč kriminalističtí fotografové preferují na místě činu formát RAW před JPEGem?",
+                options: [
+                    "Formát RAW zabírá výrazně méně paměťového místa.",
+                    "RAW uchovává surová nekomprimovaná data ze snímače s vysokým dynamickým rozsahem.",
+                    "RAW automaticky odstraňuje znečištění z objektivu."
+                ],
+                answer: 1,
+                explain: "RAW neprovádí ztrátovou kompresi a zachovává kompletní naměřené informace ze snímače."
+            },
+            {
+                q: "7. Co tvoří tzv. Subpixel v konstrukci monitoru?",
+                options: [
+                    "Jednu z miniaturních LED složek (R, G nebo B), ze kterých skládá barvu 1 pixel.",
+                    "Průhledný filtr chránící displej před poškrábáním.",
+                    "Záložní procesor grafické karty."
+                ],
+                answer: 0,
+                explain: "Obrazovkový pixel se fyzicky skládá ze tří světelných diod (subpixelů): Červené, Zelené a Modré."
+            },
+            {
+                q: "8. Pokud obrázek o rozměrech 2000 × 1000 px vytiskneme při 100 DPI, jaká bude jeho tisková šířka v cm? (1 palec = 2.54 cm)",
+                options: [
+                    "50.8 cm (2000 / 100 = 20 palců; 20 × 2.54 = 50.8 cm)",
+                    "20.0 cm",
+                    "100.0 cm"
+                ],
+                answer: 0,
+                explain: "Šířka = 2000 / 100 = 20 palců. Přepočet: 20 × 2.54 cm = 50.8 cm."
+            },
+            {
+                q: "9. Co způsobují typické blokové kompresní artefakty u formátu JPEG?",
+                options: [
+                    "Prach na optické čočce fotoaparátu.",
+                    "Ztrátová komprese obětující vysokofrekvenční detaily v blokách 8×8 pixelů.",
+                    "Poškození paměťové karty SD."
+                ],
+                answer: 1,
+                explain: "Ztrátový algoritmus JPEG shlukuje barevné přechody do bloků 8x8 pro zmenšení souboru."
+            },
+            {
+                q: "10. Jaký význam má RGB Histogram při forenzní analýze snímku?",
+                options: [
+                    "Zobrazuje časový zápis pořízení fotografie.",
+                    "Graficky znázorňuje rozložení a četnost jasových hodnot kanálů R, G a B (odhalí podpal a přepaly).",
+                    "Počítá počet obličejů v záběru."
+                ],
+                answer: 1,
+                explain: "Histogram udává statistické rozložení intenzit pixelů od 0 (černá) do 255 (plný jas) v jednotlivých kanálech."
+            }
+        ];
+
+        function initQuiz() {
+            const container = document.getElementById('quiz-container');
+            if(!container) return;
+            container.innerHTML = '';
+
+            quizQuestions.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.className = "bg-slate-950/90 p-5 rounded-xl border border-slate-800 space-y-3 font-mono text-xs";
+                
+                let optsHtml = '';
+                q.options.forEach((opt, oIdx) => {
+                    optsHtml += `
+                        <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-900 bg-slate-900/40 hover:bg-slate-900 cursor-pointer text-slate-300 transition">
+                            <input type="radio" name="q-${idx}" value="${oIdx}" class="mt-0.5 accent-cyan-400">
+                            <span>${opt}</span>
+                        </label>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="font-bold text-slate-100 text-sm flex items-start justify-between gap-2">
+                        <span>${q.q}</span>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        ${optsHtml}
+                    </div>
+                    <div id="explain-${idx}" class="hidden p-3 rounded-lg bg-slate-900 border text-[11px] leading-relaxed mt-2"></div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function evaluateQuiz(e) {
+            e.preventDefault();
+            let score = 0;
+
+            quizQuestions.forEach((q, idx) => {
+                const selected = document.querySelector(`input[name="q-${idx}"]:checked`);
+                const explainDiv = document.getElementById(`explain-${idx}`);
+                explainDiv.classList.remove('hidden');
+
+                if (selected && parseInt(selected.value) === q.answer) {
+                    score++;
+                    explainDiv.className = "p-3 rounded-lg bg-emerald-950/50 border border-emerald-500/40 text-emerald-300 text-[11px] leading-relaxed mt-2";
+                    explainDiv.innerHTML = `<strong class="text-emerald-400 font-bold"><i class="fa-solid fa-circle-check"></i> SPRÁVNĚ:</strong> ${q.explain}`;
+                } else {
+                    explainDiv.className = "p-3 rounded-lg bg-rose-950/50 border border-rose-500/40 text-rose-300 text-[11px] leading-relaxed mt-2";
+                    explainDiv.innerHTML = `<strong class="text-rose-400 font-bold"><i class="fa-solid fa-circle-xmark"></i> CHYBA:</strong> Správná odpověď: <em>"${q.options[q.answer]}"</em>.<br><span class="text-slate-400 mt-1 block">${q.explain}</span>`;
+                }
+            });
+
+            const badge = document.getElementById('quiz-score-badge');
+            badge.classList.remove('hidden');
+            document.getElementById('quiz-score-text').innerText = `${score} / 10`;
+
+            let rank = "Kadet";
+            if(score >= 9) rank = "Vrchní Forenzní Analytik";
+            else if(score >= 7) rank = "Forenzní Detektiv";
+            else if(score >= 5) rank = "Junior Laborant";
+            document.getElementById('quiz-rank-text').innerText = rank;
+
+            showToast(`Prověrka dokončena. Přidělená hodnost: ${rank}`);
+            window.scrollTo({ top: badge.offsetTop - 120, behavior: 'smooth' });
+        }
+
+        function resetQuiz() {
+            document.getElementById('quiz-form').reset();
+            quizQuestions.forEach((_, idx) => {
+                const explainDiv = document.getElementById(`explain-${idx}`);
+                if(explainDiv) explainDiv.classList.add('hidden');
+            });
+            document.getElementById('quiz-score-badge').classList.add('hidden');
+            showToast("Prověrka bola resetována.");
+        }
+
+        // Global Window Load
+        window.onload = function() {
+            initQuiz();
+            loadSampleImage();
+        };
+    </script>
+<!-- gp-ramec:foot --><footer class="gp-foot"><div class="gp-in"><span>Gymnázium Příbram</span><span>Autor: kk</span><span>Licence <a href="https://creativecommons.org/licenses/by/4.0/deed.cs" rel="license noopener">CC BY 4.0</a></span></div></footer><!-- /gp-ramec:foot -->
+</body>
+</html>

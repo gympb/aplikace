@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pohádkové Království Pixelů - Bitmapová Grafika</title>
+    <link rel="stylesheet" href="../../../../../../assets/portfolio/pisma/pisma.css">
+    <style>
+        :root {
+            --bg-dark: #0f0a1c;
+            --bg-card: #1a122d;
+            --bg-card-hover: #251b3e;
+            --gold-primary: #f39c12;
+            --gold-light: #f1c40f;
+            --gold-glow: rgba(243, 156, 18, 0.4);
+            --purple-accent: #8e44ad;
+            --magic-cyan: #00f2fe;
+            --magic-pink: #4facfe;
+            --text-main: #f0e6ff;
+            --text-muted: #a395c4;
+            --border-gold: rgba(243, 156, 18, 0.3);
+            --radius-lg: 16px;
+            --radius-md: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 10% 10%, rgba(142, 68, 173, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(243, 156, 18, 0.1) 0%, transparent 40%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        header {
+            background: linear-gradient(180deg, rgba(26, 18, 45, 0.9) 0%, rgba(15, 10, 28, 0.8) 100%);
+            border-bottom: 2px solid var(--border-gold);
+            padding: 24px 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Cinzel', serif;
+            letter-spacing: 1px;
+        }
+
+        header h1 {
+            color: var(--gold-light);
+            font-size: 2.2rem;
+            text-shadow: 0 0 12px var(--gold-glow);
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-gold);
+            color: var(--text-main);
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: linear-gradient(135deg, var(--gold-primary), #d35400);
+            color: #fff;
+            border-color: var(--gold-light);
+            box-shadow: 0 0 15px var(--gold-glow);
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto 0;
+            padding: 0 20px;
+        }
+
+        .section-panel {
+            display: none;
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .section-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 3px;
+            background: linear-gradient(90deg, transparent, var(--gold-primary), transparent);
+        }
+
+        .card-title {
+            color: var(--gold-light);
+            font-size: 1.4rem;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+
+        .board-note {
+            background: rgba(243, 156, 18, 0.1);
+            border-left: 4px solid var(--gold-primary);
+            padding: 12px 16px;
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            margin: 12px 0;
+            font-size: 0.95rem;
+        }
+
+        .board-badge {
+            display: inline-block;
+            background: var(--purple-accent);
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-right: 6px;
+        }
+
+        .lesson-step {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+
+        .quiz-opt {
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 10px 14px;
+            margin: 6px 0;
+            border-radius: 8px;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quiz-opt:hover {
+            background: rgba(243, 156, 18, 0.2);
+            border-color: var(--gold-primary);
+        }
+
+        .quiz-opt.correct { background: rgba(46, 204, 113, 0.3) !important; border-color: #2ecc71 !important; }
+        .quiz-opt.wrong { background: rgba(231, 76, 60, 0.3) !important; border-color: #e74c3c !important; }
+
+        .slider-group {
+            margin-bottom: 20px;
+        }
+        .slider-group label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            outline: none;
+            accent-color: var(--gold-primary);
+            cursor: pointer;
+        }
+
+        .color-preview-box {
+            width: 100%;
+            height: 140px;
+            border-radius: var(--radius-md);
+            border: 2px solid var(--border-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+            transition: background 0.1s ease;
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--gold-primary), #d35400);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .btn:hover {
+            box-shadow: 0 0 10px var(--gold-glow);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-gold);
+            color: var(--text-main);
+        }
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        input[type="text"] {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border-gold);
+            color: #fff;
+            padding: 9px 12px;
+            border-radius: 8px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            background: #05030a;
+            border: 1px solid var(--border-gold);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 300px;
+        }
+
+        canvas {
+            max-width: 100%;
+            height auto;
+            image-rendering: pixelated;
+        }
+
+        .table-custom {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        .table-custom th, .table-custom td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .table-custom th {
+            color: var(--gold-light);
+            font-family: 'Cinzel', serif;
+        }
+
+        .subpixel-dot {
+            width: 8px;
+            height: 24px;
+            display: inline-block;
+            border-radius: 2px;
+            margin: 0 1px;
+        }
+    </style>
+<!-- gp-ramec:css --><style>
+.gp-bar,.gp-foot{align-self:stretch;width:100%;box-sizing:border-box;background:#111;color:#c9c9c9;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:10px 16px;text-align:left}
+.gp-bar a,.gp-foot a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.gp-bar a:hover,.gp-foot a:hover{color:#ff972e}
+.gp-bar{background:transparent;color:inherit;padding:10px 16px 0}
+.gp-bar a{color:inherit;opacity:.85}
+.gp-bar a:hover{opacity:1;color:inherit}
+.gp-foot{margin-top:32px;position:relative;z-index:1}
+.gp-in{max-width:720px;margin:0 auto;display:flex;flex-wrap:wrap;gap:2px 14px}
+</style><!-- /gp-ramec:css -->
+</head>
+<body>
+<!-- gp-ramec:bar --><div class="gp-bar"><div class="gp-in"><a href="../../../../../#/2026-27/informatika/6s-bst/bitmapova-grafika">← Zpět do portfolia</a></div></div><!-- /gp-ramec:bar -->
+
+
+    <header>
+        <h1>🏰 Pohádkové Království Pixelů</h1>
+        <p>Čarovná škola bitmapové grafiky | Výuka z tabulky profesora grafiky</p>
+        <nav>
+            <button class="nav-btn active" onclick="switchTab('teorie')">📜 Čarovná Teorie</button>
+            <button class="nav-btn" onclick="switchTab('lekce')">🎓 Pohádková Výuka</button>
+            <button class="nav-btn" onclick="switchTab('mixer')">🧪 RGB Mixér Lektvarů</button>
+            <button class="nav-btn" onclick="switchTab('laborator')">🔬 Obrazová Laboratoř</button>
+        </nav>
+    </header>
+
+    <div class="container">
+
+        <!-- 1. ZÁLOŽKA: TEORIE -->
+        <section id="teorie" class="section-panel active">
+            <div class="card">
+                <h2 class="card-title">✨ Základní Pohádkové Pojmy (z Tabulky)</h2>
+                
+                <div class="grid-2">
+                    <div>
+                        <h3>🎨 RASTR & PIXEL</h3>
+                        <p><strong>Rastr (Mřížka):</strong> Síť čtverečků spojených do jednoho obrazu (jako mozaikové okno na pohádkovém hradě).</p>
+                        <p style="margin-top: 8px;"><strong>Pixel (Obrazový bod):</strong> Nejměnší samostatný prvek obrazu. Slovo pochází z anglických slov <em>Picture Element</em> („kouzelný kamínek“ slouží jako pohádková metafora). Každý pixel má v danou chvíli právě <em>jednu svítící barvu</em>.</p>
+                        
+                        <div class="board-note">
+                            <span class="board-badge">Z TABULKY</span>
+                            <strong>Velikost pixelu:</strong> U běžných monitorů bývá velikost jednoho pixelu přibližně <strong>0,25 mm</strong>.
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3>📐 ROZLIŠENÍ (DPI / PPI)</h3>
+                        <p>Udává, kolik pixelů se vejde do obrazu nebo na jeden palec (2,54 cm):</p>
+                        <ul style="margin-left: 20px; margin-top: 6px; color: var(--text-muted);">
+                            <li><strong>PPI (Pixels Per Inch):</strong> Hustota pixelů na displeji.</li>
+                            <li><strong>DPI (Dots Per Inch):</strong> Hustota tiskových bodů papírové mapy.</li>
+                        </ul>
+
+                        <div class="board-note">
+                            <span class="board-badge">Z TABULKY</span>
+                            <strong>Standardní Rozlišení Displejů:</strong><br>
+                            • <strong>Full HD 1080p:</strong> 1920 / 1080 (1920 x 1080) pixelů (cca 2 miliony bodů)<br>
+                            • <strong>4K Ultra HD:</strong> 3840 / 2160 (3840 x 2160) pixelů (cca 8,3 milionů bodů)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">🔴🟢🔵 Magický RGB Model & Barevná Hloubka</h2>
+                <div class="grid-2">
+                    <div>
+                        <p>Všechny barvy na displeji se skládají ze 3 barevných složek světla (lektvarů):</p>
+                        <ul style="margin-left: 20px; margin-y: 8px;">
+                            <li><strong style="color: #ff6b6b;">R (Red):</strong> Červená růže</li>
+                            <li><strong style="color: #51cf66;">G (Green):</strong> Smaragdový les</li>
+                            <li><strong style="color: #339af0;">B (Blue):</strong> Křišťálové moře</li>
+                        </ul>
+                        <p>Každá složka má rozsah <strong>0 až 255</strong> (celkem 256 úrovní jasu).</p>
+                    </div>
+
+                    <div class="board-note" style="border-left-color: #00f2fe;">
+                        <span class="board-badge">PŘESNĚ Z TABULKY</span>
+                        <h4>Kouzelný Výpočet Barevné Hloubky:</h4>
+                        <p style="font-size: 1.1rem; margin-top: 6px; font-weight: bold; color: var(--gold-light);">
+                            2²⁴ = 256 × 256 × 256 = 16 777 216 barev
+                        </p>
+                        <p style="margin-top: 6px;">
+                            To odpovídá <strong>24-bitové barevné hloubce</strong> (TrueColor), což znamená přesně <strong>3 Byte (3B) na jeden pixel</strong> (1B pro R, 1B pro G, 1B pro B)!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">📜 Formáty Pohádkových Obrazů (Soubory)</h2>
+                <table class="table-custom">
+                    <thead>
+                        <tr>
+                            <th>Formát</th>
+                            <th>Typ komprese</th>
+                            <th>Průhlednost</th>
+                            <th>Nejlepší použití</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>JPEG (.jpg)</strong></td>
+                            <td>Ztrátová (zmenší velikost)</td>
+                            <td>❌ Ne</td>
+                            <td>Pohádkové krajiny, fotky ze světa</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PNG (.png)</strong></td>
+                            <td>Neztrátová</td>
+                            <td>✅ Ano (Alfa kanál)</td>
+                            <td>Erby, magické předměty, průhledné ikony</td>
+                        </tr>
+                        <tr>
+                            <td><strong>GIF (.gif)</strong></td>
+                            <td>Neztrátová (max 256 barev)</td>
+                            <td>✅ Ano (jednoduchá)</td>
+                            <td>Pohyblivá kouzla, krátké animace</td>
+                        </tr>
+                        <tr>
+                            <td><strong>WebP (.webp)</strong></td>
+                            <td>Moderní (Ztrátová i beztrátová)</td>
+                            <td>✅ Ano</td>
+                            <td>Moderní kouzelné paučiny (rychlý web)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>BMP (.bmp)</strong></td>
+                            <td>Bez komprese (velké soubory)</td>
+                            <td>❌ Ne</td>
+                            <td>Surová neopracovaná mapa bez ztráty kvality</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 2. ZÁLOŽKA: LEKCE -->
+        <section id="lekce" class="section-panel">
+            <div class="card">
+                <h2 class="card-title">🎓 Královská Výuka & Testy Znalostí</h2>
+
+                <div class="lesson-step">
+                    <h3>Lekce 1: Jak vzniká bitmapový obraz?</h3>
+                    <p>Mřížka (rastr) rozděluje obraz na tisíce malých čtverečků (pixelů). Název <strong>pixel</strong> pochází z anglických slov <em>PICture ELement</em> (obrazový prvek) – označení „kouzelný kamínek“ používáme pouze pro pohádkovou představu.</p>
+                    <div style="margin-top: 12px;">
+                        <strong>Otázka: Co přesně znamená zkratka pixel?</strong>
+                        <button class="quiz-opt" onclick="checkQuiz(this, true)">Picture Element (Obrazový prvek)</button>
+                        <button class="quiz-opt" onclick="checkQuiz(this, false)">Kouzelný kamínek mozaiky</button>
+                        <button class="quiz-opt" onclick="checkQuiz(this, false)">Printer Extra Line</button>
+                    </div>
+                </div>
+
+                <div class="lesson-step">
+                    <h3>Lekce 2: Výpočet barev z tabulky (2²⁴)</h3>
+                    <p>Každý pixel uchovává informace o červené, zelené a modré složce (RGB). Jelikož má každá složka 8 bitů (1 Byte), celý pixel spotřebuje 3 Byty paměti!</p>
+                    <div style="margin-top: 12px;">
+                        <strong>Otázka z tabulky: Kolik barev vznikne kombinací 24 bitů (2²⁴)?</strong>
+                        <button class="quiz-opt" onclick="checkQuiz(this, false)">Přesně 1 000 000 barev</button>
+                        <button class="quiz-opt" onclick="checkQuiz(this, true)">Přibližně 16,7 milionu barev (16 777 216)</button>
+                        <button class="quiz-opt" onclick="checkQuiz(this, false)">Pouze 256 barev</button>
+                    </div>
+                </div>
+
+                <div class="lesson-step">
+                    <h3>Lekce 3: Rozlišení Full HD a velikost pixelu</h3>
+                    <p>Obrazovka Full HD má rozlišení 1920 x 1080 pixelů. Jeden pixel na běžném monitoru měří přibližně 0,25 mm.</p>
+                    <div style="margin-top: 12px;">
+                        <strong>Otázka: Kolik pixelů má dohromady obrázek ve Full HD rozlišení?</strong>
+                        <button class="quiz-opt" onclick="checkQuiz(this, true)">2 073 600 pixelů (cca 2 Megapixely)</button>
+                        <button class="quiz-opt" onclick="checkQuiz(this, false)">1920 pixelů</button>
+                        <button class="quiz-opt" onclick="checkQuiz(this, false)">3000 pixelů</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. ZÁLOŽKA: RGB MIXÉR -->
+        <section id="mixer" class="section-panel">
+            <div class="card">
+                <h2 class="card-title">🧪 Alchymistický RGB Mixér Lektvarů</h2>
+                
+                <div class="grid-2">
+                    <div>
+                        <div class="slider-group">
+                            <label><span style="color: #ff6b6b;">🔴 Červený lektvar (R):</span> <span id="valR">128</span></label>
+                            <input type="range" id="rangeR" min="0" max="255" value="128" oninput="updateMixer()">
+                        </div>
+
+                        <div class="slider-group">
+                            <label><span style="color: #51cf66;">🟢 Zelený lektvar (G):</span> <span id="valG">0</span></label>
+                            <input type="range" id="rangeG" min="0" max="255" value="0" oninput="updateMixer()">
+                        </div>
+
+                        <div class="slider-group">
+                            <label><span style="color: #339af0;">🔵 Modrý lektvar (B):</span> <span id="valB">255</span></label>
+                            <input type="range" id="rangeB" min="0" max="255" value="255" oninput="updateMixer()">
+                        </div>
+
+                        <div class="board-note">
+                            <span class="board-badge">Z TABULKY</span>
+                            <strong>Barevná paměť:</strong> 
+                            R: 1B (8 bitů) + G: 1B (8 bitů) + B: 1B (8 bitů) = <strong>3 Byte / pixel (24 bitů)</strong>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p style="margin-bottom: 8px; font-weight: bold;">Výsledné magické světlo:</p>
+                        <div id="colorPreview" class="color-preview-box">
+                            HEX: <span id="hexVal">#8000FF</span>
+                        </div>
+
+                        <p style="margin: 16px 0 8px; font-size: 0.9rem; color: var(--text-muted);">
+                            Pohled na displej zblízka (Subpixely tvého zrcadla):
+                        </p>
+                        <div style="display: flex; gap: 4px; justify-content: center; background: #000; padding: 12px; border-radius: 8px;" id="subpixelBox">
+                            <div class="subpixel-dot" id="subR" style="background: red;"></div>
+                            <div class="subpixel-dot" id="subG" style="background: green;"></div>
+                            <div class="subpixel-dot" id="subB" style="background: blue;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. ZÁLOŽKA: LABORATOŘ -->
+        <section id="laborator" class="section-panel">
+            <div class="card">
+                <h2 class="card-title">🔬 Obrazová Laboratoř & Kouzelná Lupa</h2>
+                
+                <div class="controls-row">
+                    <button class="btn" onclick="loadPreset('castle')">🏰 Pohádkový Hrad</button>
+                    <button class="btn" onclick="loadPreset('dragon')">🐉 Kouzelný Drak</button>
+                    <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFileUpload(event)">
+                    <button class="btn btn-outline" onclick="document.getElementById('fileInput').click()">📁 Nahrát obrázek</button>
+                    
+                    <input type="text" id="urlInput" placeholder="Vlož URL obrázku z internetu...">
+                    <button class="btn btn-outline" onclick="loadUrlImage()">🌐 Načíst z URL</button>
+                </div>
+
+                <div style="margin: 16px 0;">
+                    <label><strong>🔍 Kouzelné převzorkování (Pixelace / Rozlišení):</strong> <span id="resVal">100%</span></label>
+                    <input type="range" id="resSlider" min="5" max="100" value="100" oninput="updatePixelation()">
+                </div>
+
+                <div class="grid-2">
+                    <div>
+                        <p style="margin-bottom: 6px; font-size: 0.9rem; color: var(--text-muted);">Plátno (Klikni a najedou lupou na pixely):</p>
+                        <div class="canvas-wrapper">
+                            <canvas id="mainCanvas"></canvas>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="board-note" style="margin-top: 0;">
+                            <span class="board-badge">ANALYTICKÁ LUPA</span>
+                            <h4 style="margin-bottom: 8px;">Detail jednoho pixelu:</h4>
+                            <p>Pozice: <strong id="pixelPos">X: 0, Y: 0</strong></p>
+                            <p>Složka RGB: <strong id="pixelRGB">R: 0, G: 0, B: 0</strong></p>
+                            <p>Barevný HEX kód: <strong id="pixelHEX">#000000</strong></p>
+                        </div>
+
+                        <div class="board-note" style="border-left-color: #2ecc71;">
+                            <span class="board-badge">VÝPOČET Z TABULKY</span>
+                            <h4 style="margin-bottom: 8px;">Informace o obrazu:</h4>
+                            <p>Aktuální rozlišení: <strong id="imgDimensions">0 × 0 px</strong></p>
+                            <p>Celkový počet pixelů: <strong id="totalPixels">0 MPx</strong></p>
+                            <p>Paměť v RAM (3 B / pixel): <strong id="ramSize">0 MB</strong></p>
+                            <p>Odpovídá velikosti pixelu: <strong>~ 0,25 mm</strong> na displeji</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        function switchTab(tabId) {
+            document.querySelectorAll('.section-panel').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+
+            if(tabId === 'laborator' && !imageLoaded) {
+                loadPreset('castle');
+            }
+        }
+
+        function checkQuiz(btn, isCorrect) {
+            const parent = btn.parentElement;
+            parent.querySelectorAll('.quiz-opt').forEach(b => b.classList.remove('correct', 'wrong'));
+            if(isCorrect) {
+                btn.classList.add('correct');
+            } else {
+                btn.classList.add('wrong');
+            }
+        }
+
+        function updateMixer() {
+            const r = document.getElementById('rangeR').value;
+            const g = document.getElementById('rangeG').value;
+            const b = document.getElementById('rangeB').value;
+
+            document.getElementById('valR').innerText = r;
+            document.getElementById('valG').innerText = g;
+            document.getElementById('valB').innerText = b;
+
+            const hexR = parseInt(r).toString(16).padStart(2, '0');
+            const hexG = parseInt(g).toString(16).padStart(2, '0');
+            const hexB = parseInt(b).toString(16).padStart(2, '0');
+            const hex = `#${hexR}${hexG}${hexB}`.toUpperCase();
+
+            const preview = document.getElementById('colorPreview');
+            preview.style.backgroundColor = `rgb(${r},${g},${b})`;
+            preview.style.color = (r*0.299 + g*0.587 + b*0.114) > 180 ? '#000' : '#fff';
+            document.getElementById('hexVal').innerText = hex;
+
+            document.getElementById('subR').style.opacity = r / 255;
+            document.getElementById('subG').style.opacity = g / 255;
+            document.getElementById('subB').style.opacity = b / 255;
+        }
+
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+        let currentImg = new Image();
+        let imageLoaded = false;
+
+        function loadPreset(type) {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = 400;
+            tempCanvas.height = 300;
+            const tCtx = tempCanvas.getContext('2d');
+
+            if(type === 'castle') {
+                tCtx.fillStyle = '#1a0933';
+                tCtx.fillRect(0,0,400,300);
+                tCtx.fillStyle = '#8e44ad';
+                tCtx.fillRect(80, 100, 60, 150);
+                tCtx.fillRect(260, 100, 60, 150);
+                tCtx.fillRect(150, 60, 100, 190);
+                tCtx.fillStyle = '#e74c3c';
+                tCtx.beginPath(); tCtx.moveTo(70,100); tCtx.lineTo(110,40); tCtx.lineTo(150,100); tCtx.fill();
+                tCtx.beginPath(); tCtx.moveTo(250,100); tCtx.lineTo(290,40); tCtx.lineTo(330,100); tCtx.fill();
+                tCtx.beginPath(); tCtx.moveTo(140,60); tCtx.lineTo(200,10); tCtx.lineTo(260,60); tCtx.fill();
+                tCtx.fillStyle = '#f1c40f';
+                tCtx.beginPath(); tCtx.arc(330, 50, 25, 0, Math.PI*2); tCtx.fill();
+            } else {
+                tCtx.fillStyle = '#092219';
+                tCtx.fillRect(0,0,400,300);
+                tCtx.fillStyle = '#2ecc71';
+                tCtx.beginPath(); tCtx.arc(200, 150, 80, 0, Math.PI*2); tCtx.fill();
+                tCtx.fillStyle = '#f1c40f';
+                tCtx.beginPath(); tCtx.arc(220, 130, 20, 0, Math.PI*2); tCtx.fill();
+                tCtx.fillStyle = '#000';
+                tCtx.fillRect(218, 115, 4, 30);
+            }
+
+            currentImg = new Image();
+            currentImg.onload = () => {
+                imageLoaded = true;
+                updatePixelation();
+            };
+            currentImg.src = tempCanvas.toDataURL();
+        }
+
+        function handleFileUpload(e) {
+            const file = e.target.files[0];
+            if(file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    currentImg = new Image();
+                    currentImg.onload = () => {
+                        imageLoaded = true;
+                        updatePixelation();
+                    };
+                    currentImg.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function loadUrlImage() {
+            const url = document.getElementById('urlInput').value;
+            if(url) {
+                currentImg = new Image();
+                currentImg.crossOrigin = "Anonymous";
+                currentImg.onload = () => {
+                    imageLoaded = true;
+                    updatePixelation();
+                };
+                currentImg.onerror = () => alert("Obrázek se nepodařilo načíst. Zkontroluj URL.");
+                currentImg.src = url;
+            }
+        }
+
+        function updatePixelation() {
+            if(!imageLoaded) return;
+
+            const scale = document.getElementById('resSlider').value / 100;
+            document.getElementById('resVal').innerText = Math.round(scale * 100) + '%';
+
+            const w = currentImg.width;
+            const h = currentImg.height;
+
+            const scaledW = Math.max(1, Math.floor(w * scale));
+            const scaledH = Math.max(1, Math.floor(h * scale));
+
+            canvas.width = w;
+            canvas.height = h;
+
+            const offscreenCanvas = document.createElement('canvas');
+            offscreenCanvas.width = scaledW;
+            offscreenCanvas.height = scaledH;
+            const offCtx = offscreenCanvas.getContext('2d');
+            
+            offCtx.drawImage(currentImg, 0, 0, scaledW, scaledH);
+
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(offscreenCanvas, 0, 0, scaledW, scaledH, 0, 0, w, h);
+
+            document.getElementById('imgDimensions').innerText = `${scaledW} × ${scaledH} px`;
+            const total = (scaledW * scaledH);
+            document.getElementById('totalPixels').innerText = (total / 1000000).toFixed(2) + ' MPx (' + total.toLocaleString() + ' px)';
+            const ramBytes = total * 3;
+            document.getElementById('ramSize').innerText = (ramBytes / (1024*1024)).toFixed(2) + ' MB';
+        }
+
+        canvas.addEventListener('mousemove', analyzePixel);
+        canvas.addEventListener('click', analyzePixel);
+
+        function analyzePixel(e) {
+            if(!imageLoaded) return;
+
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+
+            const x = Math.floor((e.clientX - rect.left) * scaleX);
+            const y = Math.floor((e.clientY - rect.top) * scaleY);
+
+            if(x >= 0 && x < canvas.width && y >= 0 && y < canvas.height) {
+                const pixelData = ctx.getImageData(x, y, 1, 1).data;
+                const r = pixelData[0];
+                const g = pixelData[1];
+                const b = pixelData[2];
+
+                document.getElementById('pixelPos').innerText = `X: ${x}, Y: ${y}`;
+                document.getElementById('pixelRGB').innerText = `R: ${r}, G: ${g}, B: ${b}`;
+
+                const hexR = r.toString(16).padStart(2, '0');
+                const hexG = g.toString(16).padStart(2, '0');
+                const hexB = b.toString(16).padStart(2, '0');
+                document.getElementById('pixelHEX').innerText = `#${hexR}${hexG}${hexB}`.toUpperCase();
+            }
+        }
+
+        updateMixer();
+        loadPreset('castle');
+    </script>
+<!-- gp-ramec:foot --><footer class="gp-foot"><div class="gp-in"><span>Gymnázium Příbram</span><span>Autor: bb</span><span>Licence <a href="https://creativecommons.org/licenses/by/4.0/deed.cs" rel="license noopener">CC BY 4.0</a></span></div></footer><!-- /gp-ramec:foot -->
+</body>
+</html>
