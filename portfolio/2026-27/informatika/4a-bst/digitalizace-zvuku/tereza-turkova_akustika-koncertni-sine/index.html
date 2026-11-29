@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta name="robots" content="noindex, nofollow">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digitalizace Zvuku & Akustika Koncertní Síně</title>
+    <link rel="stylesheet" href="../../../../../../assets/portfolio/pisma/pisma.css">
+    <style>
+        :root {
+            --bg-main: #FCFBF9;
+            --bg-card: #FFFFFF;
+            --gold-primary: #C5A059;
+            --gold-light: #E6D2B1;
+            --gold-dark: #9A7736;
+            --accent-cyan: #00A896;
+            --accent-red: #D9534F;
+            --text-dark: #2C2A29;
+            --text-muted: #6E6A67;
+            --border-gold: #E2D3B7;
+            --shadow-soft: 0 10px 30px rgba(197, 160, 89, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            line-height: 1.6;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(197, 160, 89, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(197, 160, 89, 0.05) 0%, transparent 40%);
+        }
+
+        header {
+            background: linear-gradient(135deg, #FFFFFF 0%, #FAF6F0 100%);
+            border-bottom: 2px solid var(--gold-primary);
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            position: relative;
+            box-shadow: var(--shadow-soft);
+        }
+
+        header h1 {
+            font-family: 'Cinzel', serif;
+            color: var(--gold-dark);
+            font-size: 2.2rem;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+        }
+
+        .instrument-icon {
+            font-size: 1.8rem;
+            margin: 0 8px;
+            vertical-align: middle;
+            color: var(--gold-primary);
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            padding: 10px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border-gold);
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            padding: 10px 20px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            cursor: pointer;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--gold-primary);
+            color: white;
+            border-color: var(--gold-primary);
+            box-shadow: 0 4px 12px rgba(197, 160, 89, 0.3);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-gold);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .card-title {
+            font-family: 'Cinzel', serif;
+            color: var(--gold-dark);
+            font-size: 1.4rem;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px dashed var(--border-gold);
+            padding-bottom: 0.5rem;
+        }
+
+        /* Controls & Inputs */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .control-group {
+            background: #FAF8F5;
+            padding: 1.2rem;
+            border-radius: 8px;
+            border: 1px solid #F0E6D6;
+        }
+
+        .control-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        .value-display {
+            font-weight: 700;
+            color: var(--gold-dark);
+            float: right;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--gold-primary);
+            margin-top: 0.5rem;
+        }
+
+        /* Oscilloscope Canvas */
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            background: #111;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid var(--gold-primary);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 320px;
+        }
+
+        /* Buttons */
+        .btn {
+            background: var(--gold-primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: var(--gold-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(154, 119, 54, 0.4);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--gold-dark);
+            border: 2px solid var(--gold-primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--gold-primary);
+            color: white;
+        }
+
+        /* Piano Keyboard */
+        .piano-container {
+            display: flex;
+            justify-content: center;
+            user-select: none;
+            margin: 1.5rem 0;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .key {
+            border: 1px solid #ccc;
+            border-radius: 0 0 5px 5px;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.1s ease;
+        }
+
+        .key.white {
+            width: 50px;
+            height: 160px;
+            background: white;
+            z-index: 1;
+            box-shadow: inset 0 -5px 10px rgba(0,0,0,0.1);
+        }
+
+        .key.white:active, .key.white.active {
+            background: #E6D2B1;
+        }
+
+        .key.black {
+            width: 30px;
+            height: 100px;
+            background: #333;
+            margin-left: -15px;
+            margin-right: -15px;
+            z-index: 2;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .key.black:active, .key.black.active {
+            background: var(--gold-dark);
+        }
+
+        .key-label {
+            position: absolute;
+            bottom: 10px;
+            width: 100%;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #666;
+            pointer-events: none;
+        }
+
+        .key.black .key-label {
+            color: #aaa;
+            bottom: 5px;
+        }
+
+        /* Formula Box */
+        .formula-box {
+            background: #FAF6F0;
+            border-left: 4px solid var(--gold-primary);
+            padding: 1rem 1.5rem;
+            margin: 1rem 0;
+            border-radius: 0 8px 8px 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        /* Quiz Styles */
+        .quiz-option {
+            background: #FAF8F5;
+            border: 1px solid var(--border-gold);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--gold-primary);
+            background: #F4EDE2;
+        }
+
+        .quiz-option.correct {
+            background: #D4EDDA;
+            border-color: #28A745;
+            color: #155724;
+            font-weight: 600;
+        }
+
+        .quiz-option.incorrect {
+            background: #F8D7DA;
+            border-color: #DC3545;
+            color: #721C24;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .score-badge {
+            background: var(--gold-primary);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .explanation {
+            margin-top: 0.8rem;
+            padding: 0.8rem;
+            background: #FFF8E7;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            display: none;
+        }
+
+        /* Audio Flowchart */
+        .flowchart {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .flow-step {
+            background: #FAF6F0;
+            border: 1px solid var(--border-gold);
+            border-radius: 8px;
+            padding: 1.2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .flow-step-num {
+            width: 30px;
+            height: 30px;
+            background: var(--gold-primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.8rem auto;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-gold);
+            margin-top: 3rem;
+            font-size: 0.9rem;
+        }
+    </style>
+<!-- gp-ramec:css --><style>
+.gp-bar,.gp-foot{align-self:stretch;width:100%;box-sizing:border-box;background:#111;color:#c9c9c9;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:10px 16px;text-align:left}
+.gp-bar a,.gp-foot a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.gp-bar a:hover,.gp-foot a:hover{color:#ff972e}
+.gp-bar{background:transparent;color:inherit;padding:10px 16px 0}
+.gp-bar a{color:inherit;opacity:.85}
+.gp-bar a:hover{opacity:1;color:inherit}
+.gp-foot{margin-top:32px;position:relative;z-index:1}
+.gp-in{max-width:720px;margin:0 auto;display:flex;flex-wrap:wrap;gap:2px 14px}
+</style><!-- /gp-ramec:css -->
+</head>
+<body>
+<!-- gp-ramec:bar --><div class="gp-bar"><div class="gp-in"><a href="../../../../../#/2026-27/informatika/4a-bst/digitalizace-zvuku">← Zpět do portfolia</a></div></div><!-- /gp-ramec:bar -->
+
+
+    <header>
+        <h1><span class="instrument-icon">🎻</span> DIGITALIZACE ZVUKU <span class="instrument-icon">🎺</span></h1>
+        <p>Akustika & Zvukové Inženýrství Koncertní Síně</p>
+    </header>
+
+    <nav>
+        <button class="nav-btn active" onclick="switchTab('lab')">🎛️ Vzorkovací Laboratoř</button>
+        <button class="nav-btn" onclick="switchTab('composer')">🎹 Skladatel & Notace</button>
+        <button class="nav-btn" onclick="switchTab('theory')">📜 Cesta Zvuku & Teorie</button>
+        <button class="nav-btn" onclick="switchTab('calc')">🧮 Zvuková Kalkulačka</button>
+        <button class="nav-btn" onclick="switchTab('quiz')">🏆 Test Znalostí</button>
+    </nav>
+
+    <main>
+        <!-- TAB 1: VZORKOVACÍ LABORATOŘ -->
+        <section id="lab" class="tab-content active">
+            <div class="card">
+                <h2 class="card-title">🎼 Simulátor Diskretizace Signálu v Síni</h2>
+                <p style="margin-bottom: 1.5rem;">
+                    Sledujte transformaci spojitého analogového zvuku houslí či piana (zlatá křivka) na digitální signalizaci. Upravujte vzorkovací frekvenci a bitovou hloubku a zkoumejte dopad na přesnost zvuku.
+                </p>
+
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label>Vzorkovací Frekvence (f<sub>s</sub>): <span id="sampleRateVal" class="value-display">8000 Hz</span></label>
+                        <input type="range" id="sampleRate" min="1000" max="44100" step="1000" value="8000">
+                        <small style="color:var(--text-muted);">Počet měření signálu za 1 sekundu</small>
+                    </div>
+
+                    <div class="control-group">
+                        <label>Bitová Hloubka (N): <span id="bitDepthVal" class="value-display">4 bity</span></label>
+                        <input type="range" id="bitDepth" min="2" max="16" step="1" value="4">
+                        <small style="color:var(--text-muted);">Počet úrovní napětí: 2<sup>N</sup> = <span id="levelsVal">16</span></small>
+                    </div>
+
+                    <div class="control-group">
+                        <label>Frekvence Tónu: <span id="freqVal" class="value-display">440 Hz (A4)</span></label>
+                        <input type="range" id="freq" min="100" max="2000" step="10" value="440">
+                        <small style="color:var(--text-muted);">Základní akustický kmitočet nástroje</small>
+                    </div>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="oscilloskopCanvas"></canvas>
+                </div>
+
+                <div style="margin-top: 1.5rem; display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                    <button class="btn" id="playAudioBtn">▶ Přehrát Zvuk s Degradací</button>
+                    <span style="font-size: 0.9rem; color: var(--text-muted);"> Zvukový simulátor využívá Web Audio API k simulaci bitcrushing efektu.</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="card-title">📌 Důležité Akustické Pojmy</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+                    <div style="background:#FAF6F0; padding:1rem; border-radius:8px;">
+                        <strong style="color:var(--gold-dark);">Nyquistův-Shannonův Teorém:</strong>
+                        <p style="font-size:0.95rem;">Abychom věrně zachytili zvuky bez zkreslení (aliasingu), musí být vzorkovací frekvence alespoň dvojnásobná oproti nejvyšší frekvenci v signálu: <strong>f<sub>s</sub> ≥ 2 × f<sub>max</sub></strong>.</p>
+                    </div>
+                    <div style="background:#FAF6F0; padding:1rem; border-radius:8px;">
+                        <strong style="color:var(--gold-dark);">Dynamický Rozsah (SNR):</strong>
+                        <p style="font-size:0.95rem;">Každý bit navíc v bitové hloubce zvyšuje odstup signálu od šumu o přibližně 6 dB. Pro 16 bitů (CD kvalita) činí dynamický rozsah <strong>SNR ≈ 96 dB</strong>.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: SKLADATEL & NOTACE -->
+        <section id="composer" class="tab-content">
+            <div class="card">
+                <h2 class="card-title">🎹 Hra: Vlastní Melodie & Zápis Křivky</h2>
+                <p>Klikáním na klávesy poskládejte vlastní melodii. Aplikace automaticky vykreslí notový zápis v houslovém klíči i její výsledný analogový a diskrétní průběh.</p>
+
+                <div class="piano-container" id="piano">
+                    <!-- Piano keys rendered by JS -->
+                </div>
+
+                <div style="text-align: center; margin-bottom: 1.5rem;">
+                    <button class="btn" onclick="playMelody()">▶ Přehrát Melodii</button>
+                    <button class="btn btn-outline" onclick="clearMelody()">🗑 Vymazat Melodii</button>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 1.5rem;">
+                    <div>
+                        <h4 style="margin-bottom:0.5rem; color:var(--gold-dark);">Notový Zápis Melodie</h4>
+                        <div class="canvas-container" style="background:#FFF;">
+                            <canvas id="notationCanvas" style="height:180px;"></canvas>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 style="margin-bottom:0.5rem; color:var(--gold-dark);">Výsledný Zvukový Signál</h4>
+                        <div class="canvas-container">
+                            <canvas id="melodySignalCanvas" style="height:180px;"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: CESTA ZVUKU & TEORIE -->
+        <section id="theory" class="tab-content">
+            <div class="card">
+                <h2 class="card-title">🎙️ Cesta Zvuku: Od Orchestru k Digitálnímu Souboru</h2>
+                <p>Elektroakustický řetězec popisující přenos a převod zvuku v koncertní síni do digitální podoby.</p>
+
+                <div class="flowchart">
+                    <div class="flow-step">
+                        <div class="flow-step-num">1</div>
+                        <h4>Akustické Vlnění</h4>
+                        <p style="font-size:0.85rem; margin-top:0.5rem;">Nástroje rozkmitají vzduch v síni (spojité změny tlaku vzduchu).</p>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-step-num">2</div>
+                        <h4>Mikrofon (Měnič)</h4>
+                        <p style="font-size:0.85rem; margin-top:0.5rem;">Pevná membrána převádí kmitání vzduchu na analogový elektrický signál.</p>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-step-num">3</div>
+                        <h4>Vzorkování (ADC)</h4>
+                        <p style="font-size:0.85rem; margin-top:0.5rem;">A/D převodník v pravidelných intervalech (f<sub>s</sub>) měří napětí signálu.</p>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-step-num">4</div>
+                        <h4>Kvantování</h4>
+                        <p style="font-size:0.85rem; margin-top:0.5rem;">Naměřeným hodnotám se přiřadí nejbližší binární číslo podle bitové hloubky.</p>
+                    </div>
+                    <div class="flow-step">
+                        <div class="flow-step-num">5</div>
+                        <h4>Uložení Souboru</h4>
+                        <p style="font-size:0.85rem; margin-top:0.5rem;">Postoupnost nultých a jedniček se zapíše na disk (WAV, FLAC, MP3).</p>
+                    </div>
+                </div>
+
+                <div style="margin-top:2rem;">
+                    <h3 style="color:var(--gold-dark); margin-bottom:1rem;">Teoretický Přehled pro Výuku</h3>
+                    <div class="formula-box">
+                        <strong>Vzorce pro výpočty:</strong><br><br>
+                        • Vzorkovací frekvence: f<sub>s</sub> ≥ 2 × f<sub>max</sub><br>
+                        • Počet úrovní kvantování: L = 2<sup>N</sup> (kde N je bitová hloubka)<br>
+                        • Dynamický rozsah: SNR ≈ 6 × N [dB]<br>
+                        • Datový tok (Bitrate): Datový tok = f<sub>s</sub> × N × Počet kanálů [b/s]
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: KALKULAČKA -->
+        <section id="calc" class="tab-content">
+            <div class="card">
+                <h2 class="card-title">🧮 Zvuková Kalkulačka Velikosti Nahrávky</h2>
+                <p style="margin-bottom:1.5rem;">Spočítejte přesnou velikost nekomprimovaného audio souboru (WAV) vytvořeného v síni.</p>
+
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label>Délka Nahrávky: <span id="durationVal" class="value-display">3 minut(y)</span></label>
+                        <input type="range" id="calcDuration" min="1" max="60" value="3" oninput="updateCalculator()">
+                    </div>
+
+                    <div class="control-group">
+                        <label>Vzorkovací Frekvence:</label>
+                        <select id="calcSampleRate" onchange="updateCalculator()" style="width:100%; padding:8px; margin-top:8px; border-radius:5px; border:1px solid #ccc;">
+                            <option value="44100">44.1 kHz (Audio CD / Standard)</option>
+                            <option value="48000">48.0 kHz (Studium / Film)</option>
+                            <option value="96000">96.0 kHz (Hi-Res Zvuk)</option>
+                            <option value="8000">8.0 kHz (Telefonní kvalita)</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label>Bitová Hloubka:</label>
+                        <select id="calcBitDepth" onchange="updateCalculator()" style="width:100%; padding:8px; margin-top:8px; border-radius:5px; border:1px solid #ccc;">
+                            <option value="16">16 bitů (CD Kvalita)</option>
+                            <option value="24">24 bitů (Studijní Master)</option>
+                            <option value="32">32 bitů (Float Hi-End)</option>
+                            <option value="8">8 bitů (Nízká kvalita)</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label>Počet Kanálů:</label>
+                        <select id="calcChannels" onchange="updateCalculator()" style="width:100%; padding:8px; margin-top:8px; border-radius:5px; border:1px solid #ccc;">
+                            <option value="2">Stereo (2 kanály)</option>
+                            <option value="1">Mono (1 kanál)</option>
+                            <option value="6">Surround 5.1 (6 kanálů)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="background:#FAF6F0; border:2px solid var(--gold-primary); padding:1.5rem; border-radius:10px; text-align:center;">
+                    <h3 style="color:var(--text-dark); margin-bottom:0.5rem;">Výsledná Velikost Nekomprimovaného Souboru:</h3>
+                    <div id="calcResult" style="font-size: 2.5rem; font-weight: 700; color: var(--gold-dark);">30.3 MB</div>
+                    <p id="calcBitrate" style="color:var(--text-muted); margin-top:0.5rem;">Datový tok: 1411.2 kbps</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: TEST ZNALOSTÍ -->
+        <section id="quiz" class="tab-content">
+            <div class="card">
+                <div class="quiz-header">
+                    <h2 class="card-title" style="margin:0;">🏆 Test Znalostí Zvukového Inženýrství</h2>
+                    <div class="score-badge">Skóre: <span id="scoreVal">0</span> / 100 bodů</div>
+                </div>
+                <p style="margin-bottom:1.5rem;">Otestujte své znalosti z oblasti digitalizace zvuku a akustiky. Za každou správnou odpověď získáte 10 bodů.</p>
+
+                <div id="quizContainer">
+                    <!-- Dynamic quiz content -->
+                </div>
+
+                <div id="quizResultBox" style="display:none; text-align:center; padding:2rem; background:#FAF6F0; border-radius:10px; border:2px solid var(--gold-primary);">
+                    <h3 style="color:var(--gold-dark); font-size:1.8rem;">Test Dokončen!</h3>
+                    <p id="finalRank" style="font-size:1.3rem; margin:1rem 0; font-weight:600;"></p>
+                    <button class="btn" onclick="resetQuiz()">🔄 Zkusit Test Znovu</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Interaktivní vzdělávací aplikace pro výuku fyziky a informatiky | Téma: Digitalizace Zvuku v Koncertní Síni</p>
+    </footer>
+
+    <script>
+        // Tab switching
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+            
+            if(tabId === 'lab') drawOscilloscope();
+            if(tabId === 'composer') { drawNotation(); drawMelodySignal(); }
+        }
+
+        // --- TAB 1: OSCILLOSCOPE SIMULATOR ---
+        const canvas = document.getElementById('oscilloskopCanvas');
+        const ctx = canvas.getContext('2d');
+        const sampleRateInput = document.getElementById('sampleRate');
+        const bitDepthInput = document.getElementById('bitDepth');
+        const freqInput = document.getElementById('freq');
+
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = 320;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function drawOscilloscope() {
+            if(!canvas.width) resizeCanvas();
+            const width = canvas.width;
+            const height = canvas.height;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Draw grid
+            ctx.strokeStyle = '#222';
+            ctx.lineWidth = 1;
+            for(let x=0; x<width; x+=40) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,height); ctx.stroke(); }
+            for(let y=0; y<height; y+=40) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(width,y); ctx.stroke(); }
+
+            // Values
+            const f_s = parseInt(sampleRateInput.value);
+            const N = parseInt(bitDepthInput.value);
+            const freq = parseInt(freqInput.value);
+            const levels = Math.pow(2, N);
+
+            document.getElementById('sampleRateVal').innerText = f_s + ' Hz';
+            document.getElementById('bitDepthVal').innerText = N + ' bitů';
+            document.getElementById('levelsVal').innerText = levels;
+            document.getElementById('freqVal').innerText = freq + ' Hz';
+
+            const centerY = height / 2;
+            const amp = height * 0.35;
+
+            // 1. Draw Analog Wave (Gold)
+            ctx.strokeStyle = '#C5A059';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            for(let x = 0; x < width; x++) {
+                const t = (x / width) * 0.005; // 5ms window
+                const y = centerY - Math.sin(2 * Math.PI * freq * t) * amp;
+                if(x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // 2. Sampling and Quantization
+            const timeWindow = 0.005; 
+            const totalSamples = f_s * timeWindow;
+            const stepX = width / totalSamples;
+
+            ctx.strokeStyle = '#00A896';
+            ctx.fillStyle = '#D9534F';
+            ctx.lineWidth = 2;
+
+            ctx.beginPath();
+            let lastY = centerY;
+
+            for(let i = 0; i <= totalSamples; i++) {
+                const x = i * stepX;
+                const t = i * (1 / f_s);
+                const analogY = Math.sin(2 * Math.PI * freq * t);
+                
+                // Quantize amplitude
+                const normalized = (analogY + 1) / 2; // 0 to 1
+                const quantizedStep = Math.round(normalized * (levels - 1)) / (levels - 1);
+                const quantY = centerY - (quantizedStep * 2 - 1) * amp;
+
+                if(i === 0) {
+                    ctx.moveTo(x, quantY);
+                } else {
+                    ctx.lineTo(x, lastY);
+                    ctx.lineTo(x, quantY);
+                }
+                lastY = quantY;
+
+                // Draw Sample Dots
+                ctx.fillRect(x - 3, quantY - 3, 6, 6);
+            }
+            ctx.stroke();
+        }
+
+        sampleRateInput.addEventListener('input', drawOscilloscope);
+        bitDepthInput.addEventListener('input', drawOscilloscope);
+        freqInput.addEventListener('input', drawOscilloscope);
+
+        // Web Audio API Sound Generator
+        let audioCtx = null;
+        document.getElementById('playAudioBtn').addEventListener('click', () => {
+            if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const freq = parseInt(freqInput.value);
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.5);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + 1.5);
+        });
+
+        // --- TAB 2: PIANO & COMPOSER ---
+        const notes = [
+            { note: 'C4', freq: 261.63, key: 'C', type: 'white' },
+            { note: 'C#4', freq: 277.18, key: 'C#', type: 'black' },
+            { note: 'D4', freq: 293.66, key: 'D', type: 'white' },
+            { note: 'D#4', freq: 311.13, key: 'D#', type: 'black' },
+            { note: 'E4', freq: 329.63, key: 'E', type: 'white' },
+            { note: 'F4', freq: 349.23, key: 'F', type: 'white' },
+            { note: 'F#4', freq: 369.99, key: 'F#', type: 'black' },
+            { note: 'G4', freq: 392.00, key: 'G', type: 'white' },
+            { note: 'G#4', freq: 415.30, key: 'G#', type: 'black' },
+            { note: 'A4', freq: 440.00, key: 'A', type: 'white' },
+            { note: 'A#4', freq: 466.16, key: 'A#', type: 'black' },
+            { note: 'B4', freq: 493.88, key: 'B', type: 'white' },
+            { note: 'C5', freq: 523.25, key: 'C5', type: 'white' }
+        ];
+
+        let userMelody = [];
+        const pianoEl = document.getElementById('piano');
+
+        notes.forEach(n => {
+            const keyEl = document.createElement('div');
+            keyEl.className = `key ${n.type}`;
+            keyEl.innerHTML = `<span class="key-label">${n.note}</span>`;
+            keyEl.addEventListener('click', () => {
+                playTone(n.freq);
+                userMelody.push(n);
+                drawNotation();
+                drawMelodySignal();
+            });
+            pianoEl.appendChild(keyEl);
+        });
+
+        function playTone(freq) {
+            if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.8);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.8);
+        }
+
+        function playMelody() {
+            if(userMelody.length === 0) return;
+            userMelody.forEach((n, idx) => {
+                setTimeout(() => playTone(n.freq), idx * 400);
+            });
+        }
+
+        function clearMelody() {
+            userMelody = [];
+            drawNotation();
+            drawMelodySignal();
+        }
+
+        const notCanvas = document.getElementById('notationCanvas');
+        const notCtx = notCanvas.getContext('2d');
+
+        function drawNotation() {
+            notCanvas.width = notCanvas.parentElement.clientWidth;
+            notCanvas.height = 180;
+            const w = notCanvas.width;
+
+            notCtx.clearRect(0, 0, w, 180);
+
+            // Draw Staff Lines
+            notCtx.strokeStyle = '#6E6A67';
+            notCtx.lineWidth = 1.5;
+            const startY = 50;
+            const lineSpacing = 12;
+
+            for(let i=0; i<5; i++) {
+                notCtx.beginPath();
+                notCtx.moveTo(20, startY + i*lineSpacing);
+                notCtx.lineTo(w - 20, startY + i*lineSpacing);
+                notCtx.stroke();
+            }
+
+            // Draw Clef Text Symbol
+            notCtx.font = '40px serif';
+            notCtx.fillStyle = '#C5A059';
+            notCtx.fillText('🎼', 25, startY + 38);
+
+            // Draw Notes
+            let noteX = 90;
+            const notePositions = {
+                'C4': startY + 5.5 * lineSpacing,
+                'C#4': startY + 5.5 * lineSpacing,
+                'D4': startY + 5 * lineSpacing,
+                'D#4': startY + 5 * lineSpacing,
+                'E4': startY + 4.5 * lineSpacing,
+                'F4': startY + 4 * lineSpacing,
+                'F#4': startY + 4 * lineSpacing,
+                'G4': startY + 3.5 * lineSpacing,
+                'G#4': startY + 3.5 * lineSpacing,
+                'A4': startY + 3 * lineSpacing,
+                'A#4': startY + 3 * lineSpacing,
+                'B4': startY + 2.5 * lineSpacing,
+                'C5': startY + 2 * lineSpacing
+            };
+
+            userMelody.forEach(n => {
+                const y = notePositions[n.note] || (startY + 3 * lineSpacing);
+
+                // Note Head
+                notCtx.fillStyle = '#2C2A29';
+                notCtx.beginPath();
+                notCtx.ellipse(noteX, y, 7, 5, -0.2, 0, Math.PI * 2);
+                notCtx.fill();
+
+                // Note Stem
+                notCtx.strokeStyle = '#2C2A29';
+                notCtx.lineWidth = 2;
+                notCtx.beginPath();
+                notCtx.moveTo(noteX + 6, y);
+                notCtx.lineTo(noteX + 6, y - 25);
+                notCtx.stroke();
+
+                // Ledger line for C4
+                if(n.note === 'C4' || n.note === 'C#4') {
+                    notCtx.beginPath();
+                    notCtx.moveTo(noteX - 10, startY + 5 * lineSpacing);
+                    notCtx.lineTo(noteX + 10, startY + 5 * lineSpacing);
+                    notCtx.stroke();
+                }
+
+                noteX += 35;
+                if(noteX > w - 30) noteX = 90;
+            });
+        }
+
+        const melCanvas = document.getElementById('melodySignalCanvas');
+        const melCtx = melCanvas.getContext('2d');
+
+        function drawMelodySignal() {
+            melCanvas.width = melCanvas.parentElement.clientWidth;
+            melCanvas.height = 180;
+            const w = melCanvas.width;
+            const h = melCanvas.height;
+
+            melCtx.clearRect(0, 0, w, h);
+
+            if(userMelody.length === 0) {
+                melCtx.fillStyle = '#999';
+                melCtx.font = '14px Montserrat';
+                melCtx.fillText('Zahrajte melodii na pianu...', 20, h/2);
+                return;
+            }
+
+            melCtx.strokeStyle = '#C5A059';
+            melCtx.lineWidth = 2;
+            melCtx.beginPath();
+
+            const segWidth = w / userMelody.length;
+
+            userMelody.forEach((n, i) => {
+                const startX = i * segWidth;
+                for(let x=0; x<segWidth; x++) {
+                    const absX = startX + x;
+                    const t = x / segWidth;
+                    const y = (h/2) - Math.sin(2 * Math.PI * (n.freq / 100) * t) * (h * 0.3);
+                    if(absX === 0) melCtx.moveTo(absX, y);
+                    else melCtx.lineTo(absX, y);
+                }
+            });
+            melCtx.stroke();
+        }
+
+        // --- TAB 4: CALCULATOR ---
+        function updateCalculator() {
+            const min = parseInt(document.getElementById('calcDuration').value);
+            const fs = parseInt(document.getElementById('calcSampleRate').value);
+            const bits = parseInt(document.getElementById('calcBitDepth').value);
+            const ch = parseInt(document.getElementById('calcChannels').value);
+
+            document.getElementById('durationVal').innerText = min + ' minut(y)';
+
+            const totalSeconds = min * 60;
+            const totalBits = totalSeconds * fs * bits * ch;
+            const totalBytes = totalBits / 8;
+            const totalMB = (totalBytes / (1024 * 1024)).toFixed(1);
+
+            const bitrateKbps = ((fs * bits * ch) / 1000).toFixed(1);
+
+            document.getElementById('calcResult').innerText = totalMB + ' MB';
+            document.getElementById('calcBitrate').innerText = `Datový tok (Bitrate): ${bitrateKbps} kbps`;
+        }
+
+        // --- TAB 5: QUIZ (10 QUESTIONS) ---
+        const quizData = [
+            {
+                q: "1. Jaká je podle Nyquistova teorému minimální vzorkovací frekvence pro zachycení zvuku o frekvenci 20 kHz?",
+                options: ["20 kHz", "40 kHz", "44.1 kHz", "80 kHz"],
+                correct: 1,
+                exp: "Nyquistův teorém stanovuje, že vzorkovací frekvence musí být alespoň dvojnásobná oproti nejvyšší frekvenci v signálu (2 × 20 kHz = 40 kHz)."
+            },
+            {
+                q: "2. Kolik různých napěťových úrovní dokáže reprezentovat 16bitová kvantování?",
+                options: ["256 úrovní", "1 024 úrovní", "65 536 úrovní", "16 000 úrovní"],
+                correct: 2,
+                exp: "Počet úrovní je dán vzorcem 2^N. Pro N = 16 bitů je to 2^16 = 65 536 úrovní."
+            },
+            {
+                q: "3. Co je to tzv. 'Aliasing' při převodu zvukového signálu?",
+                options: ["Vznik falešných nízkých frekvencí v důsledku nedostatečného vzorkování", "Zvýšení hlasitosti zvuku v koncertním sále", "Typ bezztrátové komprese souborů", "Ozvěna zvuku na odrazivých stěnách"],
+                correct: 0,
+                exp: "Aliasing vzniká při nedodržení Nyquistova limitu, kdy se vysoké frekvence zrcadlí zpět jako nepravdivé nízké tóny."
+            },
+            {
+                q: "4. Jaký dynamický rozsah (odstup signálu od šumu) přibližně získáme u 16bitového zvuku?",
+                options: ["16 dB", "48 dB", "96 dB", "144 dB"],
+                correct: 2,
+                exp: "Každý bit přináší přibližně 6 dB dynamického rozsahu. 16 bitů × 6 dB = 96 dB."
+            },
+            {
+                q: "5. Jaký je datový tok (bitrate) pro nekomprimovaný stereo zvuk v CD kvalitě (44.1 kHz, 16 bitů)?",
+                options: ["128 kbps", "320 kbps", "1411.2 kbps", "4410 kbps"],
+                correct: 2,
+                exp: "Bitrate = 44 100 Hz × 16 bitů × 2 kanály = 1 411 200 b/s = 1411.2 kbps."
+            },
+            {
+                q: "6. Který z následujících formátů představuje BEZZTRÁTOVOU kompresi zvukového signálu?",
+                options: ["MP3", "FLAC", "AAC", "OGG Vorbis"],
+                correct: 1,
+                exp: "FLAC uchovává 100 % původní zvukové informace při zmenšení velikosti souboru na cca 50-60 %."
+            },
+            {
+                q: "7. Jaká je role A/D převodníku (ADC) v elektroakustickém řetězci?",
+                options: ["Převádí digitální kód na zvuku reproduktoru", "Zesiluje akustické vlnění v sále", "Měří analogové napětí z mikrofonu a převádí ho na posloupnost čísel", "Filtruje ozvěnu sálu"],
+                correct: 2,
+                exp: "A/D převodník (Analog-to-Digital Converter) vzorkuje a kvantuje analogový napěťový signál z mikrofonu na digitální bitový tok."
+            },
+            {
+                q: "8. Proč se pro studiové nahrávání symfonického orchestru využívá 24bitová hloubka místo 16bitové?",
+                options: ["Zvyšuje frekvenční rozsah zvuku nad 100 kHz", "Poskytuje větší dynamickou rezervu (SNR cca 144 dB) pro velmi tiché i hlasité pasáže", "Zmenšuje velikost výsledného souboru", "Umožňuje nahrávat bez použití mikrofonu"],
+                correct: 1,
+                exp: "24bitová hloubka poskytuje dynamický rozsah až 144 dB, což zabraňuje přebuzení zvuku u hlasitých pasáží orchestru."
+            },
+            {
+                q: "9. Co vyjadřuje vzorkovací frekvence 44.1 kHz?",
+                options: ["Že zvuk obsahuje 44 100 kmitů za sekundu", "Že analogový signál je změřen 44 100krát za sekundu", "Že soubor zabírá 44.1 KB na disku", "Že v síni je 44.1 dB hluku"],
+                correct: 1,
+                exp: "Vzorkovací frekvence udává přesný počet vzorků (měření) odebraných ze spojitého signálu za 1 sekundu."
+            },
+            {
+                q: "10. Jaký je rozdíl mezi časovou diskretizací a amplitudovou diskretizací?",
+                options: ["Časová je kvantování, amplitudová je vzorkování", "Časová dělí čas na intervaly (vzorkování), amplitudová dělí úroveň napětí (kvantování)", "Oba pojmy znamenají přesně totéž", "Časová měří hlasitost, amplitudová tón"],
+                correct: 1,
+                exp: "Vzorkování dělí časovou osu (kdy měříme), zatímco kvantování dělí osu amplitudy (jakou hodnotu napětí přiřadíme)."
+            }
+        ];
+
+        let userScore = 0;
+        let answeredQuestions = 0;
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+
+            quizData.forEach((item, qIdx) => {
+                const qBox = document.createElement('div');
+                qBox.style.marginBottom = '2rem';
+                qBox.innerHTML = `<h4 style="margin-bottom:0.8rem; color:var(--text-dark);">${item.q}</h4>`;
+
+                const optBox = document.createElement('div');
+                item.options.forEach((opt, oIdx) => {
+                    const optBtn = document.createElement('div');
+                    optBtn.className = 'quiz-option';
+                    optBtn.innerText = opt;
+                    optBtn.onclick = () => checkAnswer(qIdx, oIdx, optBtn, expEl);
+                    optBox.appendChild(optBtn);
+                });
+
+                const expEl = document.createElement('div');
+                expEl.className = 'explanation';
+                expEl.innerText = item.exp;
+
+                qBox.appendChild(optBox);
+                qBox.appendChild(expEl);
+                container.appendChild(qBox);
+            });
+        }
+
+        function checkAnswer(qIdx, selectedIdx, optBtn, expEl) {
+            const parent = optBtn.parentElement;
+            if(parent.classList.contains('answered')) return;
+
+            parent.classList.add('answered');
+            const q = quizData[qIdx];
+
+            if(selectedIdx === q.correct) {
+                optBtn.classList.add('correct');
+                userScore += 10;
+                document.getElementById('scoreVal').innerText = userScore;
+            } else {
+                optBtn.classList.add('incorrect');
+                parent.children[q.correct].classList.add('correct');
+            }
+
+            expEl.style.display = 'block';
+            answeredQuestions++;
+
+            if(answeredQuestions === quizData.length) {
+                showQuizResults();
+            }
+        }
+
+        function showQuizResults() {
+            const resBox = document.getElementById('quizResultBox');
+            const rankEl = document.getElementById('finalRank');
+            resBox.style.display = 'block';
+
+            let title = '';
+            if(userScore === 100) title = '🥇 Virtuos a Hlavní Akustický Mistr Síně';
+            else if(userScore >= 80) title = '🥈 Zvukový Inženýr Koncertní Síně';
+            else if(userScore >= 50) title = '🥉 Symfonický Technik';
+            else title = '🎵 Zvukový Adept';
+
+            rankEl.innerText = `Celkové skóre: ${userScore} ze 100 bodů\nUdělený titul: ${title}`;
+        }
+
+        function resetQuiz() {
+            userScore = 0;
+            answeredQuestions = 0;
+            document.getElementById('scoreVal').innerText = '0';
+            document.getElementById('quizResultBox').style.display = 'none';
+            renderQuiz();
+        }
+
+        // Initialize App
+        drawOscilloscope();
+        renderQuiz();
+        updateCalculator();
+    </script>
+<!-- gp-ramec:foot --><footer class="gp-foot"><div class="gp-in"><span>Gymnázium Příbram</span><span>Autor: Tereza Turková</span><span>Licence <a href="https://creativecommons.org/licenses/by/4.0/deed.cs" rel="license noopener">CC BY 4.0</a></span></div></footer><!-- /gp-ramec:foot -->
+</body>
+</html>
+
