@@ -82,20 +82,25 @@ a{color:inherit}
 .count{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
 table{width:100%;border-collapse:collapse;background:var(--bg);border:1px solid var(--card-line)}
 thead th{font:700 12px var(--f-display);letter-spacing:.12em;text-transform:uppercase;text-align:left;padding:0;border-bottom:2px solid var(--ink);background:var(--bg)}
-thead th button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;padding:12px 14px;display:flex;gap:6px;align-items:center}
+thead th button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;padding:10px 12px;display:flex;gap:6px;align-items:center}
 thead th button:hover{background:var(--accent-soft)}
 thead th button:focus-visible{outline:3px solid var(--brand);outline-offset:-3px}
 thead th button .sh{font-size:11px;opacity:.35}
 thead th[aria-sort="ascending"] .sh,thead th[aria-sort="descending"] .sh{opacity:1}
-tbody td{padding:14px;border-bottom:1px solid var(--card-line);vertical-align:top}
+tbody td{padding:9px 12px;border-bottom:1px solid var(--card-line);vertical-align:middle}
+tbody td.c-nazev{width:100%;max-width:0}
+tbody td:not(.c-nazev){white-space:nowrap}
 tbody tr:last-child td{border-bottom:0}
-.nazev{font:700 19px/1.25 var(--f-display);letter-spacing:-.01em}
+.nazev{font:700 17px/1.3 var(--f-display);letter-spacing:-.01em}
 .nazev a{text-decoration:none;border-bottom:2px solid var(--brand)}
 .nazev a:hover{background:var(--accent-soft)}
 .nazev .ext{width:.8em;height:.8em;margin-left:5px;vertical-align:-1px}
-.dom{display:block;font:500 13px var(--f-mono);color:var(--muted);margin-top:2px;word-break:break-all}
-.popis{margin:6px 0 0;font-size:15.5px;max-width:60ch}
-.tag{font:600 12px var(--f-display);padding:3px 8px;background:var(--panel);border:1px solid var(--line);display:inline-block;margin:0 4px 4px 0;white-space:nowrap}
+.meta{font-size:13.5px;line-height:1.4;color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta .dom{font:500 12.5px var(--f-mono)}
+.meta .sep{margin:0 6px}
+.popis{margin:2px 0 0;font-size:15px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font:600 12px var(--f-display);padding:2px 7px;background:var(--panel);border:1px solid var(--line);display:inline-block;margin:0 4px 0 0;white-space:nowrap}
+.dat{font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .tag.g{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
 .tag.x{background:transparent;border:1.5px solid var(--ink);font-weight:700}
 .nowrap{white-space:nowrap}
@@ -104,10 +109,10 @@ tbody tr:last-child td{border-bottom:0}
   table,thead,tbody,tr,td{display:block}
   thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   table{border:0;background:none}
-  tbody tr{background:var(--bg);border:1px solid var(--card-line);margin-bottom:16px;padding:6px 0}
-  tbody td{border:0;padding:6px 16px}
-  tbody td[data-l]::before{content:attr(data-l);display:block;font:700 11px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
-  tbody td.c-nazev::before{display:none}
+  tbody tr{background:var(--bg);border:1px solid var(--card-line);margin-bottom:10px;padding:8px 0;display:flex;flex-wrap:wrap;align-items:center}
+  tbody td{border:0;padding:3px 14px}
+  tbody td.c-nazev{flex:0 0 100%;width:auto;max-width:none}
+  .popis{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 }
 
 /* tlačítko a překryvné okno „Web nebo webová aplikace“ */
@@ -219,6 +224,7 @@ const JAZYKY={cs:'česky',en:'anglicky',de:'německy',sk:'slovensky',pl:'polsky'
 const NS='http://www.w3.org/2000/svg';
 const rozbal=a=>{const s=new Set();(a||[]).forEach(r=>(SKUPINY[r]||[r]).forEach(x=>s.add(x)));return s;};
 const datum=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?(+m[3])+'. '+(+m[2])+'. '+m[1]:'';};
+const datumKrat=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');if(!m)return '';return (+m[3])+'. '+(+m[2])+'.'+(+m[1]===new Date().getFullYear()?'':' '+m[1]);};
 const bezDiak=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
 const bezpecna=u=>{try{const x=new URL(u);return (x.protocol==='https:'||x.protocol==='http:')?x:null;}catch(e){return null;}};
@@ -290,21 +296,25 @@ function radek(o){
   a.appendChild(svg);
   const sr=el('span','sr',' (externí web, otevře se v novém okně)');a.appendChild(sr);
   n.appendChild(a);t1.appendChild(n);
-  const d=el('span','dom',u.hostname.replace(/^www\./,''));t1.appendChild(d);
-  if(o.popis)t1.appendChild(el('p','popis',o.popis));
-  if(o.licence)t1.appendChild(el('p','popis','Licence cíle: '+o.licence));
-  const t2=el('td',null,o.autor||'');t2.dataset.l='Autor';
-  const t3=el('td');t3.dataset.l='Předmět';(o.predmet||[]).forEach(x=>t3.appendChild(el('span','tag',x)));
-  const t4=el('td');t4.dataset.l='Ročník';(o.rocnik||[]).forEach(x=>t4.appendChild(el('span','tag g',x)));
-  const t5=el('td');t5.dataset.l='Jazyk';(o.jazyk||[]).forEach(x=>t5.appendChild(el('span','tag',JAZYKY[x]||x)));
-  const t6=el('td','nowrap',datum(o.pridano));t6.dataset.l='Přidáno';
-  const t7=el('td');t7.dataset.l='Označení';t7.appendChild(el('span','tag x','Externí'));
-  if(o.stav==='nedostupny')t7.appendChild(el('span','tag','Nedostupný'));
-  [t1,t2,t3,t4,t5,t6,t7].forEach(t=>tr.appendChild(t));
+  const meta=el('div','meta');
+  if(o.autor){meta.appendChild(document.createTextNode(o.autor));meta.appendChild(el('span','sep','·'));}
+  meta.appendChild(el('span','dom',u.hostname.replace(/^www\./,'')));
+  if(o.stav==='nedostupny'){meta.appendChild(el('span','sep','·'));meta.appendChild(document.createTextNode('nedostupný'));}
+  meta.title=[o.autor,u.hostname.replace(/^www\./,'')].filter(Boolean).join(' · ');
+  t1.appendChild(meta);
+  const pop=[o.popis,o.licence?'Licence cíle: '+o.licence:''].filter(Boolean).join(' ');
+  if(pop){const p=el('p','popis',pop);p.title=pop;t1.appendChild(p);}
+  const t3=el('td');t3.dataset.l='Předmět';
+  const pr=o.predmet||[];
+  if(pr.length){const g=el('span','tag',pr[0]+(pr.length>1?' +'+(pr.length-1):''));if(pr.length>1)g.title=pr.join(', ');t3.appendChild(g);}
+  const t4=el('td');t4.dataset.l='Ročník';(o.rocnik||[]).forEach(x=>t4.appendChild(el('span','tag g',x==='All'?'Vše':x)));
+  const t5=el('td');t5.dataset.l='Jazyk';(o.jazyk||[]).forEach(x=>{const g=el('span','tag',x);g.title=JAZYKY[x]||x;t5.appendChild(g);});
+  const t6=el('td','nowrap dat',datumKrat(o.pridano));t6.dataset.l='Přidáno';t6.title=datum(o.pridano);
+  [t1,t3,t4,t5,t6].forEach(t=>tr.appendChild(t));
   return tr;
 }
 
-const SLOUPCE=[['nazev','Odkaz'],['autor','Autor'],['predmet','Předmět'],['rocnik','Ročník'],[null,'Jazyk'],['pridano','Přidáno'],[null,'Označení']];
+const SLOUPCE=[['nazev','Odkaz'],['predmet','Předmět'],['rocnik','Ročník'],[null,'Jazyk'],['pridano','Přidáno']];
 function vykresli(){
   ulozAdresu();
   $('razeni').value=ST.razeni;
@@ -325,7 +335,7 @@ function vykresli(){
       b.appendChild(el('span','sh',ST.razeni===k?(ST.smer===1?'▲':'▼'):'▲▼'));
       b.addEventListener('click',()=>{if(ST.razeni===k)ST.smer=-ST.smer;else{ST.razeni=k;ST.smer=k==='pridano'?-1:1;}vykresli();});
       c.appendChild(b);
-    }else{c.appendChild(el('span',null,t));c.firstChild.style.cssText='display:block;padding:12px 14px';}
+    }else{c.appendChild(el('span',null,t));c.firstChild.style.cssText='display:block;padding:10px 12px';}
     hr.appendChild(c);
   });
   th.appendChild(hr);tb.appendChild(th);
