@@ -299,7 +299,7 @@ footer.ver{text-align:center;font-size:11.5px;color:var(--muted);padding:4px 16p
 .sbtn{display:flex;gap:6px;margin-top:auto}
 .sbtn .btn{flex:1}
 /* figurky na desce */
-.fg{transition:none}
+.fg{transition:none;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 2px 3px rgba(0,0,0,.35))}
 .fg .ring{display:none}
 .fg.cur .ring{display:block;animation:ring 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes ring{0%,100%{opacity:.95;transform:scale(1)}50%{opacity:.45;transform:scale(1.18)}}
@@ -1306,12 +1306,13 @@ function enterGame(fresh){BRD=layout(G.n,G.seed,G.rules.lad);FPOS={};MQ=null;BUS
   $('board').innerHTML=boardSVG(BRD,G.obor,G.seed)+'<g id="evs"></g><g id="figs"></g>';renderEv();
   G.players.forEach((_,i)=>FPOS[i]=slotPos(i));renderFigs();renderSide();saveG();
   setTimeout(()=>{if(fresh){say(`Vítej na Cestě! Začíná ${G.players[0].name}. Vyber obtížnost 1–4.`,5000);mascot('spark',900)}turnToast()},350)}
+const FIGK=1.7;/* velikost figurek vůči poli */
 function slotPos(i){const p=G.players[i],f=BRD.F[p.pos],same=G.players.map((_,j)=>j).filter(j=>G.players[j].pos===p.pos),k=same.indexOf(i),m=same.length;
   const off=m===1?[[0,0]]:m===2?[[-.42,.05],[.42,.05]]:m===3?[[-.5,.15],[.5,.15],[0,-.3]]:[[-.48,.22],[.48,.22],[-.48,-.38],[.48,-.38],[0,-.08],[0,.5]];
-  if(p.pos===0){/* na startu stojí figurky v řadě vedle startovní ikony */const cols=Math.min(m,3),r=Math.floor(k/3),c=k%3;return{x:f.x+BRD.tr*(1.05+c*.62),y:f.y-BRD.tr*(.95+r*.75)+BRD.tr*.38,s:.72}}
+  if(p.pos===0){/* na startu stojí figurky v řadě vedle startovní ikony */const cols=Math.min(m,3),r=Math.floor(k/3),c=k%3;return{x:f.x+BRD.tr*(1.15+c*.92),y:f.y-BRD.tr*(.95+r*.95)+BRD.tr*.38,s:.72}}
   const o=off[k]||[0,0];return{x:f.x+o[0]*BRD.tr,y:f.y+BRD.tr*.38+o[1]*BRD.tr,s:m>2?.74:m===2?.86:1}}
 function renderFigs(){const g=$('figs');if(!g)return;const order=G.players.map((_,i)=>i).filter(i=>i!==G.turn).concat([G.turn]);
-  g.innerHTML=order.map(i=>{const p=G.players[i],P=FPOS[i];return`<g class="fg ${i===G.turn&&!G.over?'cur':''}" data-i="${i}" transform="translate(${f1(P.x)} ${f1(P.y)}) scale(${P.s.toFixed(3)})"><ellipse class="ring" cx="0" cy="0" rx="${f1(BRD.tr*.62)}" ry="${f1(BRD.tr*.22)}" fill="none" stroke="#FFC400" stroke-width="6"/>${figSVG(p.fig,BRD.tr*1.3)}</g>`}).join('')}
+  g.innerHTML=order.map(i=>{const p=G.players[i],P=FPOS[i];return`<g class="fg ${i===G.turn&&!G.over?'cur':''}" data-i="${i}" transform="translate(${f1(P.x)} ${f1(P.y)}) scale(${P.s.toFixed(3)})"><ellipse class="ring" cx="0" cy="0" rx="${f1(BRD.tr*.8)}" ry="${f1(BRD.tr*.28)}" fill="none" stroke="#FFC400" stroke-width="6"/>${figSVG(p.fig,BRD.tr*FIGK)}</g>`}).join('')}
 function setFig(i,P){FPOS[i]=P;const el=document.querySelector(`#figs [data-i="${i}"]`);if(el)el.setAttribute('transform',`translate(${f1(P.x)} ${f1(P.y)}) scale(${P.s.toFixed(3)})`)}
 function tween(i,a,b,ms,hop){if(reduce)ms=Math.min(ms,80);return new Promise(res=>{const t0=performance.now();
   const step=t=>{const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
