@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="cs" class="dark">
+<head>
+<meta name="description" content="Vizualizace Fibonacciho posloupnosti ve zlaté spirále.">
+<meta name="author" content="Lenka Šenková">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="gymplikace">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:title" content="Fibonacciho posloupnost a zlatá spirála">
+<meta property="og:description" content="Vizualizace Fibonacciho posloupnosti ve zlaté spirále.">
+<meta property="og:url" content="https://aplikace.gympb.cz/fibonacciho-posloupnost-a-zlata-spirala/">
+<meta property="og:image" content="https://aplikace.gympb.cz/fibonacciho-posloupnost-a-zlata-spirala/nahled.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fibonacciho Kalkulačka a Zlatá Spirála</title>
+    <style>
+        /* Barevné proměnné pro světlý a tmavý režim */
+        :root {
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-subcard: rgba(248, 250, 252, 0.8);
+            --bg-input: #f8fafc;
+            --bg-btn: #f1f5f9;
+            --bg-btn-hover: #e2e8f0;
+            --bg-overlay: rgba(255, 255, 255, 0.85);
+            --border-card: rgba(226, 232, 240, 0.85);
+            --border-subcard: rgba(226, 232, 240, 0.7);
+            --border-input: #e2e8f0;
+            --text-main: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            --text-faint: #94a3b8;
+            --amber-bg: rgba(245, 158, 11, 0.15);
+            --amber-text: #d97706;
+            --amber-border: rgba(245, 158, 11, 0.3);
+            --amber-solid: #f59e0b;
+            --amber-solid-hover: #fbbf24;
+            --amber-solid-text: #020617;
+            --rose-bg: rgba(244, 63, 94, 0.1);
+            --rose-text: #e11d48;
+            --emerald-text: #10b981;
+            --slider-track: #e2e8f0;
+        }
+
+        html.dark {
+            --bg-body: #020617;
+            --bg-card: #0f172a;
+            --bg-subcard: rgba(2, 6, 23, 0.7);
+            --bg-input: #020617;
+            --bg-btn: #1e293b;
+            --bg-btn-hover: #334155;
+            --bg-overlay: rgba(15, 23, 42, 0.85);
+            --border-card: rgba(30, 41, 59, 0.85);
+            --border-subcard: rgba(30, 41, 59, 0.65);
+            --border-input: #1e293b;
+            --text-main: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --text-faint: #64748b;
+            --amber-text: #fbbf24;
+            --slider-track: #1e293b;
+        }
+
+        /* Základní reset a typografie (systémové bezpatkové písmo bez externích fontů) */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            line-height: 1.5;
+        }
+
+        @media (min-width: 640px) {
+            body {
+                padding: 1.5rem;
+            }
+        }
+
+        button, input {
+            font-family: inherit;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+
+        button:focus-visible, input:focus-visible {
+            outline: 2px solid var(--amber-solid);
+            outline-offset: 2px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Hlavička */
+        .app-header {
+            max-width: 72rem;
+            width: 100%;
+            margin: 0 auto 1.5rem auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--bg-card);
+            padding: 1rem 1.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-card);
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .phi-logo {
+            width: 2.25rem;
+            height: 2.25rem;
+            border-radius: 1rem;
+            background-color: var(--amber-bg);
+            color: var(--amber-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.125rem;
+            flex-shrink: 0;
+        }
+
+        .header-title {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        @media (min-width: 640px) {
+            .header-title {
+                font-size: 1.125rem;
+            }
+        }
+
+        .header-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: none;
+        }
+
+        @media (min-width: 640px) {
+            .header-subtitle {
+                display: block;
+            }
+        }
+
+        .theme-btn {
+            padding: 0.625rem;
+            border-radius: 1rem;
+            background-color: var(--bg-btn);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+
+        .theme-btn:hover {
+            background-color: var(--bg-btn-hover);
+        }
+
+        .theme-btn svg {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
+        html.dark .icon-sun { display: block; }
+        html.dark .icon-moon { display: none; }
+        html:not(.dark) .icon-sun { display: none; }
+        html:not(.dark) .icon-moon { display: block; }
+
+        /* Hlavní rozložení (Grid) */
+        .app-main {
+            max-width: 72rem;
+            width: 100%;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            flex: 1;
+        }
+
+        @media (min-width: 1024px) {
+            .app-main {
+                grid-template-columns: repeat(12, minmax(0, 1fr));
+            }
+            .col-left {
+                grid-column: span 5 / span 5;
+            }
+            .col-right {
+                grid-column: span 7 / span 7;
+            }
+        }
+
+        .col-left {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Karty */
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-card);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .card-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .n-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background-color: var(--amber-bg);
+            color: var(--amber-text);
+        }
+
+        /* Ovládací prvky vstupu */
+        .stepper-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .btn-step {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 1rem;
+            background-color: var(--bg-btn);
+            font-weight: 700;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s, transform 0.1s;
+            flex-shrink: 0;
+        }
+
+        .btn-step:hover {
+            background-color: var(--bg-btn-hover);
+        }
+
+        .btn-step:active {
+            transform: scale(0.95);
+        }
+
+        .n-input {
+            flex: 1;
+            min-width: 0;
+            height: 3rem;
+            border-radius: 1rem;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-input);
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .n-slider {
+            width: 100%;
+            height: 0.5rem;
+            background-color: var(--slider-track);
+            border-radius: 0.5rem;
+            accent-color: var(--amber-solid);
+            cursor: pointer;
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.6875rem;
+            color: var(--text-faint);
+            margin-top: 0.375rem;
+        }
+
+        .validation-msg {
+            margin-top: 0.75rem;
+            padding: 0.75rem;
+            border-radius: 1rem;
+            background-color: var(--rose-bg);
+            color: var(--rose-text);
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        /* Karta s výsledky */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-box {
+            background-color: var(--bg-subcard);
+            padding: 1rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border-subcard);
+        }
+
+        .stat-box-full {
+            grid-column: span 2 / span 2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .stat-caption {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .stat-main-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--amber-text);
+            letter-spacing: -0.025em;
+        }
+
+        @media (min-width: 640px) {
+            .stat-main-value {
+                font-size: 1.875rem;
+            }
+        }
+
+        .stat-sub-value {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-top: 0.125rem;
+            display: block;
+        }
+
+        .stat-hint {
+            font-size: 0.625rem;
+            color: var(--text-faint);
+        }
+
+        .btn-copy {
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background-color: var(--bg-btn);
+            border: 1px solid var(--border-input);
+            transition: background-color 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-copy:hover {
+            background-color: var(--bg-btn-hover);
+        }
+
+        /* Karta se seznamem posloupnosti */
+        .sequence-card {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 180px;
+        }
+
+        .sequence-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+
+        .copy-feedback {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--emerald-text);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .copy-feedback.visible {
+            opacity: 1;
+        }
+
+        .sequence-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            overflow-y: auto;
+            max-height: 12rem;
+            padding-right: 0.25rem;
+        }
+
+        .seq-badge {
+            padding: 0.375rem 0.625rem;
+            border-radius: 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background-color: var(--bg-btn);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subcard);
+        }
+
+        .seq-badge-last {
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background-color: var(--amber-solid);
+            color: var(--amber-solid-text);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .seq-prefix {
+            opacity: 0.65;
+            margin-right: 0.25rem;
+        }
+
+        /* Pravý sloupec - plátno se spirálou */
+        .spiral-card {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .spiral-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .spiral-title {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .spiral-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .canvas-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-toggle-active {
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background-color: var(--amber-bg);
+            color: var(--amber-text);
+            border: 1px solid var(--amber-border);
+            transition: background-color 0.2s;
+        }
+
+        .btn-toggle-neutral {
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background-color: var(--bg-btn);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-input);
+            transition: background-color 0.2s;
+        }
+
+        .btn-animate {
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background-color: var(--amber-solid);
+            color: var(--amber-solid-text);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.2s;
+        }
+
+        .btn-animate:hover {
+            background-color: var(--amber-solid-hover);
+        }
+
+        .canvas-container {
+            position: relative;
+            flex: 1;
+            min-height: 340px;
+            width: 100%;
+            border-radius: 1rem;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-card);
+            overflow: hidden;
+        }
+
+        @media (min-width: 640px) {
+            .canvas-container {
+                min-height: 440px;
+            }
+        }
+
+        #spiral-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .canvas-overlay {
+            position: absolute;
+            bottom: 0.75rem;
+            left: 0.75rem;
+            right: 0.75rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .overlay-pill {
+            padding: 0.25rem 0.625rem;
+            border-radius: 0.5rem;
+            background-color: var(--bg-overlay);
+            backdrop-filter: blur(4px);
+            font-size: 0.6875rem;
+            color: var(--text-muted);
+            border: 1px solid var(--border-subcard);
+        }
+
+        .overlay-pill-accent {
+            font-weight: 500;
+            color: var(--amber-text);
+        }
+    </style>
+</head>
+<body>
+<a href="../" style="display:inline-block;margin:12px 16px;font:600 14px system-ui,sans-serif;color:#555555;text-decoration:none">← Všechny školní aplikace</a>
+
+    <!-- Horní hlavička aplikace -->
+    <header class="app-header">
+        <div class="header-brand">
+            <div class="phi-logo">φ</div>
+            <div>
+                <h1 class="header-title">Fibonacciho Kalkulačka & Zlatá Spirála</h1>
+                <p class="header-subtitle">Interaktivní výpočet posloupnosti a geometrická vizualizace</p>
+            </div>
+        </div>
+
+        <!-- Přepínač tmavého a světlého režimu -->
+        <button id="theme-toggle" type="button" aria-label="Přepnout barevný režim" class="theme-btn">
+            <svg class="icon-sun" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+            </svg>
+            <svg class="icon-moon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+            </svg>
+        </button>
+    </header>
+
+    <!-- Hlavní mřížka: Ovládací panel vlevo, Plátno se spirálou vpravo -->
+    <main class="app-main">
+        
+        <!-- Levý sloupec: Kalkulačka a posloupnost -->
+        <section class="col-left">
+            
+            <!-- Karta s ovládáním počtu kroků -->
+            <div class="card">
+                <div class="card-header">
+                    <label for="n-input" class="card-label">
+                        Počet členů posloupnosti (n)
+                    </label>
+                    <span id="n-badge" class="n-badge">
+                        n = 9
+                    </span>
+                </div>
+
+                <!-- Ovládací prvky: tlačítka - / +, číselný vstup a posuvník -->
+                <div class="stepper-row">
+                    <button id="btn-dec" type="button" aria-label="Snížit počet" class="btn-step">
+                        −
+                    </button>
+                    <input id="n-input" type="number" min="1" max="30" value="9" class="n-input">
+                    <button id="btn-inc" type="button" aria-label="Zvýšit počet" class="btn-step">
+                        +
+                    </button>
+                </div>
+
+                <input id="n-slider" type="range" min="1" max="20" value="9" class="n-slider">
+                
+                <div class="slider-labels">
+                    <span>1 člen</span>
+                    <span>10 členů</span>
+                    <span>20 členů (pro spirálu)</span>
+                </div>
+
+                <!-- Chybová hláška při zadání mimo rozsah -->
+                <div id="validation-msg" class="validation-msg hidden">
+                    Zadejte prosím celé číslo od 1 do 30.
+                </div>
+            </div>
+
+            <!-- Karta s výsledky (F_n, Zlatý řez, Součet) -->
+            <div class="card stats-grid">
+                <div class="stat-box stat-box-full">
+                    <div>
+                        <span class="stat-caption">Aktuální člen F(<span id="fn-index">9</span>)</span>
+                        <span id="fn-value" class="stat-main-value">34</span>
+                    </div>
+                    <button id="copy-btn" type="button" class="btn-copy">
+                        Kopírovat řadu
+                    </button>
+                </div>
+
+                <div class="stat-box">
+                    <span class="stat-caption">Poměr F(n) / F(n−1)</span>
+                    <span id="phi-ratio" class="stat-sub-value">1,619048</span>
+                    <span class="stat-hint">Zlatý řez φ ≈ 1,618034</span>
+                </div>
+
+                <div class="stat-box">
+                    <span class="stat-caption">Součet posloupnosti</span>
+                    <span id="sum-value" class="stat-sub-value">88</span>
+                    <span class="stat-hint">Σ od F(1) po F(n)</span>
+                </div>
+            </div>
+
+            <!-- Karta se seznamem vypočtených členů -->
+            <div class="card sequence-card">
+                <div class="sequence-header">
+                    <h2 class="card-label">Vygenerovaná posloupnost</h2>
+                    <span id="copy-feedback" class="copy-feedback">Zkopírováno!</span>
+                </div>
+                <div id="sequence-list" class="sequence-list">
+                    <!-- Zde se dynamicky vygenerují odznaky s čísly -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Pravý sloupec: Vizualizace Zlaté spirály -->
+        <section class="col-right card spiral-card">
+            <div class="spiral-header">
+                <div>
+                    <h2 class="spiral-title">Zlatá spirála a Fibonacciho čtverce</h2>
+                    <p class="spiral-subtitle">Každý čtverec má stranu odpovídající jednomu členu posloupnosti</p>
+                </div>
+
+                <!-- Přepínače zobrazení prvků na plátně -->
+                <div class="canvas-controls">
+                    <button id="toggle-squares" type="button" class="btn-toggle-active">
+                        Čtverce: ZAP
+                    </button>
+                    <button id="toggle-labels" type="button" class="btn-toggle-neutral">
+                        Čísla: ZAP
+                    </button>
+                    <button id="animate-btn" type="button" class="btn-animate">
+                        Přehrát spirálu
+                    </button>
+                </div>
+            </div>
+
+            <!-- Responzivní kontejner pro HTML5 Canvas -->
+            <div id="canvas-container" class="canvas-container">
+                <canvas id="spiral-canvas"></canvas>
+                
+                <!-- Informační štítek v rohu plátna -->
+                <div class="canvas-overlay">
+                    <span class="overlay-pill">
+                        Automatické měřítko podle velikosti posloupnosti
+                    </span>
+                    <span id="visible-squares-info" class="overlay-pill overlay-pill-accent">
+                        Zobrazeno 9 čtverců
+                    </span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        /**
+         * Hlavní třída pro výpočet Fibonacciho posloupnosti a vykreslování Zlaté spirály.
+         */
+        class FibonacciSpiralApp {
+            constructor() {
+                this.nInput = document.getElementById('n-input');
+                this.nSlider = document.getElementById('n-slider');
+                this.nBadge = document.getElementById('n-badge');
+                this.fnIndex = document.getElementById('fn-index');
+                this.fnValue = document.getElementById('fn-value');
+                this.phiRatio = document.getElementById('phi-ratio');
+                this.sumValue = document.getElementById('sum-value');
+                this.sequenceList = document.getElementById('sequence-list');
+                this.validationMsg = document.getElementById('validation-msg');
+                this.visibleSquaresInfo = document.getElementById('visible-squares-info');
+
+                this.canvasContainer = document.getElementById('canvas-container');
+                this.canvas = document.getElementById('spiral-canvas');
+                this.ctx = this.canvas.getContext('2d');
+
+                this.count = 9;
+                this.sequence = [];
+                this.showSquares = true;
+                this.showLabels = true;
+                this.animationProgress = 1;
+                this.animationFrameId = null;
+
+                this.initEvents();
+                this.resizeCanvas();
+                this.update(this.count, false);
+            }
+
+            initEvents() {
+                this.nInput.addEventListener('input', (e) => {
+                    const val = parseInt(e.target.value, 10);
+                    if (isNaN(val) || val < 1 || val > 30) {
+                        this.validationMsg.classList.remove('hidden');
+                        return;
+                    }
+                    this.validationMsg.classList.add('hidden');
+                    this.update(val, false);
+                });
+
+                this.nSlider.addEventListener('input', (e) => {
+                    this.validationMsg.classList.add('hidden');
+                    this.update(parseInt(e.target.value, 10), false);
+                });
+
+                document.getElementById('btn-dec').addEventListener('click', () => {
+                    if (this.count > 1) {
+                        this.validationMsg.classList.add('hidden');
+                        this.update(this.count - 1, false);
+                    }
+                });
+
+                document.getElementById('btn-inc').addEventListener('click', () => {
+                    if (this.count < 30) {
+                        this.validationMsg.classList.add('hidden');
+                        this.update(this.count + 1, false);
+                    }
+                });
+
+                const toggleSquaresBtn = document.getElementById('toggle-squares');
+                toggleSquaresBtn.addEventListener('click', () => {
+                    this.showSquares = !this.showSquares;
+                    toggleSquaresBtn.innerText = `Čtverce: ${this.showSquares ? 'ZAP' : 'VYP'}`;
+                    toggleSquaresBtn.className = this.showSquares ? 'btn-toggle-active' : 'btn-toggle-neutral';
+                    this.draw();
+                });
+
+                const toggleLabelsBtn = document.getElementById('toggle-labels');
+                toggleLabelsBtn.addEventListener('click', () => {
+                    this.showLabels = !this.showLabels;
+                    toggleLabelsBtn.innerText = `Čísla: ${this.showLabels ? 'ZAP' : 'VYP'}`;
+                    toggleLabelsBtn.className = this.showLabels ? 'btn-toggle-active' : 'btn-toggle-neutral';
+                    this.draw();
+                });
+
+                document.getElementById('animate-btn').addEventListener('click', () => {
+                    this.startAnimation();
+                });
+
+                document.getElementById('copy-btn').addEventListener('click', () => {
+                    const text = this.sequence.join(', ');
+                    const tempInput = document.createElement('textarea');
+                    tempInput.value = text;
+                    document.body.appendChild(tempInput);
+                    tempInput.select();
+                    try {
+                        document.execCommand('copy');
+                        const feedback = document.getElementById('copy-feedback');
+                        feedback.classList.add('visible');
+                        setTimeout(() => feedback.classList.remove('visible'), 1500);
+                    } catch (err) {
+                        console.error('Chyba při kopírování:', err);
+                    }
+                    document.body.removeChild(tempInput);
+                });
+
+                document.getElementById('theme-toggle').addEventListener('click', () => {
+                    document.documentElement.classList.toggle('dark');
+                    this.draw();
+                });
+
+                window.addEventListener('resize', () => {
+                    this.resizeCanvas();
+                    this.draw();
+                });
+            }
+
+            resizeCanvas() {
+                const rect = this.canvasContainer.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                this.canvas.width = rect.width * dpr;
+                this.canvas.height = rect.height * dpr;
+                this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                this.displayWidth = rect.width;
+                this.displayHeight = rect.height;
+            }
+
+            calculateFibonacci(n) {
+                const seq = [];
+                for (let i = 0; i < n; i++) {
+                    if (i === 0 || i === 1) {
+                        seq.push(1);
+                    } else {
+                        seq.push(seq[i - 1] + seq[i - 2]);
+                    }
+                }
+                return seq;
+            }
+
+            update(newCount, animate = false) {
+                this.count = newCount;
+                this.nInput.value = newCount;
+                this.nSlider.value = Math.min(newCount, 20);
+                this.nBadge.innerText = `n = ${newCount}`;
+                this.fnIndex.innerText = newCount;
+
+                this.sequence = this.calculateFibonacci(newCount);
+
+                const lastVal = this.sequence[this.sequence.length - 1];
+                this.fnValue.innerText = lastVal.toLocaleString('cs-CZ');
+
+                if (this.sequence.length >= 2) {
+                    const prevVal = this.sequence[this.sequence.length - 2];
+                    const ratio = lastVal / prevVal;
+                    this.phiRatio.innerText = ratio.toFixed(6).replace('.', ',');
+                } else {
+                    this.phiRatio.innerText = '—';
+                }
+
+                const sum = this.sequence.reduce((acc, val) => acc + val, 0);
+                this.sumValue.innerText = sum.toLocaleString('cs-CZ');
+
+                this.renderSequenceBadges();
+
+                if (animate) {
+                    this.startAnimation();
+                } else {
+                    this.animationProgress = 1;
+                    this.draw();
+                }
+            }
+
+            renderSequenceBadges() {
+                this.sequenceList.innerHTML = '';
+                this.sequence.forEach((num, idx) => {
+                    const isLast = idx === this.sequence.length - 1;
+                    const badge = document.createElement('div');
+                    badge.className = isLast ? 'seq-badge-last' : 'seq-badge';
+                    badge.innerHTML = `<span class="seq-prefix">F${idx + 1}:</span>${num.toLocaleString('cs-CZ')}`;
+                    this.sequenceList.appendChild(badge);
+                });
+            }
+
+            startAnimation() {
+                if (this.animationFrameId) {
+                    cancelAnimationFrame(this.animationFrameId);
+                }
+                this.animationProgress = 0;
+                const duration = Math.min(2200, Math.max(700, this.count * 160));
+                const startTime = performance.now();
+
+                const step = (now) => {
+                    const elapsed = now - startTime;
+                    this.animationProgress = Math.min(1, elapsed / duration);
+                    const eased = 1 - Math.pow(1 - this.animationProgress, 3);
+                    this.draw(eased);
+
+                    if (this.animationProgress < 1) {
+                        this.animationFrameId = requestAnimationFrame(step);
+                    }
+                };
+                this.animationFrameId = requestAnimationFrame(step);
+            }
+
+            draw(progress = this.animationProgress) {
+                const ctx = this.ctx;
+                const width = this.displayWidth;
+                const height = this.displayHeight;
+                const isDark = document.documentElement.classList.contains('dark');
+
+                ctx.clearRect(0, 0, width, height);
+
+                const drawCount = Math.min(this.sequence.length, 16);
+                this.visibleSquaresInfo.innerText = this.sequence.length > 16
+                    ? `Zobrazeno prvních 16 z ${this.sequence.length} čtverců`
+                    : `Zobrazeno ${drawCount} ${drawCount === 1 ? 'čtverec' : (drawCount >= 2 && drawCount <= 4 ? 'čtverce' : 'čtverců')}`;
+
+                const squares = [];
+                let minX = 0, minY = 0, maxX = 1, maxY = 1;
+
+                for (let i = 0; i < drawCount; i++) {
+                    const size = this.sequence[i];
+                    let x = 0, y = 0;
+                    const dir = i % 4;
+
+                    if (i === 0) {
+                        x = 0;
+                        y = 0;
+                        minX = 0; minY = 0; maxX = size; maxY = size;
+                    } else {
+                        if (dir === 1) {
+                            x = maxX;
+                            y = minY;
+                            maxX += size;
+                        } else if (dir === 2) {
+                            x = minX;
+                            y = minY - size;
+                            minY -= size;
+                        } else if (dir === 3) {
+                            x = minX - size;
+                            y = minY;
+                            minX -= size;
+                        } else if (dir === 0) {
+                            x = minX;
+                            y = maxY;
+                            maxY += size;
+                        }
+                    }
+
+                    squares.push({ x, y, size, dir, value: size });
+                }
+
+                const totalW = maxX - minX;
+                const totalH = maxY - minY;
+                const padding = 44;
+                const availW = Math.max(50, width - padding * 2);
+                const availH = Math.max(50, height - padding * 2);
+                const scale = Math.min(availW / totalW, availH / totalH);
+
+                const offsetX = (width - totalW * scale) / 2 - minX * scale;
+                const offsetY = (height - totalH * scale) / 2 - minY * scale;
+
+                const paletteDark = [
+                    'rgba(245, 158, 11, 0.14)',
+                    'rgba(217, 119, 6, 0.10)',
+                    'rgba(99, 102, 241, 0.12)',
+                    'rgba(16, 185, 129, 0.10)'
+                ];
+                const paletteLight = [
+                    'rgba(245, 158, 11, 0.16)',
+                    'rgba(251, 191, 36, 0.18)',
+                    'rgba(99, 102, 241, 0.10)',
+                    'rgba(16, 185, 129, 0.10)'
+                ];
+
+                const totalSteps = squares.length * progress;
+
+                squares.forEach((sq, index) => {
+                    if (index > totalSteps) return;
+                    const stepAlpha = Math.min(1, totalSteps - index);
+
+                    const sx = offsetX + sq.x * scale;
+                    const sy = offsetY + sq.y * scale;
+                    const sSize = sq.size * scale;
+
+                    if (this.showSquares) {
+                        ctx.save();
+                        ctx.globalAlpha = stepAlpha;
+                        ctx.fillStyle = isDark ? paletteDark[index % 4] : paletteLight[index % 4];
+                        ctx.fillRect(sx, sy, sSize, sSize);
+
+                        ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.25)' : 'rgba(100, 116, 139, 0.25)';
+                        ctx.lineWidth = 1;
+                        ctx.strokeRect(sx, sy, sSize, sSize);
+                        ctx.restore();
+                    }
+
+                    if (this.showLabels && sSize >= 22) {
+                        ctx.save();
+                        ctx.globalAlpha = stepAlpha;
+                        ctx.fillStyle = isDark ? 'rgba(226, 232, 240, 0.7)' : 'rgba(51, 65, 85, 0.75)';
+                        const fontSize = Math.max(10, Math.min(22, sSize * 0.22));
+                        ctx.font = `600 ${fontSize}px system-ui, -apple-system, sans-serif`;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(sq.value.toString(), sx + sSize / 2, sy + sSize / 2);
+                        ctx.restore();
+                    }
+                });
+
+                ctx.save();
+                ctx.strokeStyle = isDark ? '#fbbf24' : '#d97706';
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                ctx.shadowColor = isDark ? 'rgba(251, 191, 36, 0.35)' : 'rgba(217, 119, 6, 0.25)';
+                ctx.shadowBlur = 8;
+
+                squares.forEach((sq, index) => {
+                    if (index >= totalSteps) return;
+                    const arcFraction = Math.min(1, totalSteps - index);
+
+                    const sx = offsetX + sq.x * scale;
+                    const sy = offsetY + sq.y * scale;
+                    const r = sq.size * scale;
+
+                    let cx = sx, cy = sy, startAngle = 0, endAngle = 0;
+
+                    if (index === 0) {
+                        cx = sx + r;
+                        cy = sy;
+                        startAngle = Math.PI;
+                        endAngle = Math.PI * 0.5;
+                    } else if (sq.dir === 1) {
+                        cx = sx;
+                        cy = sy;
+                        startAngle = Math.PI * 0.5;
+                        endAngle = 0;
+                    } else if (sq.dir === 2) {
+                        cx = sx;
+                        cy = sy + r;
+                        startAngle = 0;
+                        endAngle = -Math.PI * 0.5;
+                    } else if (sq.dir === 3) {
+                        cx = sx + r;
+                        cy = sy + r;
+                        startAngle = -Math.PI * 0.5;
+                        endAngle = -Math.PI;
+                    } else if (sq.dir === 0) {
+                        cx = sx + r;
+                        cy = sy;
+                        startAngle = Math.PI;
+                        endAngle = Math.PI * 0.5;
+                    }
+
+                    const currentEndAngle = startAngle + (endAngle - startAngle) * arcFraction;
+
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, r, startAngle, currentEndAngle, true);
+                    ctx.stroke();
+                });
+
+                ctx.restore();
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            new FibonacciSpiralApp();
+        });
+    </script>
+<footer style="margin:32px 16px 16px;padding-top:12px;border-top:1px solid #dddddd;font:13px system-ui,sans-serif;color:#555555">Autor: Lenka Šenková · Licence <a href="https://creativecommons.org/licenses/by/4.0/deed.cs" style="color:inherit">CC BY 4.0</a> · Aktualizace: 1. 12. 2026</footer>
+</body>
+</html>
