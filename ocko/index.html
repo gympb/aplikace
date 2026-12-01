@@ -1,0 +1,1522 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Očko</title>
+<meta name="description" content="Interaktivní laboratoř digitální stopy: všechny údaje EXIF z fotky, poloha GPS na mapě, bloky souboru a čištění metadat, cookies v prohlížeči roztříděné a vysvětlené, anatomie cookie. Určeno pro projekci a velké dotykové panely.">
+<meta name="author" content="Ivo Bešťák">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonty/fonty.css">
+<style>
+:root{
+--f-head:'Montserrat','Segoe UI',system-ui,sans-serif;
+--f-body:'Atkinson Hyperlegible Next','Segoe UI',system-ui,sans-serif;
+--f-mono:'Atkinson Hyperlegible Mono',ui-monospace,Consolas,monospace;
+--orange:#FF972E;--orange-t:#B85800;--orange-soft:#FFE6C8;
+--bg:#F4F1EA;--card:#FFFFFF;--ink:#17140F;--ink2:#5A5446;--line:#E2DBCC;--line2:#CFC7B5;
+--scope:#16130E;--grid:rgba(244,241,234,.08);--grid2:rgba(244,241,234,.2);
+--analog:#BDB6A7;--cream:#F4F1EA;--bad:#FF6A4D;--good:#5DB67F;
+--shadow:0 .06rem 0 rgba(60,40,10,.06),0 1.1rem 2.4rem -1.6rem rgba(60,40,10,.4);
+color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+--orange-t:#FFA94D;--orange-soft:#47311A;--bg:#12100C;--card:#1D1A14;--ink:#F4F1EA;--ink2:#B5AD9C;--line:#332F27;--line2:#463F34;
+--scope:#0A0907;--shadow:0 1.1rem 2.4rem -1.6rem rgba(0,0,0,.8);color-scheme:dark}}
+:root[data-theme=dark]{--orange-t:#FFA94D;--orange-soft:#47311A;--bg:#12100C;--card:#1D1A14;--ink:#F4F1EA;--ink2:#B5AD9C;--line:#332F27;--line2:#463F34;
+--scope:#0A0907;--shadow:0 1.1rem 2.4rem -1.6rem rgba(0,0,0,.8);color-scheme:dark}
+*{box-sizing:border-box}
+html{font-size:clamp(9px,min(calc(100vw/96),calc(100vh/54)),80px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.1rem/1.38 var(--f-body);overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:.2rem solid var(--orange);outline-offset:.15rem}
+b{font-weight:700}
+.app{height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+/* hlavička */
+.top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1.6rem;padding:.9rem 2rem .6rem}
+.brand{display:flex;flex-direction:column;gap:.15rem;min-width:15rem}
+.back{font:600 .82rem/1 var(--f-head);color:var(--ink2);text-decoration:none;letter-spacing:.02em}
+.back:hover{color:var(--orange-t)}
+.brand b{font:800 1.7rem/1 var(--f-head);letter-spacing:-.01em}
+.brand b span{background:linear-gradient(transparent 58%,var(--orange) 58%,var(--orange) 92%,transparent 92%);padding:0 .1rem}
+.brand small{font:700 .66rem/1 var(--f-head);letter-spacing:.22em;text-transform:uppercase;color:var(--orange-t)}
+.tabs{display:flex;gap:.2rem;justify-content:center;min-width:0}
+.tab-b{display:flex;flex-direction:column;align-items:flex-start;gap:.2rem;padding:.55rem .6rem .6rem;border-radius:1rem;min-width:0;flex:0 1 auto;min-height:3.6rem;transition:background .2s,color .2s}
+.tab-b .kap{font:700 .6rem/1 var(--f-head);letter-spacing:.2em;text-transform:uppercase;color:var(--orange-t)}
+.tab-b .nm{font:700 .94rem/1.1 var(--f-head);white-space:nowrap}
+.tab-b:hover{background:rgba(255,151,46,.14)}
+.tab-b[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tab-b[aria-selected=true] .kap{color:var(--orange)}
+.tools{display:flex;gap:.5rem}
+.ib{width:3.1rem;height:3.1rem;border-radius:50%;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center}
+.ib svg{width:1.5rem;height:1.5rem;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib[aria-pressed=false]{opacity:.55}
+.ib:hover{background:var(--orange);color:#17140F}
+.lang{display:grid;grid-auto-flow:column;gap:.2rem;background:var(--card);box-shadow:var(--shadow);border-radius:1.6rem;padding:.25rem;height:3.1rem;align-items:center}
+.lang button{height:2.6rem;padding:0 .8rem;border-radius:1.3rem;font:800 calc(.9rem*var(--z)) Montserrat,sans-serif;letter-spacing:.04em;color:var(--ink2)}
+.lang button.on{background:var(--ink);color:var(--bg)}
+.lang button:not(.on):hover{background:var(--orange);color:#17140F}
+#stage{padding:.3rem 2rem .5rem;min-height:0;overflow:hidden}
+.foot{display:flex;justify-content:space-between;padding:.2rem 2rem .7rem;font:500 calc(.8rem*var(--z))/1 var(--f-mono);color:var(--ink2)}
+/* rozvržení */
+.tab{height:100%;display:grid;gap:1rem;min-height:0}
+.tab[hidden]{display:none}
+.split{display:grid;grid-template-columns:minmax(0,1fr) var(--side,27rem);gap:1rem;min-height:0}
+.col{display:flex;flex-direction:column;gap:1rem;min-height:0;min-width:0}
+.col>.grow{flex:1;min-height:0}
+.card{background:var(--card);border-radius:1.2rem;padding:1rem 1.2rem;box-shadow:var(--shadow);min-width:0}
+.side{overflow:hidden}
+.side.card{display:flex;flex-direction:column;gap:.75rem}
+.lbl{font:700 calc(.68rem*var(--z))/1 var(--f-head);letter-spacing:.22em;text-transform:uppercase;color:var(--orange-t)}
+.ctl{display:flex;flex-direction:column;gap:.35rem}
+.ctl .hd{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem}
+.val{font:500 1.05rem/1 var(--f-mono);color:var(--ink)}
+.val b{font-weight:500;color:var(--orange-t)}
+h2.t{font:800 1.9rem/1.05 var(--f-head);margin:0;letter-spacing:-.01em}
+p.n{margin:0;color:var(--ink2);font-size:calc(.95rem*var(--z));line-height:1.35}
+/* scope */
+.scope{position:relative;border-radius:1.2rem;background:radial-gradient(120% 140% at 50% 0%,#241F17 0%,var(--scope) 62%);overflow:hidden;box-shadow:var(--shadow);min-height:0}
+:root[data-theme=dark] .scope,:root:not([data-theme=light]) .scope{outline:1px solid rgba(244,241,234,.07)}
+.scope canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tag{position:absolute;left:1rem;top:.8rem;font:700 .66rem/1 var(--f-head);letter-spacing:.2em;text-transform:uppercase;color:var(--cream);opacity:.8;pointer-events:none;display:flex;gap:.7rem;align-items:center}
+.tag i{display:inline-block;width:.9rem;height:.28rem;border-radius:.2rem;background:var(--orange)}
+.tag i.a{background:var(--analog)}
+.tag i.b{background:var(--bad)}
+.badge{position:absolute;right:1rem;top:.7rem;font:500 .95rem/1 var(--f-mono);color:var(--cream);opacity:.85;pointer-events:none;text-align:right}
+.scope .over{position:absolute;inset:0;overflow:hidden}
+/* ovládací prvky */
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chip{min-height:2.7rem;padding:.45rem .95rem;border-radius:1.4rem;background:var(--bg);box-shadow:inset 0 0 0 .13rem var(--line2);font:600 calc(.95rem*var(--z))/1.1 var(--f-head);transition:background .15s,color .15s,transform .1s;white-space:nowrap}
+.chip small{font:500 calc(.78rem*var(--z)) var(--f-body);opacity:.75;margin-left:.35rem}
+.chip:hover{box-shadow:inset 0 0 0 .13rem var(--orange)}
+.chip:active{transform:scale(.96)}
+.chip.on{background:var(--ink);color:var(--bg);box-shadow:none}
+.chips.g4{display:grid;grid-template-columns:repeat(4,1fr)}
+.chips.g4 .chip{padding:.45rem .2rem;text-align:center}
+.chips.g3{display:grid;grid-template-columns:repeat(3,1fr)}
+.chips.g3 .chip{padding:.45rem .3rem;text-align:center}
+.chips.g2{display:grid;grid-template-columns:repeat(2,1fr)}
+.chips.g2 .chip{text-align:center}
+.btn{min-height:3.3rem;padding:.6rem 1.4rem;border-radius:1.7rem;background:var(--orange);color:#17140F;font:700 1.05rem/1 var(--f-head);display:inline-flex;gap:.6rem;align-items:center;justify-content:center;box-shadow:0 .25rem 0 #C86D00;transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(.2rem);box-shadow:0 .05rem 0 #C86D00}
+.btn.sec{background:var(--bg);box-shadow:inset 0 0 0 .13rem var(--line2);color:var(--ink)}
+.btn.sec:active{transform:scale(.97)}
+.btn.sec:hover{box-shadow:inset 0 0 0 .13rem var(--orange)}
+.btn svg{width:1.1rem;height:1.1rem;fill:currentColor}
+.btn.on{background:var(--ink);color:var(--bg);box-shadow:none}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.row>.btn{flex:1}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:2.4rem;background:transparent;touch-action:pan-y;margin:0;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:.65rem;border-radius:.4rem;background:linear-gradient(90deg,var(--orange) var(--p),var(--line) var(--p))}
+input[type=range]::-moz-range-track{height:.65rem;border-radius:.4rem;background:var(--line)}
+input[type=range]::-moz-range-progress{height:.65rem;border-radius:.4rem;background:var(--orange)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--card);border:.28rem solid var(--orange);margin-top:-.78rem;box-shadow:0 .2rem .6rem rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:1.7rem;height:1.7rem;border-radius:50%;background:var(--card);border:.28rem solid var(--orange)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.25rem;background:var(--bg);padding:.25rem;border-radius:1.5rem;box-shadow:inset 0 0 0 .13rem var(--line2)}
+.seg .chip{box-shadow:none;background:transparent;border-radius:1.2rem;text-align:center}
+.seg .chip.on{background:var(--ink);color:var(--bg)}
+.callout{border-radius:.9rem;background:var(--bg);padding:.7rem .9rem;border-left:.3rem solid var(--orange);font-size:calc(.9rem*var(--z));line-height:1.35;color:var(--ink2)}
+.callout b.l{display:block;font:700 calc(.62rem*var(--z))/1 var(--f-head);letter-spacing:.2em;text-transform:uppercase;color:var(--orange-t);margin-bottom:.3rem}
+.status{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem;border-radius:1rem;font:700 1rem/1.15 var(--f-head);background:rgba(93,182,127,.18);color:var(--ink)}
+.status i{width:1rem;height:1rem;border-radius:50%;background:var(--good);flex:none}
+.status.bad{background:rgba(255,106,77,.18)}
+.status.bad i{background:var(--bad)}
+.big{font:800 3rem/1 var(--f-head);letter-spacing:-.02em}
+.big u{font:600 1rem var(--f-head);text-decoration:none;color:var(--ink2);margin-left:.4rem;letter-spacing:0}
+.or{color:var(--orange-t)}
+
+/* Očko */
+.cat-nutne{--c:#5DB67F}.cat-bezp{--c:#4DA3FF}.cat-pref{--c:#B48EF0}.cat-anal{--c:#F2C14E}.cat-rekl{--c:#FF6A4D}.cat-nezn{--c:#BDB6A7}
+.s0{--c:#BDB6A7}.s1{--c:#F2C14E}.s2{--c:#FF6A4D}
+.side{overflow:auto}
+.side hr{border:0;border-top:1px solid var(--line);margin:.2rem 0;width:100%}
+.ph{position:absolute;inset:0;display:grid;place-items:center;padding:2.6rem 1.2rem 1.2rem}
+.ph img{max-width:100%;max-height:100%;object-fit:contain;border-radius:.4rem;box-shadow:0 1rem 2.5rem rgba(0,0,0,.55)}
+.ph .none{color:var(--cream);text-align:center;max-width:40rem;font-size:1.15rem;line-height:1.45;opacity:.9}
+.ph .none b{display:block;font:800 2rem/1.1 var(--f-head);margin-bottom:.6rem;color:var(--cream)}
+.ph .none .row{justify-content:center;margin-top:1.2rem}
+.thumb{position:absolute;left:1rem;bottom:1rem;background:rgba(10,9,7,.78);border-radius:.8rem;padding:.55rem .6rem .5rem;color:var(--cream);max-width:15rem;box-shadow:0 .6rem 1.6rem rgba(0,0,0,.5)}
+.thumb img{display:block;max-width:100%;max-height:9rem;border-radius:.3rem;border:2px solid var(--orange)}
+.thumb span{display:block;font:700 .92rem/1.2 var(--f-head);margin-bottom:.35rem}
+.thumb small{display:block;font-size:.92rem;line-height:1.3;opacity:.85;margin-top:.35rem}
+.facts{display:flex;flex-direction:column;gap:.5rem}
+.fact{border-radius:.9rem;background:var(--bg);padding:.5rem .8rem .55rem;border-left:.35rem solid var(--c);cursor:pointer}
+.fact:hover{box-shadow:inset 0 0 0 .13rem var(--orange)}
+.fact b{display:block;font:700 calc(.92rem*var(--z))/1.2 var(--f-head);color:var(--ink)}
+.fact div{font-size:calc(.95rem*var(--z));line-height:1.35;color:var(--ink2);margin-top:.15rem;word-break:break-word}
+.legend{display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:calc(.92rem*var(--z));color:var(--ink2)}
+.legend i,.sd{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;background:var(--c);vertical-align:-.05rem;margin-right:.35rem;flex:none}
+.tw{overflow:auto;min-height:0;flex:1}
+.tcard{display:flex;flex-direction:column;gap:.6rem;min-height:0}
+table.t{width:100%;border-collapse:collapse;font-size:calc(.95rem*var(--z));line-height:1.3}
+table.t th{position:sticky;top:0;background:var(--card);text-align:left;font:700 calc(.92rem*var(--z))/1.2 var(--f-head);color:var(--ink2);padding:.45rem .5rem;border-bottom:2px solid var(--line2);z-index:1}
+table.t td{padding:.42rem .5rem;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word}
+table.t tr[data-act]{cursor:pointer}
+table.t tr[data-act]:hover td{background:rgba(255,151,46,.1)}
+table.t tr.sel td{background:var(--orange-soft)}
+table.t .mono,.mono{font-family:var(--f-mono)}
+table.t .dim{color:var(--ink2)}
+table.t td.v{max-width:28rem}
+.bdg{display:inline-block;padding:.08rem .45rem;border-radius:.6rem;font:700 calc(.92rem*var(--z))/1.35 var(--f-head);background:var(--bg);box-shadow:inset 0 0 0 .1rem var(--line2);margin:0 .25rem .15rem 0;white-space:nowrap}
+.bdg.o{background:var(--orange);color:#17140F;box-shadow:none}
+.bdg.r{background:rgba(255,106,77,.2);box-shadow:inset 0 0 0 .1rem var(--bad)}
+.det h3{margin:.1rem 0 .3rem;font:800 1.35rem/1.15 var(--f-head);word-break:break-word}
+.det p{margin:.35rem 0;font-size:calc(.95rem*var(--z));line-height:1.4;color:var(--ink2)}
+.det p b{color:var(--ink)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.3rem .8rem;font-size:calc(.95rem*var(--z));line-height:1.3}
+.kv span{color:var(--ink2)}.kv b{font-family:var(--f-mono);font-weight:500;word-break:break-word}
+.pre{font:500 calc(.92rem*var(--z))/1.4 var(--f-mono);background:var(--bg);border-radius:.7rem;padding:.6rem .8rem;white-space:pre-wrap;word-break:break-all;max-height:14rem;overflow:auto;user-select:text;-webkit-user-select:text;color:var(--ink)}
+.msg{font-size:calc(.95rem*var(--z));line-height:1.4;color:var(--ink2)}
+.msg.bad{color:var(--bad);font-weight:600}
+.scope.drop{outline:.25rem dashed var(--orange);outline-offset:-.6rem}
+/* mapa */
+.map{position:absolute;inset:0;overflow:hidden;background:#d8dccf;cursor:grab;touch-action:none}
+.map:active{cursor:grabbing}
+.map img{position:absolute;width:256px;height:256px;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mz{position:absolute;right:.8rem;top:2.8rem;display:flex;flex-direction:column;gap:.35rem;z-index:2}
+.mz button{width:2.9rem;height:2.9rem;border-radius:.7rem;background:#fff;color:#17140F;font:800 1.5rem/1 var(--f-head);box-shadow:0 .2rem .6rem rgba(0,0,0,.3)}
+.attr{position:absolute;right:0;bottom:0;background:rgba(255,255,255,.88);color:#222;font:500 13px/1.4 system-ui,sans-serif;padding:2px 8px;z-index:2}
+.attr a{color:#1d4ed8}
+.ovl{position:absolute;inset:0;display:grid;place-items:center;padding:2rem;background:rgba(10,9,7,.55)}
+.ovl .card{max-width:38rem;display:flex;flex-direction:column;gap:.7rem}
+.ovl .card b.h{font:800 1.4rem/1.2 var(--f-head)}
+.ovl .card p{margin:0;font-size:1.02rem;line-height:1.45;color:var(--ink2)}
+.links{display:flex;flex-wrap:wrap;gap:.4rem}
+.links a{display:inline-flex;align-items:center;min-height:2.7rem;padding:.4rem .9rem;border-radius:1.4rem;background:var(--bg);box-shadow:inset 0 0 0 .13rem var(--line2);font:600 calc(.95rem*var(--z))/1.1 var(--f-head);color:var(--ink);text-decoration:none}
+.links a:hover{box-shadow:inset 0 0 0 .13rem var(--orange)}
+.links a::after{content:"↗";margin-left:.35rem;color:var(--orange-t)}
+#sc3 .tag,#sc3 .badge{background:rgba(10,9,7,.72);padding:.35rem .55rem;border-radius:.5rem;z-index:3}
+/* cookies */
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.kpi div{background:var(--bg);border-radius:.8rem;padding:.45rem .6rem}
+.kpi b{display:block;font:800 1.6rem/1.1 var(--f-head)}
+.kpi span{font-size:calc(.92rem*var(--z));color:var(--ink2);line-height:1.2}
+.cv{position:relative;flex:0 0 17rem}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%}
+.chips.cat .chip{display:inline-flex;align-items:center}
+/* anatomie */
+.an{position:absolute;inset:0;overflow:auto;padding:2.6rem 1.4rem 1.2rem;color:var(--cream)}
+.hdr{font:500 calc(1.25rem*var(--z))/1.5 var(--f-mono);color:var(--cream);word-break:break-all;background:rgba(244,241,234,.06);border-radius:.9rem;padding:.8rem 1rem;margin-bottom:1rem;user-select:text;-webkit-user-select:text}
+.hdr .k{color:var(--orange)}.hdr .a{color:#8FD3A8}.hdr .bad{color:var(--bad);text-decoration:line-through}
+.scg{display:grid;grid-template-columns:repeat(auto-fill,minmax(20rem,1fr));gap:.7rem}
+.scn{background:rgba(244,241,234,.06);border-radius:.9rem;padding:.65rem .9rem .7rem;border-left:.4rem solid var(--analog)}
+.scn.ok{border-color:var(--good)}.scn.no{border-color:var(--bad)}.scn.mid{border-color:#F2C14E}
+.scn b{display:block;font:700 1.02rem/1.25 var(--f-head)}
+.scn .u{font:500 .95rem/1.3 var(--f-mono);opacity:.7;word-break:break-all}
+.scn .r{font:800 1.15rem/1.2 var(--f-head);margin-top:.35rem}
+.scn.ok .r{color:#8FD3A8}.scn.no .r{color:#FF8A70}.scn.mid .r{color:#F2C14E}
+.scn p{margin:.2rem 0 0;font-size:.98rem;line-height:1.35;opacity:.85}
+.scn.hid .r,.scn.hid p{visibility:hidden}
+.warnb{background:rgba(255,106,77,.18);border-radius:.9rem;padding:.6rem .9rem;margin-bottom:.9rem;font-size:1.02rem;line-height:1.4}
+.tog{display:flex;gap:.4rem;flex-wrap:wrap}
+textarea.ta{width:100%;min-height:12rem;font:500 .95rem/1.4 var(--f-mono);border-radius:.8rem;border:.13rem solid var(--line2);background:var(--bg);color:var(--ink);padding:.6rem .8rem;resize:vertical}
+input.tin,select.tin{width:100%;min-height:2.8rem;font:500 1rem var(--f-body);border-radius:.8rem;border:.13rem solid var(--line2);background:var(--bg);color:var(--ink);padding:.4rem .8rem}
+textarea.ta:focus,.tin:focus{outline:.2rem solid var(--orange);outline-offset:.1rem}
+.lxd ol{margin:.2rem 0;padding-left:1.4rem}.lxd ol li{margin:.2rem 0}
+.lxd code{font-family:var(--f-mono);background:var(--bg);padding:.05rem .3rem;border-radius:.3rem}
+@media (max-aspect-ratio:1/1){.col>.scope{flex:0 0 auto!important;height:24rem}.tw{max-height:60vh}.cv{flex-basis:20rem}.kpi{grid-template-columns:repeat(2,1fr)}}
+
+@media (max-aspect-ratio:1/1){
+html{font-size:clamp(9px,1.9vw,22px)}body{overflow:auto}.app{height:auto;min-height:100vh}#stage{overflow:visible}
+.split{grid-template-columns:1fr}.scope{min-height:22rem}.top{grid-template-columns:1fr}.tabs{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+.ib.q{font:800 1.4rem/1 var(--f-head)}
+#help{position:fixed;inset:0;z-index:50;background:rgba(10,9,7,.6);display:grid;place-items:center;padding:2rem}
+#help[hidden]{display:none}
+#help .dlg{width:min(62rem,100%);max-height:100%;overflow:auto;background:var(--card);color:var(--ink);border-radius:1.2rem;box-shadow:0 2rem 5rem rgba(0,0,0,.5);padding:1.6rem 2rem 1.8rem;user-select:text;-webkit-user-select:text}
+#help h2{margin:0 0 .2rem;font:800 1.6rem/1.15 var(--f-head)}
+#help .kap{font:700 .7rem/1 var(--f-head);letter-spacing:.2em;text-transform:uppercase;color:var(--orange-t)}
+#help h3{margin:1.1rem 0 .3rem;font:700 calc(.8rem*var(--z))/1 var(--f-head);letter-spacing:.14em;text-transform:uppercase;color:var(--orange-t)}
+#help p,#help li{font-size:1.02rem;line-height:1.45;color:var(--ink2);margin:.25rem 0}
+#help ul{margin:.2rem 0;padding-left:1.3rem}
+#help b{color:var(--ink)}
+#help .x{float:right;margin:-.3rem -.6rem 0 1rem;width:2.8rem;height:2.8rem;border-radius:50%;background:var(--bg);font:700 1.2rem/1 var(--f-head)}
+#help .nav{display:flex;gap:.6rem;margin-top:1.2rem}
+#help .nav button{padding:.6rem 1rem;border-radius:.8rem;background:var(--bg);font:700 calc(.9rem*var(--z))/1 var(--f-head)}
+
+#toast{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:.7rem 1.2rem;border-radius:1rem;font:600 1rem/1.35 var(--f-head);box-shadow:0 1rem 2rem rgba(0,0,0,.35);max-width:min(48rem,90vw)}
+</style>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="gymplikace">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:title" content="Očko">
+<meta property="og:description" content="Interaktivní laboratoř digitální stopy: EXIF a poloha z fotky, čištění metadat, cookies roztříděné a vysvětlené. Určeno zejména velké dotykové panely. Pro mobily nevhodné.">
+<meta property="og:url" content="https://aplikace.gympb.cz/ocko/">
+<meta property="og:image" content="https://aplikace.gympb.cz/ocko/nahled.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style id="cr-css">
+.cr-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box}
+.cr-row>a{width:auto!important;flex:0 1 auto;min-width:0}
+.cr-row.cr-left{width:auto;justify-content:flex-start;gap:18px}
+.cr-btn{font:inherit;font-size:14px;line-height:1.2;color:inherit;opacity:.8;background:none;border:0;padding:0 4px;margin:0;min-height:40px;width:auto;cursor:pointer;text-decoration:underline;white-space:nowrap;flex:0 0 auto}
+.cr-btn:hover,.cr-btn:focus-visible{opacity:1}
+.cr-btn.cr-stack{display:block;text-align:left;padding:0;min-height:36px}
+dialog.cr{position:fixed;inset:0;margin:auto;height:fit-content;box-sizing:border-box;width:min(30rem,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;border:1px solid #cfc9bb;border-radius:14px;padding:20px 22px;background:#fff;color:#1b2230;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+dialog.cr::backdrop{background:rgba(10,14,22,.55)}
+dialog.cr h2{margin:0 0 12px;font:700 20px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1b2230;text-transform:none;letter-spacing:0}
+dialog.cr dl{margin:0 0 14px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:16px}
+dialog.cr dt{color:#5b6475;margin:0}
+dialog.cr dd{margin:0}
+dialog.cr a{color:#1d4ed8}
+dialog.cr>p{margin:0 0 10px;font-size:15px;color:#3b4556}
+dialog.cr .cr-note{margin:0 0 14px;font-size:14px;color:#3b4556}
+dialog.cr .cr-note p{margin:0 0 8px;font-size:14px;color:#3b4556}
+dialog.cr .cr-extra{margin:0 0 14px}
+dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;width:auto;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #cfc9bb;background:#fff;color:#1b2230;cursor:pointer;margin:0}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top">
+  <div class="brand"><span class="cr-row cr-left"><a class="back" href="../" id="tBack">← Všechny školní aplikace</a><button type="button" class="cr-btn" id="crBtn" data-credits aria-haspopup="dialog">Autor a licence</button></span><b><span>Očko</span></b><small id="tSub">Gymnázium Příbram · Informatika</small></div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Záložky"></nav>
+  <div class="tools">
+   <button class="ib q" id="bHelp" data-act="help"></button>
+   <div class="lang" role="group" aria-label="Jazyk / Language"><button data-act="lang" data-v="cs" lang="cs">CZ</button><button data-act="lang" data-v="en" lang="en">EN</button></div>
+   <button class="ib" id="bThm" data-act="theme" aria-label="Světlý nebo tmavý vzhled"></button>
+   <button class="ib" id="bFul" data-act="full" aria-label="Celá obrazovka"></button>
+  </div>
+ </header>
+ <main id="stage"></main>
+ <div id="help" hidden role="dialog" aria-modal="true"><div class="dlg"></div></div></div>
+ <input type="file" id="fPhoto" accept="image/*,.heic,.heif,.dng,.tif,.tiff" hidden>
+ <input type="file" id="fCook" accept=".json,.txt,.har,application/json,text/plain" hidden>
+ <div id="toast" role="status" hidden></div>
+ <dialog class="cr" id="credits" aria-labelledby="crH">
+<h2 id="crH">Autor a licence</h2>
+<p id="fL"></p>
+<p id="fR"></p>
+<button type="button" class="cr-x" id="cr-x">Zavřít</button>
+</dialog>
+<script>
+(function () {
+  var dlg = document.getElementById('credits'), opener = null;
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-credits]') : null;
+    if (b) { opener = b; if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); return; }
+    if (e.target === dlg || e.target.id === 'cr-x') dlg.close();
+  });
+  dlg.addEventListener('close', function () { if (opener && document.contains(opener)) opener.focus(); });
+})();
+</script>
+<script>
+'use strict';
+/* ========== pomocné funkce ========== */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+let LANG='cs';try{LANG=localStorage.getItem('ock-lang')||''}catch(e){}
+if(LANG!=='cs'&&LANG!=='en')LANG=/^cs|^sk/i.test(navigator.language||'cs')?'cs':'en';
+const tx=(c,e)=>LANG==='en'?e:c;
+const nf=(n,d=0)=>(+n).toLocaleString(LANG==='en'?'en-US':'cs-CZ',{maximumFractionDigits:d,minimumFractionDigits:0});
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TAU=Math.PI*2,D2R=Math.PI/180;
+const hex=(n,w=4)=>'0x'+n.toString(16).toUpperCase().padStart(w,'0');
+const kB=n=>n<1024?nf(n)+' B':n<1048576?nf(n/1024,1)+' kB':nf(n/1048576,2)+' MB';
+function pl(n,f){n=Math.abs(Math.round(n));if(LANG==='en')return f[3]&&n!==1?f[3]:f[n===1?0:4]||f[0];return n===1?f[0]:(n>=2&&n<=4?f[1]:f[2])}
+/* ========== barvy a plátno ========== */
+const C={};
+function readC(){const cs=getComputedStyle(document.documentElement);['orange','orange-t','bg','card','ink','ink2','line','line2','scope','grid','grid2','analog','cream','bad','good'].forEach(k=>C[k]=cs.getPropertyValue('--'+k).trim())}
+const REM=()=>parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
+function setup(cv){
+ const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);
+ const w=Math.max(20,Math.round(r.width)),h=Math.max(20,Math.round(r.height));
+ if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+ const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
+ return{x,w,h,R:REM()};
+}
+let PZ=1;
+function T(x,s,px,py,size,col,al='left',font='Atkinson Hyperlegible Mono',wt=500){x.font=`${wt} ${size*PZ}px "${font}",monospace`;x.fillStyle=col;x.textAlign=al;x.textBaseline='middle';x.lineJoin='round';x.lineWidth=size*PZ*.28;x.strokeStyle='rgba(20,18,16,.7)';x.strokeText(s,px,py);x.fillText(s,px,py)}
+function TH(x,s,px,py,size,col,al='left'){T(x,s,px,py,size,col,al,'Montserrat',700)}
+function line(x,x1,y1,x2,y2,col,w=1,dash){x.beginPath();x.strokeStyle=col;x.lineWidth=w*(PZ>1?1.5:1);x.setLineDash(dash||[]);x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.setLineDash([])}
+function dot(x,px,py,r,col){x.beginPath();x.fillStyle=col;x.arc(px,py,r,0,TAU);x.fill()}
+const CATC={nutne:'#5DB67F',bezp:'#4DA3FF',pref:'#B48EF0',anal:'#F2C14E',rekl:'#FF6A4D',nezn:'#BDB6A7'};
+const SENC=['#BDB6A7','#F2C14E','#FF6A4D'];
+
+/* ========== stav ========== */
+const HOOK={},ACT={},OUT={};
+const S={tab:0,exf:'all',exSel:null,m3:'globe',map:false,ck:'all',cks:'cat',ckSel:null,reveal:false,site:'',
+ aDom:'host',aPath:'/',aAge:'30d',aSec:true,aHttp:true,aSame:'Lax',aPart:false,aHide:false};
+function set(k,v){S[k]=v;HOOK[k]&&HOOK[k](v);refresh()}
+let _rq=0;
+function refresh(){if(_rq)return;_rq=requestAnimationFrame(()=>{_rq=0;sync();const t=TABS[S.tab];t&&t.render&&t.render()})}
+function sync(){
+ $$('[data-k][data-v]').forEach(el=>el.classList.toggle('on',String(S[el.dataset.k])===el.dataset.v));
+ $$('[data-o]').forEach(el=>{const f=OUT[el.dataset.o];if(f){const h=f();if(el.innerHTML!==h)el.innerHTML=h}});
+}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-k][data-v],[data-act]');if(!el)return;
+ if(el.dataset.act){ACT[el.dataset.act]&&ACT[el.dataset.act](el.dataset.v,el,e);return}
+ let v=el.dataset.v;if(/^-?\d+(\.\d+)?$/.test(v))v=+v;else if(v==='true')v=true;else if(v==='false')v=false;set(el.dataset.k,v);
+});
+let lastTs=0;function loop(ts){lastTs=ts;requestAnimationFrame(loop)}
+
+/* ================================================================
+   ČTENÍ METADAT: JPEG, PNG, WebP, TIFF, HEIC (Exif = struktura TIFF)
+   ================================================================ */
+const TSZ=[0,1,1,2,4,8,1,1,2,4,8,4,8];
+const TYPN=['','BYTE','ASCII','SHORT','LONG','RATIONAL','SBYTE','UNDEFINED','SSHORT','SLONG','SRATIONAL','FLOAT','DOUBLE'];
+const td8=new TextDecoder('utf-8'),tdL=new TextDecoder('latin1');
+function str(u){let e=u.length;while(e>0&&u[e-1]===0)e--;const b=u.subarray(0,e);let s;try{s=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(_){s=tdL.decode(b)}return s.replace(/\0/g,' ').trim()}
+function parseTIFF(u8,base,out){
+ if(base+8>u8.length)return null;
+ const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),bo=dv.getUint16(base),le=bo===0x4949;
+ if(!le&&bo!==0x4D4D)return null;
+ const L=u8.length-base,g16=o=>dv.getUint16(base+o,le),g32=o=>dv.getUint32(base+o,le);
+ if(g16(2)!==42)return null;
+ const seen=new Set();
+ function val(type,cnt,o){
+  const n=Math.min(cnt,type===2||type===1||type===7?65536:4096),a=[];
+  if(type===1||type===2||type===6||type===7)return u8.subarray(base+o,base+o+n);
+  for(let i=0;i<n;i++){const p=base+o+i*TSZ[type];
+   if(type===3)a.push(dv.getUint16(p,le));else if(type===4)a.push(dv.getUint32(p,le));else if(type===8)a.push(dv.getInt16(p,le));else if(type===9)a.push(dv.getInt32(p,le));
+   else if(type===5)a.push([dv.getUint32(p,le),dv.getUint32(p+4,le)]);else if(type===10)a.push([dv.getInt32(p,le),dv.getInt32(p+4,le)]);
+   else if(type===11)a.push(dv.getFloat32(p,le));else if(type===12)a.push(dv.getFloat64(p,le))}
+  return a;
+ }
+ function ifd(off,key){
+  if(!off||off+2>L||seen.has(off)||seen.size>24)return 0;seen.add(off);
+  const n=g16(off);if(n>1000)return 0;
+  for(let i=0;i<n;i++){const e=off+2+i*12;if(e+12>L)break;
+   const tag=g16(e),type=g16(e+2),cnt=g32(e+4);if(!TSZ[type])continue;
+   const sz=TSZ[type]*cnt,vo=sz<=4?e+8:g32(e+8);if(vo+sz>L||sz>16e6)continue;
+   const v=val(type,cnt,vo);out.push({ifd:key,tag,type,cnt,v,off:base+vo,size:sz});
+   if(key==='ifd0'||key==='ifd1'||key==='exif'){const p=Array.isArray(v)?v[0]:0;
+    if(tag===0x8769)ifd(p,'exif');else if(tag===0x8825)ifd(p,'gps');else if(tag===0xA005)ifd(p,'interop')}
+  }
+  const nx=off+2+n*12;return nx+4<=L?g32(nx):0;
+ }
+ const nx=ifd(g32(4),'ifd0');if(nx)ifd(nx,'ifd1');
+ return{le,base};
+}
+function findSeq(u8,seq,from=0,to=u8.length){outer:for(let i=from;i<=to-seq.length;i++){for(let j=0;j<seq.length;j++)if(u8[i+j]!==seq[j])continue outer;return i}return -1}
+const ASC=s=>[...s].map(c=>c.charCodeAt(0));
+const JPN={0xC0:'SOF0 · rámec (baseline)',0xC1:'SOF1 · rámec',0xC2:'SOF2 · rámec (progresivní)',0xC4:'DHT · Huffmanovy tabulky',0xDB:'DQT · kvantovací tabulky',0xDD:'DRI · restart',0xE0:'APP0',0xFE:'COM · komentář'};
+const JPNE={0xC0:'SOF0 · frame (baseline)',0xC1:'SOF1 · frame',0xC2:'SOF2 · frame (progressive)',0xC4:'DHT · Huffman tables',0xDB:'DQT · quantization tables',0xDD:'DRI · restart',0xE0:'APP0',0xFE:'COM · comment'};
+function parseFile(buf,name,type){
+ const u8=new Uint8Array(buf),P={name,type,size:u8.length,u8,tags:[],segs:[],xmp:'',thumb:null,fmt:'?',tiff:null,notes:[]};
+ const add=(n,o,l,k,m)=>P.segs.push({n,o,l,k,m});
+ const tiffAt=b=>{const r=parseTIFF(u8,b,P.tags);if(r&&!P.tiff)P.tiff=r;return r};
+ if(u8[0]===0xFF&&u8[1]===0xD8){P.fmt='JPEG';add('SOI',0,2,'s',0xD8);
+  let i=2;
+  while(i+4<=u8.length){
+   if(u8[i]!==0xFF){P.notes.push('bad');break}
+   const m=u8[i+1];if(m===0xFF){i++;continue}
+   if(m===0xD9){add('EOI',i,2,'s',m);break}
+   if((m>=0xD0&&m<=0xD7)||m===0x01){i+=2;continue}
+   const l=(u8[i+2]<<8)|u8[i+3],p=i+4;
+   if(m===0xDA){let e=u8.length-2;while(e>p&&!(u8[e]===0xFF&&u8[e+1]===0xD9))e--;if(e<=p)e=u8.length;
+    add(tx('SOS · obrazová data','SOS · image data'),i,e-i,'i',m);if(e<u8.length)add('EOI',e,2,'s',0xD9);break}
+   let n=(LANG==='en'?JPNE:JPN)[m]||(m>=0xE0&&m<=0xEF?'APP'+(m-0xE0):'0x'+m.toString(16).toUpperCase()),k=m>=0xE1&&m<=0xEF||m===0xFE?'m':'s';
+   const id=tdL.decode(u8.subarray(p,Math.min(p+40,u8.length)));
+   if(m===0xE0&&id.startsWith('JFIF'))n='APP0 · JFIF';
+   if(m===0xE1&&id.startsWith('Exif\0')){n='APP1 · Exif';tiffAt(p+6)}
+   else if(m===0xE1&&id.startsWith('http://ns.adobe.com/xap/1.0/')){n='APP1 · XMP';P.xmp+=td8.decode(u8.subarray(p+29,p+l-2))}
+   else if(m===0xE1&&id.startsWith('http://ns.adobe.com/xmp/extension/')){n='APP1 · XMP (2)'}
+   else if(m===0xE2&&id.startsWith('ICC_PROFILE')){n=tx('APP2 · barevný profil ICC','APP2 · ICC colour profile');k='c'}
+   else if(m===0xED&&id.startsWith('Photoshop')){n='APP13 · IPTC / Photoshop'}
+   else if(m===0xEE&&id.startsWith('Adobe')){n='APP14 · Adobe';k='s'}
+   else if(m===0xE2&&id.startsWith('MPF')){n=tx('APP2 · MPF (další snímky)','APP2 · MPF (extra images)')}
+   add(n,i,l+2,k,m);i=p+l-2;
+  }
+ }else if(u8[0]===0x89&&u8[1]===0x50&&u8[2]===0x4E&&u8[3]===0x47){P.fmt='PNG';add(tx('podpis PNG','PNG signature'),0,8,'s');
+  const dv=new DataView(buf);let i=8;
+  while(i+12<=u8.length){const l=dv.getUint32(i),t=tdL.decode(u8.subarray(i+4,i+8)),d=i+8;
+   let k=t==='IDAT'?'i':/^(eXIf|tEXt|iTXt|zTXt|tIME)$/.test(t)?'m':t==='iCCP'?'c':'s';
+   if(t==='eXIf')tiffAt(d);
+   if(t==='iTXt'||t==='tEXt'){const z=findSeq(u8,[0],d,d+80),kw=tdL.decode(u8.subarray(d,z));if(kw==='XML:com.adobe.xmp'){const s=findSeq(u8,ASC('<x:xmpmeta'),d,d+l);if(s>=0)P.xmp+=td8.decode(u8.subarray(s,d+l))}}
+   const last=P.segs[P.segs.length-1];
+   if(t==='IDAT'&&last&&last.n==='IDAT'){last.l+=l+12}else add(t,i,l+12,k);
+   i+=l+12;if(t==='IEND')break}
+ }else if(tdL.decode(u8.subarray(0,4))==='RIFF'&&tdL.decode(u8.subarray(8,12))==='WEBP'){P.fmt='WebP';add('RIFF WEBP',0,12,'s');
+  const dv=new DataView(buf);let i=12;
+  while(i+8<=u8.length){const t=tdL.decode(u8.subarray(i,i+4)),l=dv.getUint32(i+4,true),d=i+8;
+   const k=/^VP8/.test(t)&&t!=='VP8X'?'i':(t==='EXIF'||t==='XMP ')?'m':t==='ICCP'?'c':'s';
+   if(t==='EXIF'){const h=tdL.decode(u8.subarray(d,d+6));tiffAt(h.startsWith('Exif')?d+6:d)}
+   if(t==='XMP ')P.xmp+=td8.decode(u8.subarray(d,d+l));
+   add(t.trim(),i,8+l+(l&1),k);i=d+l+(l&1)}
+ }else if((u8[0]===0x49&&u8[1]===0x49&&u8[2]===42)||(u8[0]===0x4D&&u8[1]===0x4D&&u8[3]===42)){P.fmt='TIFF';tiffAt(0);add('TIFF',0,u8.length,'m')}
+ else{
+  const ft=tdL.decode(u8.subarray(4,12));P.fmt=/ftyp(heic|heix|mif1|msf1|heim|hevc)/.test(ft)?'HEIC':/ftypavif/.test(ft)?'AVIF':tx('neznámý','unknown');
+  const e=findSeq(u8,ASC('Exif\0\0'),0,Math.min(u8.length,8e6));
+  if(e>=0){tiffAt(e+6);add('Exif',e,Math.min(u8.length-e,65536),'m')}
+  const x=findSeq(u8,ASC('<x:xmpmeta'),0,Math.min(u8.length,8e6));if(x>=0){const xe=findSeq(u8,ASC('</x:xmpmeta>'),x,Math.min(u8.length,x+2e5));if(xe>0)P.xmp+=td8.decode(u8.subarray(x,xe+12))}
+  add(tx('ostatní data souboru','other file data'),0,u8.length,'i');
+ }
+ /* náhled v IFD1 */
+ const t1=P.tags.find(t=>t.ifd==='ifd1'&&t.tag===0x0201),t2=P.tags.find(t=>t.ifd==='ifd1'&&t.tag===0x0202);
+ if(t1&&t2&&P.tiff){const o=P.tiff.base+t1.v[0],l=t2.v[0];if(l>0&&o+l<=u8.length&&u8[o]===0xFF&&u8[o+1]===0xD8){P.thumb={o,l,url:URL.createObjectURL(new Blob([u8.slice(o,o+l)],{type:'image/jpeg'}))}}}
+ P.gps=readGPS(P);
+ return P;
+}
+/* ---------- názvy značek ---------- */
+/* [technický název, česky, anglicky, citlivost 0–2, formát] */
+const TG={
+ 0x0100:['ImageWidth','Šířka obrázku','Image width',0],0x0101:['ImageLength','Výška obrázku','Image height',0],0x0102:['BitsPerSample','Bitů na vzorek','Bits per sample',0],
+ 0x0103:['Compression','Komprese','Compression',0,'cmp'],0x0106:['PhotometricInterpretation','Barevný model','Photometric interpretation',0],
+ 0x010E:['ImageDescription','Popis obrázku','Image description',1],0x010F:['Make','Výrobce zařízení','Make',1],0x0110:['Model','Model zařízení','Model',1],
+ 0x0112:['Orientation','Orientace','Orientation',0,'ori'],0x0115:['SamplesPerPixel','Vzorků na pixel','Samples per pixel',0],
+ 0x011A:['XResolution','Rozlišení vodorovně','X resolution',0],0x011B:['YResolution','Rozlišení svisle','Y resolution',0],0x011C:['PlanarConfiguration','Uspořádání dat','Planar configuration',0],
+ 0x0128:['ResolutionUnit','Jednotka rozlišení','Resolution unit',0,'unit'],0x0131:['Software','Software','Software',1],0x0132:['DateTime','Datum a čas změny','Date and time modified',1,'dt'],
+ 0x013B:['Artist','Autor','Artist',2],0x013C:['HostComputer','Počítač','Host computer',1],0x013E:['WhitePoint','Bílý bod','White point',0],0x013F:['PrimaryChromaticities','Základní barvy','Primary chromaticities',0],
+ 0x0201:['JPEGInterchangeFormat','Náhled: začátek','Thumbnail: start',0],0x0202:['JPEGInterchangeFormatLength','Náhled: délka','Thumbnail: length',0,'bytes'],
+ 0x0211:['YCbCrCoefficients','Koeficienty YCbCr','YCbCr coefficients',0],0x0213:['YCbCrPositioning','Umístění barevných vzorků','YCbCr positioning',0,'ycp'],
+ 0x4746:['Rating','Hodnocení','Rating',1],0x8298:['Copyright','Autorská práva','Copyright',2],
+ 0x8769:['ExifIFDPointer','Odkaz na blok Exif','Pointer to Exif block',0],0x8825:['GPSInfoIFDPointer','Odkaz na blok GPS','Pointer to GPS block',0],0xA005:['InteroperabilityIFDPointer','Odkaz na blok Interop','Pointer to Interop block',0],
+ 0x9C9B:['XPTitle','Název (Windows)','Title (Windows)',1,'ucs'],0x9C9C:['XPComment','Komentář (Windows)','Comment (Windows)',2,'ucs'],0x9C9D:['XPAuthor','Autor (Windows)','Author (Windows)',2,'ucs'],0x9C9E:['XPKeywords','Klíčová slova (Windows)','Keywords (Windows)',1,'ucs'],0x9C9F:['XPSubject','Předmět (Windows)','Subject (Windows)',1,'ucs'],
+ 0x829A:['ExposureTime','Expoziční čas','Exposure time',0,'exp'],0x829D:['FNumber','Clonové číslo','F-number',0,'fn'],0x8822:['ExposureProgram','Expoziční program','Exposure program',0,'prog'],
+ 0x8827:['ISOSpeedRatings','Citlivost ISO','ISO speed',0],0x8830:['SensitivityType','Typ citlivosti','Sensitivity type',0],0x9000:['ExifVersion','Verze Exif','Exif version',0,'asc'],
+ 0x9003:['DateTimeOriginal','Datum a čas pořízení','Date and time taken',1,'dt'],0x9004:['DateTimeDigitized','Datum a čas digitalizace','Date and time digitized',1,'dt'],
+ 0x9010:['OffsetTime','Časový posun (změna)','Time offset (modified)',1],0x9011:['OffsetTimeOriginal','Časový posun při pořízení','Time offset (taken)',1],0x9012:['OffsetTimeDigitized','Časový posun digitalizace','Time offset (digitized)',1],
+ 0x9101:['ComponentsConfiguration','Pořadí složek','Components configuration',0,'raw'],0x9201:['ShutterSpeedValue','Rychlost závěrky (APEX)','Shutter speed (APEX)',0],0x9202:['ApertureValue','Clona (APEX)','Aperture (APEX)',0],
+ 0x9203:['BrightnessValue','Jas scény (APEX)','Brightness (APEX)',0],0x9204:['ExposureBiasValue','Korekce expozice','Exposure bias',0,'ev'],0x9205:['MaxApertureValue','Největší otvor clony (APEX)','Max aperture (APEX)',0],
+ 0x9206:['SubjectDistance','Vzdálenost objektu','Subject distance',0,'m'],0x9207:['MeteringMode','Měření expozice','Metering mode',0,'met'],0x9208:['LightSource','Zdroj světla','Light source',0],0x9209:['Flash','Blesk','Flash',0,'flash'],
+ 0x920A:['FocalLength','Ohnisková vzdálenost','Focal length',0,'mm'],0x9214:['SubjectArea','Oblast objektu','Subject area',0],
+ 0x927C:['MakerNote','Data výrobce (MakerNote)','Maker note',2,'maker'],0x9286:['UserComment','Komentář uživatele','User comment',2,'ucom'],
+ 0x9290:['SubSecTime','Zlomky sekundy (změna)','Subseconds (modified)',0],0x9291:['SubSecTimeOriginal','Zlomky sekundy (pořízení)','Subseconds (taken)',0],0x9292:['SubSecTimeDigitized','Zlomky sekundy (digitalizace)','Subseconds (digitized)',0],
+ 0xA000:['FlashpixVersion','Verze Flashpix','Flashpix version',0,'asc'],0xA001:['ColorSpace','Barevný prostor','Colour space',0,'cs'],0xA002:['PixelXDimension','Šířka v pixelech','Width in pixels',0],0xA003:['PixelYDimension','Výška v pixelech','Height in pixels',0],
+ 0xA20E:['FocalPlaneXResolution','Rozlišení snímače X','Focal plane X resolution',0],0xA20F:['FocalPlaneYResolution','Rozlišení snímače Y','Focal plane Y resolution',0],0xA210:['FocalPlaneResolutionUnit','Jednotka rozlišení snímače','Focal plane resolution unit',0,'unit'],
+ 0xA217:['SensingMethod','Typ snímače','Sensing method',0],0xA300:['FileSource','Zdroj souboru','File source',0,'raw'],0xA301:['SceneType','Typ scény (zdroj)','Scene type',0,'raw'],
+ 0xA401:['CustomRendered','Vlastní zpracování','Custom rendered',0],0xA402:['ExposureMode','Režim expozice','Exposure mode',0,'emode'],0xA403:['WhiteBalance','Vyvážení bílé','White balance',0,'wb'],
+ 0xA404:['DigitalZoomRatio','Digitální zoom','Digital zoom',0,'zoom'],0xA405:['FocalLengthIn35mmFilm','Ohnisko (ekvivalent 35 mm)','Focal length (35 mm equiv.)',0,'mm'],0xA406:['SceneCaptureType','Typ scény','Scene capture type',0,'scene'],
+ 0xA407:['GainControl','Zesílení','Gain control',0],0xA408:['Contrast','Kontrast','Contrast',0],0xA409:['Saturation','Sytost','Saturation',0],0xA40A:['Sharpness','Doostření','Sharpness',0],0xA40C:['SubjectDistanceRange','Vzdálenost objektu (rozsah)','Subject distance range',0],
+ 0xA420:['ImageUniqueID','Jedinečné ID snímku','Image unique ID',2],0xA430:['CameraOwnerName','Jméno majitele','Camera owner name',2],0xA431:['BodySerialNumber','Sériové číslo zařízení','Body serial number',2],
+ 0xA432:['LensSpecification','Parametry objektivu','Lens specification',0],0xA433:['LensMake','Výrobce objektivu','Lens make',1],0xA434:['LensModel','Model objektivu','Lens model',1],0xA435:['LensSerialNumber','Sériové číslo objektivu','Lens serial number',2],
+ 0xA460:['CompositeImage','Složený snímek','Composite image',0],0x8830:['SensitivityType','Typ citlivosti','Sensitivity type',0],0x8832:['RecommendedExposureIndex','Doporučený index expozice','Recommended exposure index',0],
+ 0x02BC:['ApplicationNotes','XMP uvnitř TIFF','XMP inside TIFF',1,'asc'],0x83BB:['IPTC-NAA','IPTC uvnitř TIFF','IPTC inside TIFF',1,'maker'],0x8773:['InterColorProfile','Barevný profil ICC','ICC profile',0,'maker']
+};
+const TGG={
+ 0:['GPSVersionID','Verze GPS bloku','GPS version',0,'ver'],1:['GPSLatitudeRef','Polokoule: sever / jih','Latitude ref (N/S)',2,'asc'],2:['GPSLatitude','Zeměpisná šířka','Latitude',2,'dms'],
+ 3:['GPSLongitudeRef','Polokoule: východ / západ','Longitude ref (E/W)',2,'asc'],4:['GPSLongitude','Zeměpisná délka','Longitude',2,'dms'],5:['GPSAltitudeRef','Nad / pod hladinou moře','Altitude ref',1,'altref'],
+ 6:['GPSAltitude','Nadmořská výška','Altitude',2,'m'],7:['GPSTimeStamp','Čas GPS (UTC)','GPS time (UTC)',2,'hms'],8:['GPSSatellites','Družice','Satellites',1],9:['GPSStatus','Stav přijímače','Receiver status',0],
+ 10:['GPSMeasureMode','Režim měření','Measure mode',0],11:['GPSDOP','Přesnost (DOP)','Precision (DOP)',1],12:['GPSSpeedRef','Jednotka rychlosti','Speed unit',1,'asc'],13:['GPSSpeed','Rychlost pohybu','Speed',2],
+ 14:['GPSTrackRef','Sever pro směr pohybu','Track ref',1,'asc'],15:['GPSTrack','Směr pohybu','Direction of movement',2,'deg'],16:['GPSImgDirectionRef','Sever pro směr záběru','Image direction ref',1,'dirref'],
+ 17:['GPSImgDirection','Směr záběru','Image direction',2,'deg'],18:['GPSMapDatum','Geodetický systém','Map datum',0],23:['GPSDestBearingRef','Sever pro směr k cíli','Destination bearing ref',1,'asc'],24:['GPSDestBearing','Směr k cíli','Destination bearing',1,'deg'],
+ 27:['GPSProcessingMethod','Způsob určení polohy','Processing method',2,'ucom'],28:['GPSAreaInformation','Název oblasti','Area information',2,'ucom'],29:['GPSDateStamp','Datum GPS (UTC)','GPS date (UTC)',2,'date'],
+ 30:['GPSDifferential','Diferenciální korekce','Differential correction',0],31:['GPSHPositioningError','Nejistota polohy','Horizontal positioning error',2,'m']
+};
+const TGI={1:['InteroperabilityIndex','Index interoperability','Interoperability index',0,'asc'],2:['InteroperabilityVersion','Verze interoperability','Interoperability version',0,'asc']};
+const IFDN={ifd0:['Obraz (IFD0)','Image (IFD0)'],exif:['Exif','Exif'],gps:['GPS','GPS'],interop:['Interop','Interop'],ifd1:['Náhled (IFD1)','Thumbnail (IFD1)'],xmp:['XMP','XMP']};
+const tagInfo=t=>{const d=(t.ifd==='gps'?TGG:t.ifd==='interop'?TGI:TG)[t.tag];return d||['Tag '+hex(t.tag),tx('Neznámá značka','Unknown tag')+' '+hex(t.tag),'Unknown tag '+hex(t.tag),t.tag>=0xC000?1:0]};
+/* ---------- formátování hodnot ---------- */
+const rv=r=>r&&r[1]?r[0]/r[1]:0;
+const num=v=>Array.isArray(v)?(Array.isArray(v[0])?rv(v[0]):v[0]):v;
+function dmsTxt(a,ref){if(!a||a.length<3)return'';const d=rv(a[0]),m=rv(a[1]),s=rv(a[2]);return `${nf(Math.floor(d))}° ${nf(Math.floor(m))}′ ${nf(s+(m%1)*60+(d%1)*3600,2)}″${ref?' '+ref:''}`}
+const dtTxt=s=>{const m=/^(\d{4}):(\d\d):(\d\d)[ T](\d\d):(\d\d):(\d\d)/.exec(s);return m?(LANG==='en'?`${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}:${m[6]}`:`${+m[3]}. ${+m[2]}. ${m[1]} ${m[4]}:${m[5]}:${m[6]}`):s};
+const EN={
+ ori:{1:['normální','normal'],2:['zrcadleně','mirrored'],3:['otočeno o 180°','rotated 180°'],4:['zrcadleně svisle','flipped vertically'],5:['zrcadleně a o 90°','mirrored and 90°'],6:['otočit o 90° vpravo','rotate 90° CW'],7:['zrcadleně a o 270°','mirrored and 270°'],8:['otočit o 90° vlevo','rotate 90° CCW']},
+ unit:{1:['bez jednotky','none'],2:['palec','inch'],3:['centimetr','centimetre']},
+ cmp:{1:['bez komprese','uncompressed'],6:['JPEG','JPEG'],7:['JPEG','JPEG']},
+ ycp:{1:['uprostřed','centred'],2:['společně','co-sited']},
+ prog:{0:['neuvedeno','not defined'],1:['ručně','manual'],2:['automatika','normal program'],3:['priorita clony','aperture priority'],4:['priorita času','shutter priority'],5:['kreativní','creative'],6:['akce','action'],7:['portrét','portrait'],8:['krajina','landscape']},
+ met:{0:['neznámé','unknown'],1:['průměrové','average'],2:['zdůrazněný střed','centre-weighted'],3:['bodové','spot'],4:['vícebodové','multi-spot'],5:['maticové','pattern'],6:['částečné','partial']},
+ cs:{1:['sRGB','sRGB'],65535:['nekalibrováno','uncalibrated']},
+ emode:{0:['automaticky','auto'],1:['ručně','manual'],2:['bracketing','bracketing']},
+ wb:{0:['automaticky','auto'],1:['ručně','manual']},
+ scene:{0:['standardní','standard'],1:['krajina','landscape'],2:['portrét','portrait'],3:['noční','night']},
+ altref:{0:['nad hladinou moře','above sea level'],1:['pod hladinou moře','below sea level']}
+};
+function fmtVal(t){
+ const d=tagInfo(t),f=d[4],v=t.v;
+ const e=EN[f];if(e){const k=num(v),r=e[k];return r?`${tx(r[0],r[1])} (${k})`:String(k)}
+ switch(f){
+  case 'dt':return dtTxt(str(v));
+  case 'exp':{const x=rv(v[0]);if(!x)return '0 s';return x>=1?nf(x,1)+' s':'1/'+nf(Math.round(1/x))+' s'}
+  case 'fn':return 'f/'+nf(rv(v[0]),1);
+  case 'mm':return nf(num(v),1)+' mm'.replace('mm',d[0]==='SubjectDistance'||d[0].startsWith('GPS')?'m':'mm');
+  case 'm':return nf(num(v),1)+' m';
+  case 'ev':return (num(v)>0?'+':'')+nf(num(v),1)+' EV';
+  case 'zoom':return nf(num(v),2)+'×';
+  case 'deg':return nf(num(v),1)+'°';
+  case 'bytes':return kB(num(v));
+  case 'asc':return str(v instanceof Uint8Array?v:new Uint8Array(0));
+  case 'ver':return Array.from(v).join('.');
+  case 'date':return dtTxt(str(v)+' 00:00:00').replace(/ 00:00:00$/,'');
+  case 'hms':return v.map(x=>String(Math.floor(rv(x))).padStart(2,'0')).join(':')+' UTC';
+  case 'dms':{const ref=t.ifd==='gps'?gpsRef(t.tag===2?1:3):'';return dmsTxt(v,ref)}
+  case 'dirref':{const s=str(v);return s==='T'?tx('zeměpisný sever (T)','true north (T)'):s==='M'?tx('magnetický sever (M)','magnetic north (M)'):s}
+  case 'flash':{const k=num(v);return (k&1?tx('blesk odpálen','flash fired'):tx('blesk neodpálen','flash did not fire'))+((k>>3&3)===2?tx(', vypnutý',', off'):(k>>3&3)===3?tx(', automatika',', auto'):'')+` (${k})`}
+  case 'ucs':{try{return new TextDecoder('utf-16le').decode(v).replace(/\0+$/,'')}catch(_){return''}}
+  case 'ucom':{if(!(v instanceof Uint8Array))return'';const cs=tdL.decode(v.subarray(0,8)),b=v.subarray(8);if(cs.startsWith('UNICODE')){try{return new TextDecoder(P_LE()?'utf-16le':'utf-16be').decode(b).replace(/\0+$/,'').trim()}catch(_){return''}}return str(b)||tx('(prázdné)','(empty)')}
+  case 'maker':return tx(`${kB(t.cnt)} dat ve formátu výrobce`,`${kB(t.cnt)} of data in the maker's format`);
+  case 'raw':return Array.from(v.subarray?v.subarray(0,16):v).map(b=>b.toString(16).padStart(2,'0')).join(' ');
+ }
+ if(t.type===2)return str(v);
+ if(t.type===1||t.type===7||t.type===6){const a=Array.from(v.subarray(0,24));const s=a.every(b=>b>=32&&b<127||b===0)&&a.some(b=>b);return s?str(v):a.map(b=>b.toString(16).padStart(2,'0')).join(' ')+(v.length>24?' …':'')}
+ const a=v.slice(0,12).map(x=>Array.isArray(x)?(x[1]===1?nf(x[0]):`${x[0]}/${x[1]}${x[1]?' ≈ '+nf(x[0]/x[1],3):''}`):(typeof x==='number'&&!Number.isInteger(x)?nf(x,4):String(x)));
+ return a.join(', ')+(t.cnt>12?' …':'');
+}
+let PHOTO=null;
+const P_LE=()=>PHOTO&&PHOTO.tiff?PHOTO.tiff.le:false;
+function gpsRef(tag){const t=PHOTO&&PHOTO.tags.find(x=>x.ifd==='gps'&&x.tag===tag);return t?str(t.v):''}
+function getT(P,ifd,tag){return P.tags.find(t=>t.ifd===ifd&&t.tag===tag)}
+function readGPS(P){
+ const g=tag=>getT(P,'gps',tag),la=g(2),lo=g(4);if(!la||!lo||la.v.length<3||lo.v.length<3)return null;
+ const dd=a=>rv(a[0])+rv(a[1])/60+rv(a[2])/3600;
+ let lat=dd(la.v),lon=dd(lo.v);const lr=g(1)?str(g(1).v):'N',or=g(3)?str(g(3).v):'E';
+ if(lr==='S')lat=-lat;if(or==='W')lon=-lon;
+ if(!isFinite(lat)||!isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180||(lat===0&&lon===0))return null;
+ const o={lat,lon,lr,or,raw:[la.v,lo.v]};
+ if(g(6)){o.alt=rv(g(6).v[0]);if(g(5)&&num(g(5).v)===1)o.alt=-o.alt}
+ if(g(17))o.dir=rv(g(17).v[0]),o.dirRef=g(16)?str(g(16).v):'';
+ if(g(31))o.err=rv(g(31).v[0]);
+ if(g(7)){const t=g(7).v;o.time=t.map(x=>String(Math.floor(rv(x))).padStart(2,'0')).join(':')}
+ if(g(29))o.date=str(g(29).v);
+ if(g(13))o.speed=rv(g(13).v[0]),o.speedRef=g(12)?str(g(12).v):'K';
+ return o;
+}
+/* XMP: jednoduché vytažení atributů a seznamů (bez úplného parseru XML) */
+function xmpPairs(x){
+ const out=[],seen=new Set();if(!x)return out;
+ x.replace(/\s([a-zA-Z][\w-]*):([A-Za-z][\w-]*)="([^"]*)"/g,(m,ns,k,v)=>{if(ns==='xmlns'||ns==='rdf'||ns==='x')return m;const key=ns+':'+k;if(!seen.has(key)){seen.add(key);out.push([key,v])}return m});
+ x.replace(/<([a-zA-Z][\w-]*):([A-Za-z][\w-]*)>\s*<rdf:(Seq|Bag|Alt)>([\s\S]*?)<\/rdf:\3>/g,(m,ns,k,_,inner)=>{const li=[...inner.matchAll(/<rdf:li[^>]*>([\s\S]*?)<\/rdf:li>/g)].map(a=>a[1].trim());if(li.length)out.push([ns+':'+k,li.join(', ')]);return m});
+ x.replace(/<([a-zA-Z][\w-]*):([A-Za-z][\w-]*)>([^<]+)<\/\1:\2>/g,(m,ns,k,v)=>{const key=ns+':'+k;if(!seen.has(key)&&ns!=='rdf'){seen.add(key);out.push([key,v.trim()])}return m});
+ return out;
+}
+const XSENS=k=>/tool|software/i.test(k)?1:/creator|author|artist|city|country|location|state|sublocation|gps|owner|serial|person|rights|subject|keywords|description|title|by-line/i.test(k)?2:/tool|software|date|history|crop|rating|label/i.test(k)?1:0;
+
+/* ---------- vysvětlivky k důležitým značkám ---------- */
+const EXPL={
+ Make:['Výrobce telefonu nebo fotoaparátu. Spolu s modelem prozradí, jaké zařízení máš.','The maker of the phone or camera. Together with the model it reveals what device you own.'],
+ Model:['Model zařízení. U telefonů je to často interní kód (např. SM-S911B), podle kterého se dá dohledat přesný typ.','The device model. Phones often store an internal code (e.g. SM-S911B) that identifies the exact type.'],
+ Software:['Program, který soubor naposledy uložil. Prozradí úpravu (Lightroom, Photoshop) nebo verzi firmwaru telefonu.','The program that last saved the file. It reveals editing (Lightroom, Photoshop) or the phone firmware version.'],
+ DateTime:['Kdy byl soubor naposledy změněn. Když se liší od data pořízení, fotka byla upravena.','When the file was last changed. If it differs from the capture date, the photo was edited.'],
+ DateTimeOriginal:['Přesný okamžik pořízení snímku podle hodin zařízení. Spolu s polohou říká, kde jsi v tu chvíli byl.','The exact moment the picture was taken by the device clock. Together with the location it says where you were at that moment.'],
+ OffsetTimeOriginal:['Posun místního času proti UTC. Prozradí časové pásmo, a tím i přibližnou oblast světa.','Offset of local time against UTC. It reveals the time zone and thus the approximate region of the world.'],
+ Artist:['Jméno autora uložené v nastavení fotoaparátu nebo programu. Často tam je celé jméno.','The author name stored in the camera or program settings. Often a full name.'],
+ Copyright:['Údaj o autorských právech, obvykle se jménem.','The copyright notice, usually with a name.'],
+ CameraOwnerName:['Jméno majitele, které si nastavil ve fotoaparátu. Zapisuje se do každé fotky.','The owner name set in the camera. It is written into every photo.'],
+ BodySerialNumber:['Sériové číslo zařízení. Spojí všechny fotky ze stejného přístroje, i když jsou na různých webech pod různými jmény.','The serial number of the device. It links all photos from the same device, even when they appear on different sites under different names.'],
+ LensSerialNumber:['Sériové číslo objektivu, další jedinečný identifikátor.','The serial number of the lens, another unique identifier.'],
+ ImageUniqueID:['Jedinečné ID snímku. Pomáhá dohledat stejnou fotku na různých místech.','A unique ID of the image. It helps to find the same photo in different places.'],
+ MakerNote:['Blok dat, jehož formát si určuje výrobce. Bývá v něm sériové číslo, počet snímků závěrky nebo nastavení. Očko ho nerozbaluje.','A block of data whose format is defined by the maker. It often holds the serial number, shutter count or settings. Očko does not unpack it.'],
+ UserComment:['Volný komentář. Některé programy sem zapisují i údaje o zpracování.','A free comment. Some programs also write processing details here.'],
+ GPSLatitude:['Zeměpisná šířka ve stupních, minutách a vteřinách. Spolu s délkou určí místo s přesností na metry.','Latitude in degrees, minutes and seconds. Together with the longitude it gives the place to within metres.'],
+ GPSLongitude:['Zeměpisná délka ve stupních, minutách a vteřinách.','Longitude in degrees, minutes and seconds.'],
+ GPSAltitude:['Nadmořská výška. Pomůže odlišit například patro budovy nebo vrchol kopce.','Altitude. It can tell, for example, a hill top from a valley.'],
+ GPSTimeStamp:['Čas z družic GPS v UTC. Je přesný i tehdy, když má telefon špatně nastavené hodiny.','Time from the GPS satellites in UTC. It is accurate even if the phone clock is wrong.'],
+ GPSImgDirection:['Kterým směrem fotograf mířil (0° je sever, 90° východ). Zúží místo, odkud se fotilo.','The direction the photographer faced (0° is north, 90° east). It narrows down where the photo was taken from.'],
+ GPSHPositioningError:['Odhad nejistoty polohy v metrech.','Estimated position uncertainty in metres.'],
+ GPSSpeed:['Rychlost pohybu při focení. Prozradí třeba jízdu autem nebo vlakem.','Speed of movement while shooting. It can reveal a car or train ride.'],
+ Orientation:['Jak má prohlížeč obrázek otočit. Když metadata smažeš, fotka se může zobrazit převrácená.','How the viewer should rotate the image. If you delete metadata, the photo may appear rotated.'],
+ JPEGInterchangeFormat:['Kde v souboru začíná malý náhled. Náhled se při úpravě fotky nemusí přepsat a může ukazovat původní záběr.','Where the small thumbnail starts in the file. Editing may not update the thumbnail, so it can show the original shot.'],
+ ExposureTime:['Jak dlouho dopadalo světlo na snímač.','How long light fell on the sensor.'],
+ FNumber:['Clonové číslo: čím menší, tím větší otvor a menší hloubka ostrosti.','The f-number: the smaller it is, the wider the opening and the shallower the depth of field.'],
+ ISOSpeedRatings:['Citlivost snímače. Vysoké ISO znamená málo světla a víc šumu.','Sensor sensitivity. High ISO means little light and more noise.'],
+ FocalLength:['Skutečná ohnisková vzdálenost objektivu. U telefonů je malá, proto se uvádí i ekvivalent pro kinofilm.','The real focal length of the lens. In phones it is small, so the 35 mm equivalent is also given.'],
+ FocalLengthIn35mmFilm:['Ohnisko přepočtené na kinofilm 35 mm. Z něj Očko odhaduje zorný úhel na mapě.','Focal length converted to 35 mm film. Očko uses it to estimate the field of view on the map.'],
+ XPAuthor:['Autor zapsaný ve vlastnostech souboru ve Windows.','The author written in the file properties in Windows.'],
+ HostComputer:['Název počítače nebo zařízení, které soubor vytvořilo.','The name of the computer or device that created the file.']
+};
+const SENSN=[['technický údaj','technical'],['prozrazuje zařízení nebo čas','reveals device or time'],['osobní nebo poloha','personal or location']];
+
+/* ---------- co fotka prozradí (kapitola 1) ---------- */
+function facts(P){
+ const g=(ifd,tag)=>{const t=getT(P,ifd,tag);return t?fmtVal(t):''},F=[];
+ const mk=g('ifd0',0x010F),md=g('ifd0',0x0110),ln=g('exif',0xA434);
+ if(mk||md)F.push({s:1,k:tx('Zařízení','Device'),v:esc([mk,md].filter(Boolean).join(' '))+(ln?'<br>'+esc(ln):''),go:1});
+ const dt=g('exif',0x9003)||g('ifd0',0x0132),of=g('exif',0x9011);
+ if(dt)F.push({s:1,k:tx('Kdy','When'),v:esc(dt)+(of?' · '+tx('pásmo','zone')+' UTC'+esc(of):''),go:1});
+ if(P.gps)F.push({s:2,k:tx('Kde','Where'),v:`${nf(P.gps.lat,5)}, ${nf(P.gps.lon,5)}`+(P.gps.alt!=null?` · ${nf(P.gps.alt)} m n. m.`:'')+(P.gps.dir!=null?` · ${tx('směr','facing')} ${nf(P.gps.dir)}°`:'')+'<br>'+tx('Poloha na mapě je v kapitole 3.','The map is in chapter 3.'),go:2});
+ const who=[g('ifd0',0x013B),g('exif',0xA430),g('ifd0',0x9C9D),g('ifd0',0x8298)].filter(Boolean);
+ const xc=xmpPairs(P.xmp).filter(p=>/(:creator|author|by-line)$/i.test(p[0])).map(p=>p[1]);
+ const whoA=[...new Set([...who,...xc])];
+ if(whoA.length)F.push({s:2,k:tx('Kdo','Who'),v:esc(whoA.join(' · ')),go:1});
+ const sn=[g('exif',0xA431),g('exif',0xA435),g('exif',0xA420)].filter(Boolean);
+ if(sn.length)F.push({s:2,k:tx('Jedinečné identifikátory','Unique identifiers'),v:esc(sn.join(' · '))+'<br>'+tx('Spojí tuhle fotku s dalšími z téhož zařízení.','They link this photo with others from the same device.'),go:1});
+ const sw=g('ifd0',0x0131),xs=xmpPairs(P.xmp),crop=xs.find(p=>/HasCrop/i.test(p[0])&&/true/i.test(p[1])),mod=g('ifd0',0x0132);
+ if(sw||crop)F.push({s:1,k:tx('Úpravy','Editing'),v:(sw?esc(sw):'')+(mod&&dt&&mod!==dt?'<br>'+tx('změněno','modified')+' '+esc(mod):'')+(crop?'<br><b>'+tx('Fotka byla oříznuta.','The photo was cropped.')+'</b>':''),go:3});
+ if(P.thumb)F.push({s:2,k:tx('Náhled uvnitř souboru','Thumbnail inside the file'),v:tx(`Soubor nese i malý náhled (${kB(P.thumb.l)}). Porovnej ho s fotkou: po oříznutí může ukazovat původní, celý záběr.`,`The file also carries a small thumbnail (${kB(P.thumb.l)}). Compare it with the photo: after cropping it may show the original full shot.`),go:3});
+ const pl=xs.filter(p=>/city|country|state|location/i.test(p[0]));
+ if(pl.length)F.push({s:2,k:tx('Místo zapsané textem','Place written as text'),v:esc(pl.map(p=>p[1]).join(', ')),go:1});
+ const kw=xs.find(p=>/subject|keywords/i.test(p[0]));if(kw)F.push({s:1,k:tx('Klíčová slova','Keywords'),v:esc(kw[1]),go:1});
+ return F;
+}
+
+/* ---------- odstranění metadat ---------- */
+function stripMeta(P){
+ const u=P.u8,parts=[];
+ if(P.fmt==='JPEG'){
+  for(const s of P.segs){const m=s.m;const drop=(m>=0xE1&&m<=0xEF&&m!==0xE2&&m!==0xEE)||m===0xFE||(m===0xE2&&!/ICC/.test(s.n));if(!drop)parts.push(u.subarray(s.o,s.o+s.l))}
+  const last=P.segs[P.segs.length-1];if(last&&last.o+last.l<u.length)parts.push(u.subarray(last.o+last.l));
+ }else if(P.fmt==='PNG'){for(const s of P.segs){if(s.k!=='m')parts.push(u.subarray(s.o,s.o+s.l))}}
+ else return null;
+ return new Blob(parts,{type:P.fmt==='PNG'?'image/png':'image/jpeg'});
+}
+
+/* ---------- načtení fotky ---------- */
+let PHOTO_GEN=0;
+async function loadPhoto(file,label){
+ const buf=await file.arrayBuffer();
+ if(PHOTO){PHOTO.url&&URL.revokeObjectURL(PHOTO.url);PHOTO.thumb&&URL.revokeObjectURL(PHOTO.thumb.url)}
+ const P=parseFile(buf,label||file.name||'foto',file.type||'');
+ P.url=URL.createObjectURL(new Blob([buf],{type:file.type||(P.fmt==='PNG'?'image/png':P.fmt==='WebP'?'image/webp':'image/jpeg')}));
+ P.gen=++PHOTO_GEN;P.w=0;P.h=0;P.canShow=null;
+ PHOTO=P;S.exSel=null;MAP.lat=P.gps?P.gps.lat:0;MAP.lon=P.gps?P.gps.lon:0;MAP.z=16;
+ const im=new Image();im.onload=()=>{if(P.gen!==PHOTO_GEN)return;P.w=im.naturalWidth;P.h=im.naturalHeight;P.canShow=true;refresh()};im.onerror=()=>{if(P.gen!==PHOTO_GEN)return;P.canShow=false;refresh()};im.src=P.url;
+ refresh();
+}
+ACT.sample=async()=>{try{const r=await fetch('ukazka.jpg');if(!r.ok)throw 0;const b=await r.blob();await loadPhoto(new File([b],'ukazka.jpg',{type:'image/jpeg'}),tx('ukázková fotka','sample photo'))}catch(e){toast(tx('Ukázkovou fotku se nepodařilo načíst. Otevři aplikaci z webu, ne ze souboru.','Could not load the sample photo. Open the app from the web, not from a local file.'))}};
+ACT.open=()=>$('#fPhoto').click();
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,5200)}
+
+/* ================================================================
+   COOKIES
+   ================================================================ */
+const CATN={nutne:['Nezbytné a přihlášení','Essential and sign-in'],bezp:['Bezpečnost','Security'],pref:['Předvolby a souhlas','Preferences and consent'],anal:['Analytika (měření návštěv)','Analytics (visit measurement)'],rekl:['Reklama a sledování','Advertising and tracking'],nezn:['Neznámé','Unknown']};
+const CATS=['nutne','bezp','pref','anal','rekl','nezn'];
+/* [jméno (regex), doména (regex) nebo null, kategorie, provozovatel, česky, anglicky] */
+const CDB=[
+ [/^_ga$/,null,'anal','Google Analytics','Náhodné ID prohlížeče a čas první návštěvy. Podle něj Google Analytics pozná, že jsi tu už byl. Platí obvykle 2 roky.','A random browser ID and the time of the first visit. Google Analytics uses it to recognise that you have been here before. Usually lasts 2 years.'],
+ [/^_ga_\w+$/,null,'anal','Google Analytics 4','Stav návštěvy (relace) pro jeden měřicí účet GA4, jehož kód je za podtržítkem.','Session state for one GA4 measurement account whose code follows the underscore.'],
+ [/^_gid$/,null,'anal','Google Analytics','Rozlišuje návštěvníky během jednoho dne (24 hodin).','Distinguishes visitors within one day (24 hours).'],
+ [/^_gat(_|$)|^_dc_gtm_/,null,'anal','Google Analytics / Tag Manager','Krátkodobě omezuje, jak často se posílají měřicí požadavky.','Briefly limits how often measurement requests are sent.'],
+ [/^__utm[abctvz]$/,null,'anal','Google Analytics (starší verze)','Starší měřicí cookie Google Analytics: ID návštěvníka, relace a zdroj návštěvy.','An older Google Analytics cookie: visitor ID, session and traffic source.'],
+ [/^_gcl_(au|aw|dc|gb|gs)$/,null,'rekl','Google Ads','Spojí kliknutí na reklamu s pozdějším nákupem nebo registrací (měření konverzí).','Links a click on an ad with a later purchase or sign-up (conversion measurement).'],
+ [/^(__gads|__gpi|__eoi)$/,null,'rekl','Google AdSense / Ad Manager','Reklamní ID pro zobrazování a počítání reklam na tomto webu.','An advertising ID for showing and counting ads on this site.'],
+ [/^(IDE|DSID|ar_debug)$/,/doubleclick\.net$/,'rekl','Google (DoubleClick)','Reklamní ID tvého prohlížeče. Protože patří doméně doubleclick.net, která je vložená na tisících webů, umožňuje sledovat tě napříč weby.','An advertising ID of your browser. Because it belongs to doubleclick.net, which is embedded in thousands of sites, it allows tracking across sites.'],
+ [/^test_cookie$/,/doubleclick\.net$/,'rekl','Google (DoubleClick)','Zkouška, zda prohlížeč přijímá cookies třetích stran. Za pár minut zmizí.','A test whether the browser accepts third-party cookies. It disappears in a few minutes.'],
+ [/^NID$/,/google\./,'pref','Google','Pamatuje si předvolby Google (jazyk, počet výsledků, bezpečné hledání). Google ji podle svých zásad používá i k přizpůsobení reklam.','Remembers Google preferences (language, number of results, safe search). According to Google it is also used to personalise ads.'],
+ [/^AEC$/,/google\./,'bezp','Google','Ochrana proti podvodným webům, které by se za tebe snažily posílat požadavky.','Protection against malicious sites that would try to send requests on your behalf.'],
+ [/^(SID|HSID|SSID|APISID|SAPISID|SIDCC|__Secure-[13]PSID|__Secure-[13]PAPISID|__Secure-[13]PSIDTS|__Secure-[13]PSIDCC|__Secure-[13]PSIDRTS)$/,/(google|youtube)\./,'nutne','Google','Přihlášení k účtu Google. Varianty s „3P“ se posílají i tehdy, když je služba Google vložená do cizího webu (např. video YouTube).','Sign-in to the Google account. The "3P" variants are also sent when a Google service is embedded in another site (e.g. a YouTube video).'],
+ [/^(CONSENT|SOCS)$/,/(google|youtube)\./,'pref','Google','Tvoje volba v okně souhlasu s cookies na webech Google.','Your choice in the cookie consent dialog on Google sites.'],
+ [/^YSC$/,/youtube\.com$/,'anal','YouTube','ID relace pro počítání zhlédnutí a ochranu proti zneužití. Zmizí po zavření prohlížeče.','Session ID for counting views and preventing abuse. Gone when the browser closes.'],
+ [/^(VISITOR_INFO1_LIVE|VISITOR_PRIVACY_METADATA|__Secure-YEC|__Secure-ROLLOUT_TOKEN)$/,/youtube\.com$/,'anal','YouTube','ID návštěvníka YouTube pro doporučování videí a odhad rychlosti připojení.','A YouTube visitor ID for video recommendations and estimating connection speed.'],
+ [/^_fbp$/,null,'rekl','Meta (Facebook, Instagram)','Meta Pixel: ID prohlížeče, podle kterého Meta pozná návštěvníky webu a ukáže jim pak reklamu na Facebooku a Instagramu. Ukládá ji sám navštívený web.','Meta Pixel: a browser ID that lets Meta recognise the site visitors and later show them ads on Facebook and Instagram. Stored by the visited site itself.'],
+ [/^_fbc$/,null,'rekl','Meta (Facebook, Instagram)','ID kliknutí z reklamy na Facebooku (parametr fbclid v adrese).','The ID of a click on a Facebook ad (the fbclid parameter in the URL).'],
+ [/^fr$/,/facebook\.com$/,'rekl','Meta (Facebook)','Reklamní cookie Facebooku: zobrazuje a měří reklamy a pozná tě i na cizích webech s tlačítky nebo pixelem Facebooku.','Facebook advertising cookie: shows and measures ads and recognises you on other sites with Facebook buttons or the pixel.'],
+ [/^(datr|sb)$/,/facebook\.com$/,'bezp','Meta (Facebook)','Identifikace prohlížeče kvůli bezpečnosti účtu a odhalování falešných účtů.','Browser identification for account security and fake account detection.'],
+ [/^(c_user|xs)$/,/facebook\.com$/,'nutne','Meta (Facebook)','Přihlášení k účtu Facebook (c_user obsahuje číslo tvého účtu).','Sign-in to the Facebook account (c_user contains your account number).'],
+ [/^MUID$/,/(bing|microsoft|clarity|msn)\./,'rekl','Microsoft','Jedinečné ID prohlížeče, které Microsoft používá napříč svými službami a v reklamě.','A unique browser ID that Microsoft uses across its services and in advertising.'],
+ [/^_uet(sid|vid)$/,null,'rekl','Microsoft Advertising','Měření, zda po kliknutí na reklamu v Bingu došlo k nákupu nebo registraci.','Measures whether a click on a Bing ad led to a purchase or sign-up.'],
+ [/^_cl(ck|sk)$/,null,'anal','Microsoft Clarity','Nahrává pohyb myši, klikání a posouvání a skládá z nich záznamy a teplotní mapy.','Records mouse movement, clicks and scrolling and builds recordings and heat maps.'],
+ [/^_hj/,null,'anal','Hotjar','Záznam chování návštěvníků: teplotní mapy, nahrávky a průzkumy.','Visitor behaviour recording: heat maps, recordings and surveys.'],
+ [/^_pk_(id|ses|ref|cvar)\b/,null,'anal','Matomo','Měření návštěvnosti nástrojem Matomo, který si web často provozuje sám, takže data nesdílí s dalšími firmami.','Visit measurement with Matomo, which sites often run themselves, so the data is not shared with other companies.'],
+ [/^(bcookie|UserMatchHistory|AnalyticsSyncHistory|li_sugr|lms_ads|lms_analytics)$/,/linkedin\.com$/,'rekl','LinkedIn','ID prohlížeče pro reklamy a propojení s účtem LinkedIn.','A browser ID for ads and linking with the LinkedIn account.'],
+ [/^(bscookie|li_at|JSESSIONID|lidc)$/,/linkedin\.com$/,'nutne','LinkedIn','Přihlášení a směrování na servery LinkedIn.','Sign-in and routing to LinkedIn servers.'],
+ [/^li_gc$/,/linkedin\.com$/,'pref','LinkedIn','Tvoje volba souhlasu s cookies LinkedIn.','Your LinkedIn cookie consent choice.'],
+ [/^(_ttp|ttwid|tt_chain_token)$/,null,'rekl','TikTok','TikTok Pixel: ID prohlížeče pro měření reklam a jejich cílení.','TikTok Pixel: a browser ID for measuring and targeting ads.'],
+ [/^(_pin_unauth|_pinterest_\w+)$/,null,'rekl','Pinterest','Pinterest Tag: měření reklam a konverzí.','Pinterest Tag: ad and conversion measurement.'],
+ [/^_rdt_uuid$/,null,'rekl','Reddit','Reddit Pixel: měření reklam.','Reddit Pixel: ad measurement.'],
+ [/^uid$/,/criteo\.(com|net)$/,'rekl','Criteo','Reklamní ID burzy Criteo, podle kterého tě pozná na různých webech.','The Criteo advertising ID that recognises you on different sites.'],
+ [/^(cto_bundle|cto_bidid)$/,null,'rekl','Criteo','Retargeting: pamatuje si zboží, které sis prohlížel, a ukazuje ho pak v reklamách na jiných webech.','Retargeting: remembers the products you viewed and shows them in ads on other sites.'],
+ [/^(uuid2|anj|sess)$/,/adnxs\.com$/,'rekl','Xandr (Microsoft)','Reklamní ID burzy reklam, kde se v aukci prodává tvoje zobrazení reklamy.','An ad exchange ID; your ad impression is sold there in an auction.'],
+ [/^(__cf_bm|cf_clearance|__cflb|_cfuvid|cf_chl_\w+)$/,null,'bezp','Cloudflare','Ochrana webu proti robotům a útokům. Platí krátce.','Protects the site against bots and attacks. Short-lived.'],
+ [/^(__stripe_mid|__stripe_sid)$/,null,'bezp','Stripe','Ochrana proti podvodům při platbě kartou.','Protection against card payment fraud.'],
+ [/^(PHPSESSID|JSESSIONID|ASP\.NET_SessionId|ASPSESSIONID\w*|CFID|CFTOKEN|sessionid|session|connect\.sid|laravel_session|_session_id|S?SESS[0-9a-f]{16,})$/i,null,'nutne',tx('web sám','the site itself'),'ID relace. Server podle něj pozná, že požadavky patří stejnému návštěvníkovi: přihlášení, košík, rozpracovaný formulář. Kdo ho ukradne, může se za tebe vydávat.','Session ID. The server uses it to know that requests come from the same visitor: sign-in, basket, a half-filled form. Whoever steals it can impersonate you.'],
+ [/^(csrftoken|XSRF-TOKEN|_csrf|csrf_token|__RequestVerificationToken.*|__Host-next-auth\.csrf-token)$/i,null,'bezp',tx('web sám','the site itself'),'Ochrana proti útoku CSRF: cizí web nemůže tvým jménem odeslat formulář.','Protection against CSRF: another site cannot submit a form in your name.'],
+ [/^(OptanonConsent|OptanonAlertBoxClosed)$/,null,'pref','OneTrust','Uložená volba v okně souhlasu s cookies (lišta OneTrust).','Your choice in the cookie consent dialog (OneTrust banner).'],
+ [/^CookieConsent$/,null,'pref','Cookiebot','Uložená volba v okně souhlasu s cookies (Cookiebot).','Your choice in the cookie consent dialog (Cookiebot).'],
+ [/^euconsent(-v2)?$/,null,'pref','IAB TCF','Souhlasový řetězec podle standardu reklamního průmyslu. Čtou ho reklamní partneři webu, aby věděli, co smějí.','A consent string in the advertising industry standard. The site’s ad partners read it to know what they may do.'],
+ [/^(cookieyes-consent|cmplz_\w+|borlabs-cookie|cookielawinfo-\S+|viewed_cookie_policy|didomi_token|axeptio_\w+|cc_cookie|cookie_consent\w*)$/,null,'pref',tx('lišta souhlasu','consent banner'),'Uložená volba v okně souhlasu s cookies.','Your choice in the cookie consent dialog.'],
+ [/^(lang|language|locale|i18n|NEXT_LOCALE|pll_language|wp-wpml_current_language|currency)$/i,null,'pref',tx('web sám','the site itself'),'Pamatuje si zvolený jazyk nebo měnu.','Remembers the chosen language or currency.'],
+ [/^(theme|dark_?mode|color-?scheme)$/i,null,'pref',tx('web sám','the site itself'),'Pamatuje si světlý nebo tmavý vzhled.','Remembers the light or dark theme.'],
+ [/^(cart|cart_id|woocommerce_cart_hash|woocommerce_items_in_cart|wp_woocommerce_session_\w+)$/,null,'nutne',tx('e-shop','online shop'),'Obsah nákupního košíku.','The contents of the shopping basket.'],
+ [/^(wordpress_logged_in_\w+|wordpress_sec_\w+|wordpress_test_cookie|wp-settings-\S+)$/,null,'nutne','WordPress','Přihlášení do redakčního systému WordPress, nebo zkouška, zda prohlížeč cookies přijímá.','Sign-in to the WordPress CMS, or a test whether the browser accepts cookies.'],
+ [/^(AWSALB|AWSALBCORS|AWSELB|ARRAffinity|ARRAffinitySameSite|SERVERID|BIGipServer\S*|ROUTEID|route)$/,null,'nutne',tx('provozovatel serveru','server operator'),'Vyvažování zátěže: drží tě na stejném serveru, aby se ti neztratila relace.','Load balancing: keeps you on the same server so that your session is not lost.'],
+ [/^sbjs_\w+$/,null,'anal','Sourcebuster','Odkud jsi na web přišel (vyhledávač, reklama, odkaz).','Where you came from (search engine, ad, link).'],
+ [/^(_shopify_[ys]|_shopify_sa_\w+|_orig_referrer|_landing_page)$/,null,'anal','Shopify','Měření návštěv v e-shopu na platformě Shopify.','Visit measurement in a Shopify shop.'],
+ [/^intercom-/,null,'pref','Intercom','Okno chatu se zákaznickou podporou si pamatuje rozhovor.','The customer support chat window remembers the conversation.']
+];
+const ADDOM=/(doubleclick\.net|googlesyndication\.com|googleadservices\.com|adnxs\.com|criteo\.(com|net)|taboola\.com|outbrain\.com|rubiconproject\.com|pubmatic\.com|casalemedia\.com|openx\.net|scorecardresearch\.com|quantserve\.com|adform\.net|smartadserver\.com|teads\.tv|tiktok\.com|ads\.linkedin\.com|bidswitch\.net|3lift\.com|yieldlove|seznam\.cz)$/;
+function classify(c){
+ for(const d of CDB){if(d[0].test(c.name)&&(!d[1]||d[1].test(c.domain)))return{cat:d[2],own:d[3],t:tx(d[4],d[5]),g:false}}
+ const n=c.name;let cat='nezn',t=tx('Očko tuhle cookie nezná. Odhad kategorie vychází jen z názvu a domény, takže nemusí sedět.','Očko does not know this cookie. The category guess is based only on the name and domain, so it may be wrong.');
+ if(/csrf|xsrf/i.test(n))cat='bezp';
+ else if(/consent|gdpr|cookie_?(notice|law|accept|policy)|cmp/i.test(n))cat='pref';
+ else if(/sess|sid$|token|auth|login|logged|user_?id/i.test(n))cat='nutne';
+ else if(/lang|locale|theme|currency|region/i.test(n))cat='pref';
+ else if(/^_?(ga|utm|stat|analytic|track|visit|vis_|pk_)/i.test(n))cat='anal';
+ else if(ADDOM.test(c.domain)||/^_?(ad|ads|adv|retarget|pixel)/i.test(n))cat='rekl';
+ if(cat!=='nezn'&&ADDOM.test(c.domain)&&cat!=='bezp')cat='rekl';
+ return{cat,own:'',t,g:cat!=='nezn'};
+}
+const SLD2=/\.(co|com|org|net|gov|ac|edu|ne|or)\.(uk|au|nz|jp|br|za|in|kr)$/;
+function regDom(h){h=String(h||'').replace(/^\./,'').toLowerCase();if(!h||/^[\d.]+$/.test(h)||h.indexOf('.')<0)return h;const p=h.split('.');return p.slice(-(SLD2.test(h)?3:2)).join('.')}
+/* ---------- čtení vložených formátů ---------- */
+function normSS(s){s=String(s||'').toLowerCase();return s==='no_restriction'||s==='none'?'None':s==='lax'?'Lax':s==='strict'?'Strict':''}
+function mkC(o){const c={name:String(o.name||''),value:String(o.value==null?'':o.value),domain:String(o.domain||'').replace(/^\./,'').toLowerCase(),hostOnly:!!o.hostOnly,path:o.path||'/',exp:o.exp||null,secure:!!o.secure,httpOnly:!!o.httpOnly,sameSite:normSS(o.sameSite),fromHdr:!!o.fromHdr};return c}
+function fromJSONCookie(o){
+ let exp=null;const e=o.expirationDate??o.expires??o.expiry;
+ if(typeof e==='number'&&e>0&&!o.session)exp=new Date(e>1e12?e:e*1000);else if(typeof e==='string'&&e&&!/session/i.test(e)){const d=new Date(e);if(!isNaN(d))exp=d}
+ return mkC({name:o.name,value:o.value,domain:o.domain||o.host||'',hostOnly:o.hostOnly??(o.domain?!String(o.domain).startsWith('.'):false),path:o.path,exp,secure:o.secure,httpOnly:o.httpOnly,sameSite:o.sameSite});
+}
+function parseSetCookie(line,host){
+ const parts=line.replace(/^set-cookie:\s*/i,'').split(';').map(s=>s.trim());const kv=parts.shift()||'',i=kv.indexOf('=');if(i<1)return null;
+ const o={name:kv.slice(0,i).trim(),value:kv.slice(i+1).trim(),domain:host,hostOnly:true,path:'/'};
+ for(const p of parts){const j=p.indexOf('='),k=(j<0?p:p.slice(0,j)).trim().toLowerCase(),v=j<0?'':p.slice(j+1).trim();
+  if(k==='domain'){o.domain=v;o.hostOnly=false}else if(k==='path')o.path=v||'/';else if(k==='expires'){const d=new Date(v);if(!isNaN(d))o.exp=d}
+  else if(k==='max-age'){const s=+v;if(isFinite(s))o.exp=new Date(Date.now()+s*1000)}else if(k==='secure')o.secure=true;else if(k==='httponly')o.httpOnly=true;else if(k==='samesite')o.sameSite=v}
+ return mkC(o);
+}
+function parseCookies(text,hostHint){
+ text=String(text||'').replace(/^﻿/,'').trim();const out=[];let site='',kind='';
+ if(!text)return{list:out,site,kind};
+ if(/^[\[{]/.test(text)){
+  let j;try{j=JSON.parse(text)}catch(e){throw new Error(tx('Soubor vypadá jako JSON, ale nedá se přečíst.','The file looks like JSON but cannot be read.'))}
+  if(j&&j.log&&Array.isArray(j.log.entries)){kind='HAR';
+   for(const en of j.log.entries){let host='';try{host=new URL(en.request.url).hostname}catch(e){}
+    if(!site&&host)site=regDom(host);
+    const rq=en.request||{},rs=en.response||{};
+    (rs.cookies||[]).forEach(c=>out.push(fromJSONCookie({...c,domain:c.domain||host,hostOnly:!c.domain})));
+    (rq.cookies||[]).forEach(c=>out.push(mkC({name:c.name,value:c.value,domain:host,hostOnly:true,fromHdr:true})));
+    if(!(rs.cookies||[]).length)(rs.headers||[]).filter(h=>/^set-cookie$/i.test(h.name)).forEach(h=>String(h.value).split('\n').forEach(l=>{const c=parseSetCookie(l,host);c&&out.push(c)}));
+    if(!(rq.cookies||[]).length)(rq.headers||[]).filter(h=>/^cookie$/i.test(h.name)).forEach(h=>String(h.value).split(';').forEach(p=>{const i=p.indexOf('=');if(i>0)out.push(mkC({name:p.slice(0,i).trim(),value:p.slice(i+1).trim(),domain:host,hostOnly:true,fromHdr:true}))}));
+   }
+   const pg=j.log.pages&&j.log.pages[0];if(pg&&pg.title){try{site=regDom(new URL(pg.title).hostname)}catch(e){}}
+  }else{kind='JSON';const arr=Array.isArray(j)?j:Array.isArray(j.cookies)?j.cookies:[];arr.forEach(o=>{if(o&&o.name!=null)out.push(fromJSONCookie(o))})}
+ }else if(/^set-cookie:/im.test(text)){kind='Set-Cookie';text.split(/\r?\n/).forEach(l=>{if(/^set-cookie:/i.test(l)){const c=parseSetCookie(l,hostHint||'');c&&out.push(c)}})}
+ else if(/\t/.test(text)){kind='cookies.txt';
+  text.split(/\r?\n/).forEach(l=>{let ho=false;if(/^#HttpOnly_/.test(l)){ho=true;l=l.slice(10)}else if(/^#|^\s*$/.test(l))return;
+   const f=l.split('\t');if(f.length<7)return;const e=+f[4];
+   out.push(mkC({domain:f[0],hostOnly:f[1].toUpperCase()!=='TRUE',path:f[2],secure:f[3].toUpperCase()==='TRUE',exp:e>0?new Date(e*1000):null,name:f[5],value:f.slice(6).join('\t'),httpOnly:ho}))});
+ }else{kind=tx('název=hodnota','name=value');
+  text.replace(/^cookie:\s*/i,'').split(/;\s*|\r?\n/).forEach(p=>{const i=p.indexOf('=');if(i>0)out.push(mkC({name:p.slice(0,i).trim(),value:p.slice(i+1).trim(),domain:hostHint||'',hostOnly:true,fromHdr:true}))});
+ }
+ return{list:out,site,kind};
+}
+let COOK=[],CK_KIND='',CK_SAMPLE=false;
+function addCookies(list,site,kind,replace){
+ if(replace)COOK=[];
+ const m=new Map(COOK.map(c=>[c.domain+'|'+c.name+'|'+c.path,c]));
+ for(const c of list){if(!c.name)continue;const k=c.domain+'|'+c.name+'|'+c.path,o=m.get(k);
+  if(!o||(o.fromHdr&&!c.fromHdr))m.set(k,c);else if(o&&c.fromHdr){/* záznam z hlavičky Cookie nepřepisuje úplnější záznam */}}
+ COOK=[...m.values()];COOK.forEach(c=>{if(!c.cl)c.cl=classify(c)});
+ if(site)S.site=site;else if(!S.site||!COOK.some(c=>regDom(c.domain)===S.site)){const cnt={};COOK.forEach(c=>{const r=regDom(c.domain);cnt[r]=(cnt[r]||0)+1});S.site=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||''}
+ CK_KIND=kind;S.ckSel=null;refresh();
+}
+/* ukázková sada: návštěva zpravodajského webu s reklamou (smyšlený web denik-priklad.cz) */
+function sampleCookies(){
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const rs=(n,a='0123456789abcdef')=>Array.from({length:n},()=>a[Math.floor(rnd()*a.length)]).join('');
+ const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+ const now=Date.now(),D=864e5,d=x=>new Date(now+x*D);
+ const ts=Math.floor(now/1000)-86400*40;
+ const L=[
+  ['PHPSESSID',rs(26,'0123456789abcdefghijklmnopqrstuv'),'www.denik-priklad.cz',true,'/',null,1,1,'Lax'],
+  ['csrftoken',rs(32,A),'www.denik-priklad.cz',true,'/',d(365),1,0,'Strict'],
+  ['euconsent-v2','CQ'+rs(60,A),'denik-priklad.cz',false,'/',d(395),1,0,'Lax'],
+  ['OptanonConsent','isGpcEnabled=0&datestamp='+rs(10,'0123456789')+'&groups=C0001%3A1%2CC0002%3A1%2CC0004%3A1','denik-priklad.cz',false,'/',d(365),0,0,'Lax'],
+  ['lang','cs','www.denik-priklad.cz',true,'/',d(365),0,0,'Lax'],
+  ['theme','dark','www.denik-priklad.cz',true,'/',d(180),0,0,'Lax'],
+  ['_ga','GA1.1.'+rs(10,'0123456789')+'.'+ts,'denik-priklad.cz',false,'/',d(400),0,0,''],
+  ['_ga_7XK2PQ4D1M','GS1.1.'+(ts+86400*39)+'.12.1.'+(ts+86400*40)+'.0.0.0','denik-priklad.cz',false,'/',d(400),0,0,''],
+  ['_gcl_au','1.1.'+rs(10,'0123456789')+'.'+ts,'denik-priklad.cz',false,'/',d(90),0,0,''],
+  ['_fbp','fb.1.'+ts+'123.'+rs(18,'0123456789'),'denik-priklad.cz',false,'/',d(90),0,0,'Lax'],
+  ['_ttp',rs(27,A),'denik-priklad.cz',false,'/',d(395),0,0,''],
+  ['_clck',rs(6,'abcdefghijklmnopqrstuvwxyz0123456789')+'%7C2%7Cfr1%7C0%7C1','denik-priklad.cz',false,'/',d(365),0,0,''],
+  ['_hjSessionUser_3141592','eyJpZCI6Ij'+rs(40,A),'denik-priklad.cz',false,'/',d(365),1,0,'None'],
+  ['__cf_bm',rs(43,A)+'-'+ts,'denik-priklad.cz',false,'/',new Date(now+30*60e3),1,1,'None'],
+  ['cto_bundle',rs(90,A),'denik-priklad.cz',false,'/',d(395),0,0,''],
+  ['dp_vis',rs(16),'www.denik-priklad.cz',true,'/',d(365),0,0,''],
+  ['ab_grp_v3','B','www.denik-priklad.cz',true,'/',d(30),0,0,''],
+  ['IDE','AHWqTU'+rs(60,A),'doubleclick.net',false,'/',d(390),1,1,'None'],
+  ['test_cookie','CheckForPermission','doubleclick.net',false,'/',new Date(now+15*60e3),1,0,'None'],
+  ['NID','520='+rs(120,A),'google.com',false,'/',d(183),1,1,'None'],
+  ['AEC','AVcja2'+rs(50,A),'google.com',false,'/',d(180),1,1,'Lax'],
+  ['__Secure-3PSID','g.a000'+rs(120,A),'google.com',false,'/',d(400),1,1,'None'],
+  ['YSC',rs(11,A),'youtube.com',false,'/',null,1,1,'None'],
+  ['VISITOR_INFO1_LIVE',rs(11,A),'youtube.com',false,'/',d(180),1,1,'None'],
+  ['fr','0'+rs(40,A)+'.BmT'+rs(20,A),'facebook.com',false,'/',d(90),1,1,'None'],
+  ['datr',rs(24,A),'facebook.com',false,'/',d(400),1,1,'None'],
+  ['MUID',rs(32,'0123456789ABCDEF'),'bing.com',false,'/',d(390),1,0,'None'],
+  ['bcookie','"v=2&'+rs(36,'0123456789abcdef-')+'"','linkedin.com',false,'/',d(365),1,0,'None'],
+  ['uuid2',rs(19,'0123456789'),'adnxs.com',false,'/',d(90),1,1,'None'],
+  ['uid',rs(36,'0123456789abcdef-'),'criteo.com',false,'/',d(395),1,0,'None']
+ ];
+ return L.map(a=>mkC({name:a[0],value:a[1],domain:a[2],hostOnly:a[3],path:a[4],exp:a[5],secure:!!a[6],httpOnly:!!a[7],sameSite:a[8]}));
+}
+ACT.ckSample=()=>{CK_SAMPLE=true;addCookies(sampleCookies(),'denik-priklad.cz',tx('ukázková sada','sample set'),true)};
+ACT.ckClear=()=>{COOK=[];CK_KIND='';CK_SAMPLE=false;S.site='';S.ckSel=null;refresh()};
+ACT.ckFile=()=>$('#fCook').click();
+ACT.ckReveal=()=>{S.reveal=!S.reveal;refresh()};
+ACT.ckSel=v=>{S.ckSel=v;refresh()};
+ACT.ckSite=(v,el)=>{};
+ACT.ckSelf=()=>{const s=document.cookie;const host=location.hostname||tx('tento soubor','this file');
+ const n=s?s.split(';').length:0;
+ $('#ckMsg').innerHTML=n?tx(`Tento web (${esc(host)}) má ${n} cookies čitelných z JavaScriptu.`,`This site (${esc(host)}) has ${n} cookies readable by JavaScript.`):
+  tx(`<b>document.cookie</b> je prázdné: web ${esc(host)} žádné cookies nemá. A cookies jiných webů mu prohlížeč neukáže, i kdyby chtěl. Každý web vidí jen ty svoje.`,`<b>document.cookie</b> is empty: ${esc(host)} has no cookies. And the browser will not show it other sites' cookies even if it wanted. Each site only sees its own.`);
+};
+function cookieText(text,host,fileName){
+ try{const r=parseCookies(text,host);if(!r.list.length){
+   $('#ckMsg').innerHTML='<span class="msg bad">'+(r.kind==='HAR'?tx('Záznam HAR neobsahuje žádné cookies. Chrome je při běžném exportu vynechává; v nastavení nástrojů pro vývojáře povol export s citlivými daty a záznam ulož znovu.','The HAR file contains no cookies. Chrome leaves them out in a normal export; allow export with sensitive data in the developer tools settings and save it again.'):tx('Nenašel jsem žádné cookies. Zkontroluj formát (návod je pod tlačítkem Jak získat cookies).','No cookies found. Check the format (see How to get cookies).'))+'</span>';return false}
+  CK_SAMPLE=false;addCookies(r.list,r.site,r.kind+(fileName?' · '+fileName:''),false);
+  $('#ckMsg').innerHTML=tx(`Načteno záznamů: ${r.list.length} (${esc(r.kind)}). Zpracování proběhlo jen v tomto okně.`,`Loaded ${r.list.length} entries (${esc(r.kind)}). Processed only in this window.`);return true;
+ }catch(e){$('#ckMsg').innerHTML='<span class="msg bad">'+esc(e.message||e)+'</span>';return false}
+}
+/* ---------- pomocné pro výpis ---------- */
+function relT(dt){
+ if(!dt)return tx('do zavření prohlížeče','until the browser closes');
+ const ms=dt-Date.now();if(ms<=0)return tx('vypršela','expired');
+ const m=ms/60e3,h=m/60,d=h/24,mo=d/30.44,y=d/365.25;
+ if(m<90)return tx(`${Math.round(m)} min`,`${Math.round(m)} min`);
+ if(h<48)return tx(`${Math.round(h)} h`,`${Math.round(h)} h`);
+ if(d<60)return `${Math.round(d)} `+tx(pl(d,['den','dny','dní']),Math.round(d)===1?'day':'days');
+ if(mo<24)return `${Math.round(mo)} `+tx(pl(mo,['měsíc','měsíce','měsíců']),Math.round(mo)===1?'month':'months');
+ return `${nf(y,1)} `+tx('roku',y<2?'year':'years');
+}
+const mask=v=>{v=String(v);if(!v)return tx('(prázdná)','(empty)');return v.length<=4?'•'.repeat(v.length):v.slice(0,3)+'•••'+` (${v.length} ${tx('znaků','chars')})`};
+const isThird=c=>S.site&&regDom(c.domain)!==S.site;
+
+/* ================================================================
+   KAPITOLY
+   ================================================================ */
+const TABS=[];
+const call=(t,b)=>`<div class="callout"><b class="l">${t}</b>${b}</div>`;
+const SUBT=(id,a,b)=>{const t=$('#tag'+id),d=$('#bd'+id);if(t&&t.innerHTML!==a)t.innerHTML=a;if(d&&d.innerHTML!==b)d.innerHTML=b};
+const noPhoto=()=>`<p class="msg">${tx('Nejdřív načti fotku v kapitole 1, nebo použij ukázkovou.','Load a photo in chapter 1 first, or use the sample.')}</p><div class="row"><button class="btn sec" data-act="sample">${tx('Ukázková fotka','Sample photo')}</button></div>`;
+ACT.go=v=>go(+v);
+const allRows=P=>{if(!P)return[];const r=P.tags.map(t=>({k:t.ifd+':'+t.tag+':'+t.off,t,ifd:t.ifd}));xmpPairs(P.xmp).forEach((p,i)=>r.push({k:'xmp:'+i,x:p,ifd:'xmp'}));return r};
+const rowSens=r=>r.x?XSENS(r.x[0]):tagInfo(r.t)[3];
+
+/* ===== 1 Fotka ===== */
+{
+ let key='';
+ TABS.push({kap:'1',name:tx('Fotka','Photo'),side:'27rem',
+ build(){return `<div class="split"><div class="col"><div class="scope grow" id="sc1"><div class="ph" id="ph1"></div><div class="tag" id="tag1"></div><div class="badge" id="bd1"></div></div></div>
+ <aside class="side card">
+  <div class="lbl">${tx('Fotka','Photo')}</div>
+  <div class="row"><button class="btn" data-act="open">${tx('Otevřít fotku…','Open a photo…')}</button><button class="btn sec" data-act="sample">${tx('Ukázková','Sample')}</button></div>
+  <p class="n">${tx('Nebo ji přetáhni do okna. Fotka zůstane v tomto počítači, nikam se neodesílá.','Or drag it into the window. The photo stays on this computer and is not sent anywhere.')}</p>
+  <div data-o="finfo"></div><hr>
+  <div class="lbl">${tx('Co fotka prozradí','What the photo reveals')}</div>
+  <div data-o="facts"></div>
+ </aside></div>`},
+ render(){
+  const P=PHOTO,ph=$('#ph1'),k=P?P.gen+'|'+P.canShow+'|'+LANG:'none|'+LANG;
+  if(k!==key){key=k;
+   if(!P)ph.innerHTML=`<div class="none"><b>${tx('Co o tobě prozradí fotka?','What does a photo reveal about you?')}</b>${tx('Fotka z telefonu nese kromě obrázku i skryté údaje: čím a kdy byla pořízena, často i kde. Načti svou fotku, nebo začni ukázkovou.','Besides the picture, a phone photo carries hidden data: what took it and when, often also where. Load your own photo or start with the sample.')}<div class="row"><button class="btn" data-act="open">${tx('Otevřít fotku…','Open a photo…')}</button><button class="btn sec" data-act="sample">${tx('Ukázková fotka','Sample photo')}</button></div></div>`;
+   else if(P.canShow===false)ph.innerHTML=`<div class="none"><b>${esc(P.fmt)}</b>${tx('Tento prohlížeč obrázek v tomto formátu nezobrazí, metadata jsem ale přečetl. Najdeš je v dalších kapitolách.','This browser cannot display an image in this format, but the metadata was read. You will find it in the next chapters.')}</div>`;
+   else ph.innerHTML=`<img src="${P.url}" alt="${tx('Načtená fotografie','The loaded photo')}">`+(P.thumb?`<div class="thumb"><span>${tx('Náhled uvnitř souboru','Thumbnail inside the file')}</span><img src="${P.thumb.url}" alt="${tx('Náhled uložený v metadatech','Thumbnail stored in the metadata')}"><small>${tx('Uložil ho fotoaparát. Ukazuje totéž co fotka?','Stored by the camera. Does it show the same as the photo?')}</small></div>`:'');
+  }
+  SUBT(1,'<i></i>'+(P?esc(P.name):tx('Žádná fotka','No photo')),P&&P.w?`${nf(P.w)} × ${nf(P.h)} px`:'');
+ }});
+ OUT.finfo=()=>{const P=PHOTO;if(!P)return '';const meta=P.segs.filter(s=>s.k==='m').reduce((a,s)=>a+s.l,0);
+  return `<div class="kv"><span>${tx('Soubor','File')}</span><b>${esc(P.name)}</b><span>${tx('Formát','Format')}</span><b>${esc(P.fmt)}</b><span>${tx('Velikost','Size')}</span><b>${kB(P.size)}</b>${P.w?`<span>${tx('Rozměry','Dimensions')}</span><b>${nf(P.w)} × ${nf(P.h)} px</b>`:''}<span>${tx('Údajů Exif','Exif entries')}</span><b>${P.tags.length}</b><span>${tx('Metadata','Metadata')}</span><b>${kB(meta)} · ${nf(meta/P.size*100,1)} %</b></div>`};
+ OUT.facts=()=>{const P=PHOTO;if(!P)return `<p class="n">${tx('Až načteš fotku, uvidíš tu shrnutí: zařízení, čas, místo a jména.','Once you load a photo, a summary appears here: device, time, place and names.')}</p>`;
+  const F=facts(P);if(!F.length)return `<div class="status"><i></i>${tx('Fotka nenese žádné zajímavé údaje. Možná ji už vyčistila aplikace, přes kterou prošla.','The photo carries no interesting data. Perhaps the app it passed through already cleaned it.')}</div>`;
+  return `<div class="facts">${F.map(f=>`<div class="fact s${f.s}" data-act="go" data-v="${f.go}" role="button" tabindex="0"><b>${f.k}</b><div>${f.v}</div></div>`).join('')}</div><p class="n" style="margin-top:.6rem">${tx('Barva: ','Colour: ')}<span class="legend" style="display:inline-flex"><span class="s2"><i></i>${tx('osobní, poloha','personal, location')}</span><span class="s1"><i></i>${tx('zařízení, čas','device, time')}</span></span></p>`};
+}
+
+/* ===== 2 EXIF ===== */
+{
+ let key='';
+ TABS.push({kap:'2',name:tx('Všechny údaje','All data'),side:'27rem',
+ build(){return `<div class="split"><div class="col"><div class="card tcard grow"><div class="row" style="justify-content:space-between"><div class="chips" id="ch2"></div><span class="val" data-o="excnt"></span></div><div class="tw" id="tw2"></div></div></div>
+ <aside class="side card"><div class="lbl">${tx('Vybraný údaj','Selected entry')}</div><div data-o="exdet"></div></aside></div>`},
+ render(){
+  const P=PHOTO,k=(P?P.gen:0)+'|'+S.exf+'|'+LANG;
+  if(k!==key){key=k;
+   const rows=allRows(P),groups=['ifd0','exif','gps','interop','ifd1','xmp'].filter(g=>rows.some(r=>r.ifd===g));
+   $('#ch2').innerHTML=P?[['all',tx('Vše','All')],['sens',tx('Jen citlivé','Sensitive only')],...groups.map(g=>[g,tx(IFDN[g][0],IFDN[g][1])])].map(a=>`<button class="chip" data-k="exf" data-v="${a[0]}">${a[1]}</button>`).join(''):'';
+   if(!P){$('#tw2').innerHTML=noPhoto();sync();return}
+   const vis=rows.filter(r=>S.exf==='all'||(S.exf==='sens'?rowSens(r)===2:r.ifd===S.exf));
+   $('#tw2').innerHTML=vis.length?`<table class="t"><thead><tr><th></th><th>${tx('Skupina','Group')}</th><th>${tx('Údaj','Entry')}</th><th>${tx('Hodnota','Value')}</th></tr></thead><tbody>${vis.map(r=>{
+    const s=rowSens(r);let nm,v;if(r.x){nm=`<b>${esc(r.x[0])}</b>`;v=esc(r.x[1].length>160?r.x[1].slice(0,160)+'…':r.x[1])}else{const d=tagInfo(r.t);nm=`<b>${esc(tx(d[1],d[2]))}</b><br><span class="dim mono">${esc(d[0])} · ${hex(r.t.tag)}</span>`;v=esc(fmtVal(r.t))}
+    return `<tr data-act="exSel" data-v="${r.k}" class="${S.exSel===r.k?'sel':''}"><td><span class="sd s${s}"></span></td><td class="dim">${tx(IFDN[r.ifd][0],IFDN[r.ifd][1])}</td><td>${nm}</td><td class="v mono">${v}</td></tr>`}).join('')}</tbody></table>`:`<p class="msg">${tx('V této skupině nic není.','Nothing in this group.')}</p>`;
+   sync();
+  }
+  $$('#tw2 tr[data-v]').forEach(tr=>tr.classList.toggle('sel',tr.dataset.v===S.exSel));
+ }});
+ ACT.exSel=v=>{S.exSel=v;refresh()};
+ OUT.excnt=()=>{if(!PHOTO)return '';const r=allRows(PHOTO);return `<b>${r.length}</b> ${tx('údajů','entries')} · <b>${r.filter(x=>rowSens(x)===2).length}</b> ${tx('citlivých','sensitive')}`};
+ OUT.exdet=()=>{
+  if(!PHOTO)return `<p class="n">${tx('Bez fotky tu nic není.','Nothing here without a photo.')}</p>`;
+  const r=allRows(PHOTO).find(x=>x.k===S.exSel);
+  if(!r)return `<p class="n">${tx('Klepni na řádek v tabulce. Uvidíš, co údaj znamená a kde přesně v souboru leží.','Tap a row in the table. You will see what the entry means and where exactly it sits in the file.')}</p>`+call(tx('Jak číst tabulku','How to read the table'),tx('Exif je seznam značek. Každá má číslo (např. 0x010F = výrobce), datový typ a hodnotu. Skupiny odpovídají blokům v souboru: obraz, Exif, GPS a náhled. XMP je novější textový zápis metadat ve formátu XML.','Exif is a list of tags. Each has a number (e.g. 0x010F = make), a data type and a value. Groups match blocks in the file: image, Exif, GPS and thumbnail. XMP is a newer text notation of metadata in XML.'))+`<div class="legend" style="margin-top:.6rem;flex-direction:column">${SENSN.map((s,i)=>`<span class="s${i}"><i></i>${tx(s[0],s[1])}</span>`).reverse().join('')}</div>`;
+  const s=rowSens(r),sb=`<span class="bdg ${s===2?'r':''}"><span class="sd s${s}"></span>${tx(SENSN[s][0],SENSN[s][1])}</span>`;
+  if(r.x)return `<div class="det"><h3>${esc(r.x[0])}</h3>${sb}<span class="bdg">XMP</span><div class="pre" style="margin-top:.5rem">${esc(r.x[1])}</div><p>${tx('Údaj ze zápisu XMP. Ten je čitelný jako obyčejný text, stačí soubor otevřít v textovém editoru.','An entry from the XMP packet. It is readable as plain text; just open the file in a text editor.')}</p></div>`;
+  const t=r.t,d=tagInfo(t),ex=EXPL[d[0]];
+  return `<div class="det"><h3>${esc(tx(d[1],d[2]))}</h3>${sb}<span class="bdg">${tx(IFDN[t.ifd][0],IFDN[t.ifd][1])}</span>
+  <div class="pre" style="margin:.5rem 0">${esc(fmtVal(t))}</div>
+  ${ex?`<p>${tx(ex[0],ex[1])}</p>`:`<p>${s===2?tx('Údaj o tobě, o místě nebo jedinečný identifikátor.','Data about you, the place or a unique identifier.'):s===1?tx('Prozradí zařízení, program nebo čas.','Reveals the device, program or time.'):tx('Technický údaj o snímku. Sám o sobě nic osobního neprozradí.','A technical detail about the picture. On its own it reveals nothing personal.')}</p>`}
+  <div class="kv"><span>${tx('Název ve specifikaci','Name in the spec')}</span><b>${esc(d[0])}</b><span>${tx('Číslo značky','Tag number')}</span><b>${hex(t.tag)} (${t.tag})</b><span>${tx('Datový typ','Data type')}</span><b>${TYPN[t.type]} × ${nf(t.cnt)}</b><span>${tx('Místo v souboru','Position in file')}</span><b>${hex(t.off,6)} · ${kB(t.size)}</b></div></div>`;
+ };
+}
+
+/* ===== 3 Poloha ===== */
+const MAP={z:16,lat:0,lon:0,tiles:new Map(),drag:null};
+const lon2x=(lon,z)=>(lon+180)/360*256*2**z;
+const lat2y=(lat,z)=>{const r=clamp(lat,-85,85)*D2R;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*256*2**z};
+const x2lon=(x,z)=>x/(256*2**z)*360-180;
+const y2lat=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/(256*2**z))))/D2R;
+function fovDeg(){const t=PHOTO&&getT(PHOTO,'exif',0xA405),f=t?num(t.v):0;return f>0?2*Math.atan(36/(2*f))/D2R:60}
+function renderMap(){
+ const el=$('#map3');if(!el||el.hidden||!PHOTO||!PHOTO.gps)return;
+ const W=el.clientWidth,H=el.clientHeight,z=MAP.z,n=2**z,cx=lon2x(MAP.lon,z),cy=lat2y(MAP.lat,z),x0=cx-W/2,y0=cy-H/2;
+ const need=new Set();
+ for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+H)/256);ty++){if(ty<0||ty>=n)continue;
+  for(let tx_=Math.floor(x0/256);tx_<=Math.floor((x0+W)/256);tx_++){const xw=((tx_%n)+n)%n,k=z+'/'+xw+'/'+ty;need.add(k);
+   let im=MAP.tiles.get(k);if(!im){im=new Image();im.alt='';im.draggable=false;im.decoding='async';im.src=`https://tile.openstreetmap.org/${k}.png`;MAP.tiles.set(k,im);el.insertBefore(im,el.firstChild)}
+   im.style.left=Math.round(tx_*256-x0)+'px';im.style.top=Math.round(ty*256-y0)+'px'}}
+ for(const[k,im]of MAP.tiles){if(!need.has(k)){im.remove();MAP.tiles.delete(k)}}
+ const g=PHOTO.gps,px=lon2x(g.lon,z)-x0,py=lat2y(g.lat,z)-y0,R=REM();
+ let svg=`<svg viewBox="0 0 ${W} ${H}">`;
+ if(g.err){const mpp=156543.03*Math.cos(g.lat*D2R)/n,rr=g.err/mpp;if(rr>3)svg+=`<circle cx="${px}" cy="${py}" r="${rr}" fill="rgba(255,151,46,.18)" stroke="#FF972E" stroke-width="1.5" stroke-dasharray="4 3"/>`}
+ if(g.dir!=null){const f=fovDeg()/2,L=R*9,a1=(g.dir-f-90)*D2R,a2=(g.dir+f-90)*D2R;svg+=`<path d="M${px} ${py}L${px+L*Math.cos(a1)} ${py+L*Math.sin(a1)}A${L} ${L} 0 0 1 ${px+L*Math.cos(a2)} ${py+L*Math.sin(a2)}Z" fill="rgba(255,151,46,.28)" stroke="#B85800" stroke-width="2"/>`}
+ svg+=`<circle cx="${px}" cy="${py}" r="${R*.75}" fill="#FF972E" stroke="#17140F" stroke-width="3"/><circle cx="${px}" cy="${py}" r="${R*.22}" fill="#17140F"/></svg>`;
+ let ov=el.querySelector('svg');if(ov)ov.outerHTML=svg;else el.insertAdjacentHTML('beforeend',svg);
+}
+function mapInit(){
+ const el=$('#map3');
+ el.addEventListener('pointerdown',e=>{if(e.target.closest('.mz,.attr'))return;MAP.drag={x:e.clientX,y:e.clientY,cx:lon2x(MAP.lon,MAP.z),cy:lat2y(MAP.lat,MAP.z)};el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointermove',e=>{const d=MAP.drag;if(!d)return;MAP.lon=x2lon(d.cx-(e.clientX-d.x),MAP.z);MAP.lat=y2lat(d.cy-(e.clientY-d.y),MAP.z);renderMap()});
+ const up=()=>{MAP.drag=null};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+ el.addEventListener('wheel',e=>{e.preventDefault();ACT.mz(e.deltaY<0?'1':'-1')},{passive:false});
+}
+ACT.mz=v=>{MAP.z=clamp(MAP.z+(+v),3,19);renderMap()};
+ACT.mcenter=()=>{if(PHOTO&&PHOTO.gps){MAP.lat=PHOTO.gps.lat;MAP.lon=PHOTO.gps.lon;renderMap()}};
+ACT.mapOk=()=>{S.map=true;S.m3='map';refresh()};
+function drawGlobe(){
+ const cv=$('#c3');if(!cv)return;const g=setup(cv),x=g.x,R=g.R,w=g.w,h=g.h,gp=PHOTO&&PHOTO.gps;
+ const lat0=gp?clamp(gp.lat,-60,60)*.75:30,lon0=gp?gp.lon:15,rad=Math.min(w*.3,h*.42),cx=rad+R*2.5,cy=h*.54;
+ const s0=Math.sin(lat0*D2R),c0=Math.cos(lat0*D2R);
+ const P=(la,lo)=>{const p=la*D2R,l=(lo-lon0)*D2R,c=s0*Math.sin(p)+c0*Math.cos(p)*Math.cos(l);return[cx+rad*Math.cos(p)*Math.sin(l),cy-rad*(c0*Math.sin(p)-s0*Math.cos(p)*Math.cos(l)),c>0]};
+ x.beginPath();x.arc(cx,cy,rad,0,TAU);x.fillStyle='#1E2A33';x.fill();x.lineWidth=2;x.strokeStyle='rgba(244,241,234,.5)';x.stroke();
+ const path=(pts,col,wd,dash)=>{x.beginPath();x.setLineDash(dash||[]);let on=false;for(const p of pts){if(p[2]){on?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]);on=true}else on=false}x.strokeStyle=col;x.lineWidth=wd*(PZ>1?1.4:1);x.stroke();x.setLineDash([])};
+ for(let la=-75;la<=75;la+=15){const pts=[];for(let lo=-180;lo<=180;lo+=3)pts.push(P(la,lo));path(pts,la===0?'#FF972E':'rgba(244,241,234,.22)',la===0?2.5:1)}
+ for(let lo=-180;lo<180;lo+=15){const pts=[];for(let la=-90;la<=90;la+=3)pts.push(P(la,lo));path(pts,lo===0?'#4DA3FF':'rgba(244,241,234,.22)',lo===0?2.5:1)}
+ {const e=P(0,lon0+25);if(e[2])T(x,tx('rovník 0°','equator 0°'),e[0],e[1]-R*.8,R*.95,'#FF972E','center');const m=P(lat0-20,0);if(m[2])T(x,tx('nultý poledník','prime meridian'),m[0]+R*.4,m[1],R*.95,'#4DA3FF')}
+ if(gp){
+  const pts=[];for(let lo=-180;lo<=180;lo+=2)pts.push(P(gp.lat,lo));path(pts,'#F2C14E',2.4,[6,5]);
+  const pm=[];for(let la=-90;la<=90;la+=2)pm.push(P(la,gp.lon));path(pm,'#8FD3A8',2.4,[6,5]);
+  const p=P(gp.lat,gp.lon);
+  if(gp.dir!=null){const q=P(gp.lat+8*Math.cos(gp.dir*D2R),gp.lon+8*Math.sin(gp.dir*D2R)/Math.cos(gp.lat*D2R));x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.strokeStyle='#FF972E';x.lineWidth=4;x.stroke()}
+  dot(x,p[0],p[1],R*.7,'#FF972E');dot(x,p[0],p[1],R*.25,'#17140F');
+  const lx=cx+rad+R*1.6;
+  TH(x,tx('Zeměpisná šířka','Latitude'),lx,cy-R*4.6,R*1.05,'#F2C14E');T(x,`${nf(Math.abs(gp.lat),5)}° ${gp.lat>=0?tx('s. š.','N'):tx('j. š.','S')}`,lx,cy-R*3.1,R*1.5,'#F4F1EA');
+  T(x,tx('úhel od rovníku','angle from the equator'),lx,cy-R*1.6,R*.95,'rgba(244,241,234,.75)');
+  TH(x,tx('Zeměpisná délka','Longitude'),lx,cy+R*.4,R*1.05,'#8FD3A8');T(x,`${nf(Math.abs(gp.lon),5)}° ${gp.lon>=0?tx('v. d.','E'):tx('z. d.','W')}`,lx,cy+R*1.9,R*1.5,'#F4F1EA');
+  T(x,tx('úhel od nultého poledníku','angle from the prime meridian'),lx,cy+R*3.4,R*.95,'rgba(244,241,234,.75)');
+  if(gp.alt!=null){TH(x,tx('Výška','Altitude'),lx,cy+R*5.4,R*1.05,'#F4F1EA');T(x,`${nf(gp.alt)} m`,lx,cy+R*6.9,R*1.5,'#F4F1EA')}
+ }
+}
+{
+ TABS.push({kap:'3',name:tx('Poloha','Location'),side:'27rem',
+ build(){return `<div class="split"><div class="col"><div class="scope grow" id="sc3"><canvas id="c3"></canvas><div class="map" id="map3" hidden><div class="mz"><button data-act="mz" data-v="1" aria-label="${tx('Přiblížit','Zoom in')}">+</button><button data-act="mz" data-v="-1" aria-label="${tx('Oddálit','Zoom out')}">−</button><button data-act="mcenter" aria-label="${tx('Na místo fotky','Back to the photo')}" style="font-size:1.1rem">◎</button></div><div class="attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">${tx('přispěvatelé OpenStreetMap','OpenStreetMap contributors')}</a></div></div><div class="ovl" id="ovl3" hidden></div><div class="tag" id="tag3"></div><div class="badge" id="bd3"></div></div></div>
+ <aside class="side card">
+  <div class="lbl">${tx('Zobrazení','View')}</div>
+  <div class="seg"><button class="chip" data-k="m3" data-v="globe">${tx('Zeměkoule (offline)','Globe (offline)')}</button><button class="chip" data-k="m3" data-v="map">${tx('Mapa OSM','OSM map')}</button></div>
+  <div data-o="gps"></div>
+ </aside></div>`},
+ init(){mapInit()},
+ render(){
+  const P=PHOTO,gp=P&&P.gps,mapEl=$('#map3'),ov=$('#ovl3');
+  const showMap=S.m3==='map'&&S.map&&gp;
+  mapEl.hidden=!showMap;$('#c3').style.visibility=showMap?'hidden':'visible';
+  let o='';
+  if(!P)o=`<div class="card">${noPhoto()}</div>`;
+  else if(!gp)o=`<div class="card"><b class="h">${tx('Tahle fotka polohu nemá','This photo has no location')}</b><p>${tx('Možné důvody: fotoaparát nemá GPS, v telefonu je ukládání polohy vypnuté, nebo polohu smazala aplikace, přes kterou fotka prošla. Sociální sítě a chatovací aplikace metadata obvykle mažou. Mažou je často i telefony, když fotku vybíráš na webu přes systémový výběr fotek.','Possible reasons: the camera has no GPS, location saving is off in the phone, or the app the photo passed through removed it. Social networks and chat apps usually strip metadata. Phones often strip it too when you pick a photo for a website through the system photo picker.')}</p></div>`;
+  else if(S.m3==='map'&&!S.map)o=`<div class="card"><b class="h">${tx('Načíst mapu z OpenStreetMap?','Load the OpenStreetMap map?')}</b><p>${tx('Mapové dlaždice se stahují ze serveru OpenStreetMap. Prohlížeč mu přitom pošle, které dlaždice chce, tedy <b>přibližné místo fotky</b>, a také tvou IP adresu. Samotná fotka ani ostatní údaje neodcházejí.','Map tiles are downloaded from the OpenStreetMap server. The browser tells it which tiles it wants, i.e. <b>the approximate place of the photo</b>, and your IP address. The photo itself and the other data are not sent.')}</p><p>${tx('Bez sítě a bez odesílání funguje zobrazení Zeměkoule.','The Globe view works offline and sends nothing.')}</p><div class="row"><button class="btn" data-act="mapOk">${tx('Načíst mapu','Load the map')}</button><button class="btn sec" data-k="m3" data-v="globe">${tx('Zůstat offline','Stay offline')}</button></div></div>`;
+  if(ov.innerHTML!==o)ov.innerHTML=o;ov.hidden=!o;
+  if(showMap)renderMap();else drawGlobe();
+  SUBT(3,'<i></i>'+(showMap?tx('Mapa OpenStreetMap · tažením posuneš, kolečkem přiblížíš','OpenStreetMap · drag to move, wheel to zoom'):tx('Zeměkoule: zeměpisná šířka a délka','Globe: latitude and longitude')),gp?`${nf(gp.lat,5)}, ${nf(gp.lon,5)}`:'');
+ }});
+ HOOK.m3=()=>{};
+ OUT.gps=()=>{
+  const P=PHOTO,g=P&&P.gps;if(!P)return `<p class="n">${tx('Načti fotku s polohou.','Load a photo with a location.')}</p>`;
+  if(!g)return `<div class="status bad"><i></i>${tx('Bez údajů GPS','No GPS data')}</div>`+call(tx('Zkus','Try'),tx('Vyfoť něco telefonem se zapnutou polohou a pošli si fotku jako soubor (ne přes chat). Pak ji načti sem.','Take a picture with a phone that has location on and transfer it as a file (not through a chat). Then load it here.'));
+  const la=getT(P,'gps',2),lo=getT(P,'gps',4),raw=a=>a.map(r=>`${r[0]}/${r[1]}`).join('  ');
+  const lat=g.lat.toFixed(6),lon=g.lon.toFixed(6),fov=fovDeg();
+  let tm='';if(g.time){const dto=getT(P,'exif',0x9003),of=getT(P,'exif',0x9011);tm=`<span>${tx('Čas GPS','GPS time')}</span><b>${esc((g.date?dtTxt(g.date+' 00:00:00').replace(/ 00:00:00$/,'')+' ':'')+g.time)} UTC</b>`+(dto?`<span>${tx('Místní čas','Local time')}</span><b>${esc(fmtVal(dto))}${of?' (UTC'+esc(str(of.v))+')':''}</b>`:'')}
+  return `<div class="kv"><span>${tx('Šířka','Latitude')}</span><b>${esc(fmtVal(la))}</b><span>${tx('Délka','Longitude')}</span><b>${esc(fmtVal(lo))}</b><span>${tx('Desetinně','Decimal')}</span><b>${nf(g.lat,6)}, ${nf(g.lon,6)}</b>${g.alt!=null?`<span>${tx('Výška','Altitude')}</span><b>${nf(g.alt)} m n. m.</b>`:''}${g.dir!=null?`<span>${tx('Směr záběru','Facing')}</span><b>${nf(g.dir)}° · ${tx('zorný úhel asi','field of view about')} ${nf(fov)}°</b>`:''}${g.err!=null?`<span>${tx('Nejistota','Uncertainty')}</span><b>± ${nf(g.err,1)} m</b>`:''}${tm}</div>
+  ${call(tx('Jak je poloha uložená','How the location is stored'),tx(`Tři zlomky: stupně, minuty, vteřiny.<br><span class="mono">${raw(la.v)}</span><br>Desetinně: st + min/60 + s/3600. Písmeno ${esc(g.lr)} / ${esc(g.or)} určí polokouli.`,`Three fractions: degrees, minutes, seconds.<br><span class="mono">${raw(la.v)}</span><br>Decimal: deg + min/60 + sec/3600. The letter ${esc(g.lr)} / ${esc(g.or)} sets the hemisphere.`))}
+  <div class="lbl" style="margin-top:.7rem">${tx('Otevřít v nové záložce','Open in a new tab')}</div>
+  <div class="links"><a href="https://mapy.cz/zakladni?source=coor&id=${lon}%2C${lat}&x=${lon}&y=${lat}&z=17" target="_blank" rel="noopener noreferrer">Mapy.cz</a><a href="https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}" target="_blank" rel="noopener noreferrer">OpenStreetMap</a><a href="https://www.google.com/maps?q=${lat},${lon}" target="_blank" rel="noopener noreferrer">${tx('Mapy Google','Google Maps')}</a></div>
+  <p class="n">${tx('Odkaz předá souřadnice tomu webu.','The link passes the coordinates to that site.')}</p>`;
+ };
+}
+
+/* ===== 4 Uvnitř souboru ===== */
+{
+ let key='';
+ const KC={m:'#FF972E',i:'#BDB6A7',s:'#4DA3FF',c:'#B48EF0'},KN={m:['metadata','metadata'],i:['obrazová data','image data'],s:['struktura','structure'],c:['barevný profil','colour profile']};
+ TABS.push({kap:'4',name:tx('Uvnitř souboru','Inside the file'),side:'27rem',
+ build(){return `<div class="split"><div class="col"><div class="scope" style="flex:0 0 40%"><canvas id="c4"></canvas><div class="tag" id="tag4"></div><div class="badge" id="bd4"></div></div><div class="card tcard grow"><div class="tw" id="tw4"></div></div></div>
+ <aside class="side card"><div class="lbl">${tx('Soubor','File')}</div><div data-o="fstat"></div><hr><div class="lbl">${tx('Odstranit metadata','Remove metadata')}</div><div data-o="clean"></div><div data-o="xmp"></div></aside></div>`},
+ render(){
+  const P=PHOTO,cv=$('#c4'),g=setup(cv),x=g.x,R=g.R,w=g.w,h=g.h;
+  if(!P){T(x,tx('Načti fotku v kapitole 1.','Load a photo in chapter 1.'),w/2,h/2,R*1.2,'#F4F1EA','center');SUBT(4,'','');$('#tw4').innerHTML=noPhoto();key='';return}
+  const segs=P.segs.filter(s=>s.l>0),tot=P.size,X0=R*1.5,X1=w-R*1.5,W=X1-X0;
+  /* pás 1: skutečný poměr */
+  let y=h*.3;TH(x,tx('Skutečný poměr velikostí','True size ratio'),X0,y-R*1.4,R*1,'#F4F1EA');
+  segs.forEach(s=>{const a=X0+s.o/tot*W,b=Math.max(1,s.l/tot*W);x.fillStyle=KC[s.k]||'#888';x.fillRect(a,y-R*.7,b,R*1.4)});
+  /* pás 2: každý blok viditelný */
+  const mn=W*.035,free=W-mn*segs.length,sum=segs.reduce((a,s)=>a+s.l,0);
+  let ax=X0;y=h*.66;TH(x,tx('Zvětšeno: každý blok je vidět','Enlarged: every block visible'),X0,y-R*2.1,R*1,'#F4F1EA');
+  const lab=[];
+  segs.forEach(s=>{const bw=mn+Math.max(0,free)*s.l/sum;x.fillStyle=KC[s.k]||'#888';x.fillRect(ax+1,y-R*1.2,bw-2,R*2.4);if(s.k==='m'||s.l/tot>.2)lab.push([ax+bw/2,s]);ax+=bw});
+  lab.forEach((l,i)=>{const yy=y+R*2.1+(i%2)*R*1.5;line(x,l[0],y+R*1.2,l[0],yy-R*.6,'rgba(244,241,234,.5)',1);T(x,(l[1].k==='m'?(l[1].n.split(' · ')[1]||l[1].n):l[1].n.replace(/ ·.*/,''))+' '+kB(l[1].l),clamp(l[0],X0+R*3,X1-R*3),yy,R*.92,l[1].k==='m'?'#FF972E':'#F4F1EA','center')});
+  let lx=X0;Object.keys(KC).forEach(k=>{if(!segs.some(s=>s.k===k))return;dot(x,lx+R*.4,h-R*1.1,R*.4,KC[k]);T(x,tx(KN[k][0],KN[k][1]),lx+R*1.1,h-R*1.1,R*.92,'#F4F1EA');lx+=R*(tx(KN[k][0],KN[k][1]).length*.55+3)});
+  const meta=segs.filter(s=>s.k==='m').reduce((a,s)=>a+s.l,0);
+  SUBT(4,'<i></i>'+tx(`Soubor ${esc(P.fmt)} jako řada bloků`,`The ${esc(P.fmt)} file as a row of blocks`),`${tx('metadata','metadata')} ${kB(meta)}`);
+  const k=P.gen+'|'+LANG;if(k!==key){key=k;
+   $('#tw4').innerHTML=`<table class="t"><thead><tr><th>${tx('Začátek','Offset')}</th><th>${tx('Blok','Block')}</th><th>${tx('Velikost','Size')}</th><th>${tx('Druh','Kind')}</th></tr></thead><tbody>${segs.map(s=>`<tr><td class="mono dim">${hex(s.o,6)}</td><td><b>${esc(s.n)}</b>${s.m!=null?` <span class="dim mono">FF ${s.m.toString(16).toUpperCase()}</span>`:''}</td><td class="mono">${kB(s.l)}</td><td><span class="sd" style="--c:${KC[s.k]}"></span>${tx(KN[s.k][0],KN[s.k][1])}</td></tr>`).join('')}</tbody></table>`}
+ }});
+ OUT.fstat=()=>{const P=PHOTO;if(!P)return '';const meta=P.segs.filter(s=>s.k==='m').reduce((a,s)=>a+s.l,0);let hx='';
+  if(P.tiff){const b=P.tiff.base,a=Array.from(P.u8.subarray(b,b+8)).map(v=>v.toString(16).toUpperCase().padStart(2,'0')).join(' ');hx=`<span>${tx('Hlavička TIFF','TIFF header')}</span><b>${a}</b><span>${tx('Pořadí bajtů','Byte order')}</span><b>${P.tiff.le?tx('II = Intel, od nejnižšího bajtu','II = Intel, little-endian'):tx('MM = Motorola, od nejvyššího bajtu','MM = Motorola, big-endian')}</b>`}
+  return `<div class="kv"><span>${tx('Celkem','Total')}</span><b>${kB(P.size)}</b><span>${tx('Metadata','Metadata')}</span><b>${kB(meta)} (${nf(meta/P.size*100,1)} %)</b>${P.thumb?`<span>${tx('Z toho náhled','Of which thumbnail')}</span><b>${kB(P.thumb.l)}</b>`:''}<span>${tx('Bloků','Blocks')}</span><b>${P.segs.length}</b>${hx}</div>`};
+ OUT.clean=()=>{const P=PHOTO;if(!P)return `<p class="n">${tx('Bez fotky.','No photo.')}</p>`;
+  if(P.fmt!=='JPEG'&&P.fmt!=='PNG')return `<p class="n">${tx(`U formátu ${esc(P.fmt)} čištění neumím. Funguje pro JPEG a PNG.`,`Cleaning is not supported for ${esc(P.fmt)}. It works for JPEG and PNG.`)}</p>`;
+  const o=getT(P,'ifd0',0x0112),ori=o?num(o.v):1;
+  return `<p class="n">${tx('Očko vynechá bloky s metadaty (Exif, XMP, IPTC, komentáře) a obrazová data nechá beze změny, takže kvalita se nezhorší.','Očko leaves out the metadata blocks (Exif, XMP, IPTC, comments) and keeps the image data unchanged, so quality does not drop.')}</p>
+  ${ori>1?`<div class="status bad"><i></i>${tx('Pozor: fotka má orientaci '+ori+'. Bez metadat se zobrazí otočená.','Careful: the photo has orientation '+ori+'. Without metadata it will appear rotated.')}</div>`:''}
+  <div class="row"><button class="btn" data-act="clean" data-v="dl">${tx('Stáhnout čistou kopii','Download a clean copy')}</button><button class="btn sec" data-act="clean" data-v="load">${tx('Zkontrolovat v Očku','Check it in Očko')}</button></div>`};
+ ACT.clean=v=>{const P=PHOTO;if(!P)return;const b=stripMeta(P);if(!b)return;const nm=P.name.replace(/\.(jpe?g|png)$/i,'')+tx('-bez-metadat','-no-metadata')+(P.fmt==='PNG'?'.png':'.jpg');
+  if(v==='dl'){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast(tx(`Uloženo: ${nm} (${kB(b.size)}, původně ${kB(P.size)})`,`Saved: ${nm} (${kB(b.size)}, originally ${kB(P.size)})`))}
+  else loadPhoto(new File([b],nm,{type:b.type}),nm).then(()=>toast(tx(`Načtena čistá kopie: ${kB(b.size)} místo ${kB(P.size)}.`,`Loaded the clean copy: ${kB(b.size)} instead of ${kB(P.size)}.`)))};
+ OUT.xmp=()=>{const P=PHOTO;if(!P||!P.xmp)return '';return `<hr><div class="lbl">${tx('XMP jako text','XMP as text')}</div><div class="pre">${esc(P.xmp.trim().slice(0,6000))}</div>`};
+}
+
+/* ===== 5 Cookies ===== */
+{
+ let key='';
+ TABS.push({kap:'5',name:'Cookies',side:'28rem',
+ build(){return `<div class="split"><div class="col"><div class="scope" style="flex:0 0 36%"><canvas id="c5"></canvas><div class="tag" id="tag5"></div><div class="badge" id="bd5"></div></div>
+  <div class="card tcard grow"><div class="row" style="justify-content:space-between;gap:.5rem"><div class="chips cat" id="ch5"></div><div class="chips"><button class="chip" data-k="cks" data-v="cat">${tx('Podle druhu','By kind')}</button><button class="chip" data-k="cks" data-v="dom">${tx('Podle domény','By domain')}</button><button class="chip" data-k="cks" data-v="exp">${tx('Podle platnosti','By lifetime')}</button><button class="chip" data-act="ckReveal" id="bRev"></button></div></div><div class="tw" id="tw5"></div></div></div>
+ <aside class="side card">
+  <div class="lbl">${tx('Načíst cookies','Load cookies')}</div>
+  <div class="row"><button class="btn" data-act="ckSample">${tx('Ukázková sada','Sample set')}</button><button class="btn sec" data-act="ckPaste">${tx('Vložit…','Paste…')}</button></div>
+  <div class="row"><button class="btn sec" data-act="ckFile">${tx('Soubor…','File…')}</button><button class="btn sec" data-act="ckGuide">${tx('Jak získat cookies','How to get cookies')}</button></div>
+  <div class="chips mini"><button class="chip" data-act="ckSelf">${tx('Co vidí tento web?','What can this site see?')}</button><button class="chip" data-act="ckClear">${tx('Vymazat','Clear')}</button></div>
+  <div class="msg" id="ckMsg" aria-live="polite"></div>
+  <div data-o="cksite"></div><hr>
+  <div data-o="ckdet"></div>
+ </aside></div>`},
+ render(){
+  const cv=$('#c5'),g=setup(cv),x=g.x,R=g.R,w=g.w,h=g.h;
+  $('#bRev').textContent=S.reveal?tx('Skrýt hodnoty','Hide values'):tx('Ukázat hodnoty','Show values');$('#bRev').classList.toggle('on',S.reveal);
+  if(!COOK.length){
+   TH(x,tx('Prohlížeč žádnému webu neukáže všechny cookies v počítači.','No browser shows a website all the cookies on the computer.'),w/2,h*.4,R*1.25,'#F4F1EA','center');
+   T(x,tx('Načti ukázkovou sadu, nebo vlož export ze svého prohlížeče (návod vpravo).','Load the sample set or paste an export from your browser (guide on the right).'),w/2,h*.58,R*1,'rgba(244,241,234,.8)','center');
+   SUBT(5,'<i></i>'+tx('Cookies','Cookies'),'');$('#ch5').innerHTML='';$('#tw5').innerHTML='';key='';return}
+  const cnt={};CATS.forEach(c=>cnt[c]=0);COOK.forEach(c=>cnt[c.cl.cat]++);
+  /* koláč */
+  const cx=R*1.5+h*.38,cy=h*.55,rr=h*.36;let a=-Math.PI/2;
+  CATS.forEach(c=>{if(!cnt[c])return;const da=cnt[c]/COOK.length*TAU;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,rr,a,a+da);x.closePath();x.fillStyle=CATC[c];x.globalAlpha=S.ck==='all'||S.ck===c?1:.3;x.fill();x.globalAlpha=1;a+=da});
+  dot(x,cx,cy,rr*.55,C.scope||'#16130E');TH(x,String(COOK.length),cx,cy-R*.3,R*2,'#F4F1EA','center');T(x,'cookies',cx,cy+R*1,R*.95,'rgba(244,241,234,.75)','center');
+  /* sloupce domén */
+  const dm={};COOK.forEach(c=>{const r=regDom(c.domain)||'?';(dm[r]=dm[r]||{n:0,c:{}}).n++;dm[r].c[c.cl.cat]=(dm[r].c[c.cl.cat]||0)+1});
+  const rowH=R*1.5,y0=R*4.4,top=Object.entries(dm).sort((a,b)=>b[1].n-a[1].n).slice(0,Math.max(3,Math.floor((h-y0)/rowH)));
+  const bx=cx+rr+R*3,bw=w-bx-R*1.5,mx=top[0][1].n;x.font=`500 ${R*.92*PZ}px "Atkinson Hyperlegible Mono",monospace`;const lw=Math.min(bw*.45,Math.max(...top.map(d=>x.measureText('◆ '+d[0]).width))+R*1);
+  TH(x,tx('Domény (◆ = třetí strana)','Domains (◆ = third party)'),bx,R*2.9,R*.95,'#F4F1EA');
+  top.forEach((d,i)=>{const y=y0+i*rowH,th=S.site&&d[0]!==S.site;T(x,(th?'◆ ':'')+(d[0].length>26?d[0].slice(0,25)+'…':d[0]),bx,y,R*.92,th?'#FF8A70':'#F4F1EA');
+   let xx=bx+lw;CATS.forEach(c=>{const n=d[1].c[c];if(!n)return;const ww=n/mx*(bw-lw-R*2);x.fillStyle=CATC[c];x.fillRect(xx,y-R*.5,ww,R);xx+=ww});T(x,String(d[1].n),xx+R*.4,y,R*.92,'#F4F1EA')});
+  const third=COOK.filter(isThird).length,trk=cnt.rekl;
+  SUBT(5,'<i></i>'+(CK_SAMPLE?tx('Ukázka: návštěva zpravodajského webu','Sample: a visit to a news site'):esc(CK_KIND)),`${tx('třetí strany','third parties')} ${third} · ${tx('reklama','advertising')} ${trk}`);
+  /* filtry */
+  const fk=COOK.length+'|'+S.ck+'|'+LANG+'|'+CATS.map(c=>cnt[c]).join(',');
+  const chh=[['all',tx('Vše','All')+' '+COOK.length]].concat(CATS.filter(c=>cnt[c]).map(c=>[c,`<span class="sd cat-${c}"></span>${tx(CATN[c][0],CATN[c][1]).replace(/ \(.*/,'')} ${cnt[c]}`])).map(a=>`<button class="chip" data-k="ck" data-v="${a[0]}">${a[1]}</button>`).join('');
+  if($('#ch5').innerHTML!==chh)$('#ch5').innerHTML=chh;
+  /* tabulka */
+  const k=fk+'|'+S.cks+'|'+S.reveal+'|'+S.site+'|'+COOK.map(c=>c.name).join(',').length;
+  if(k!==key){key=k;
+   const vis=COOK.map((c,i)=>({c,i})).filter(o=>S.ck==='all'||o.c.cl.cat===S.ck);
+   const ce=c=>c.exp?+c.exp:0;
+   vis.sort((a,b)=>S.cks==='dom'?regDom(a.c.domain).localeCompare(regDom(b.c.domain))||a.c.name.localeCompare(b.c.name):S.cks==='exp'?ce(b.c)-ce(a.c):CATS.indexOf(a.c.cl.cat)-CATS.indexOf(b.c.cl.cat)||regDom(a.c.domain).localeCompare(regDom(b.c.domain)));
+   $('#tw5').innerHTML=`<table class="t"><thead><tr><th></th><th>${tx('Název','Name')}</th><th>${tx('Doména','Domain')}</th><th>${tx('Platnost','Lifetime')}</th><th>${tx('Atributy','Attributes')}</th><th>${tx('Hodnota','Value')}</th></tr></thead><tbody>${vis.map(({c,i})=>`<tr data-act="ckSel" data-v="${i}"><td><span class="sd cat-${c.cl.cat}" title="${esc(tx(CATN[c.cl.cat][0],CATN[c.cl.cat][1]))}"></span></td><td><b class="mono">${esc(c.name)}</b>${c.cl.own?`<br><span class="dim">${esc(c.cl.own)}</span>`:''}</td><td class="mono">${isThird(c)?'<span class="bdg r">3P</span>':''}${esc(c.domain||'?')}</td><td>${esc(relT(c.exp))}</td><td>${c.secure?'<span class="bdg">Secure</span>':''}${c.httpOnly?'<span class="bdg">HttpOnly</span>':''}${c.sameSite?`<span class="bdg">${esc(c.sameSite)}</span>`:''}</td><td class="v mono dim">${esc(S.reveal?(c.value.length>60?c.value.slice(0,60)+'…':c.value):mask(c.value))}</td></tr>`).join('')}</tbody></table>`;
+  }
+  $$('#tw5 tr[data-v]').forEach(tr=>tr.classList.toggle('sel',+tr.dataset.v===S.ckSel));
+ }});
+ OUT.cksite=()=>{if(!COOK.length)return '';const ds=[...new Set(COOK.map(c=>regDom(c.domain)).filter(Boolean))].sort();
+  return `<label class="lbl" for="ckSite">${tx('Navštívený web (první strana)','Visited site (first party)')}</label><select id="ckSite" class="tin" style="margin-top:.35rem">${ds.map(d=>`<option value="${esc(d)}"${d===S.site?' selected':''}>${esc(d)}</option>`).join('')}</select><p class="n" style="margin-top:.35rem">${tx('Cookies ostatních domén jsou cookies třetích stran (3P).','Cookies of other domains are third-party cookies (3P).')}</p>`};
+ OUT.ckdet=()=>{
+  if(!COOK.length)return call(tx('Proč ne všechny cookies?','Why not all cookies?'),tx('Každý web smí číst jen svoje cookies. Kdyby web viděl cookies jiných webů, mohl by ti ukrást přihlášení do banky nebo do školního účtu. Proto Očko potřebuje, abys export pořídil sám v prohlížeči.','Each site may only read its own cookies. If a site could see other sites’ cookies, it could steal your bank or school login. That is why Očko needs you to make the export yourself in the browser.'));
+  const c=COOK[S.ckSel];
+  if(!c){const cnt={};COOK.forEach(c=>cnt[c.cl.cat]=(cnt[c.cl.cat]||0)+1);const third=COOK.filter(isThird),ad=COOK.filter(c=>c.cl.cat==='rekl'),lng=COOK.filter(c=>c.exp&&c.exp-Date.now()>365*864e5);
+   return `<div class="kpi"><div><b>${COOK.length}</b><span>cookies</span></div><div><b>${third.length}</b><span>${tx('třetích stran','third-party')}</span></div><div><b>${ad.length}</b><span>${tx('reklama','advertising')}</span></div><div><b>${lng.length}</b><span>${tx('platí přes rok','last over a year')}</span></div></div>
+   <div class="legend" style="flex-direction:column;margin-top:.7rem">${CATS.filter(k=>cnt[k]).map(k=>`<span class="cat-${k}"><i></i><b>${cnt[k]}</b> · ${tx(CATN[k][0],CATN[k][1])}</span>`).join('')}</div>
+   <p class="n" style="margin-top:.6rem">${tx('Klepni na řádek v tabulce a uvidíš, k čemu cookie slouží.','Tap a row in the table to see what the cookie is for.')}</p>`}
+  const cl=c.cl,th=isThird(c),ex=c.exp?c.exp-Date.now():0;
+  const at=[[c.secure,'Secure',tx('posílá se jen šifrovaně (https)','sent only over encryption (https)'),tx('mohla by jít i nešifrovaně','could also travel unencrypted')],
+   [c.httpOnly,'HttpOnly',tx('JavaScript stránky ji nepřečte, je chráněná proti krádeži skriptem','page JavaScript cannot read it; protected from theft by a script'),tx('JavaScript stránky ji může přečíst','page JavaScript can read it')]];
+  return `<div class="det"><h3 class="mono">${esc(c.name)}</h3><span class="bdg"><span class="sd cat-${cl.cat}"></span>${tx(CATN[cl.cat][0],CATN[cl.cat][1])}${cl.g?' ('+tx('odhad','guess')+')':''}</span>${th?`<span class="bdg r">${tx('třetí strana','third party')}</span>`:`<span class="bdg">${tx('první strana','first party')}</span>`}
+  ${cl.own?`<p><b>${esc(cl.own)}</b></p>`:''}<p>${esc(cl.t)}</p>
+  ${th?`<p>${tx(`Patří doméně <b>${esc(regDom(c.domain))}</b>, ne navštívenému webu. Dostala se sem přes obsah vložený do stránky (reklama, video, tlačítko „To se mi líbí“).`,`It belongs to <b>${esc(regDom(c.domain))}</b>, not the visited site. It got here through content embedded in the page (an ad, a video, a "Like" button).`)}</p>`:''}
+  <div class="kv"><span>${tx('Doména','Domain')}</span><b>${esc(c.domain||'?')}${c.hostOnly?'':' '+tx('+ subdomény','+ subdomains')}</b><span>${tx('Cesta','Path')}</span><b>${esc(c.path)}</b><span>${tx('Platnost','Lifetime')}</span><b>${esc(relT(c.exp))}${c.exp?' · '+c.exp.toLocaleDateString(LANG==='en'?'en-GB':'cs-CZ'):''}</b>${c.fromHdr?`<span>${tx('Pozn.','Note')}</span><b>${tx('z hlavičky Cookie, atributy neznámé','from the Cookie header, attributes unknown')}</b>`:''}</div>
+  ${c.fromHdr?'':`<p>${at.map(a=>`<b>${a[1]}</b> ${a[0]?'✓ '+a[2]:'✗ '+a[3]}`).join('<br>')}<br><b>SameSite</b> ${c.sameSite==='Strict'?tx('Strict: jen při pohybu po tomto webu','Strict: only while moving within this site'):c.sameSite==='Lax'?tx('Lax: i při prokliku odkazem z jiného webu','Lax: also when following a link from another site'):c.sameSite==='None'?tx('None: posílá se i z cizích webů, umožňuje sledování napříč weby','None: sent from other sites too, allows cross-site tracking'):tx('neuvedeno: Chrome ji bere jako Lax','not set: Chrome treats it as Lax')}</p>`}
+  ${ex>400*864e5?`<div class="status bad"><i></i>${tx('Platnost přes 400 dní. Chrome ji zkrátí na 400 dní.','Lifetime over 400 days. Chrome caps it at 400 days.')}</div>`:''}
+  <div class="lbl" style="margin-top:.5rem">${tx('Hodnota','Value')}</div><div class="pre">${esc(S.reveal?c.value:mask(c.value))}</div>
+  ${cl.cat==='nutne'&&/sess|sid|auth|token|xs|c_user|li_at/i.test(c.name)?`<p class="msg bad">${tx('Tahle hodnota funguje jako klíč k přihlášení. Nikomu ji neukazuj.','This value works like a login key. Never show it to anyone.')}</p>`:''}</div>`;
+ };
+ document.addEventListener('change',e=>{if(e.target.id==='ckSite'){S.site=e.target.value;refresh()}});
+}
+
+/* ===== 6 Anatomie cookie (PLUS) ===== */
+{
+ TABS.push({kap:'6',name:tx('Anatomie cookie','Cookie anatomy'),plus:true,side:'27rem',
+ build(){const ch=(k,a)=>`<div class="chips">${a.map(v=>`<button class="chip" data-k="${k}" data-v="${v[0]}">${v[1]}</button>`).join('')}</div>`;
+  return `<div class="split"><div class="col"><div class="scope grow"><div class="an" id="an6"></div><div class="tag" id="tag6"></div><div class="badge" id="bd6"></div></div></div>
+ <aside class="side card">
+  <div class="lbl">Domain</div>${ch('aDom',[['host',tx('neuvedeno (jen tento server)','not set (this host only)')],['dom','Domain=shop-priklad.cz']])}
+  <div class="lbl">Path</div>${ch('aPath',[['/','/'],['/eshop','/eshop']])}
+  <div class="lbl">${tx('Platnost','Lifetime')}</div>${ch('aAge',[['session',tx('relace','session')],['1h','1 h'],['30d',tx('30 dní','30 days')],['2y',tx('2 roky','2 years')]])}
+  <div class="lbl">${tx('Ochrana','Protection')}</div><div class="chips"><button class="chip" data-act="aTog" data-v="aSec" id="bSec">Secure</button><button class="chip" data-act="aTog" data-v="aHttp" id="bHttp">HttpOnly</button><button class="chip" data-act="aTog" data-v="aPart" id="bPart">Partitioned</button></div>
+  <div class="lbl">SameSite</div>${ch('aSame',[['',tx('neuvedeno','not set')],['Strict','Strict'],['Lax','Lax'],['None','None']])}
+  <hr><div class="chips"><button class="chip" data-act="aTog" data-v="aHide" id="bHide"></button></div>
+  ${call(tx('Jak s tím pracovat','How to use it'),tx('Nastav atributy a nech třídu nejdřív tipovat, ve kterých situacích prohlížeč cookie pošle. Pak výsledky odkryj.','Set the attributes and let the class guess first in which situations the browser sends the cookie. Then reveal the results.'))}
+ </aside></div>`},
+ render(){
+  ['aSec','aHttp','aPart','aHide'].forEach(k=>{const b=$('#b'+k.slice(1).replace(/^./,c=>c.toUpperCase()));if(b)b.classList.toggle('on',!!S[k])});
+  $('#bHide').textContent=S.aHide?tx('Odkrýt výsledky','Reveal the results'):tx('Skrýt výsledky (třída tipuje)','Hide results (class guesses)');
+  const age={session:'',['1h']:'Max-Age=3600',['30d']:'Max-Age=2592000',['2y']:'Max-Age=63072000'}[S.aAge];
+  const noSecNone=S.aSame==='None'&&!S.aSec,noSecPart=S.aPart&&!S.aSec,rej=noSecNone||noSecPart;
+  const attrs=[];if(S.aDom==='dom')attrs.push('Domain=shop-priklad.cz');attrs.push('Path='+S.aPath);if(age)attrs.push(age);if(S.aSec)attrs.push('Secure');if(S.aHttp)attrs.push('HttpOnly');if(S.aSame)attrs.push('SameSite='+S.aSame);if(S.aPart)attrs.push('Partitioned');
+  const hdr=`<span class="k">Set-Cookie:</span> kosik=7f3a9c; ${attrs.map(a=>`<span class="a">${a}</span>`).join('; ')}`;
+  const ss=S.aSame||'Lax',pathOk=p=>S.aPath==='/'||p.startsWith('/eshop');
+  const R_=(ok,why)=>({ok,why});
+  const sc=[
+   [tx('Další stránka téhož e-shopu','Another page of the same shop'),'https://www.shop-priklad.cz/eshop/kosik',()=>R_(true,tx('Stejný server, stejná cesta.','Same host, same path.'))],
+   [tx('Jiná sekce webu','Another section of the site'),'https://www.shop-priklad.cz/blog',()=>pathOk('/blog')?R_(true,tx('Path=/ platí pro celý web.','Path=/ covers the whole site.')):R_(false,tx('Path=/eshop: cookie patří jen sekci /eshop.','Path=/eshop: the cookie belongs only to /eshop.'))],
+   [tx('Subdoména','Subdomain'),'https://pomoc.shop-priklad.cz/',()=>S.aDom!=='dom'?R_(false,tx('Bez Domain patří cookie jen serveru www.','Without Domain the cookie belongs to the www host only.')):!pathOk('/')?R_(false,tx('Domain sedí, ale cesta / nezačíná /eshop.','Domain matches, but path / does not start with /eshop.')):R_(true,tx('Domain=shop-priklad.cz zahrnuje i subdomény.','Domain=shop-priklad.cz includes subdomains.'))],
+   [tx('Nešifrované spojení','Unencrypted connection'),'http://www.shop-priklad.cz/eshop/',()=>S.aSec?R_(false,tx('Secure: jen přes https.','Secure: https only.')):R_(true,tx('Bez Secure jde i přes http, kde ji může kdokoli na síti odposlechnout.','Without Secure it also travels over http, where anyone on the network can sniff it.'))],
+   [tx('Proklik odkazem z jiného webu','Following a link from another site'),tx('odkaz na zpravy-priklad.cz → e-shop','link on zpravy-priklad.cz → shop'),()=>ss==='Strict'?R_(false,tx('Strict: z jiného webu nikdy, ani proklikem. Uživatel přijde jako nepřihlášený.','Strict: never from another site, not even via a link. The user arrives signed out.')):R_(true,S.aSame?tx('Lax i None: proklik je běžná navigace, cookie jde.','Lax and None: a link is ordinary navigation, the cookie goes.'):tx('Bez SameSite ji Chrome bere jako Lax: proklik ano.','Without SameSite Chrome treats it as Lax: a link is fine.'))],
+   [tx('Obrázek e-shopu vložený do cizího webu','Shop image embedded in another site'),tx('zpravy-priklad.cz načte &lt;img&gt; z e-shopu','zpravy-priklad.cz loads an &lt;img&gt; from the shop'),()=>ss!=='None'?R_(false,tx('Strict a Lax: do cizích stránek se cookie neposílá.','Strict and Lax: the cookie is not sent into other sites.')):S.aPart?R_(true,tx('Partitioned: pošle se, ale jen jako cookie oddílu zpravy-priklad.cz.','Partitioned: sent, but only as a cookie of the zpravy-priklad.cz partition.')):R_('mid',tx('None: pošle se, pokud prohlížeč cookies třetích stran neblokuje. Safari a Firefox je ve výchozím stavu blokují nebo oddělují.','None: sent unless the browser blocks third-party cookies. Safari and Firefox block or isolate them by default.'))],
+   [tx('Tentýž obrázek na dalším cizím webu','The same image on yet another site'),tx('pocasi-priklad.cz načte stejný &lt;img&gt;','pocasi-priklad.cz loads the same &lt;img&gt;'),()=>ss!=='None'?R_(false,tx('Nejde ani sem, sledování napříč weby nefunguje.','Not sent here either, cross-site tracking does not work.')):S.aPart?R_(false,tx('Partitioned: tady je jiný oddíl a jiná cookie. Weby nejde propojit.','Partitioned: a different partition and a different cookie here. The sites cannot be linked.')):R_('mid',tx('Stejná cookie na obou webech = sledování napříč weby. Přesně takhle fungují reklamní sítě.','The same cookie on both sites = cross-site tracking. This is exactly how ad networks work.'))],
+   [tx('JavaScript na stránce e-shopu','JavaScript on the shop page'),'document.cookie',()=>S.aHttp?R_(false,tx('HttpOnly: skript ji nevidí. Škodlivý skript (XSS) ji neodnese.','HttpOnly: the script cannot see it. A malicious script (XSS) cannot take it.')):R_(true,tx('Skript ji přečte. Při útoku XSS ji může odeslat útočníkovi.','The script can read it. In an XSS attack it can send it to the attacker.'))],
+   [tx('Zavřu a znovu otevřu prohlížeč','I close and reopen the browser'),tx('druhý den','the next day'),()=>S.aAge==='session'?R_(false,tx('Relační cookie zmizí se zavřením prohlížeče (pokud prohlížeč neobnovuje relaci).','A session cookie disappears when the browser closes (unless the browser restores the session).')):S.aAge==='1h'?R_(false,tx('Max-Age=3600: za hodinu vyprší.','Max-Age=3600: it expires in an hour.')):R_(true,S.aAge==='2y'?tx('Platí dál. Chrome ale zkrátí platnost na 400 dní.','Still valid. Chrome caps the lifetime at 400 days, though.'):tx('Platí 30 dní od nastavení.','Valid for 30 days after it was set.'))]
+  ];
+  let h=`<div class="hdr">${hdr}</div>`;
+  if(rej)h+=`<div class="warnb">${noSecNone?tx('<b>SameSite=None bez Secure prohlížeč odmítne.</b> Cookie se vůbec neuloží.','<b>The browser rejects SameSite=None without Secure.</b> The cookie is not stored at all.'):tx('<b>Partitioned bez Secure prohlížeč odmítne.</b> Cookie se vůbec neuloží.','<b>The browser rejects Partitioned without Secure.</b> The cookie is not stored at all.')}</div>`;
+  h+=`<div class="scg">${sc.map(s=>{const r=rej?R_(false,tx('Cookie nebyla uložena.','The cookie was not stored.')):s[2]();const cl=r.ok===true?'ok':r.ok==='mid'?'mid':'no';
+   return `<div class="scn ${cl}${S.aHide?' hid':''}"><b>${s[0]}</b><div class="u">${s[1]}</div><div class="r">${r.ok===true?'✓ '+tx('pošle se','sent'):r.ok==='mid'?'≈ '+tx('záleží na prohlížeči','depends on the browser'):'✗ '+tx('nepošle se','not sent')}</div><p>${r.why}</p></div>`}).join('')}</div>`;
+  const an=$('#an6');if(an.innerHTML!==h)an.innerHTML=h;
+  SUBT(6,'<i></i>'+tx('Server e-shopu www.shop-priklad.cz nastaví cookie. Kdy ji prohlížeč pošle zpátky?','The shop server www.shop-priklad.cz sets a cookie. When does the browser send it back?'),'');
+ }});
+ ACT.aTog=v=>{S[v]=!S[v];refresh()};
+}
+
+/* ========== dialogy: vložení cookies a návod ========== */
+function dlg(id){let d=document.getElementById(id);if(d)return d;d=document.createElement('div');d.id=id;d.className='lxd';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML='<div class="dlg"></div>';$('.app').appendChild(d);
+ d.addEventListener('click',e=>{if(e.target===d)closeD(id)});return d}
+function openD(id,html){const d=dlg(id);d.firstChild.innerHTML=`<button class="x" data-act="closeD" data-v="${id}" aria-label="${tx('Zavřít','Close')}">✕</button>`+html;d.hidden=false;const f=d.querySelector('textarea,.x');f&&f.focus()}
+function closeD(id){const d=document.getElementById(id);if(d)d.hidden=true}
+ACT.closeD=v=>closeD(v);
+ACT.ckPaste=()=>openD('dPaste',`<div class="kap">cookies</div><h2>${tx('Vložit cookies','Paste cookies')}</h2>
+ <p>${tx('Vlož export z rozšíření (JSON), obsah souboru cookies.txt, záznam HAR, řádky Set-Cookie nebo hodnotu hlavičky Cookie (název=hodnota; …).','Paste an extension export (JSON), cookies.txt content, a HAR record, Set-Cookie lines or the Cookie header value (name=value; …).')}</p>
+ <textarea class="ta" id="taCk" spellcheck="false" aria-label="${tx('Text s cookies','Text with cookies')}"></textarea>
+ <h3>${tx('Web, ke kterému cookies patří','The site the cookies belong to')}</h3><input class="tin" id="inHost" placeholder="www.priklad.cz" aria-label="${tx('Web','Site')}">
+ <p>${tx('Stačí jen u formátu název=hodnota, kde doména chybí.','Needed only for the name=value format, where the domain is missing.')}</p>
+ <div class="row" style="margin-top:.8rem"><button class="btn" data-act="ckPasteGo">${tx('Načíst','Load')}</button></div>
+ <p><b>${tx('Hodnoty cookies jsou klíče k tvým účtům.','Cookie values are keys to your accounts.')}</b> ${tx('Očko je zpracuje jen v tomto okně, nikam je neposílá a po zavření zmizí. Export nikomu neposílej.','Očko processes them only in this window, sends them nowhere and they vanish when you close it. Never send the export to anyone.')}</p>`);
+ACT.ckPasteGo=()=>{const t=$('#taCk').value,h=$('#inHost').value.trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');if(cookieText(t,h)){$('#taCk').value='';closeD('dPaste')}};
+ACT.ckGuide=()=>openD('dGuide',`<div class="kap">cookies</div><h2>${tx('Jak získat cookies ze svého prohlížeče','How to get cookies from your browser')}</h2>
+ <p>${tx('Prohlížeč žádné webové stránce nedovolí přečíst všechny cookies v počítači. Proto je musíš vyexportovat sám. Vždy jde o cookies jednoho webu nebo jedné návštěvy. Exporty můžeš do Očka načítat postupně, sloučí se.','The browser does not let any web page read all cookies on the computer. That is why you have to export them yourself. It is always the cookies of one site or one visit. You can load several exports one after another; they are merged.')}</p>
+ <h3>${tx('A · Rozšíření prohlížeče (nejpohodlnější)','A · A browser extension (easiest)')}</h3>
+ <ol><li>${tx('Nainstaluj rozšíření pro správu cookies, např. Cookie-Editor.','Install a cookie manager extension, e.g. Cookie-Editor.')}</li><li>${tx('Otevři web, který tě zajímá, a klikni na ikonu rozšíření.','Open the site you are interested in and click the extension icon.')}</li><li>${tx('Zvol Export → JSON. Text se zkopíruje do schránky.','Choose Export → JSON. The text is copied to the clipboard.')}</li><li>${tx('V Očku klikni na Vložit… a text vlož.','In Očko click Paste… and paste the text.')}</li></ol>
+ <p>${tx('Na školním počítači může být instalace rozšíření zakázaná. Pak použij postup B nebo C.','Installing extensions may be blocked on school computers. Then use B or C.')}</p>
+ <h3>${tx('B · Celý záznam návštěvy (HAR), i s třetími stranami','B · A full visit record (HAR), including third parties')}</h3>
+ <ol><li>${tx('Na webu stiskni F12 a otevři kartu Network (Síť).','On the site press F12 and open the Network tab.')}</li><li>${tx('Obnov stránku (F5), aby se zaznamenaly všechny požadavky.','Reload the page (F5) so that all requests are recorded.')}</li><li>${tx('Klikni na ikonu se šipkou dolů (Export HAR) a ulož soubor.','Click the down-arrow icon (Export HAR) and save the file.')}</li><li>${tx('V Očku klikni na Soubor… a vyber ho.','In Očko click File… and pick it.')}</li></ol>
+ <p>${tx('Novější Chrome při běžném exportu cookies vynechá. V nastavení nástrojů pro vývojáře (ozubené kolo) najdi volbu, která povolí export HAR s citlivými daty, a export opakuj.','Newer Chrome leaves cookies out of a normal export. In the developer tools settings (cog icon) find the option allowing HAR export with sensitive data and repeat the export.')}</p>
+ <h3>${tx('C · Hlavička Cookie (bez rozšíření)','C · The Cookie header (no extension)')}</h3>
+ <ol><li>${tx('F12 → Network → obnov stránku → klikni na první řádek (dokument).','F12 → Network → reload → click the first row (the document).')}</li><li>${tx('V části Request Headers najdi řádek <code>cookie:</code> a zkopíruj jeho hodnotu.','Under Request Headers find the <code>cookie:</code> line and copy its value.')}</li><li>${tx('Vlož ji do Očka a do pole Web napiš adresu webu.','Paste it into Očko and type the site address in the Site field.')}</li></ol>
+ <p>${tx('Hlavička obsahuje jen názvy a hodnoty, bez platnosti a atributů.','The header holds only names and values, without lifetime and attributes.')}</p>
+ <h3>${tx('Jen se podívat','Just looking')}</h3>
+ <p>${tx('Chrome: F12 → Application → Cookies. Firefox: F12 → Úložiště → Cookies. Seznam webů s uloženými daty najdeš v nastavení prohlížeče v části Soukromí.','Chrome: F12 → Application → Cookies. Firefox: F12 → Storage → Cookies. The list of sites with stored data is in the browser settings under Privacy.')}</p>
+ <p><b>${tx('Bezpečnost:','Safety:')}</b> ${tx('Export obsahuje hodnoty, kterými se lze přihlásit za tebe. Nikomu ho neposílej, nevkládej ho na cizí weby a po hodině ho smaž. Na projekci ve třídě nech hodnoty skryté.','The export contains values that can sign in as you. Never send it to anyone, do not paste it into other websites and delete it after the lesson. Keep values hidden when projecting in class.')}</p>`);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeD('dPaste');closeD('dGuide')}});
+
+/* ========== soubory a přetahování ========== */
+async function handleFiles(files){
+ for(const f of files){
+  const nm=(f.name||'').toLowerCase(),isCk=/\.(har|json|txt)$/.test(nm)||/json|text\/plain/.test(f.type);
+  if(isCk&&!/^image\//.test(f.type)){const t=await f.text();if(S.tab<4)go(4);cookieText(t,'',f.name)}
+  else{await loadPhoto(f);if(S.tab>3)go(0)}
+ }
+}
+function wireFiles(){
+ $('#fPhoto').addEventListener('change',e=>{handleFiles([...e.target.files]);e.target.value=''});
+ $('#fCook').addEventListener('change',e=>{handleFiles([...e.target.files]);e.target.value=''});
+ let dc=0;const st=$('#stage');
+ document.addEventListener('dragenter',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){dc++;st.classList.add('dragging');$$('.scope').forEach(s=>s.classList.add('drop'))}});
+ document.addEventListener('dragleave',()=>{if(--dc<=0){dc=0;$$('.scope').forEach(s=>s.classList.remove('drop'))}});
+ document.addEventListener('dragover',e=>e.preventDefault());
+ document.addEventListener('drop',e=>{e.preventDefault();dc=0;$$('.scope').forEach(s=>s.classList.remove('drop'));const f=[...(e.dataTransfer?e.dataTransfer.files:[])];if(f.length)handleFiles(f)});
+}
+
+/* ========== záložky, start ========== */
+const ICON={
+ theme:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg>',
+ full:'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+};
+function go(i){
+ S.tab=i;
+ $$('#stage>.tab').forEach((s,j)=>s.hidden=j!==i);
+ $$('#tabs .tab-b').forEach((b,j)=>b.setAttribute('aria-selected',j===i));
+ if(location.hash!=='#'+(i+1))history.replaceState(null,'','#'+(i+1));
+ const t=TABS[i];if(t.enter)t.enter();
+ sync();requestAnimationFrame(()=>{sync();t.render&&t.render()});
+}
+ACT.theme=()=>{const d=document.documentElement;const dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;d.dataset.theme=dark?'light':'dark';try{localStorage.setItem('ock-theme',d.dataset.theme)}catch(e){}readC();refresh()};
+ACT.lang=v=>{if(v===LANG)return;try{localStorage.setItem('ock-lang',v)}catch(e){}location.reload()};
+ACT.full=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
+function boot(){
+ try{const th=localStorage.getItem('ock-theme');if(th==='dark'||th==='light')document.documentElement.dataset.theme=th}catch(e){}
+ document.documentElement.lang=LANG;document.title='Očko';
+ $('meta[name=description]').content=tx('Interaktivní laboratoř digitální stopy: všechny údaje EXIF z fotky, poloha GPS na mapě, bloky souboru a čištění metadat, cookies v prohlížeči roztříděné a vysvětlené, anatomie cookie. Určeno pro projekci a velké dotykové panely.','Interactive lab on digital footprints: all EXIF data in a photo, GPS location on a map, file blocks and metadata cleaning, browser cookies sorted and explained, cookie anatomy. Made for projection and large touch panels.');
+ {const hb=$('#bHelp');hb.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 5h16v11H4zM8 20h8M12 16v4M8 9h8M8 12h5"/></svg>';hb.setAttribute('aria-label',tx('Vysvětlení k této kapitole','Explanation of this chapter'));hb.title=hb.getAttribute('aria-label')}
+ $('#tBack').textContent=tx('← Všechny školní aplikace','← All school apps');$('#tSub').textContent=tx('Gymnázium Příbram · Informatika','Gymnázium Příbram · Computer science');
+ $('#tabs').setAttribute('aria-label',tx('Záložky','Tabs'));
+ $('#bThm').setAttribute('aria-label',tx('Světlý nebo tmavý vzhled','Light or dark theme'));$('#bFul').setAttribute('aria-label',tx('Celá obrazovka','Fullscreen'));
+ $$('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.v===LANG));
+ $('#crH').textContent=tx('Autor a licence','Author and license');$('#crBtn').textContent=tx('Autor a licence','Author and license');$('#cr-x').textContent=tx('Zavřít','Close');
+ $('#fL').textContent=tx('Autor: Ivo Bešťák · Licence CC BY 4.0 · Aktualizace: 1. 12. 2026','Author: Ivo Bešťák · License CC BY 4.0 · Updated: 1 Dec 2026');
+ $('#fR').textContent=tx('Fotky i cookies se zpracují jen v tomto okně prohlížeče. Nic se neodesílá ani neukládá. Jedinou výjimkou je mapa OpenStreetMap, pokud ji výslovně zapneš: tehdy prohlížeč stáhne mapové dlaždice pro místo fotky (data © přispěvatelé OpenStreetMap, ODbL). Ukázková fotka: Teodora Vaklinska, Unsplash (licence Unsplash), oříznutá; metadata v ní jsou smyšlená pro výuku. Ukázková sada cookies je smyšlená.','Photos and cookies are processed only in this browser window. Nothing is sent or stored. The only exception is the OpenStreetMap map if you turn it on explicitly: the browser then downloads map tiles for the photo location (data © OpenStreetMap contributors, ODbL). Sample photo: Teodora Vaklinska, Unsplash (Unsplash license), cropped; its metadata is made up for teaching. The sample cookie set is made up.');
+ readC();$('#bThm').innerHTML=ICON.theme;$('#bFul').innerHTML=ICON.full;
+ const nav=$('#tabs'),st=$('#stage');
+ TABS.forEach((t,i)=>{
+  nav.insertAdjacentHTML('beforeend',`<button class="tab-b" role="tab" aria-selected="false" data-act="tab" data-v="${i}"><span class="kap">${tx('kap.','ch.')} ${t.kap}${t.plus?' · PLUS':''}</span><span class="nm">${t.name}</span></button>`);
+  st.insertAdjacentHTML('beforeend',`<section class="tab" hidden data-t="${i}" style="${t.side?'--side:'+t.side+';':''}">${t.build()}</section>`);
+ });
+ ACT.tab=v=>go(+v);
+ TABS.forEach(t=>t.init&&t.init());
+ wireFiles();
+ document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!$('#help').hidden||$$('.lxd').some(d=>!d.hidden))return;if(e.key==='ArrowRight')go((S.tab+1)%TABS.length);if(e.key==='ArrowLeft')go((S.tab+TABS.length-1)%TABS.length)});
+ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button][data-act]')){e.preventDefault();e.target.click()}});
+ new ResizeObserver(()=>refresh()).observe(st);
+ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{readC();refresh()});
+ window.addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1));if(n>=1&&n<=TABS.length&&n-1!==S.tab)go(n-1)});
+ const h=parseInt(location.hash.slice(1));go(h>=1&&h<=TABS.length?h-1:0);
+ document.fonts&&document.fonts.ready.then(()=>{readC();refresh()});
+}
+
+/* ===== nápověda ===== */
+(function(){
+const U=(a)=>'<ul>'+a.map(s=>'<li>'+s+'</li>').join('')+'</ul>';
+const TIT=[['Co o tobě prozradí fotka','What a photo reveals about you'],['Všechny údaje Exif a XMP','All Exif and XMP data'],['Poloha z GPS','Location from GPS'],['Jak vypadá soubor uvnitř','What the file looks like inside'],['Cookies v prohlížeči','Cookies in the browser'],['Anatomie cookie','Cookie anatomy']];
+const CH=[
+ {a:tx('<p>Digitální fotka není jen obrázek. Telefon nebo fotoaparát k ní připíše <b>metadata</b>, tedy data o datech: čím, kdy a kde snímek vznikl, s jakým nastavením a někdy i kdo ho pořídil. Nejrozšířenější formát je <b>Exif</b>, k němu se přidává textový zápis <b>XMP</b>.</p>','<p>A digital photo is not just a picture. The phone or camera adds <b>metadata</b>, data about data: what took the picture, when and where, with which settings and sometimes who took it. The most common format is <b>Exif</b>, often joined by the text notation <b>XMP</b>.</p>'),
+  x:[[['Nevědomá digitální stopa','The unconscious digital footprint'],tx('<p>Fotku sdílíš vědomě, ale metadata v ní většinou ne. Jsou to údaje, které o sobě zveřejníš, aniž bys o tom věděl. Patří k nim i cookies (kapitola 5) a záznamy serverů.</p>','<p>You share a photo on purpose, but usually not its metadata. It is information you publish about yourself without knowing it. Cookies (chapter 5) and server logs belong here too.</p>')],
+     [['Náhled uvnitř souboru','The thumbnail inside the file'],tx('<p>Fotoaparát do souboru ukládá i malý náhled. Některé programy ho při úpravě nepřepíšou. Oříznutá fotka pak může v náhledu ukazovat celý původní záběr, třeba i to, co jsi chtěl skrýt. Ukázková fotka je připravená přesně tak.</p>','<p>The camera also stores a small thumbnail in the file. Some programs do not rewrite it when editing. A cropped photo can then show the whole original shot in its thumbnail, maybe exactly what you wanted to hide. The sample photo is prepared that way.</p>')],
+     [['Kdo metadata maže','Who removes metadata'],tx('<p>Velké sociální sítě a chatovací aplikace metadata při nahrání obvykle odstraní, provozovatel si je ale může ponechat. Když fotku pošleš jako soubor (e-mailem, přes cloud, jako dokument), metadata zůstanou.</p>','<p>Large social networks and chat apps usually remove metadata on upload, but the operator may keep it. When you send a photo as a file (by e-mail, via cloud storage, as a document), the metadata stays.</p>')]],
+  c:U([tx('Načti ukázkovou fotku a porovnej ji s náhledem vlevo dole.','Load the sample photo and compare it with the thumbnail at the bottom left.'),tx('Načti fotku ze svého telefonu poslanou jako soubor a pak tutéž fotku poslanou přes chat.','Load a photo from your phone sent as a file and then the same photo sent through a chat.')]),
+  d:tx('Fotka nese skryté údaje o zařízení, čase, místě a někdy i o tobě.','A photo carries hidden data about the device, time, place and sometimes about you.')},
+ {a:tx('<p>Exif ukládá údaje jako seznam <b>značek</b>. Každá značka má číslo, datový typ a hodnotu. Značky jsou rozdělené do bloků: hlavní obraz (IFD0), Exif s nastavením snímku, GPS a náhled (IFD1).</p>','<p>Exif stores data as a list of <b>tags</b>. Each tag has a number, a data type and a value. Tags are split into blocks: the main image (IFD0), Exif with the shot settings, GPS and the thumbnail (IFD1).</p>'),
+  x:[[['Datové typy','Data types'],tx('<p>ASCII je text, SHORT a LONG jsou celá čísla, RATIONAL je zlomek dvou čísel (expozice 1/250 s se uloží jako 1 a 250). UNDEFINED jsou bajty, jejichž význam určuje značka.</p>','<p>ASCII is text, SHORT and LONG are integers, RATIONAL is a fraction of two numbers (exposure 1/250 s is stored as 1 and 250). UNDEFINED are bytes whose meaning depends on the tag.</p>')],
+     [['Barvy v tabulce','Colours in the table'],tx('<p>Červená: osobní údaje, poloha a jedinečné identifikátory. Žlutá: zařízení, program a čas. Šedá: technické údaje o snímku.</p>','<p>Red: personal data, location and unique identifiers. Yellow: device, program and time. Grey: technical data about the shot.</p>')],
+     [['Metadata se dají podvrhnout','Metadata can be faked'],tx('<p>Kdokoli může metadata přepsat. Ukázková fotka je krajina z fotobanky, ale metadata tvrdí, že vznikla na Svaté Hoře. Metadata jsou stopa, ne důkaz.</p>','<p>Anyone can rewrite metadata. The sample photo is a stock landscape, but its metadata claims it was taken at Svatá Hora. Metadata is a trace, not proof.</p>')]],
+  c:U([tx('Zapni filtr Jen citlivé. Kolik údajů zbude?','Turn on the Sensitive only filter. How many entries remain?'),tx('Klepni na sériové číslo a přečti si, proč je nebezpečné.','Tap the serial number and read why it is risky.')]),
+  d:tx('Exif je strukturovaný seznam značek. Většina je technická, pár z nich ale prozradí hodně.','Exif is a structured list of tags. Most are technical, but a few reveal a lot.')},
+ {a:tx('<p>Telefon zapíše polohu z družic GPS (a dalších systémů) jako <b>zeměpisnou šířku a délku</b> ve stupních, minutách a vteřinách. Často přidá nadmořskou výšku, směr záběru a přesný čas v UTC.</p>','<p>The phone writes the location from GPS satellites (and other systems) as <b>latitude and longitude</b> in degrees, minutes and seconds. It often adds altitude, the direction of the shot and the exact UTC time.</p>'),
+  x:[[['Šířka a délka','Latitude and longitude'],tx('<p>Zeměpisná šířka je úhel od rovníku k severu nebo jihu (0° až 90°). Zeměpisná délka je úhel od nultého poledníku v Greenwichi k východu nebo západu (0° až 180°). Jedna vteřina šířky je na zemi asi 31 metrů.</p>','<p>Latitude is the angle from the equator to the north or south (0° to 90°). Longitude is the angle from the prime meridian at Greenwich to the east or west (0° to 180°). One second of latitude is about 31 metres on the ground.</p>')],
+     [['Mapa a soukromí','The map and privacy'],tx('<p>Zeměkoule se kreslí přímo v prohlížeči. Mapa OpenStreetMap se stahuje ze serveru, a proto se před jejím načtením Očko zeptá. Server se dozví, které dlaždice chceš, tedy přibližné místo fotky.</p>','<p>The globe is drawn in the browser. The OpenStreetMap map is downloaded from a server, so Očko asks before loading it. The server learns which tiles you want, i.e. the approximate place of the photo.</p>')],
+     [['Proč na tom záleží','Why it matters'],tx('<p>Fotky z domova, ze školy nebo z pravidelného běhu prozradí adresu a denní režim. Stačí pár fotek s polohou a čas pořízení.</p>','<p>Photos from home, school or a regular run reveal your address and daily routine. A few photos with location and time are enough.</p>')]],
+  c:U([tx('Porovnej čas GPS v UTC s místním časem. O kolik hodin se liší a proč?','Compare the GPS time in UTC with the local time. How many hours apart are they, and why?'),tx('Zapni mapu a podívej se, kam fotograf mířil.','Turn on the map and see where the photographer was facing.')]),
+  d:tx('Poloha ve fotce je přesná na metry a s časem pořízení prozradí, kde jsi kdy byl.','The location in a photo is accurate to metres, and with the time it reveals where you were and when.')},
+ {a:tx('<p>Soubor JPEG je řada <b>bloků</b>. Každý začíná značkou FF a typem (FF D8 začátek, FF E1 metadata, FF DA obrazová data, FF D9 konec). Metadata jsou samostatné bloky na začátku souboru, oddělené od obrazových dat.</p>','<p>A JPEG file is a row of <b>blocks</b>. Each starts with the byte FF and a type (FF D8 start, FF E1 metadata, FF DA image data, FF D9 end). Metadata sits in separate blocks at the start of the file, apart from the image data.</p>'),
+  x:[[['Čištění bez ztráty kvality','Cleaning without quality loss'],tx('<p>Protože jsou metadata v samostatných blocích, lze je vynechat a obrazová data zkopírovat beze změny. Fotka se znovu nekomprimuje, takže se nezhorší. Ztratí se ale i orientace, a proto se otočená fotka může zobrazit nakřivo.</p>','<p>Because metadata sits in separate blocks, it can be left out while the image data is copied unchanged. The photo is not recompressed, so it does not get worse. Orientation is lost too, though, so a rotated photo may appear sideways.</p>')],
+     [['Pořadí bajtů','Byte order'],tx('<p>Exif uvnitř používá strukturu TIFF. Hlavička II (Intel) znamená, že čísla začínají nejnižším bajtem, MM (Motorola) nejvyšším. Za ní je číslo 42 a odkaz na první seznam značek.</p>','<p>Exif uses the TIFF structure inside. The header II (Intel) means numbers start with the lowest byte, MM (Motorola) with the highest. Then follows the number 42 and a pointer to the first tag list.</p>')]],
+  c:U([tx('Kolik procent souboru tvoří metadata? A kolik z toho je náhled?','What percentage of the file is metadata? And how much of it is the thumbnail?'),tx('Stáhni čistou kopii, načti ji zpět a zkontroluj kapitolu 1.','Download a clean copy, load it back and check chapter 1.')]),
+  d:tx('Metadata jsou samostatné bloky souboru. Lze je odstranit, aniž by se změnil obraz.','Metadata is a set of separate file blocks. It can be removed without changing the image.')},
+ {a:tx('<p><b>Cookie</b> je krátký text, který server uloží do prohlížeče a prohlížeč mu ho pak posílá s každým požadavkem. Díky tomu web pozná, že jde o stejného návštěvníka: drží přihlášení, košík, volbu jazyka. Stejný mechanismus ale slouží i ke sledování.</p>','<p>A <b>cookie</b> is a short text a server stores in the browser; the browser then sends it back with every request. That way the site knows it is the same visitor: it keeps you signed in, your basket, your language. The same mechanism also serves tracking.</p>'),
+  x:[[['Proč Očko nevidí všechny cookies','Why Očko cannot see all cookies'],tx('<p>Prohlížeč dovolí stránce číst jen její vlastní cookies (a ne ty s atributem HttpOnly). Kdyby web viděl cookies jiných webů, mohl by ukrást přihlášení k e-mailu nebo do banky. Proto se cookies do Očka vkládají jako export (návod v aplikaci). Tlačítko „Co vidí tento web?“ ukáže, co Očko vidí samo.</p>','<p>The browser lets a page read only its own cookies (and not those marked HttpOnly). If a site could see other sites’ cookies, it could steal your e-mail or bank login. That is why cookies are pasted into Očko as an export (guide in the app). The button "What can this site see?" shows what Očko sees by itself.</p>')],
+     [['První a třetí strana','First and third party'],tx('<p>Cookies první strany patří webu, který máš v adresním řádku. Cookies třetích stran patří jiným doménám, jejichž obsah je do stránky vložený: reklamy, videa, tlačítka sociálních sítí, měřicí skripty. Stejná reklamní cookie na tisících webů umožní sestavit, kde všude ses pohyboval.</p>','<p>First-party cookies belong to the site in your address bar. Third-party cookies belong to other domains whose content is embedded in the page: ads, videos, social buttons, measurement scripts. The same ad cookie on thousands of sites lets someone piece together where you have been.</p>')],
+     [['Souhlas','Consent'],tx('<p>V Česku i v celé EU smí web bez souhlasu ukládat jen cookies nezbytné pro fungování služby. Na analytiku a reklamu potřebuje předchozí souhlas, proto se objevují lišty souhlasu. Volba se pak ukládá opět do cookie.</p>','<p>In Czechia and across the EU a site may store without consent only cookies essential for the service. Analytics and advertising need prior consent, which is why consent banners appear. Your choice is then stored, again, in a cookie.</p>')],
+     [['Kategorie jsou odhad','Categories are an estimate'],tx('<p>Očko pozná desítky běžných cookies podle názvu a domény. U ostatních kategorii jen odhadne podle názvu a označí ji jako odhad. Přesný účel určuje provozovatel webu v zásadách cookies.</p>','<p>Očko recognises dozens of common cookies by name and domain. For others it only guesses the category from the name and marks it as a guess. The exact purpose is defined by the site operator in its cookie policy.</p>')]],
+  c:U([tx('V ukázkové sadě filtruj Reklama a sledování. Které domény se opakují?','In the sample set filter Advertising and tracking. Which domains repeat?'),tx('Seřaď podle platnosti. Která cookie vydrží nejdéle a proč asi?','Sort by lifetime. Which cookie lasts longest and why?'),tx('Vyexportuj cookies svého oblíbeného webu a porovnej je s ukázkou.','Export the cookies of your favourite site and compare them with the sample.')]),
+  d:tx('Cookies drží přihlášení a předvolby, ale cookies třetích stran slouží hlavně ke sledování napříč weby.','Cookies keep sign-ins and preferences, but third-party cookies mainly serve cross-site tracking.')},
+ {a:tx('<p>Server cookie nastaví hlavičkou <b>Set-Cookie</b>. Za názvem a hodnotou následují <b>atributy</b>, které říkají, komu a kdy ji prohlížeč smí poslat zpátky. Kapitola je PLUS, jde nad rámec učiva.</p>','<p>A server sets a cookie with the <b>Set-Cookie</b> header. The name and value are followed by <b>attributes</b> that say to whom and when the browser may send it back. This chapter is PLUS, beyond the curriculum.</p>'),
+  x:[[['Atributy','Attributes'],U([tx('<b>Domain</b>: bez něj patří cookie jen jednomu serveru, s ním i subdoménám.','<b>Domain</b>: without it the cookie belongs to one host only, with it also to subdomains.'),tx('<b>Path</b>: cesta na webu, pro kterou cookie platí.','<b>Path</b>: the path on the site the cookie applies to.'),tx('<b>Expires / Max-Age</b>: platnost. Bez nich jde o relační cookie, která zmizí se zavřením prohlížeče. Chrome zkracuje platnost na nejvýš 400 dní.','<b>Expires / Max-Age</b>: lifetime. Without them it is a session cookie that disappears when the browser closes. Chrome caps the lifetime at 400 days.'),tx('<b>Secure</b>: jen přes šifrované https.','<b>Secure</b>: only over encrypted https.'),tx('<b>HttpOnly</b>: JavaScript ji nepřečte, což chrání proti krádeži skriptem (XSS).','<b>HttpOnly</b>: JavaScript cannot read it, which protects against theft by a script (XSS).'),tx('<b>SameSite</b>: Strict, Lax nebo None. Určuje, zda se cookie pošle, když požadavek přichází z jiného webu.','<b>SameSite</b>: Strict, Lax or None. It decides whether the cookie is sent when the request comes from another site.'),tx('<b>Partitioned</b>: cookie třetí strany dostane pro každý hostitelský web vlastní oddíl, takže nejde použít ke sledování napříč weby.','<b>Partitioned</b>: a third-party cookie gets its own partition for each host site, so it cannot be used for cross-site tracking.')])],
+     [['Pravidla prohlížečů se mění','Browser rules keep changing'],tx('<p>Výsledky odpovídají současnému chování Chromu. Safari a Firefox cookies třetích stran ve výchozím stavu blokují nebo oddělují. Chrome je zatím ve výchozím stavu povoluje.</p>','<p>The results follow current Chrome behaviour. Safari and Firefox block or isolate third-party cookies by default. Chrome still allows them by default for now.</p>')]],
+  c:U([tx('Nastav SameSite=None a vypni Secure. Co se stane?','Set SameSite=None and turn off Secure. What happens?'),tx('Porovnej Lax a None u dvou cizích webů s vloženým obrázkem.','Compare Lax and None for the two foreign sites with an embedded image.'),tx('Zapni Partitioned. Proč sledování přestane fungovat?','Turn on Partitioned. Why does tracking stop working?')]),
+  d:tx('Atributy rozhodují, kam cookie smí. SameSite a Partitioned omezují sledování, HttpOnly a Secure chrání před krádeží.','Attributes decide where a cookie may go. SameSite and Partitioned limit tracking, HttpOnly and Secure protect against theft.')}
+];
+let open=false;
+function render(){
+ const n=S.tab,c=CH[n],t=TIT[n];
+ let h=`<button class="x" data-act="help" aria-label="${tx('Zavřít','Close')}">✕</button><div class="kap">${tx('kap.','ch.')} ${TABS[n].kap} · ${tx('vysvětlení','explanation')}</div><h2>${tx(t[0],t[1])}</h2><h3>${tx('Co to je','What it is')}</h3>${c.a}`;
+ h+=c.x.map(s=>`<h3>${tx(s[0][0],s[0][1])}</h3>`+s[1]).join('');
+ h+=`<h3>${tx('Co zkusit','What to try')}</h3>${c.c}<h3>${tx('Co si odnést','Takeaway')}</h3><p><b>${c.d}</b></p><div class="nav"><button data-act="hnav" data-v="-1">← ${tx('Předchozí kapitola','Previous chapter')}</button><button data-act="hnav" data-v="1">${tx('Další kapitola','Next chapter')} →</button></div>`;
+ $('#help .dlg').innerHTML=h;
+}
+ACT.help=()=>{open=!open;const e=$('#help');e.hidden=!open;if(open){render();$('#help .dlg').scrollTop=0;$('#help .x').focus()}else $('#bHelp').focus()};
+ACT.hnav=v=>{go((S.tab+ +v+CH.length)%CH.length);render();$('#help .dlg').scrollTop=0};
+document.addEventListener('keydown',e=>{if(open&&e.key==='Escape')ACT.help()});
+document.addEventListener('click',e=>{if(open&&e.target.id==='help')ACT.help()});
+})();
+
+</script>
+<script>
+const A=(u,t)=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+window.LXC={ns:'ock',num:false,min:tx('asi 45 minut','about 45 minutes'),
+PRE:[
+ {t:tx('Ukázková fotka: co prozradí','Sample photo: what it reveals'),d:tx('Záložka 1: shrnutí zařízení, času, místa a jmen. Nejdřív ať třída hádá, co se dá z fotky zjistit.','Tab 1: summary of device, time, place and names. Let the class guess first what a photo can tell.'),f:()=>{ACT.sample();go(0)}},
+ {t:tx('Náhled ukazuje víc než fotka','The thumbnail shows more than the photo'),d:tx('Záložka 1: oříznutá fotka a v rohu původní náhled z metadat.','Tab 1: the cropped photo and the original thumbnail from the metadata in the corner.'),f:()=>{ACT.sample();go(0)}},
+ {t:tx('Jen citlivé údaje','Sensitive data only'),d:tx('Záložka 2: filtr Jen citlivé, sériové číslo a jméno majitele.','Tab 2: the Sensitive only filter, serial number and owner name.'),f:()=>{if(!PHOTO)ACT.sample();S.exf='sens';go(1)}},
+ {t:tx('Poloha na zeměkouli','Location on the globe'),d:tx('Záložka 3: šířka a délka, stupně, minuty, vteřiny. Bez sítě.','Tab 3: latitude and longitude, degrees, minutes, seconds. Offline.'),f:()=>{if(!PHOTO)ACT.sample();S.m3='globe';go(2)}},
+ {t:tx('Poloha na mapě OSM','Location on the OSM map'),d:tx('Záložka 3: mapa se směrem záběru. Načte dlaždice z OpenStreetMap.','Tab 3: the map with the shooting direction. Loads tiles from OpenStreetMap.'),f:()=>{if(!PHOTO)ACT.sample();S.m3='map';S.map=true;go(2)}},
+ {t:tx('Bloky souboru a čištění','File blocks and cleaning'),d:tx('Záložka 4: kolik místa zabírají metadata, stažení čisté kopie.','Tab 4: how much space metadata takes, download a clean copy.'),f:()=>{if(!PHOTO)ACT.sample();go(3)}},
+ {t:tx('Cookies zpravodajského webu','Cookies of a news site'),d:tx('Záložka 5: ukázková sada, koláč kategorií a domény třetích stran.','Tab 5: the sample set, the category pie and third-party domains.'),f:()=>{ACT.ckSample();S.ck='all';go(4)}},
+ {t:tx('Jen reklama a sledování','Advertising and tracking only'),d:tx('Záložka 5: filtr reklamních cookies, řazení podle domény.','Tab 5: the advertising filter, sorted by domain.'),f:()=>{if(!COOK.length)ACT.ckSample();S.ck='rekl';S.cks='dom';go(4)}},
+ {t:tx('SameSite a sledování napříč weby','SameSite and cross-site tracking'),d:tx('Záložka 6: SameSite=None bez Partitioned, výsledky skryté pro tipování.','Tab 6: SameSite=None without Partitioned, results hidden for guessing.'),f:()=>{Object.assign(S,{aSame:'None',aSec:true,aPart:false,aHide:true});go(5)}},
+ {t:tx('Ochrana přihlašovací cookie','Protecting a sign-in cookie'),d:tx('Záložka 6: Secure, HttpOnly, SameSite=Lax, relace.','Tab 6: Secure, HttpOnly, SameSite=Lax, session.'),f:()=>{Object.assign(S,{aSame:'Lax',aSec:true,aHttp:true,aAge:'session',aDom:'host',aPath:'/',aPart:false,aHide:false});go(5)}}
+],
+PLAN:[
+ [tx('Co prozradí fotka','What a photo reveals'),'8 min',tx('Záložka 1, ukázková fotka, náhled v rohu.','Tab 1, the sample photo, the thumbnail in the corner.')],
+ [tx('Exif jako seznam značek','Exif as a list of tags'),'7 min',tx('Záložka 2, filtr Jen citlivé.','Tab 2, the Sensitive only filter.')],
+ [tx('Poloha','Location'),'7 min',tx('Záložka 3, zeměkoule, pak mapa.','Tab 3, the globe, then the map.')],
+ [tx('Soubor a čištění','The file and cleaning'),'5 min',tx('Záložka 4, čistá kopie a kontrola.','Tab 4, a clean copy and a check.')],
+ [tx('Cookies','Cookies'),'12 min',tx('Záložka 5, ukázková sada, první a třetí strana, „Co vidí tento web?“.','Tab 5, the sample set, first and third party, "What can this site see?".')],
+ [tx('Shrnutí: jak se bránit','Summary: how to protect yourself'),'6 min',tx('Vypnout polohu ve fotoaparátu, posílat fotky přes aplikace, které metadata mažou, odmítat reklamní cookies.','Turn off location in the camera, share photos through apps that strip metadata, refuse advertising cookies.')]],
+NOTES:[tx('Fotky ani cookies se nikam neodesílají. Výjimkou je mapa OSM, kterou je nutné zapnout výslovně.','Photos and cookies are not sent anywhere. The OSM map is the exception and has to be turned on explicitly.'),tx('Při projekci vlastních cookies nech hodnoty skryté. Jsou to klíče k účtům.','When projecting your own cookies, keep the values hidden. They are keys to accounts.'),tx('Fotka z telefonu vybraná přes systémový výběr často polohu ztratí. Na ukázku je lepší poslat fotku do počítače jako soubor.','A phone photo picked through the system picker often loses its location. For a demo, transfer the photo to the computer as a file.'),tx('Záložka 6 je PLUS, nad rámec učiva. Lze ji vynechat.','Tab 6 is PLUS, beyond the curriculum. It can be skipped.')],
+F:[
+ [],
+ [[tx('Zlomek (RATIONAL)','Fraction (RATIONAL)'),tx('hodnota = čitatel / jmenovatel\n1/250 → 0,004 s','value = numerator / denominator\n1/250 → 0.004 s')]],
+ [[tx('Stupně na desetinné číslo','Degrees to decimal'),tx('st + min / 60 + s / 3600\n49° 41′ 16,7″ → 49,6880°','deg + min / 60 + sec / 3600\n49° 41′ 16.7″ → 49.6880°')],[tx('Zorný úhel z ohniska (35 mm)','Field of view from focal length (35 mm)'),'α = 2 · arctg(36 / (2 · f))']],
+ [[tx('Bloky JPEG','JPEG blocks'),'FF D8 · FF E1 Exif · FF DB · FF C0 · FF C4 · FF DA … FF D9']],
+ [],
+ [[tx('Hlavička','Header'),'Set-Cookie: název=hodnota; Path=/; Max-Age=…; Secure; HttpOnly; SameSite=Lax']]],
+GL:[
+ [tx('Metadata','Metadata'),tx('Data o datech: údaje o souboru, které nejsou jeho hlavním obsahem.','Data about data: information about a file that is not its main content.'),[0,1,3]],
+ [tx('Exif','Exif'),tx('Standard pro ukládání údajů o snímku do souborů JPEG, TIFF, HEIC a dalších.','The standard for storing shot data in JPEG, TIFF, HEIC and other files.'),[0,1,3]],
+ [tx('XMP','XMP'),tx('Metadata zapsaná jako text v XML. Používají je hlavně programy na úpravu fotek.','Metadata written as XML text. Mainly used by photo editing programs.'),[1,3]],
+ [tx('Značka (tag)','Tag'),tx('Jedna položka Exif: číslo, datový typ a hodnota.','One Exif entry: number, data type and value.'),[1]],
+ [tx('IFD','IFD'),tx('Image File Directory: seznam značek v souboru. IFD0 je hlavní obraz, IFD1 náhled.','Image File Directory: a list of tags in the file. IFD0 is the main image, IFD1 the thumbnail.'),[1,3]],
+ [tx('Náhled (thumbnail)','Thumbnail'),tx('Malá kopie snímku uložená v metadatech pro rychlé zobrazení.','A small copy of the picture stored in the metadata for quick display.'),[0,3]],
+ [tx('Zeměpisná šířka','Latitude'),tx('Úhel od rovníku k severu nebo jihu.','The angle from the equator to the north or south.'),[2]],
+ [tx('Zeměpisná délka','Longitude'),tx('Úhel od nultého poledníku k východu nebo západu.','The angle from the prime meridian to the east or west.'),[2]],
+ [tx('UTC','UTC'),tx('Koordinovaný světový čas. Středoevropský letní čas je UTC+2.','Coordinated Universal Time. Central European Summer Time is UTC+2.'),[2]],
+ [tx('Digitální stopa','Digital footprint'),tx('Souhrn údajů, které o sobě zanecháváš na internetu. Aktivní (vědomá) a pasivní (nevědomá).','All the data you leave about yourself online. Active (conscious) and passive (unconscious).'),[0,4]],
+ [tx('Cookie','Cookie'),tx('Krátký text uložený webem v prohlížeči a posílaný zpět s každým požadavkem.','A short text stored by a site in the browser and sent back with every request.'),[4,5]],
+ [tx('Relace (session)','Session'),tx('Jedna návštěva webu. Relační cookie zmizí po zavření prohlížeče.','One visit to a site. A session cookie disappears when the browser closes.'),[4,5]],
+ [tx('Cookie třetí strany','Third-party cookie'),tx('Cookie jiné domény, než je web v adresním řádku. Umožňuje sledování napříč weby.','A cookie of a domain other than the site in the address bar. It allows cross-site tracking.'),[4,5]],
+ [tx('Same-origin policy','Same-origin policy'),tx('Pravidlo prohlížeče: stránka smí číst jen data svého původu (protokol, doména, port).','A browser rule: a page may read only the data of its own origin (scheme, domain, port).'),[4]],
+ [tx('SameSite','SameSite'),tx('Atribut cookie, který omezuje její posílání z cizích webů.','A cookie attribute that restricts sending it from other sites.'),[5]],
+ [tx('XSS','XSS'),tx('Útok, při kterém útočník spustí svůj skript na cizím webu. HttpOnly chrání cookies před jeho čtením.','An attack where the attacker runs a script on someone else’s site. HttpOnly protects cookies from being read by it.'),[5]]],
+SRC:[
+ [A('https://www.cipa.jp/e/std/std-sec.html',tx('CIPA DC-008: Exif (specifikace)','CIPA DC-008: Exif (specification)'))],
+ [A('https://www.cipa.jp/e/std/std-sec.html','CIPA DC-008: Exif'),tx('Adobe: TIFF 6.0 a XMP Specification','Adobe: TIFF 6.0 and XMP Specification')],
+ [tx('CIPA DC-008: Exif, část GPS','CIPA DC-008: Exif, GPS section'),A('https://operations.osmfoundation.org/policies/tiles/',tx('OSMF: pravidla používání dlaždic','OSMF: tile usage policy'))],
+ [tx('ITU-T T.81 (JPEG) a JFIF','ITU-T T.81 (JPEG) and JFIF')],
+ [A('https://www.rfc-editor.org/rfc/rfc6265','RFC 6265: HTTP State Management Mechanism'),tx('Zákon č. 127/2005 Sb., o elektronických komunikacích, § 89 odst. 3','Czech Act No. 127/2005 Coll., on electronic communications, s. 89(3)')],
+ [A('https://developer.mozilla.org/docs/Web/HTTP/Headers/Set-Cookie','MDN: Set-Cookie'),A('https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/','IETF: RFC 6265bis (návrh)')]],
+D:{
+ c3:()=>PHOTO&&PHOTO.gps?tx(`Zeměkoule s rovníkem, nultým poledníkem a místem fotky ${nf(PHOTO.gps.lat,4)}, ${nf(PHOTO.gps.lon,4)}.`,`A globe with the equator, the prime meridian and the photo location ${nf(PHOTO.gps.lat,4)}, ${nf(PHOTO.gps.lon,4)}.`):tx('Zeměkoule se sítí poledníků a rovnoběžek.','A globe with a grid of meridians and parallels.'),
+ c4:()=>tx('Soubor jako řada bloků: metadata, struktura a obrazová data, ve skutečném poměru i zvětšeně.','The file as a row of blocks: metadata, structure and image data, at true ratio and enlarged.'),
+ c5:()=>COOK.length?tx(`Koláč ${COOK.length} cookies podle kategorií a sloupce podle domén.`,`A pie of ${COOK.length} cookies by category and bars by domain.`):tx('Zatím žádné cookies.','No cookies yet.')}};
+
+</script>
+<script>
+/* ===== Lab Pro: profil obrazovky, projekční režim, strukturovaná nápověda, okno Pro učitele, popisy grafů ===== */
+(function(){
+const C=window.LXC,NS=C.ns;
+/* ---- styly ---- */
+const st=document.createElement('style');st.textContent=`
+.lxd{position:fixed;inset:0;z-index:50;background:rgba(10,9,7,.6);display:grid;place-items:center;padding:2rem}
+.lxd[hidden]{display:none}
+.lxd .dlg{width:min(54rem,100%);max-height:100%;overflow:auto;background:var(--card);color:var(--ink);border-radius:1.2rem;box-shadow:0 2rem 5rem rgba(0,0,0,.5);padding:1.6rem 2rem 1.8rem;user-select:text;-webkit-user-select:text}
+.lxd h2{margin:0 0 .2rem;font:800 1.6rem/1.15 var(--f-head)}
+.lxd .kap{font:700 .7rem/1 var(--f-head);letter-spacing:.2em;text-transform:uppercase;color:var(--orange-t)}
+.lxd h3{margin:1.1rem 0 .3rem;font:700 .8rem/1 var(--f-head);letter-spacing:.14em;text-transform:uppercase;color:var(--orange-t)}
+.lxd p,.lxd li{font-size:1.02rem;line-height:1.45;color:var(--ink2);margin:.25rem 0}
+.lxd ul{margin:.2rem 0;padding-left:1.3rem}.lxd b{color:var(--ink)}
+.lxd .x{float:right;margin:-.3rem -.6rem 0 1rem;width:2.8rem;height:2.8rem;border-radius:50%;background:var(--bg);font:700 1.2rem/1 var(--f-head)}
+.lxd .opt{display:block;width:100%;text-align:left;margin:.4rem 0;padding:.65rem 1rem;border-radius:.9rem;background:var(--bg);box-shadow:inset 0 0 0 .13rem var(--line2)}
+.lxd .opt.on{box-shadow:inset 0 0 0 .2rem var(--orange);background:var(--orange-soft)}
+.lxd .opt b{display:block;font:700 1.05rem/1.2 var(--f-head)}
+.lxd .opt span{display:block;margin-top:.15rem;font-size:.92rem;line-height:1.35;color:var(--ink2)}
+.lxd .chp{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.3rem 0}
+.lxd .chp button{padding:.6rem .8rem;border-radius:.9rem;background:var(--bg);box-shadow:inset 0 0 0 .13rem var(--line2);font:700 .95rem/1.1 var(--f-head)}
+.lxd .chp button.on{background:var(--ink);color:var(--card);box-shadow:none}
+.lxd .det{margin-top:.8rem;padding:.7rem .9rem;border-radius:.9rem;background:var(--bg);font-size:.92rem;line-height:1.4;color:var(--ink2)}
+.lxd table{width:100%;border-collapse:collapse;margin:.3rem 0;font-size:.95rem}
+.lxd td,.lxd th{padding:.4rem .5rem;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top;color:var(--ink2)}
+.lxd th{font:700 .8rem/1.2 var(--f-head);color:var(--ink)}
+.lxh{margin:1.2rem 0 .2rem!important;font:700 1.12rem/1.25 var(--f-head)!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink)!important;scroll-margin-top:.5rem}
+.fb{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:.5rem;margin:.7rem 0 .2rem}
+.fbox{padding:.55rem .8rem;border-radius:.8rem;background:var(--bg);font:500 .9rem/1.4 var(--f-mono);color:var(--ink);border-left:.25rem solid var(--orange)}
+.fbox b{display:block;font:700 .66rem/1.2 var(--f-head);letter-spacing:.14em;text-transform:uppercase;color:var(--orange-t);margin-bottom:.2rem}
+.toc{display:flex;flex-wrap:wrap;gap:.35rem .45rem;margin:.6rem 0 .1rem}
+.toc button,.lnk{padding:.35rem .75rem;border-radius:1rem;background:var(--bg);font:600 .85rem/1 var(--f-head)}
+.lnk{margin-top:.2rem}
+.gl{margin:.3rem 0}.gl dt{font-weight:700;color:var(--ink);font-size:1rem}.gl dd{margin:0 0 .4rem;color:var(--ink2);font-size:.98rem;line-height:1.4}
+.srcl{font-size:.92rem}.srcl a{color:var(--orange-t);text-decoration:underline}.srcn{font-size:.85rem}
+/* hlavička: dvě tlačítka navíc */
+.top{gap:1rem}.tab-b{padding:.5rem .4rem .55rem}.tab-b .nm{font-size:.88rem}.ib{width:2.8rem;height:2.8rem}.lang{height:2.8rem}.lang button{height:2.3rem;padding:0 .65rem}
+html{--z:1}html[data-proj]{--z:1.15;--grid:rgba(244,241,234,.16);--grid2:rgba(244,241,234,.34)}
+`;document.head.appendChild(st);
+/* ---- profil a projekční režim ---- */
+const PROF={panel:{proj:true},monitor:{proj:false}};
+const PN={panel:{n:tx('Panel ve třídě','Classroom panel'),s:tx('Zrcadlení z počítače na interaktivní panel 4K, světlá třída, diváci 6 až 8 m daleko. Větší písmo a výraznější čáry. Výchozí volba.','Mirrored from a computer to a 4K interactive panel, bright classroom, viewers 6 to 8 m away. Larger text and stronger lines. Default.')},
+ monitor:{n:tx('Monitor','Monitor'),s:tx('Běžný monitor (například 24 palců) nebo notebook, práce zblízka.','An ordinary monitor (for example 24 inch) or a laptop, working up close.')}};
+S.prof='panel';S.proj=false;
+function applyProj(on){S.proj=!!on;document.documentElement.toggleAttribute('data-proj',!!on);PZ=on?1.12:1;try{readC()}catch(e){}}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(NS+'-'+k);if(v===null)localStorage.removeItem(NS+'-'+k);else localStorage.setItem(NS+'-'+k,v)}catch(e){return null}}
+function applyProfile(id,explicit){if(!PROF[id])id='panel';S.prof=id;ls('prof',id);if(explicit)ls('proj',null);applyProj(PROF[id].proj)}
+function detect(){const d=window.devicePixelRatio||1;return{w:Math.round((screen.width||0)*d),h:Math.round((screen.height||0)*d),dpr:d}}
+{const p=ls('prof'),j=ls('proj');applyProfile(PROF[p]?p:'panel',false);if(j==='1'||j==='0')applyProj(j==='1')}
+/* ---- dialogy ---- */
+const $0=document.querySelector.bind(document);
+function mk(id){const d=document.createElement('div');d.id=id;d.className='lxd';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML='<div class="dlg"></div>';($0('.app')||document.body).appendChild(d);return d}
+const dP=mk('lxprof'),dT=mk('lxtch');
+const helpEl=()=>$0('#hlp')||$0('#help');
+function closeHelp(){const h=helpEl();if(h&&!h.hidden)ACT.help()}
+const nfx=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+function renderProf(){
+ const d=detect();
+ dP.firstChild.innerHTML=`<button class="x" data-act="lxprof" aria-label="${tx('Zavřít','Close')}">✕</button>
+ <div class="kap">${tx('nastavení','settings')}</div><h2>${tx('Obrazovka a promítání','Screen and projection')}</h2>
+ <h3>${tx('Kde se aplikace promítá','Where the app is shown')}</h3>
+ ${Object.keys(PROF).map(id=>`<button class="opt${S.prof===id?' on':''}" data-act="lxprofset" data-v="${id}"><b>${PN[id].n}</b><span>${PN[id].s}</span></button>`).join('')}
+ <h3>${tx('Projekční režim','Projection mode')}</h3>
+ <div class="chp"><button class="${S.proj?'on':''}" data-act="lxproj" data-v="1">${tx('Zapnuto: větší písmo a čáry','On: larger text and lines')}</button><button class="${S.proj?'':'on'}" data-act="lxproj" data-v="0">${tx('Vypnuto','Off')}</button></div>
+ <div class="det">${tx(`Prohlížeč hlásí: ${nfx(d.w)}×${nfx(d.h)} bodů · zvětšení ${String(Math.round(d.dpr*100)/100).replace('.',',')}×. Aplikace se přizpůsobí velikosti okna v poměru 16:9, na 4K i Full HD.`,`The browser reports: ${nfx(d.w)}×${nfx(d.h)} dots · scaling ${Math.round(d.dpr*100)/100}×. The app adapts to the window size at 16:9, on 4K and Full HD alike.`)}</div>`;
+}
+function renderTch(){
+ dT.firstChild.innerHTML=`<button class="x" data-act="lxtch" aria-label="${tx('Zavřít','Close')}">✕</button>
+ <div class="kap">${tx('pro učitele','for teachers')}</div><h2>${tx('Předvolby a postup hodiny','Presets and lesson flow')}</h2>
+ <h3>${tx('Předvolby jedním klepnutím','One-tap presets')}</h3>
+ ${C.PRE.map((p,i)=>`<button class="opt" data-act="lxtchgo" data-v="${i}"><b>${p.t}</b><span>${p.d}</span></button>`).join('')}
+ <h3>${tx('Doporučený postup','Suggested flow')} (${C.min})</h3>
+ <table><tr><th>#</th><th>${tx('Téma','Topic')}</th><th>${tx('Čas','Time')}</th><th>${tx('Co ukázat','What to show')}</th></tr>${C.PLAN.map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
+ <h3>${tx('Poznámky','Notes')}</h3><ul>${C.NOTES.map(n=>`<li>${n}</li>`).join('')}<li>${tx('Ovládání: klávesy ← a → přepínají kapitoly, tlačítko ? otevře vysvětlení, tlačítko obrazovky nastaví promítání.','Controls: the ← and → keys switch chapters, the ? button opens the explanation, the screen button sets projection.')}</li></ul>`;
+}
+let oP=false,oT=false;
+function setP(v){oP=v;dP.hidden=!v;if(v){closeHelp();if(oT)setT(false);renderProf();dP.querySelector('.x').focus()}else $0('#bProf').focus()}
+function setT(v){oT=v;dT.hidden=!v;if(v){closeHelp();if(oP)setP(false);renderTch();dT.querySelector('.x').focus()}else $0('#bTch').focus()}
+ACT.lxprof=()=>setP(!oP);ACT.lxtch=()=>setT(!oT);
+ACT.lxprofset=v=>{applyProfile(v,true);renderProf();refresh()};
+ACT.lxproj=v=>{applyProj(v==='1');ls('proj',v==='1'?'1':'0');renderProf();refresh()};
+ACT.lxtchgo=v=>{C.PRE[+v].f();setT(false);refresh()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(oP)setP(false);if(oT)setT(false)}});
+[dP,dT].forEach(d=>d.addEventListener('click',e=>{if(e.target===d){oP&&setP(false);oT&&setT(false)}}));
+window.addEventListener('keydown',e=>{if((oP||oT)&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))e.stopPropagation()},true);
+/* tlačítka v záhlaví */
+{const tools=$0('.tools'),h=$0('#bHelp')||$0('#bHlp');
+ const mkb=(id,act,svg,t)=>{const b=document.createElement('button');b.className='ib';b.id=id;b.dataset.act=act;b.innerHTML='<svg viewBox="0 0 24 24">'+svg+'</svg>';b.title=t;b.setAttribute('aria-label',t);tools.insertBefore(b,h||tools.firstChild)};
+ mkb('bTch','lxtch','<path d="M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5M22 9v6"/>',tx('Pro učitele: předvolby a postup','For teachers: presets and flow'));
+ mkb('bProf','lxprof','<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/>',tx('Obrazovka a promítání','Screen and projection'));{const hp=$0('#bHelp')||$0('#bHlp'),tc=$0('#bTch'),pr=$0('#bProf');if(hp&&tc&&pr){tools.insertBefore(hp,tc);pr.after(tc)}}}
+/* ---- strukturovaná nápověda: úprava hotového okna ---- */
+let allGl=false;
+const hc=()=>$0('#hlp .box')||$0('#help .dlg');
+function enhance(){
+ const c=hc();if(!c||!c.parentElement||c.parentElement.hidden||c.querySelector('.toc'))return;
+ const n=S.tab,h2=c.querySelector('h2');if(!h2)return;
+ const hs=[...c.querySelectorAll('h3')].filter(h=>!h.closest('.fb'));
+ hs.forEach((h,k)=>{h.id='lxs'+k;h.classList.add('lxh');h.textContent=(C.num?(n+1)+'.'+(k+1):(k+1)+'.')+' '+h.textContent});
+ const toc=hs.map(h=>`<button data-act="lxgo" data-v="${h.id}">${h.textContent.replace(/^[\d.]+\s/,'')}</button>`).join('')+`<button data-act="lxgo" data-v="lxG">${tx('Slovníček','Glossary')}</button>`+((C.SRC[n]||[]).length?`<button data-act="lxgo" data-v="lxS">${tx('Zdroje','Sources')}</button>`:'');
+ const fb=(C.F[n]||[]).map(f=>`<div class="fbox"><b>${f[0]}</b>${f[1].replace(/\n/g,'<br>')}</div>`).join('');
+ h2.insertAdjacentHTML('afterend',`<div class="toc" aria-label="${tx('Obsah','Contents')}">${toc}</div>${fb?`<div class="fb">${fb}</div>`:''}`);
+ const gl=C.GL.filter(g=>allGl||g[2].includes(n)),src=C.SRC[n]||[];
+ const anchor=c.querySelector('.pl')||c.querySelector('.nav');
+ const html=`<h3 id="lxG" class="lxh">${tx('Slovníček','Glossary')}${allGl?'':' · '+tx('této kapitoly','of this chapter')}</h3><dl class="gl">${gl.map(g=>`<dt>${g[0]}</dt><dd>${g[1]}</dd>`).join('')}</dl><button class="lnk" data-act="lxgl">${allGl?tx('Jen pojmy této kapitoly','Only this chapter\'s terms'):tx('Zobrazit celý slovníček','Show the whole glossary')}</button>`+(src.length?`<h3 id="lxS" class="lxh">${tx('Zdroje','Sources')}</h3><ul class="srcl">${src.map(s=>`<li>${s}</li>`).join('')}</ul><p class="srcn">${tx('Obsah vychází z těchto zdrojů, nebyl znovu porovnán s jejich textem. Čísla v simulaci jsou orientační (ideální proudění).','The content is based on these sources and was not re-checked against their text. Numbers in the simulation are indicative (ideal flow).')}</p>`:'');
+ anchor?anchor.insertAdjacentHTML('beforebegin',html):c.insertAdjacentHTML('beforeend',html);
+}
+ACT.lxgo=v=>{const e=document.getElementById(v);e&&e.scrollIntoView({block:'start'})};
+ACT.lxgl=()=>{allGl=!allGl;ACT.hnav('0');requestAnimationFrame(()=>ACT.lxgo('lxG'))};
+['help','hnav'].forEach(k=>{const f=ACT[k];ACT[k]=function(){const r=f.apply(this,arguments);enhance();return r}});
+/* ---- popisy grafů pro čtečky ---- */
+function a11y(){
+ Object.keys(C.D).forEach(id=>{const c=document.getElementById(id);if(c){c.setAttribute('role','img');try{c.setAttribute('aria-label',C.D[id]())}catch(e){}}});
+}
+const _sync=window.sync;window.sync=sync=function(){_sync();a11y()};
+/* GL má u pojmu [cs,en] jako tx() texty, v lang už je rozhodnuto */
+})();
+</script>
+<script>boot();</script>
+</body>
+</html>
