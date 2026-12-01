@@ -994,7 +994,7 @@ function wheel(o){o=Object.assign({abs:[],seen:-1,center:null,cname:'',inter:fal
   const tx=(dx+76*Math.cos(am)),ty=(dy+76*Math.sin(am)),fc=lum(WH[i].c)>.55?'#20262F':'#fff';
   lab+='<text x="'+r1(tx)+'" y="'+r1(ty-(parts.length-1)*5+3)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="'+fc+'" opacity="'+op+'" pointer-events="none" '+FF+'>'+parts.map((p,j)=>'<tspan x="'+r1(tx)+'" dy="'+(j?10:0)+'">'+p+'</tspan>').join('')+'</text>'}
  let cen='';
- if(o.center){const fc=lum(o.center)>.6?'#20262F':'#fff';cen='<circle r="'+(r0-4)+'" fill="'+o.center+'" stroke="#20262F22" stroke-width="1.5"/><text y="-5" text-anchor="middle" font-size="9" fill="'+fc+'" '+FF+' opacity=".85">vidíme</text><text y="9" text-anchor="middle" font-size="10.5" font-weight="700" fill="'+fc+'" '+FF+'>'+(o.cname||'')+'</text>'}
+ if(o.center){const fc=lum(o.center)>.6?'#20262F':'#fff';cen='<circle r="'+(r0-4)+'" fill="'+o.center+'" stroke="#20262F22" stroke-width="1.5"/><text y="-5" text-anchor="middle" font-size="9" fill="'+fc+'" '+FF+' opacity=".85">vidíme</text><text y="9" text-anchor="middle" font-size="10.5" font-weight="700" fill="'+fc+'" '+FF+'>'+(o.cname||'').replace(/á(?=[\s,)]|$)/g,'ou')+'</text>'}
  else cen='<circle r="'+(r0-4)+'" fill="#ffffff" stroke="#20262F22" stroke-width="1.5"/><text y="4" text-anchor="middle" font-size="9.5" fill="#646B76" '+FF+'>'+(o.cname||'klepni na barvu')+'</text>';
  return wrap(s+mk+lab+cen,'-122 -122 244 244')}
 
@@ -1335,9 +1335,9 @@ function viewSub(id){const s=SUBI[id];if(!s)return go('galerie');app.className='
  const left=h('div',{},big,h('p',{cls:'mut swh'},'Další látku zobrazíš šipkou nebo přejetím prstem po obrázku.'));
  const colorless=!s.ab.length;
  const wcard=card(H3(colorless?'Co absorbuje?':'Co absorbuje a co vidíme'),
-  h('div',{cls:'wm'},h('div',{html:GR.wheel({abs:s.ab,center:s.c,cname:shortCn(s.cn)})}),
+  h('div',{cls:'wm'},h('div',{html:GR.wheel({abs:s.ab,center:s.c,cname:/bezbarv/.test(s.cn)&&colorless?'bílé světlo':shortCn(s.cn)})}),
    h('div',{cls:'lg',html:(colorless?'<b>Ve viditelné oblasti neabsorbuje.</b><br>'+s.lam[0].toUpperCase()+s.lam.slice(1)+'. Projde (nebo se odrazí) celé bílé světlo.':
-    '<b>Absorbuje:</b> '+absNames(s.ab).map((n,j)=>sw(WH[s.ab[j]].c)+' '+n).join(', ')+'<br><span class="mut" style="font-size:13.5px">'+s.lam+'</span><br><b>Vidíme:</b> '+sw(s.c)+' '+s.cn)})),
+    '<b>Absorbuje:</b> '+absNames(s.ab).map((n,j)=>sw(WH[s.ab[j]].c)+' '+cnAcc(n)).reduce((t,x,j,a)=>t+(j?(j===a.length-1?' a ':', '):'')+x,'')+' část spektra'+'<br><span class="mut" style="font-size:13.5px">'+s.lam+'</span><br><b>Vidíme:</b> '+sw(s.c)+' '+cnAcc(s.cn)+' barvu')})),
   h('div',{style:'margin-top:8px'},h('button',{cls:'btn s sm',on:{click:()=>go('kruh')}},'Barevný kruh →')));
  let icard=null;
  if(I){const a=AT[I.el];
@@ -1410,7 +1410,7 @@ function viewWheel(){app.className='wide';let sel=store.get('wsel',7),lam=null;
   fl.innerHTML=GR.flow({abs:sel===9?[0,8]:[sel],c:WH[o].c,al:.85,seen:WH[o].c});
   const ex=SUB.filter(s=>s.ab.length&&s.ab.length<=3&&s.ab.includes(sel));
   info.innerHTML='';
-  info.append(h('div',{cls:'row',style:'justify-content:flex-start;gap:10px;margin-bottom:6px',html:'<span style="font-size:14px;color:var(--mut)">Absorbovaná:</span>'+sw(WH[sel].c,1)+'<b style="font-size:18px">'+WH[sel].n+'</b><span style="font-size:14px;color:var(--mut);margin-left:6px">Vidíme:</span>'+sw(WH[o].c,1)+'<b style="font-size:18px">'+WH[o].n+'</b>'}),
+  info.append(h('div',{cls:'row',style:'justify-content:flex-start;gap:10px;margin-bottom:6px',html:'<span style="font-size:14px;color:var(--mut)">Absorbovaná:</span>'+sw(WH[sel].c,1)+'<b style="font-size:18px">'+WH[sel].n+'</b><span style="font-size:14px;color:var(--mut);margin-left:6px">Vidíme:</span>'+sw(WH[o].c,1)+'<b style="font-size:18px">'+cnAcc(WH[o].n)+'</b>'}),
    P(sel===9?'Purpurová není ve spektru, je to směs červené a fialové. Látka, která absorbuje červenou i fialovou část spektra, propouští hlavně zelenou: purpurová a zelená jsou komplementární.':'Látka absorbuje <b>'+WH[sel].n.replace(/á$/,'ou')+'</b> část spektra ('+lamTxt(sel)+'). Zbylé světlo vnímáme jako <b>'+WH[o].n.replace(/á$/,'ou')+'</b> barvu, která leží v kruhu naproti.','margin:0 0 6px'),
    ex.length?h('div',{},h('div',{cls:'lab'},'Látky, které absorbují hlavně '+WH[sel].n.replace(/á$/,'ou')+' barvu'),h('div',{cls:'ex hs'},ex.map(s=>h('button',{cls:'chip',on:{click:()=>go('latka-'+s.id)},html:sw(s.c)+s.f})))):null)}
  rng.addEventListener('input',()=>{lam=+rng.value;sel=lamSec(lam);upd()});
