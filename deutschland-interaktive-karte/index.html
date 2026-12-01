@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta name="description" content="Procvičte si znalosti německých spolkových zemí a hlavních měst pomocí interaktivní mapy a kvízu.">
+<meta name="author" content="Libuše Fořtová">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="gymplikace">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:title" content="Deutschland: Interaktive Karte">
+<meta property="og:description" content="Procvičte si znalosti německých spolkových zemí a hlavních měst pomocí interaktivní mapy a kvízu.">
+<meta property="og:url" content="https://aplikace.gympb.cz/deutschland-interaktive-karte/">
+<meta property="og:image" content="https://aplikace.gympb.cz/deutschland-interaktive-karte/nahled.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Landeskunde Deutschland – Interaktive Karte (Offline)</title>
+    <style>
+        :root {
+            --bg-app: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-light: #64748b;
+            --border-color: #cbd5e1;
+            --border-light: #e2e8f0;
+            
+            /* German National Accent Colors */
+            --de-black: #1a1a1a;
+            --de-red: #dd0000;
+            --de-gold: #ffce00;
+            --de-gold-hover: #eab308;
+
+            /* Feedback Colors */
+            --ok-bg: #ecfdf5;
+            --ok-border: #6ee7b7;
+            --ok-text: #065f46;
+            --ok-fill: #10b981;
+
+            --err-bg: #fef2f2;
+            --err-border: #fca5a5;
+            --err-text: #991b1b;
+            --err-fill: #ef4444;
+
+            --warn-bg: #fffbeb;
+            --warn-border: #fcd34d;
+            --warn-text: #92400e;
+            --warn-fill: #f59e0b;
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+        }
+
+        /* HEADER */
+        header {
+            background-color: var(--de-black);
+            color: #ffffff;
+            border-bottom: 4px solid var(--de-gold);
+            box-shadow: var(--shadow-md);
+            z-index: 20;
+        }
+
+        .header-inner {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .flag-icon {
+            width: 34px;
+            height: 22px;
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #404040;
+            flex-shrink: 0;
+        }
+
+        .flag-icon span {
+            flex: 1;
+            display: block;
+        }
+
+        .brand-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+        }
+
+        .brand-subtitle {
+            font-size: 0.78rem;
+            color: #cbd5e1;
+        }
+
+        .header-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mode-nav {
+            display: flex;
+            flex-wrap: wrap;
+            background-color: #262626;
+            padding: 4px;
+            border-radius: var(--radius-md);
+            border: 1px solid #404040;
+            gap: 4px;
+        }
+
+        .mode-btn {
+            background: transparent;
+            color: #e2e8f0;
+            border: none;
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mode-btn:hover {
+            background-color: #363636;
+            color: #ffffff;
+        }
+
+        .mode-btn.active {
+            background-color: var(--de-gold);
+            color: var(--de-black);
+            font-weight: 700;
+        }
+
+        .lang-switch {
+            display: flex;
+            background-color: #262626;
+            padding: 4px;
+            border-radius: var(--radius-md);
+            border: 1px solid #404040;
+            gap: 2px;
+        }
+
+        .lang-btn {
+            background: transparent;
+            color: #cbd5e1;
+            border: none;
+            padding: 6px 11px;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .lang-btn.active {
+            background-color: var(--de-red);
+            color: #ffffff;
+        }
+
+        /* MAIN LAYOUT */
+        main {
+            flex: 1;
+            max-width: 1440px;
+            width: 100%;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            padding: 16px;
+        }
+
+        @media (min-width: 960px) {
+            main {
+                grid-template-columns: 1.25fr 1fr;
+                height: calc(100vh - 76px);
+                overflow: hidden;
+            }
+        }
+
+        /* MAP PANEL */
+        .map-section {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            min-height: 440px;
+        }
+
+        .map-section.blind-mode {
+            background-color: #e2e8f0;
+            background-image: radial-gradient(#cbd5e1 1.2px, transparent 1.2px);
+            background-size: 18px 18px;
+        }
+
+        .map-topbar {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+            z-index: 10;
+            gap: 8px;
+        }
+
+        .map-badge {
+            pointer-events: auto;
+            background-color: rgba(255, 255, 255, 0.95);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background-color: #10b981;
+            display: inline-block;
+        }
+
+        .status-dot.quiz {
+            background-color: var(--de-red);
+        }
+
+        .svg-wrapper {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 12px 12px 12px;
+        }
+
+        svg#germany-map {
+            width: 100%;
+            height: 100%;
+            max-height: 760px;
+            user-select: none;
+            overflow: visible;
+        }
+
+        .state-shape {
+            stroke: #ffffff;
+            stroke-width: 1.8;
+            stroke-linejoin: round;
+            cursor: pointer;
+            transition: fill 0.2s ease, stroke-width 0.15s ease, filter 0.15s ease;
+        }
+
+        .state-shape:hover,
+        .state-shape:focus {
+            outline: none;
+            stroke: var(--de-black);
+            stroke-width: 2.8;
+            filter: brightness(1.06);
+        }
+
+        .state-shape.selected-atlas {
+            stroke: var(--de-black);
+            stroke-width: 3.2;
+        }
+
+        .capital-marker-group {
+            pointer-events: none;
+        }
+
+        .capital-dot {
+            fill: var(--de-red);
+            stroke: #ffffff;
+            stroke-width: 2;
+        }
+
+        .capital-dot.highlighted {
+            fill: var(--de-gold);
+            stroke: var(--de-black);
+            stroke-width: 2.2;
+        }
+
+        .capital-label-bg {
+            fill: rgba(15, 23, 42, 0.88);
+            rx: 4;
+            ry: 4;
+        }
+
+        .capital-label-text {
+            fill: #ffffff;
+            font-size: 11.5px;
+            font-weight: 700;
+            font-family: inherit;
+        }
+
+        /* FLOATING TOOLTIP */
+        .map-tooltip {
+            position: fixed;
+            pointer-events: none;
+            background-color: rgba(26, 26, 26, 0.94);
+            color: #ffffff;
+            border: 1px solid var(--de-gold);
+            padding: 6px 11px;
+            border-radius: var(--radius-sm);
+            font-size: 0.82rem;
+            font-weight: 600;
+            z-index: 50;
+            box-shadow: var(--shadow-md);
+            white-space: nowrap;
+            display: none;
+        }
+
+        .map-tooltip span {
+            color: var(--de-gold);
+            font-weight: 500;
+        }
+
+        /* SIDEBAR PANEL */
+        .side-section {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            overflow-y: auto;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* DETAIL CARD (ATLAS) */
+        .detail-card {
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 18px;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+        }
+
+        .state-title-row {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .color-swatch {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 0 1px var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .state-name-de {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.2;
+        }
+
+        .state-name-sub {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+            font-weight: 500;
+        }
+
+        .audio-btn {
+            background-color: var(--de-black);
+            color: #ffffff;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            transition: background-color 0.15s ease;
+        }
+
+        .audio-btn:hover {
+            background-color: #333333;
+        }
+
+        .audio-btn svg {
+            color: var(--de-gold);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .metric-box {
+            background-color: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: 10px;
+        }
+
+        .metric-label {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-light);
+            font-weight: 700;
+        }
+
+        .metric-value {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-top: 2px;
+        }
+
+        .metric-value.capital {
+            color: var(--de-red);
+        }
+
+        .facts-heading {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-light);
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .facts-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .fact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 0.88rem;
+        }
+
+        .fact-bullet {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--de-red);
+            margin-top: 7px;
+            flex-shrink: 0;
+        }
+
+        .fact-de {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .fact-cs {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* QUICK LIST OF 16 STATES */
+        .quick-grid-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 7px;
+        }
+
+        .state-pill {
+            background-color: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            text-align: left;
+            transition: all 0.15s ease;
+        }
+
+        .state-pill:hover {
+            background-color: var(--bg-subtle);
+            border-color: var(--border-color);
+        }
+
+        .state-pill.active {
+            background-color: var(--de-black);
+            color: #ffffff;
+            border-color: var(--de-black);
+        }
+
+        .pill-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* QUIZ PANEL */
+        .score-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .score-card {
+            border-radius: var(--radius-sm);
+            padding: 10px 6px;
+            text-align: center;
+            border: 1px solid var(--border-light);
+            background-color: var(--bg-subtle);
+        }
+
+        .score-card.ok {
+            background-color: var(--ok-bg);
+            border-color: var(--ok-border);
+            color: var(--ok-text);
+        }
+
+        .score-card.err {
+            background-color: var(--err-bg);
+            border-color: var(--err-border);
+            color: var(--err-text);
+        }
+
+        .score-card.streak {
+            background-color: var(--warn-bg);
+            border-color: var(--warn-border);
+            color: var(--warn-text);
+        }
+
+        .score-lbl {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .score-val {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-top: 2px;
+        }
+
+        .question-box {
+            background-color: var(--de-black);
+            color: #ffffff;
+            border-radius: var(--radius-md);
+            padding: 18px;
+            border-left: 5px solid var(--de-gold);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .question-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .question-sub {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--de-gold);
+            font-weight: 700;
+        }
+
+        .question-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+        }
+
+        .hint-box {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #333333;
+            font-size: 0.83rem;
+            color: #fde68a;
+        }
+
+        .feedback-box {
+            padding: 13px 15px;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-weight: 500;
+            border: 1px solid var(--border-light);
+            background-color: var(--bg-subtle);
+            color: var(--text-muted);
+        }
+
+        .feedback-box.ok {
+            background-color: var(--ok-bg);
+            border-color: var(--ok-border);
+            color: var(--ok-text);
+        }
+
+        .feedback-box.err {
+            background-color: var(--err-bg);
+            border-color: var(--err-border);
+            color: var(--err-text);
+        }
+
+        .feedback-box.warn {
+            background-color: var(--warn-bg);
+            border-color: var(--warn-border);
+            color: var(--warn-text);
+        }
+
+        .quiz-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-secondary {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            background-color: #ffffff;
+            color: var(--text-main);
+            transition: all 0.15s ease;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--bg-subtle);
+        }
+
+        .btn-hint {
+            background-color: var(--warn-bg);
+            border-color: var(--warn-border);
+            color: var(--warn-text);
+        }
+
+        .btn-hint:hover {
+            background-color: #fef3c7;
+        }
+
+        .summary-card {
+            background-color: var(--de-black);
+            color: #ffffff;
+            border-radius: var(--radius-md);
+            padding: 22px;
+            text-align: center;
+            border-top: 4px solid var(--de-gold);
+        }
+
+        .summary-pct {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--de-gold);
+            margin: 10px 0 4px 0;
+        }
+
+        .btn-primary {
+            width: 100%;
+            margin-top: 16px;
+            background-color: var(--de-gold);
+            color: var(--de-black);
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 12px 18px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--de-gold-hover);
+        }
+
+        .quiz-footer {
+            margin-top: auto;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.78rem;
+            color: var(--text-light);
+        }
+
+        .legend-items {
+            display: flex;
+            gap: 12px;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .link-btn {
+            background: none;
+            border: none;
+            color: var(--text-main);
+            font-weight: 700;
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 0.78rem;
+        }
+    </style>
+</head>
+<body>
+<a href="../" style="display:inline-block;margin:12px 16px;font:600 14px system-ui,sans-serif;color:#555555;text-decoration:none">← Všechny školní aplikace</a>
+
+    <!-- HEADER -->
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <div class="flag-icon" title="Bundesrepublik Deutschland">
+                    <span style="background:#1a1a1a;"></span>
+                    <span style="background:#dd0000;"></span>
+                    <span style="background:#ffce00;"></span>
+                </div>
+                <div>
+                    <h1 class="brand-title">Landeskunde Deutschland</h1>
+                    <p class="brand-subtitle" id="ui-subtitle">Interaktive Karte &bull; Interaktivní mapa reálií (Offline)</p>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <nav class="mode-nav" aria-label="Modus">
+                    <button type="button" class="mode-btn active" id="tab-explore" onclick="switchMode('explore')">
+                        <span id="ui-tab-explore">Entdecken (Atlas)</span>
+                    </button>
+                    <button type="button" class="mode-btn" id="tab-quiz_states" onclick="switchMode('quiz_states')">
+                        <span id="ui-tab-states">Quiz: Bundesländer</span>
+                    </button>
+                    <button type="button" class="mode-btn" id="tab-quiz_capitals" onclick="switchMode('quiz_capitals')">
+                        <span id="ui-tab-capitals">Quiz: Hauptstädte</span>
+                    </button>
+                </nav>
+
+                <div class="lang-switch" aria-label="Sprache / Jazyk">
+                    <button type="button" class="lang-btn active" id="lang-cs" onclick="setLanguage('cs')">CZ</button>
+                    <button type="button" class="lang-btn" id="lang-de" onclick="setLanguage('de')">DE</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- FLOATING TOOLTIP -->
+    <div id="map-tooltip" class="map-tooltip"></div>
+
+    <!-- MAIN CONTENT -->
+    <main>
+        <!-- LEFT: INLINE SVG MAP OF GERMANY -->
+        <section class="map-section" id="map-section">
+            <div class="map-topbar">
+                <div class="map-badge">
+                    <span class="status-dot" id="map-status-dot"></span>
+                    <span id="ui-map-badge">Atlas: Klikněte na spolkovou zemi</span>
+                </div>
+            </div>
+
+            <div class="svg-wrapper">
+                <!-- Accurate Stylized Vector Map of all 16 German Bundesländer (ViewBox 0 0 600 780) -->
+                <svg id="germany-map" viewBox="0 0 600 780" role="img" aria-label="Karte von Deutschland mit 16 Bundesländern">
+                    <g id="layer-states"></g>
+                    <g id="layer-capitals"></g>
+                </svg>
+            </div>
+        </section>
+
+        <!-- RIGHT: INFO & QUIZ SIDEBAR -->
+        <aside class="side-section">
+            
+            <!-- ATLAS / EXPLORE VIEW -->
+            <div id="panel-explore">
+                <div class="detail-card" id="state-detail-card">
+                    <!-- Injected via JS -->
+                </div>
+
+                <div style="margin-top: 18px;">
+                    <div class="quick-grid-header">
+                        <span class="facts-heading" style="margin-bottom:0;" id="ui-list-heading">Všech 16 spolkových zemí</span>
+                        <span class="facts-heading" style="margin-bottom:0;">16</span>
+                    </div>
+                    <div class="quick-grid" id="states-quick-grid">
+                        <!-- 16 buttons injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- QUIZ / BLINDE KARTE VIEW -->
+            <div id="panel-quiz" class="hidden" style="display:flex; flex-direction:column; gap:14px; flex:1;">
+                
+                <!-- Scoreboard -->
+                <div class="score-grid">
+                    <div class="score-card ok">
+                        <div class="score-lbl" id="ui-lbl-correct">Správně</div>
+                        <div class="score-val" id="quiz-correct">0</div>
+                    </div>
+                    <div class="score-card err">
+                        <div class="score-lbl" id="ui-lbl-wrong">Chyby</div>
+                        <div class="score-val" id="quiz-wrong">0</div>
+                    </div>
+                    <div class="score-card streak">
+                        <div class="score-lbl" id="ui-lbl-streak">Série</div>
+                        <div class="score-val" id="quiz-streak">0</div>
+                    </div>
+                    <div class="score-card">
+                        <div class="score-lbl" id="ui-lbl-progress">Postup</div>
+                        <div class="score-val" id="quiz-progress">1 / 16</div>
+                    </div>
+                </div>
+
+                <!-- Active Question -->
+                <div class="question-box" id="quiz-question-box">
+                    <div class="question-top">
+                        <span class="question-sub" id="ui-quiz-sub">Najdi spolkovou zemi:</span>
+                        <button type="button" class="audio-btn" style="padding:4px 9px; font-size:0.75rem; background:#2a2a2a;" onclick="speakCurrentTarget()" title="Aussprache anhören">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+                            <span>DE</span>
+                        </button>
+                    </div>
+                    <div class="question-title" id="quiz-question-text">Wo liegt: Bayern?</div>
+                    <div class="hint-box hidden" id="quiz-hint-box"></div>
+                </div>
+
+                <!-- Feedback -->
+                <div class="feedback-box" id="quiz-feedback">
+                    Klikněte na příslušnou spolkovou zemi na mapě vlevo.
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="quiz-actions" id="quiz-actions">
+                    <button type="button" class="btn-secondary btn-hint" onclick="triggerHint()" id="ui-btn-hint">Nápověda</button>
+                    <button type="button" class="btn-secondary" onclick="skipQuestion()" id="ui-btn-skip">Přeskočit</button>
+                </div>
+
+                <!-- Summary Screen -->
+                <div class="summary-card hidden" id="quiz-summary">
+                    <h3 style="font-size:1.25rem; font-weight:800;" id="ui-sum-title">Výborně! Kvíz dokončen</h3>
+                    <p style="font-size:0.85rem; color:#cbd5e1; margin-top:4px;" id="ui-sum-sub">Prošli jste všech 16 německých spolkových zemí.</p>
+                    <div class="summary-pct" id="summary-pct">100 %</div>
+                    <p style="font-size:0.8rem; color:#94a3b8;" id="summary-details">16 z 16 napoprvé</p>
+                    <button type="button" class="btn-primary" onclick="restartQuiz()" id="ui-btn-restart-big">Hrát znovu</button>
+                </div>
+
+                <!-- Footer -->
+                <div class="quiz-footer">
+                    <div class="legend-items">
+                        <span class="legend-item"><span class="pill-dot" style="background:#10b981;"></span> <span id="ui-leg-ok">Uhodnuto</span></span>
+                        <span class="legend-item"><span class="pill-dot" style="background:#f59e0b;"></span> <span id="ui-leg-rev">Odhaleno</span></span>
+                    </div>
+                    <button type="button" class="link-btn" onclick="restartQuiz()" id="ui-btn-restart-small">Restartovat kvíz</button>
+                </div>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. COMPLETE DATASET OF ALL 16 BUNDESLÄNDER + ACCURATE INLINE SVG POLYGONS
+         * ============================================================================
+         * Coordinates calibrated to ViewBox "0 0 600 780" with realistic borders,
+         * coastline (North Sea & Baltic Sea), and enclaves (Berlin inside Brandenburg,
+         * Bremen & Bremerhaven inside Niedersachsen).
+         */
+        const STATES_DATA = {
+            "Schleswig-Holstein": {
+                nameDe: "Schleswig-Holstein",
+                nameCs: "Šlesvicko-Holštýnsko",
+                capital: "Kiel",
+                capX: 256,
+                capY: 82,
+                color: "#0284c7",
+                population: "2,95 Mio.",
+                area: "15 804 km²",
+                regionCs: "Nejsevernější spolková země mezi Severním a Baltským mořem (hranice s Dánskem).",
+                regionDe: "Nördlichstes Bundesland zwischen Nord- und Ostsee (Grenze zu Dänemark).",
+                // Note: Render order puts coastal & larger states first, enclaves (Hamburg, Bremen, Berlin) on top
+                zIndex: 1,
+                paths: [
+                    "M 206,24 L 246,28 L 266,58 L 258,76 L 288,82 L 306,108 L 294,132 L 266,144 L 246,138 L 234,126 L 204,112 L 214,84 L 200,56 Z",
+                    // Insel Fehmarn
+                    "M 296,68 L 310,68 L 310,77 L 296,77 Z",
+                    // Insel Sylt
+                    "M 184,22 L 192,22 L 190,46 L 183,46 Z"
+                ],
+                facts: [
+                    { de: "Das „Land zwischen den Meeren“ (Nordsee und Ostsee) an der Grenze zu Dänemark.", cs: "„Země mezi dvěma moři“ (Severním a Baltským) na hranici s Dánskem." },
+                    { de: "Lübeck – die „Königin der Hanse“, berühmt für das Holstentor und Lübecker Marzipan.", cs: "Lübeck – „královna hanzy“, proslulá Holštýnskou bránou a pravým marcipánem." },
+                    { de: "Die Nordfriesische Insel Sylt und die Kieler Woche (größtes Segelsportereignis der Welt).", cs: "Severofríský ostrov Sylt a Kielský týden (největší jachtařská událost na světě)." }
+                ]
+            },
+            "Mecklenburg-Vorpommern": {
+                nameDe: "Mecklenburg-Vorpommern",
+                nameCs: "Meklenbursko-Přední Pomořansko",
+                capital: "Schwerin",
+                capX: 326,
+                capY: 152,
+                color: "#0d9488",
+                population: "1,63 Mio.",
+                area: "23 295 km²",
+                regionCs: "Severovýchodní Německo na pobřeží Baltského moře (hranice s Polskem).",
+                regionDe: "Nordosten Deutschlands an der Ostseeküste (Grenze zu Polen).",
+                zIndex: 1,
+                paths: [
+                    "M 294,132 L 324,116 L 368,104 L 414,96 L 444,116 L 466,146 L 474,186 L 434,196 L 392,190 L 348,196 L 312,186 L 290,164 Z",
+                    // Insel Rügen
+                    "M 412,72 L 434,68 L 438,88 L 414,90 Z",
+                    // Insel Usedom
+                    "M 454,108 L 474,118 L 468,128 L 448,116 Z"
+                ],
+                facts: [
+                    { de: "Beliebtes Urlaubsziel an der Ostsee mit Rügen (Deutschlands größte Insel) und den Kreidefelsen.", cs: "Oblíbená dovolenková oblast u Baltského moře s Rujanou (největší německý ostrov) a křídovými útesy." },
+                    { de: "Die Mecklenburgische Seenplatte („Land der tausend Seen“) mit der Müritz.", cs: "Meklenburská jezerní plošina („země tisíce jezer“) s největším vnitrozemským jezerem Müritz." },
+                    { de: "Das märchenhafte Schweriner Schloss auf einer Insel im Schweriner See.", cs: "Pohádkový zámek Schwerin na ostrově uprostřed Schwerinského jezera." }
+                ]
+            },
+            "Niedersachsen": {
+                nameDe: "Niedersachsen",
+                nameCs: "Dolní Sasko",
+                capital: "Hannover",
+                capX: 236,
+                capY: 266,
+                color: "#65a30d",
+                population: "8,14 Mio.",
+                area: "47 710 km²",
+                regionCs: "Severozápadní Německo od pobřeží Severního moře až po pohoří Harz.",
+                regionDe: "Nordwesten Deutschlands von der Nordseeküste bis zum Harz.",
+                zIndex: 1,
+                paths: [
+                    "M 116,162 L 168,144 L 204,112 L 234,126 L 246,138 L 266,144 L 294,132 L 290,164 L 312,186 L 296,222 L 284,264 L 274,316 L 244,334 L 222,318 L 214,288 L 182,276 L 146,274 L 114,252 L 106,204 Z"
+                ],
+                facts: [
+                    { de: "Zweitgrößtes Bundesland Deutschlands – reicht von den Ostfriesischen Inseln bis zum Harz.", cs: "Druhá největší spolková země Německa – sahá od Východofríských ostrovů až po pohoří Harz." },
+                    { de: "Hauptsitz des Volkswagen-Konzerns in Wolfsburg und bedeutende Messestadt Hannover.", cs: "Hlavní sídlo koncernu Volkswagen ve Wolfsburgu a významné veletržní město Hannover." },
+                    { de: "Das Wattenmeer an der Nordseeküste gehört zum UNESCO-Weltnaturerbe.", cs: "Wattové moře na pobřeží Severního moře patří na seznam přírodního dědictví UNESCO." }
+                ]
+            },
+            "Hamburg": {
+                nameDe: "Hamburg",
+                nameCs: "Hamburk",
+                capital: "Hamburg",
+                capX: 248,
+                capY: 138,
+                color: "#4f46e5",
+                population: "1,89 Mio.",
+                area: "755 km²",
+                regionCs: "Severní Německo – městský stát na dolním toku řeky Labe.",
+                regionDe: "Norden Deutschlands – Stadtstaat an der Unterelbe.",
+                zIndex: 3,
+                paths: [
+                    "M 237,130 L 258,128 L 261,146 L 240,148 Z"
+                ],
+                facts: [
+                    { de: "Zweitgrößte Stadt Deutschlands und „Tor zur Welt“ dank des größten deutschen Seehafens.", cs: "Druhé největší město Německa a „brána do světa“ díky největšímu německému námořnímu přístavu." },
+                    { de: "Die Speicherstadt (UNESCO-Welterbe) und das Konzerthaus Elbphilharmonie.", cs: "Historická čtvrť skladišť Speicherstadt (UNESCO) a koncertní síň Labská filharmonie." },
+                    { de: "Hamburg hat mehr Brücken als Venedig und Amsterdam zusammen (über 2 500 Brücken).", cs: "Hamburk má více mostů než Benátky a Amsterdam dohromady (přes 2 500 mostů)." }
+                ]
+            },
+            "Bremen": {
+                nameDe: "Bremen",
+                nameCs: "Brémy",
+                capital: "Bremen",
+                capX: 194,
+                capY: 184,
+                color: "#ea580c",
+                population: "0,68 Mio.",
+                area: "419 km²",
+                regionCs: "Severozápadní Německo – nejmenší spolková země (tvoří ji města Brémy a Bremerhaven).",
+                regionDe: "Nordwesten Deutschlands – kleinstes Bundesland (Zwei-Städte-Staat).",
+                zIndex: 3,
+                paths: [
+                    // Stadt Bremen (enclave in Niedersachsen)
+                    "M 183,176 L 204,176 L 206,192 L 185,193 Z",
+                    // Bremerhaven (coastal exclave)
+                    "M 176,143 L 188,143 L 188,155 L 176,155 Z"
+                ],
+                facts: [
+                    { de: "Das kleinste Bundesland Deutschlands – besteht aus den zwei Städten Bremen und Bremerhaven.", cs: "Nejmenší spolková země Německa – tvoří ji dvě města: Brémy a přístavní Bremerhaven." },
+                    { de: "Die Bremer Stadtmusikanten (Esel, Hund, Katze, Hahn) aus dem Märchen der Brüder Grimm.", cs: "Brémští muzikanti (osel, pes, kočka, kohout) z pohádky bratří Grimmů." },
+                    { de: "Das historische Rathaus und der Bremer Roland auf dem Marktplatz (UNESCO-Welterbe).", cs: "Historická radnice a socha Rolanda na náměstí (světové dědictví UNESCO)." }
+                ]
+            },
+            "Brandenburg": {
+                nameDe: "Brandenburg",
+                nameCs: "Braniborsko",
+                capital: "Potsdam",
+                capX: 416,
+                capY: 266,
+                color: "#059669",
+                population: "2,57 Mio.",
+                area: "29 654 km²",
+                regionCs: "Východní Německo – obklopuje Berlín a sousedí s Polskem.",
+                regionDe: "Osten Deutschlands – umgibt Berlin und grenzt an Polen.",
+                zIndex: 1,
+                paths: [
+                    "M 312,186 L 348,196 L 392,190 L 434,196 L 474,186 L 496,238 L 512,288 L 498,334 L 444,338 L 412,324 L 382,306 L 364,264 L 342,226 Z"
+                ],
+                facts: [
+                    { de: "Schloss Sanssouci in Potsdam – ehemalige Sommerresidenz von Friedrich dem Großen (UNESCO-Welterbe).", cs: "Zámek Sanssouci v Postupimi – bývalé letní sídlo Fridricha Velikého (památka UNESCO)." },
+                    { de: "Der Spreewald – einzigartige Kulturlandschaft mit hunderten Kanälen, bekannt für Spreewälder Gurken.", cs: "Sprévský les – unikátní krajina se stovkami vodních kanálů, proslulá nakládanými okurkami." },
+                    { de: "Sehr wald- und seenreiches Bundesland rund um die Bundeshauptstadt Berlin.", cs: "Země velmi bohatá na lesy a jezera v okolí spolkového hlavního města Berlína." }
+                ]
+            },
+            "Berlin": {
+                nameDe: "Berlin",
+                nameCs: "Berlín",
+                capital: "Berlin",
+                capX: 438,
+                capY: 254,
+                color: "#dc2626",
+                population: "3,76 Mio.",
+                area: "892 km²",
+                regionCs: "Východní Německo – spolkové hlavní město obklopené Braniborskem.",
+                regionDe: "Osten Deutschlands – Bundeshauptstadt, vollständig umgeben von Brandenburg.",
+                zIndex: 4,
+                paths: [
+                    "M 424,244 L 452,243 L 454,263 L 425,264 Z"
+                ],
+                facts: [
+                    { de: "Bundeshauptstadt und gleichzeitig ein Stadtstaat – die bevölkerungsreichste Stadt Deutschlands.", cs: "Spolkové hlavní město a zároveň městský stát – nejlidnatější město Německa." },
+                    { de: "Das Brandenburger Tor – Symbol der deutschen Wiedervereinigung (1990) und der Berliner Mauer.", cs: "Braniborská brána – symbol znovusjednocení Německa (1990) a Berlínské zdi." },
+                    { de: "Der Reichstag (Sitz des Deutschen Bundestages), der Fernsehturm und die Museumsinsel.", cs: "Říšský sněm (sídlo Spolkového sněmu), televizní věž na Alexanderplatzu a Muzejní ostrov." }
+                ]
+            },
+            "Sachsen-Anhalt": {
+                nameDe: "Sachsen-Anhalt",
+                nameCs: "Sasko-Anhaltsko",
+                capital: "Magdeburg",
+                capX: 332,
+                capY: 282,
+                color: "#d97706",
+                population: "2,19 Mio.",
+                area: "20 459 km²",
+                regionCs: "Středovýchodní Německo – kolébka reformace a moderní architektury Bauhaus.",
+                regionDe: "Mitte-Osten Deutschlands – Zentrum der Reformation und des Bauhauses.",
+                zIndex: 1,
+                paths: [
+                    "M 296,222 L 342,226 L 364,264 L 382,306 L 412,324 L 392,354 L 362,368 L 336,356 L 314,328 L 274,316 L 284,264 Z"
+                ],
+                facts: [
+                    { de: "Lutherstadt Wittenberg – hier schlug Martin Luther 1517 seine 95 Thesen an.", cs: "Wittenberg – zde Martin Luther v roce 1517 zveřejnil svých 95 tezí a zahájil reformaci." },
+                    { de: "Dessau – Zentrum der berühmten Kunst- und Architekturschule Bauhaus (UNESCO-Welterbe).", cs: "Desava (Dessau) – centrum slavné umělecké a architektonické školy Bauhaus (památka UNESCO)." },
+                    { de: "Der Brocken (1 141 m) ist der höchste Gipfel im Harz und bekannt aus Goethes „Faust“.", cs: "Hora Brocken (1 141 m) je nejvyšším vrcholem pohoří Harz a je známá z Goethova Fausta." }
+                ]
+            },
+            "Nordrhein-Westfalen": {
+                nameDe: "Nordrhein-Westfalen",
+                nameCs: "Severní Porýní-Vestfálsko",
+                capital: "Düsseldorf",
+                capX: 98,
+                capY: 356,
+                color: "#eab308",
+                population: "18,14 Mio.",
+                area: "34 112 km²",
+                regionCs: "Západní Německo – nejlidnatější spolková země s průmyslovou oblastí Porúří.",
+                regionDe: "Westen Deutschlands – bevölkerungsreichstes Bundesland mit dem Ruhrgebiet.",
+                zIndex: 1,
+                paths: [
+                    "M 114,252 L 146,274 L 182,276 L 214,288 L 222,318 L 194,358 L 168,388 L 136,416 L 94,412 L 74,376 L 82,324 L 104,284 Z"
+                ],
+                facts: [
+                    { de: "Das bevölkerungsreichste Bundesland Deutschlands (über 18 Millionen Einwohner) mit dem Ruhrgebiet.", cs: "Nejlidnatější spolková země Německa (přes 18 milionů obyvatel) s oblastí Porúří." },
+                    { de: "Der Kölner Dom – eines der berühmtesten Wahrzeichen Deutschlands und der Kölner Karneval.", cs: "Kolínská katedrála – jedna z nejznámějších památek Německa a tradiční kolínský karneval." },
+                    { de: "Bonn war bis 1990 die Hauptstadt der Bundesrepublik Deutschland (BRD) und ist Geburtsstadt Beethovens.", cs: "Bonn byl do roku 1990 hlavním městem západního Německa (SRN) a je rodištěm L. van Beethovena." }
+                ]
+            },
+            "Hessen": {
+                nameDe: "Hessen",
+                nameCs: "Hesensko",
+                capital: "Wiesbaden",
+                capX: 164,
+                capY: 468,
+                color: "#7c3aed",
+                population: "6,39 Mio.",
+                area: "21 116 km²",
+                regionCs: "Středozápadní Německo – finanční centrum Frankfurt nad Mohanem.",
+                regionDe: "Mitte-Westen Deutschlands – Finanzzentrum Frankfurt am Main.",
+                zIndex: 1,
+                paths: [
+                    "M 222,318 L 244,334 L 254,378 L 246,424 L 224,468 L 196,506 L 166,494 L 156,464 L 168,426 L 168,388 L 194,358 Z"
+                ],
+                facts: [
+                    { de: "Frankfurt am Main („Mainhattan“) – Finanzmetropole mit der Europäischen Zentralbank (EZB).", cs: "Frankfurt nad Mohanem („Mainhattan“) – finanční metropole s Evropskou centrální bankou." },
+                    { de: "Geburtsort von Johann Wolfgang von Goethe (Frankfurt) und Heimat der Brüder Grimm.", cs: "Rodiště J. W. Goetha (Frankfurt) a domov sběratelů pohádek bratří Grimmů." },
+                    { de: "Die Kurstadt Wiesbaden ist die Landeshauptstadt; regionale Spezialität ist der Apfelwein.", cs: "Lázeňské město Wiesbaden je hlavním městem; místní specialitou je jablečné víno." }
+                ]
+            },
+            "Thüringen": {
+                nameDe: "Thüringen",
+                nameCs: "Durynsko",
+                capital: "Erfurt",
+                capX: 302,
+                capY: 388,
+                color: "#16a34a",
+                population: "2,13 Mio.",
+                area: "16 202 km²",
+                regionCs: "Střední Německo – přezdívané „Zelené srdce Německa“.",
+                regionDe: "Mitte Deutschlands – bekannt als „Das grüne Herz Deutschlands“.",
+                zIndex: 1,
+                paths: [
+                    "M 244,334 L 274,316 L 314,328 L 336,356 L 362,368 L 354,414 L 316,432 L 276,434 L 246,424 L 254,378 Z"
+                ],
+                facts: [
+                    { de: "Weimar – Zentrum der deutschen Klassik (Goethe und Schiller) und der Weimarer Republik (1919).", cs: "Výmar (Weimar) – centrum německé klasiky (Goethe a Schiller) a Výmarské republiky." },
+                    { de: "Die Wartburg bei Eisenach – hier übersetzte Martin Luther das Neue Testament ins Deutsche.", cs: "Hrad Wartburg u Eisenachu – zde Martin Luther přeložil Nový zákon do němčiny." },
+                    { de: "Bekannt als „Grünes Herz Deutschlands“ (Thüringer Wald) und für die Thüringer Rostbratwurst.", cs: "Známé jako „Zelené srdce Německa“ (Durynský les) a proslulé durynskou klobásou." }
+                ]
+            },
+            "Sachsen": {
+                nameDe: "Sachsen",
+                nameCs: "Sasko",
+                capital: "Dresden",
+                capX: 446,
+                capY: 388,
+                color: "#2563eb",
+                population: "4,09 Mio.",
+                area: "18 450 km²",
+                regionCs: "Východní Německo – sousedí s Českou republikou (Krušné hory a Saské Švýcarsko).",
+                regionDe: "Osten Deutschlands – grenzt an Tschechien (Erzgebirge und Sächsische Schweiz).",
+                zIndex: 1,
+                paths: [
+                    "M 362,368 L 392,354 L 412,324 L 444,338 L 498,334 L 496,384 L 454,406 L 396,432 L 354,414 Z"
+                ],
+                facts: [
+                    { de: "Dresden („Elbflorenz“) mit der Frauenkirche, dem Zwinger und der Semperoper.", cs: "Drážďany („Florencie na Labi“) s kostelem Frauenkirche, komplexem Zwinger a Semperovou operou." },
+                    { de: "Leipzig – berühmte Musik- und Buchstadt (Johann Sebastian Bach, Leipziger Buchmesse).", cs: "Lipsko – slavné město hudby a knih (J. S. Bach, lipský knižní veletrh)." },
+                    { de: "Die Sächsische Schweiz (Bastei-Brücke) und das Erzgebirge an der tschechischen Grenze.", cs: "Saské Švýcarsko (skalní most Bastei) a Krušné hory na hranici s Českem." }
+                ]
+            },
+            "Rheinland-Pfalz": {
+                nameDe: "Rheinland-Pfalz",
+                nameCs: "Porýní-Falc",
+                capital: "Mainz",
+                capX: 156,
+                capY: 482,
+                color: "#db2777",
+                population: "4,16 Mio.",
+                area: "19 858 km²",
+                regionCs: "Jihozápadní Německo – nejvýznamnější vinařská oblast podél Rýna a Mosely.",
+                regionDe: "Südwesten Deutschlands – bedeutendste Weinregion an Rhein und Mosel.",
+                zIndex: 1,
+                paths: [
+                    "M 94,412 L 136,416 L 168,388 L 168,426 L 156,464 L 166,494 L 176,534 L 132,542 L 114,514 L 84,504 L 78,456 Z"
+                ],
+                facts: [
+                    { de: "Das bedeutendste Weinanbaugebiet Deutschlands entlang der Flüsse Rhein und Mosel.", cs: "Nejvýznamnější vinařská oblast Německa podél řek Rýn a Mosela." },
+                    { de: "Das Obere Mittelrheintal mit vielen Burgen und dem berühmten Loreley-Felsen.", cs: "Údolí středního Rýna s množstvím hradů a slavnou skálou Loreley." },
+                    { de: "Trier ist die älteste Stadt Deutschlands (Porta Nigra) und in Mainz erfand Gutenberg den Buchdruck.", cs: "Trevír (Trier) je nejstarším městem Německa a v Mohuči (Mainz) vynalezl Gutenberg knihtisk." }
+                ]
+            },
+            "Saarland": {
+                nameDe: "Saarland",
+                nameCs: "Sársko",
+                capital: "Saarbrücken",
+                capX: 98,
+                capY: 534,
+                color: "#e11d48",
+                population: "0,99 Mio.",
+                area: "2 571 km²",
+                regionCs: "Jihozápadní Německo – nejmenší plošný stát na hranici s Francií.",
+                regionDe: "Südwesten Deutschlands – kleinstes Flächenland an der Grenze zu Frankreich.",
+                zIndex: 2,
+                paths: [
+                    "M 84,504 L 114,514 L 132,542 L 106,554 L 80,536 Z"
+                ],
+                facts: [
+                    { de: "Das kleinste Flächenland Deutschlands (abgesehen von den drei Stadtstaaten).", cs: "Nejmenší ne-městská spolková země Německa, silně ovlivněná francouzskou kulturou." },
+                    { de: "Die Saarschleife bei Mettlach ist das bekannteste Naturwunder des Saarlandes.", cs: "Meandr řeky Sáry (Saarschleife) u Mettlachu je nejznámějším přírodním symbolem Sárska." },
+                    { de: "Die Völklinger Hütte – ehemaliges Eisenwerk, heute ein einzigartiges UNESCO-Industriedenkmal.", cs: "Völklingenské železárny – bývalý hutní komplex, dnes industriální památka UNESCO." }
+                ]
+            },
+            "Baden-Württemberg": {
+                nameDe: "Baden-Württemberg",
+                nameCs: "Bádensko-Württembersko",
+                capital: "Stuttgart",
+                capX: 196,
+                capY: 594,
+                color: "#0891b2",
+                population: "11,28 Mio.",
+                area: "35 751 km²",
+                regionCs: "Jihozápadní Německo – hranice s Francií a Švýcarskem (Černý les a Bodamské jezero).",
+                regionDe: "Südwesten Deutschlands – Grenze zu Frankreich und der Schweiz.",
+                zIndex: 1,
+                paths: [
+                    "M 166,494 L 196,506 L 224,468 L 254,484 L 266,536 L 246,594 L 254,656 L 214,686 L 146,684 L 136,626 L 154,568 L 176,534 Z"
+                ],
+                facts: [
+                    { de: "Der Schwarzwald – berühmtes Mittelgebirge, bekannt für Kuckucksuhren und Kirschtorte.", cs: "Černý les – známé pohoří proslulé kukačkovými hodinami a višňovým dortem." },
+                    { de: "Der Bodensee – der größte See Deutschlands an der Grenze zu Österreich und der Schweiz.", cs: "Bodamské jezero – největší jezero v Německu na hranicích s Rakouskem a Švýcarskem." },
+                    { de: "Zentrum der Automobilindustrie (Mercedes-Benz, Porsche in Stuttgart) und Heidelberg.", cs: "Centrum automobilového průmyslu (Mercedes-Benz, Porsche ve Stuttgartu) a Heidelberg." }
+                ]
+            },
+            "Bayern": {
+                nameDe: "Bayern",
+                nameCs: "Bavorsko",
+                capital: "München",
+                capX: 334,
+                capY: 644,
+                color: "#3b82f6",
+                population: "13,37 Mio.",
+                area: "70 542 km²",
+                regionCs: "Jihovýchodní Německo – největší spolková země (hranice s Českem a Rakouskem).",
+                regionDe: "Südosten Deutschlands – flächenmäßig größtes Bundesland (Grenze zu Tschechien und Österreich).",
+                zIndex: 1,
+                paths: [
+                    "M 224,468 L 246,424 L 276,434 L 316,432 L 354,414 L 386,464 L 424,524 L 444,578 L 414,624 L 396,676 L 346,696 L 296,698 L 246,688 L 254,656 L 246,594 L 266,536 L 254,484 Z"
+                ],
+                facts: [
+                    { de: "Das flächenmäßig größte Bundesland Deutschlands mit der Zugspitze (2 962 m).", cs: "Rozlohou největší spolková země s nejvyšší horou Německa Zugspitze (2 962 m)." },
+                    { de: "Schloss Neuschwanstein – das berühmte Märchenschloss von König Ludwig II.", cs: "Zámek Neuschwanstein – slavný pohádkový zámek krále Ludvíka II." },
+                    { de: "Das Oktoberfest in München ist das größte Volksfest der Welt.", cs: "Mnichovský Oktoberfest je největší lidová slavnost na světě." }
+                ]
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 2. LOCALIZATION STRINGS (CZ / DE)
+         * ============================================================================
+         */
+        const I18N = {
+            cs: {
+                subtitle: "Interaktive Karte • Interaktivní mapa reálií (Offline)",
+                tabExplore: "Entdecken (Atlas)",
+                tabStates: "Quiz: Bundesländer",
+                tabCapitals: "Quiz: Hauptstädte",
+                badgeExplore: "Atlas: Klikněte na spolkovou zemi",
+                badgeQuizStates: "Slepá mapa: Najděte spolkovou zemi",
+                badgeQuizCapitals: "Slepá mapa: Najděte hlavní město",
+                capitalLabel: "Hlavní město",
+                popLabel: "Obyvatelé",
+                areaLabel: "Rozloha",
+                listenBtn: "Aussprache anhören",
+                factsTitle: "Zajímavosti a reálie (Landeskunde)",
+                listHeading: "Všech 16 spolkových zemí",
+                lblCorrect: "Správně",
+                lblWrong: "Chyby",
+                lblStreak: "Série",
+                lblProgress: "Postup",
+                quizSubStates: "Najdi na slepé mapě:",
+                quizSubCapitals: "Najdi zemi s hlavním městem:",
+                qState: (name) => `Wo liegt: ${name}?`,
+                qCapital: (cap) => `Wo liegt ${cap}?`,
+                initialFeedback: "Klikněte na příslušnou spolkovou zemi na mapě vlevo.",
+                btnHint: "Nápověda",
+                btnSkip: "Přeskočit",
+                btnRestartSmall: "Restartovat kvíz",
+                btnRestartBig: "Spustit kvíz znovu",
+                legOk: "Uhodnuto",
+                legRev: "Odhaleno",
+                fbOkState: (name, cap) => `✅ Výborně! To je <strong>${name}</strong> (hlavní město: ${cap}).`,
+                fbOkCap: (cap, name) => `✅ Správně! Hlavní město <strong>${cap}</strong> leží v zemi <strong>${name}</strong>.`,
+                fbWrong: (clicked, attempt) => `❌ Chyba! Klikli jste na <strong>${clicked}</strong>. Zkuste to znovu (pokus ${attempt}/3).`,
+                fbAutoHint: (clicked, hintText) => `❌ Klikli jste na <strong>${clicked}</strong> (2. chyba).<br>${hintText}`,
+                fbRevealed: (clicked, correct, cap) => `⚠️ Klikli jste na <strong>${clicked}</strong>. Po 3 chybách jsme odhalili správnou zemi oranžově: <strong>${correct}</strong> (${cap}).`,
+                fbSkipped: (correct, cap) => `⏭️ Přeskočeno. Hledaná země byla <strong>${correct}</strong> (${cap}).`,
+                hintState: (d) => `💡 Nápověda: Hlavní město je <strong>${d.capital}</strong>. Poloha: ${d.regionCs}`,
+                hintCap: (d) => `💡 Nápověda: Rozloha země je ${d.area}. Poloha: ${d.regionCs}`,
+                sumTitle: "Výborně! Kvíz dokončen",
+                sumSub: "Prošli jste všech 16 německých spolkových zemí.",
+                sumDetails: (firstTry, errs) => `${firstTry} z 16 zemí uhodnuto napoprvé (${errs} chybných kliknutí)`
+            },
+            de: {
+                subtitle: "Interaktive Karte • Landeskunde Deutschland (Offline)",
+                tabExplore: "Entdecken (Atlas)",
+                tabStates: "Quiz: Bundesländer",
+                tabCapitals: "Quiz: Hauptstädte",
+                badgeExplore: "Atlas: Klicken Sie auf ein Bundesland",
+                badgeQuizStates: "Blinde Karte: Finden Sie das Bundesland",
+                badgeQuizCapitals: "Blinde Karte: Finden Sie die Hauptstadt",
+                capitalLabel: "Hauptstadt",
+                popLabel: "Einwohner",
+                areaLabel: "Fläche",
+                listenBtn: "Aussprache anhören",
+                factsTitle: "Sehenswürdigkeiten & Landeskunde",
+                listHeading: "Alle 16 Bundesländer",
+                lblCorrect: "Richtig",
+                lblWrong: "Fehler",
+                lblStreak: "Serie",
+                lblProgress: "Fortschritt",
+                quizSubStates: "Finde auf der blinden Karte:",
+                quizSubCapitals: "Finde das Land zur Hauptstadt:",
+                qState: (name) => `Wo liegt: ${name}?`,
+                qCapital: (cap) => `Wo liegt ${cap}?`,
+                initialFeedback: "Klicken Sie auf das gesuchte Bundesland auf der Karte links.",
+                btnHint: "Hinweis",
+                btnSkip: "Überspringen",
+                btnRestartSmall: "Quiz neu starten",
+                btnRestartBig: "Quiz erneut spielen",
+                legOk: "Erraten",
+                legRev: "Aufgedeckt",
+                fbOkState: (name, cap) => `✅ Richtig! Das ist <strong>${name}</strong> (Hauptstadt: ${cap}).`,
+                fbOkCap: (cap, name) => `✅ Richtig! Die Landeshauptstadt <strong>${cap}</strong> liegt in <strong>${name}</strong>.`,
+                fbWrong: (clicked, attempt) => `❌ Leider falsch! Das ist <strong>${clicked}</strong>. Versuchen Sie es erneut (${attempt}/3).`,
+                fbAutoHint: (clicked, hintText) => `❌ Das ist <strong>${clicked}</strong> (2. Fehler).<br>${hintText}`,
+                fbRevealed: (clicked, correct, cap) => `⚠️ Das war <strong>${clicked}</strong>. Nach 3 Fehlern wurde die Lösung orange markiert: <strong>${correct}</strong> (${cap}).`,
+                fbSkipped: (correct, cap) => `⏭️ Übersprungen. Gesucht war <strong>${correct}</strong> (${cap}).`,
+                hintState: (d) => `💡 Hinweis: Die Landeshauptstadt ist <strong>${d.capital}</strong>. Lage: ${d.regionDe}`,
+                hintCap: (d) => `💡 Hinweis: Die Fläche beträgt ${d.area}. Lage: ${d.regionDe}`,
+                sumTitle: "Ausgezeichnet! Quiz beendet",
+                sumSub: "Sie haben alle 16 deutschen Bundesländer bearbeitet.",
+                sumDetails: (firstTry, errs) => `${firstTry} von 16 Ländern beim ersten Versuch erraten (${errs} Fehlversuche)`
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 3. APPLICATION STATE & SVG RENDERING
+         * ============================================================================
+         */
+        let currentLang = "cs";
+        let currentMode = "explore"; // "explore" | "quiz_states" | "quiz_capitals"
+        let selectedState = "Bayern";
+
+        let stateGroupElements = {}; // { stateName: SVGGElement }
+
+        let quiz = {
+            queue: [],
+            target: null,
+            correct: 0,
+            firstTry: 0,
+            wrong: 0,
+            streak: 0,
+            attempts: 0,
+            solved: {}, // { stateName: "correct" | "revealed" }
+            finished: false
+        };
+
+        const SVG_NS = "http://www.w3.org/2000/svg";
+
+        window.addEventListener("DOMContentLoaded", () => {
+            buildSvgMap();
+            renderQuickList();
+            renderDetailCard(selectedState);
+            updateAllLabels();
+        });
+
+        function buildSvgMap() {
+            const statesLayer = document.getElementById("layer-states");
+            statesLayer.innerHTML = "";
+            stateGroupElements = {};
+
+            // Sort states by zIndex so enclaves (Berlin, Bremen, Hamburg) render above surrounding states
+            const sortedKeys = Object.keys(STATES_DATA).sort((a, b) => STATES_DATA[a].zIndex - STATES_DATA[b].zIndex);
+
+            sortedKeys.forEach(key => {
+                const state = STATES_DATA[key];
+                const g = document.createElementNS(SVG_NS, "g");
+                g.setAttribute("tabindex", "0");
+                g.setAttribute("role", "button");
+                g.setAttribute("aria-label", state.nameDe);
+
+                state.paths.forEach(d => {
+                    const path = document.createElementNS(SVG_NS, "path");
+                    path.setAttribute("d", d);
+                    path.setAttribute("class", "state-shape");
+                    path.setAttribute("fill", state.color);
+                    g.appendChild(path);
+                });
+
+                // Mouse & Keyboard interactions
+                g.addEventListener("mouseenter", (e) => handleStateHover(key, e));
+                g.addEventListener("mousemove", (e) => moveTooltip(e));
+                g.addEventListener("mouseleave", () => hideTooltip());
+                g.addEventListener("click", () => handleStateClick(key));
+                g.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        handleStateClick(key);
+                    }
+                });
+
+                statesLayer.appendChild(g);
+                stateGroupElements[key] = g;
+            });
+
+            refreshMapVisuals();
+        }
+
+        function refreshMapVisuals() {
+            const capitalsLayer = document.getElementById("layer-capitals");
+            capitalsLayer.innerHTML = "";
+
+            Object.keys(STATES_DATA).forEach(key => {
+                const state = STATES_DATA[key];
+                const g = stateGroupElements[key];
+                if (!g) return;
+
+                const paths = g.querySelectorAll("path");
+                let fillColor = state.color;
+                let isSelectedAtlas = false;
+
+                if (currentMode === "explore") {
+                    isSelectedAtlas = (key === selectedState);
+                    fillColor = state.color;
+                } else {
+                    const status = quiz.solved[key];
+                    if (status === "correct") {
+                        fillColor = "#10b981"; // Green
+                    } else if (status === "revealed") {
+                        fillColor = "#f59e0b"; // Amber/Orange
+                    } else {
+                        fillColor = "#94a3b8"; // Neutral slate for blind map
+                    }
+                }
+
+                paths.forEach(p => {
+                    p.setAttribute("fill", fillColor);
+                    if (isSelectedAtlas) {
+                        p.classList.add("selected-atlas");
+                    } else {
+                        p.classList.remove("selected-atlas");
+                    }
+                });
+
+                // Bring selected state in Atlas to front (while keeping enclaves accessible)
+                if (isSelectedAtlas && state.zIndex === 1) {
+                    const parent = g.parentNode;
+                    // Insert right before the first zIndex > 1 element
+                    const firstEnclave = Array.from(parent.children).find(child => {
+                        const k = Object.keys(stateGroupElements).find(name => stateGroupElements[name] === child);
+                        return k && STATES_DATA[k].zIndex > 1;
+                    });
+                    if (firstEnclave) {
+                        parent.insertBefore(g, firstEnclave);
+                    }
+                }
+
+                // Render Capital City Marker
+                // In Atlas mode: show all capitals, highlight the selected one.
+                // In Quiz mode: reveal capital dot & label once the state is solved/revealed.
+                const showCapital = (currentMode === "explore") || Boolean(quiz.solved[key]);
+                if (showCapital) {
+                    const capGroup = document.createElementNS(SVG_NS, "g");
+                    capGroup.setAttribute("class", "capital-marker-group");
+
+                    const circle = document.createElementNS(SVG_NS, "circle");
+                    circle.setAttribute("cx", state.capX);
+                    circle.setAttribute("cy", state.capY);
+                    circle.setAttribute("r", isSelectedAtlas ? "6" : "4.2");
+                    circle.setAttribute("class", isSelectedAtlas ? "capital-dot highlighted" : "capital-dot");
+                    capGroup.appendChild(circle);
+
+                    // Label pill next to the dot
+                    const labelWidth = state.capital.length * 6.8 + 12;
+                    const labelX = state.capX + 8;
+                    const labelY = state.capY - 9;
+
+                    const rect = document.createElementNS(SVG_NS, "rect");
+                    rect.setAttribute("x", labelX);
+                    rect.setAttribute("y", labelY);
+                    rect.setAttribute("width", labelWidth);
+                    rect.setAttribute("height", "17");
+                    rect.setAttribute("class", "capital-label-bg");
+                    if (isSelectedAtlas) {
+                        rect.setAttribute("fill", "#dd0000");
+                    }
+                    capGroup.appendChild(rect);
+
+                    const text = document.createElementNS(SVG_NS, "text");
+                    text.setAttribute("x", labelX + 6);
+                    text.setAttribute("y", labelY + 12.5);
+                    text.setAttribute("class", "capital-label-text");
+                    text.textContent = state.capital;
+                    capGroup.appendChild(text);
+
+                    capitalsLayer.appendChild(capGroup);
+                }
+            });
+        }
+
+        /**
+         * ============================================================================
+         * 4. TOOLTIP & MAP INTERACTIONS
+         * ============================================================================
+         */
+        function handleStateHover(key, event) {
+            if (currentMode !== "explore") return; // No hints on hover in blind map!
+            const state = STATES_DATA[key];
+            const tooltip = document.getElementById("map-tooltip");
+            tooltip.innerHTML = `${state.nameDe} <span>(${state.capital})</span>`;
+            tooltip.style.display = "block";
+            moveTooltip(event);
+        }
+
+        function moveTooltip(event) {
+            const tooltip = document.getElementById("map-tooltip");
+            if (tooltip.style.display !== "block") return;
+            tooltip.style.left = (event.clientX + 14) + "px";
+            tooltip.style.top = (event.clientY - 28) + "px";
+        }
+
+        function hideTooltip() {
+            document.getElementById("map-tooltip").style.display = "none";
+        }
+
+        function handleStateClick(key) {
+            if (currentMode === "explore") {
+                selectedState = key;
+                refreshMapVisuals();
+                renderDetailCard(key);
+                renderQuickList();
+            } else {
+                handleQuizAnswer(key);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 5. MODE & LANGUAGE SWITCHING
+         * ============================================================================
+         */
+        function switchMode(mode) {
+            currentMode = mode;
+            hideTooltip();
+
+            ["explore", "quiz_states", "quiz_capitals"].forEach(m => {
+                document.getElementById(`tab-${m}`).classList.toggle("active", m === mode);
+            });
+
+            const mapSec = document.getElementById("map-section");
+            const dot = document.getElementById("map-status-dot");
+            const pExplore = document.getElementById("panel-explore");
+            const pQuiz = document.getElementById("panel-quiz");
+
+            if (mode === "explore") {
+                mapSec.classList.remove("blind-mode");
+                dot.classList.remove("quiz");
+                pExplore.classList.remove("hidden");
+                pQuiz.classList.add("hidden");
+                refreshMapVisuals();
+                renderDetailCard(selectedState);
+            } else {
+                mapSec.classList.add("blind-mode");
+                dot.classList.add("quiz");
+                pExplore.classList.add("hidden");
+                pQuiz.classList.remove("hidden");
+                restartQuiz();
+            }
+
+            updateAllLabels();
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.getElementById("lang-cs").classList.toggle("active", lang === "cs");
+            document.getElementById("lang-de").classList.toggle("active", lang === "de");
+
+            updateAllLabels();
+            renderDetailCard(selectedState);
+            renderQuickList();
+            if (currentMode !== "explore") {
+                updateQuizDisplay();
+            }
+        }
+
+        function updateAllLabels() {
+            const t = I18N[currentLang];
+            document.getElementById("ui-subtitle").textContent = t.subtitle;
+            document.getElementById("ui-tab-explore").textContent = t.tabExplore;
+            document.getElementById("ui-tab-states").textContent = t.tabStates;
+            document.getElementById("ui-tab-capitals").textContent = t.tabCapitals;
+            document.getElementById("ui-list-heading").textContent = t.listHeading;
+
+            const badge = document.getElementById("ui-map-badge");
+            if (currentMode === "explore") badge.textContent = t.badgeExplore;
+            else if (currentMode === "quiz_states") badge.textContent = t.badgeQuizStates;
+            else badge.textContent = t.badgeQuizCapitals;
+
+            document.getElementById("ui-lbl-correct").textContent = t.lblCorrect;
+            document.getElementById("ui-lbl-wrong").textContent = t.lblWrong;
+            document.getElementById("ui-lbl-streak").textContent = t.lblStreak;
+            document.getElementById("ui-lbl-progress").textContent = t.lblProgress;
+            document.getElementById("ui-btn-hint").textContent = t.btnHint;
+            document.getElementById("ui-btn-skip").textContent = t.btnSkip;
+            document.getElementById("ui-btn-restart-small").textContent = t.btnRestartSmall;
+            document.getElementById("ui-btn-restart-big").textContent = t.btnRestartBig;
+            document.getElementById("ui-leg-ok").textContent = t.legOk;
+            document.getElementById("ui-leg-rev").textContent = t.legRev;
+            document.getElementById("ui-sum-title").textContent = t.sumTitle;
+            document.getElementById("ui-sum-sub").textContent = t.sumSub;
+        }
+
+        /**
+         * ============================================================================
+         * 6. ATLAS RENDERING & OFFLINE WEB SPEECH API
+         * ============================================================================
+         */
+        function renderDetailCard(key) {
+            const state = STATES_DATA[key];
+            if (!state) return;
+            const t = I18N[currentLang];
+            const card = document.getElementById("state-detail-card");
+
+            const factsHtml = state.facts.map(f => `
+                <li class="fact-item">
+                    <span class="fact-bullet"></span>
+                    <div>
+                        <div class="fact-de">${f.de}</div>
+                        ${currentLang === "cs" ? `<div class="fact-cs">${f.cs}</div>` : ""}
+                    </div>
+                </li>
+            `).join("");
+
+            card.innerHTML = `
+                <div class="detail-header">
+                    <div>
+                        <div class="state-title-row">
+                            <span class="color-swatch" style="background:${state.color};"></span>
+                            <h2 class="state-name-de">${state.nameDe}</h2>
+                        </div>
+                        <div class="state-name-sub">${currentLang === "cs" ? state.nameCs : state.regionDe}</div>
+                    </div>
+                    <button type="button" class="audio-btn" onclick="speakText('${state.nameDe}, Landeshauptstadt ${state.capital}')">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+                        <span>${t.listenBtn}</span>
+                    </button>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <div class="metric-label">${t.capitalLabel}</div>
+                        <div class="metric-value capital">${state.capital}</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">${t.popLabel}</div>
+                        <div class="metric-value">${state.population}</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">${t.areaLabel}</div>
+                        <div class="metric-value">${state.area}</div>
+                    </div>
+                </div>
+
+                <div class="facts-heading">${t.factsTitle}</div>
+                <ul class="facts-list">
+                    ${factsHtml}
+                </ul>
+            `;
+        }
+
+        function renderQuickList() {
+            const grid = document.getElementById("states-quick-grid");
+            const keys = Object.keys(STATES_DATA).sort();
+            grid.innerHTML = keys.map(key => {
+                const s = STATES_DATA[key];
+                const isActive = (key === selectedState);
+                return `
+                    <button type="button" class="state-pill ${isActive ? "active" : ""}" onclick="handleStateClick('${key}')">
+                        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${s.nameDe}</span>
+                        <span class="pill-dot" style="background:${s.color};"></span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function speakText(text) {
+            if (!("speechSynthesis" in window)) return;
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = "de-DE";
+            utter.rate = 0.92;
+            window.speechSynthesis.speak(utter);
+        }
+
+        function speakCurrentTarget() {
+            if (!quiz.target) return;
+            const s = STATES_DATA[quiz.target];
+            speakText(currentMode === "quiz_states" ? s.nameDe : s.capital);
+        }
+
+        /**
+         * ============================================================================
+         * 7. BLIND MAP QUIZ ENGINE (BUNDESLÄNDER & HAUPTSTÄDTE)
+         * ============================================================================
+         */
+        function restartQuiz() {
+            const keys = Object.keys(STATES_DATA);
+            for (let i = keys.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [keys[i], keys[j]] = [keys[j], keys[i]];
+            }
+
+            quiz = {
+                queue: keys,
+                target: keys[0],
+                correct: 0,
+                firstTry: 0,
+                wrong: 0,
+                streak: 0,
+                attempts: 0,
+                solved: {},
+                finished: false
+            };
+
+            document.getElementById("quiz-summary").classList.add("hidden");
+            document.getElementById("quiz-question-box").classList.remove("hidden");
+            document.getElementById("quiz-actions").classList.remove("hidden");
+
+            const fb = document.getElementById("quiz-feedback");
+            fb.className = "feedback-box";
+            fb.innerHTML = I18N[currentLang].initialFeedback;
+
+            refreshMapVisuals();
+            updateQuizDisplay();
+        }
+
+        function updateQuizDisplay() {
+            const t = I18N[currentLang];
+            const solvedCount = Object.keys(quiz.solved).length;
+
+            document.getElementById("quiz-correct").textContent = quiz.correct;
+            document.getElementById("quiz-wrong").textContent = quiz.wrong;
+            document.getElementById("quiz-streak").textContent = quiz.streak;
+            document.getElementById("quiz-progress").textContent = quiz.finished
+                ? "16 / 16"
+                : `${solvedCount + 1} / 16`;
+
+            const hintBox = document.getElementById("quiz-hint-box");
+            hintBox.classList.add("hidden");
+            hintBox.innerHTML = "";
+
+            if (quiz.finished) {
+                document.getElementById("quiz-question-box").classList.add("hidden");
+                document.getElementById("quiz-actions").classList.add("hidden");
+                document.getElementById("quiz-summary").classList.remove("hidden");
+
+                const pct = Math.round((quiz.firstTry / 16) * 100);
+                document.getElementById("summary-pct").textContent = `${pct} %`;
+                document.getElementById("summary-details").textContent = t.sumDetails(quiz.firstTry, quiz.wrong);
+                return;
+            }
+
+            const targetState = STATES_DATA[quiz.target];
+            if (currentMode === "quiz_states") {
+                document.getElementById("ui-quiz-sub").textContent = t.quizSubStates;
+                document.getElementById("quiz-question-text").textContent = t.qState(targetState.nameDe);
+            } else {
+                document.getElementById("ui-quiz-sub").textContent = t.quizSubCapitals;
+                document.getElementById("quiz-question-text").textContent = t.qCapital(targetState.capital);
+            }
+        }
+
+        function handleQuizAnswer(clickedKey) {
+            if (quiz.finished || !quiz.target) return;
+            if (quiz.solved[clickedKey]) return; // Ignore already completed states
+
+            const t = I18N[currentLang];
+            const targetKey = quiz.target;
+            const targetData = STATES_DATA[targetKey];
+            const fb = document.getElementById("quiz-feedback");
+
+            if (clickedKey === targetKey) {
+                // CORRECT CLICK
+                quiz.correct++;
+                quiz.streak++;
+                if (quiz.attempts === 0) {
+                    quiz.firstTry++;
+                }
+                quiz.solved[targetKey] = "correct";
+
+                fb.className = "feedback-box ok";
+                fb.innerHTML = currentMode === "quiz_states"
+                    ? t.fbOkState(targetData.nameDe, targetData.capital)
+                    : t.fbOkCap(targetData.capital, targetData.nameDe);
+
+                advanceNextQuestion();
+            } else {
+                // WRONG CLICK
+                quiz.attempts++;
+                quiz.wrong++;
+                quiz.streak = 0;
+
+                // Flash clicked state red on SVG
+                const clickedGroup = stateGroupElements[clickedKey];
+                if (clickedGroup) {
+                    const paths = clickedGroup.querySelectorAll("path");
+                    paths.forEach(p => p.setAttribute("fill", "#ef4444"));
+                    setTimeout(() => {
+                        if (!quiz.solved[clickedKey]) {
+                            paths.forEach(p => p.setAttribute("fill", "#94a3b8"));
+                        }
+                    }, 550);
+                }
+
+                if (quiz.attempts >= 3) {
+                    // Auto-reveal after 3 wrong clicks
+                    quiz.solved[targetKey] = "revealed";
+                    fb.className = "feedback-box warn";
+                    fb.innerHTML = t.fbRevealed(clickedKey, targetData.nameDe, targetData.capital);
+                    advanceNextQuestion();
+                } else if (quiz.attempts === 2) {
+                    // Automatic hint after 2 wrong clicks
+                    const hintMsg = currentMode === "quiz_states" ? t.hintState(targetData) : t.hintCap(targetData);
+                    fb.className = "feedback-box err";
+                    fb.innerHTML = t.fbAutoHint(clickedKey, hintMsg);
+                    updateQuizDisplay();
+                } else {
+                    fb.className = "feedback-box err";
+                    fb.innerHTML = t.fbWrong(clickedKey, quiz.attempts);
+                    updateQuizDisplay();
+                }
+            }
+        }
+
+        function triggerHint() {
+            if (quiz.finished || !quiz.target) return;
+            const t = I18N[currentLang];
+            const targetData = STATES_DATA[quiz.target];
+            const hintBox = document.getElementById("quiz-hint-box");
+
+            hintBox.innerHTML = currentMode === "quiz_states"
+                ? t.hintState(targetData)
+                : t.hintCap(targetData);
+            hintBox.classList.remove("hidden");
+        }
+
+        function skipQuestion() {
+            if (quiz.finished || !quiz.target) return;
+            const t = I18N[currentLang];
+            const targetKey = quiz.target;
+            const targetData = STATES_DATA[targetKey];
+
+            quiz.streak = 0;
+            quiz.solved[targetKey] = "revealed";
+
+            const fb = document.getElementById("quiz-feedback");
+            fb.className = "feedback-box warn";
+            fb.innerHTML = t.fbSkipped(targetData.nameDe, targetData.capital);
+
+            advanceNextQuestion();
+        }
+
+        function advanceNextQuestion() {
+            quiz.queue.shift();
+            quiz.attempts = 0;
+
+            if (quiz.queue.length === 0) {
+                quiz.target = null;
+                quiz.finished = true;
+            } else {
+                quiz.target = quiz.queue[0];
+            }
+
+            refreshMapVisuals();
+            updateQuizDisplay();
+        }
+    </script>
+<footer style="margin:32px 16px 16px;padding-top:12px;border-top:1px solid #dddddd;font:13px system-ui,sans-serif;color:#555555">Autor: Libuše Fořtová · Licence <a href="https://creativecommons.org/licenses/by/4.0/deed.cs" style="color:inherit">CC BY 4.0</a> · Aktualizace: 1. 12. 2026</footer>
+</body>
+</html>
