@@ -94,7 +94,7 @@ header .sv{position:absolute;left:186px;top:24px;z-index:2;font-family:var(--han
 .scheme{padding:12px 14px;border-bottom:1px solid var(--line);font-weight:600;font-size:16px}
 .scheme span{display:block;color:var(--muted);font-weight:400;font-size:14px}
 .stagebox{position:relative}
-.stage{background:var(--stage);display:block;width:100%;height:auto;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage{background:var(--stage);display:block;contain:layout paint;will-change:transform;width:100%;height:auto;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .stage:active{cursor:grabbing}
 .rst{position:absolute;left:10px;top:10px;display:inline-flex;align-items:center;gap:3px;min-height:40px;min-width:40px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .rst[hidden]{display:none}
@@ -1169,7 +1169,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const grad=(id,a,b)=>`<radialGradient id="${id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`;
 const DEFS='<defs>'+grad('gC','#7c8a94','#1d252b')+grad('gH','#ffffff','#b9c6cc')+grad('gBr','#e58a5f','#7a2a12')+grad('gPt','#eef3f8','#7f93a8')+grad('gR','#b592ea','#4a2788')+grad('gCl','#6fd08a','#17662f')+grad('gN','#86abf5','#1f3f9a')+grad('gO','#f49a9a','#9c1717')+grad('gAl','#d9b8c4','#7a4f62')+grad('gS','#fff0a0','#c9980f')+'<radialGradient id="gPi" cx=".42" cy=".38" r=".62"><stop offset="0" style="stop-color:var(--cloud);stop-opacity:.62"/><stop offset=".7" style="stop-color:var(--cloud);stop-opacity:.34"/><stop offset="1" style="stop-color:var(--cloud);stop-opacity:.12"/></radialGradient><filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter></defs>';
 
-let mi=0,si=0,from=null,t=1,raf=0,timer=0,playing=false,RC=null,guess=null;
+let DRAG=0,dRaf=0,mi=0,si=0,from=null,t=1,raf=0,timer=0,playing=false,RC=null,guess=null;
 let CX=180,CY=150;
 const rv=p=>{if(!RC)return p;const x=p[0]-CX,y=p[1]-CY,z=p[2]||0;return [RC[0][0]*x+RC[1][0]*y+RC[2][0]*z+CX,RC[0][1]*x+RC[1][1]*y+RC[2][1]*z+CY,RC[0][2]*x+RC[1][2]*y+RC[2][2]*z]};
 const rvAll=f=>{if(!RC)return f;const o={};for(const k in f)o[k]=rv(f[k]);return o};
@@ -1214,7 +1214,7 @@ function render(){
     else if(b){pos[id]=b;aop[id]=e}else if(a){pos[id]=a;aop[id]=1-e}}
   const dz=id=>1+pos[id][2]/350,R=id=>kindOf(m,id).r*sc*dz(id);
   const fade=(inA,inB)=>inA&&inB?1:inB?e:1-e;
-  let s=DEFS+`<g transform="translate(180 150) scale(${FK.toFixed(4)}) translate(${(-CX).toFixed(2)} ${(-CY).toFixed(2)})">`;const items=[];
+  let s=`<g transform="translate(180 150) scale(${FK.toFixed(4)}) translate(${(-CX).toFixed(2)} ${(-CY).toFixed(2)})">`;const items=[];
   // oblaky elektronů π
   const pk=x=>x.join('|'),pA=(A.pi||[]).map(pk),pB=(B.pi||[]).map(pk);
   const allB=[...B.bonds,...A.bonds],ordOf=(a,b)=>{const x=allB.find(q=>(q[0]===a&&q[1]===b)||(q[0]===b&&q[1]===a));return x?String(x[2]):''};
@@ -1229,7 +1229,7 @@ function render(){
       const e1=perp(u,[0,0,1]),e2=V.cross(u,e1),R0=15*sc2,rt=10.5*sc2,N=20,mz=(P1[2]+P2[2])/2,back=[],front=[];
       for(const f of [.28,.4,.5,.6,.72]){const c=V.add(P1,V.mul(ax,f));for(let i=0;i<N;i++){const t=2*Math.PI*i/N,q=V.add(c,V.add(V.mul(e1,R0*Math.cos(t)),V.mul(e2,R0*Math.sin(t))));
         (q[2]>c[2]?front:back).push(`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${rt.toFixed(1)}"/>`)}}
-      const grp=a=>`<g filter="url(#soft)" fill="var(--cloud)" opacity="${.34*o}">${a.join('')}</g>`;
+      const grp=a=>`<g ${(t<1&&from)||DRAG?'':'filter="url(#soft)" '}fill="var(--cloud)" opacity="${.34*o}">${a.join('')}</g>`;
       s+=grp(back);items.push({z:mz+R0,s:grp(front)});continue}
     let n=null;if(ord==='2'){const nb=allB.find(q=>q[2]!=='d'&&((q[0]===a&&q[1]!==b)||(q[1]===a&&q[0]!==b)||(q[0]===b&&q[1]!==a)||(q[1]===b&&q[0]!==a)));
       if(nb){const c=[nb[0],nb[1]].find(x=>x!==a&&x!==b),root=(nb[0]===a||nb[1]===a)?P1:P2;if(pos[c]){const cc=V.cross(ax,V.sub(pos[c],root));if(V.len(cc)>1e-6)n=V.unit(cc)}}}
@@ -1298,7 +1298,7 @@ function render(){
   // šipky
   if(from&&from!==B)for(const a of A.arrows||[])s+=arrowSvg(a,PA,m,Math.max(0,1-t*4),A.bonds);
   for(const a of B.arrows||[])s+=arrowSvg(a,PB,m,from&&from!==B?Math.max(0,(t-.65)/.35):1,B.bonds);
-  s+='</g>';$('stage').innerHTML=s;
+  s+='</g>';let scn=$("scene");if(!scn){$("stage").innerHTML=DEFS+"<g id=\"scene\"></g>";scn=$("scene")}scn.innerHTML=s;
   $('rst').hidden=!RC;
 }
 const schemeHtml=m=>'<div class="rx">'+m.scheme.map(x=>Array.isArray(x)?(x[0]==='⇌'?`<span class="arw eq"><small>${x[1]||'&nbsp;'}</small><i></i><i class="rev"></i><small>&nbsp;</small></span>`:x[0]==='→'?`<span class="arw"><small>${x[1]||'&nbsp;'}</small><i></i><small>&nbsp;</small></span>`:`<span class="fm">${F[x[1]]}</span>`):`<span>${x}</span>`).join('')+'</div>';
@@ -1360,8 +1360,8 @@ function select(i,keepHash){
 }
 (()=>{const st=$('stage');let d=null;
  st.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'};try{st.setPointerCapture(e.pointerId)}catch(err){}});
- st.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;d.x=e.clientX;d.y=e.clientY;RC=(RC||[[1,0,0],[0,1,0],[0,0,1]]).map(v=>rot(rot(v,[1,0,0],-dy*.6),[0,1,0],dx*.6));if(!from)render()});
- const end=()=>{d=null};st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);
+ st.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;d.x=e.clientX;d.y=e.clientY;RC=(RC||[[1,0,0],[0,1,0],[0,0,1]]).map(v=>rot(rot(v,[1,0,0],-dy*.6),[0,1,0],dx*.6));DRAG=1;if(!from&&!dRaf)dRaf=requestAnimationFrame(()=>{dRaf=0;if(!from)render()})});
+ const end=()=>{d=null;if(DRAG){DRAG=0;if(!from)render()}};st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);
  $('rst').onclick=()=>{RC=null;render()}})();
 document.querySelectorAll('.caption,.dots').forEach(el=>{let sx=null,sy=0;
  el.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
