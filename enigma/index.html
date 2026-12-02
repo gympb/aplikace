@@ -281,7 +281,7 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
   <div class="pane" id="pane-model" role="tabpanel" aria-labelledby="tab-model">
   <section>
     <div class="sec-head"><div class="eyebrow">Enigma na stole</div><h2>Model stroje</h2>
-      <p>Ovládejte stroj jako šifrant. Klepněte na klávesu, nebo pište na klávesnici počítače, a rozsvítí se lampa se zašifrovaným písmenem. Šipkami u koleček nastavíte písmena v okénkách. Vlevo na krytu přepnete reflektor a nastavíte prstence levého (L), středního (S) a pravého (P) rotoru. Tlačítkem „Deckel öffnen“ (otevřít kryt) se dostanete k rotorům a klepnutím na římské číslo vyberete jiný rotor. Rotor z jiné pozice si s ním vymění místo, nepoužitý se vezme z krabičky. Na propojovací desce klepněte postupně na dvě zdířky a spojí se kabelem. Klepnutím na zapojenou zdířku kabel vytáhnete. Lampa svítí až do stisku další klávesy, takže písmeno stihnete opsat. Nastavení je společné se záložkou Zjednodušený model.</p></div>
+      <p>Ovládejte stroj jako šifrant. Klepněte na klávesu, nebo pište na klávesnici počítače, a rozsvítí se lampa se zašifrovaným písmenem. Šipkami u koleček nastavíte písmena v okénkách. Vlevo na krytu přepnete reflektor a nastavíte prstence levého (L), středního (S) a pravého (P) rotoru. Tlačítkem „Deckel öffnen“ (otevřít kryt) se dostanete k rotorům a klepnutím na římské číslo vyberete jiný rotor. Rotor z jiné pozice si s ním vymění místo, nepoužitý se vezme z krabičky. K propojovací desce se dostanete tlačítkem „Klappe öffnen“ (otevřít klapku). Na desce klepněte postupně na dvě zdířky a spojí se kabelem. Klepnutím na zapojenou zdířku kabel vytáhnete. Lampa svítí až do stisku další klávesy, takže písmeno stihnete opsat. Nastavení je společné se záložkou Zjednodušený model.</p></div>
     <div class="model">
       <svg id="model" viewBox="0 0 720 960" role="group" aria-label="Model Enigmy shora: kryt rotorů, lampové pole, klávesnice a propojovací deska"></svg>
     </div>
@@ -941,7 +941,7 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
             const SIDES = ['left', 'middle', 'right'], SIDE_CZ = ['levý', 'střední', 'pravý'];
             const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
             const LAMP_Y = 344, KEY_Y = 506, PLUG_Y = 730;
-            let open = false, sel = null, tLamp = null, pick = null; // pick = pozice rotoru, pro kterou se vybírá z krabičky
+            let open = false, flap = false, sel = null, tLamp = null, pick = null; // pick = pozice rotoru, pro kterou se vybírá z krabičky
             const btn = (id, label, inner) => `<g id="${id}" class="hit" role="button" tabindex="0" aria-label="${label}">${inner}</g>`;
 
             // --- pevná část: skříňka, lampy, klávesy, deska, klapka ---
@@ -975,9 +975,7 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
             o += '</g>';
             o += '<rect x="42" y="850" width="636" height="10" fill="#c9c4b6" stroke="#6d695f"/>';
             for (let k = 0; k < 8; k++) o += `<circle cx="${80 + k * 80}" cy="855" r="2.2" fill="#6d695f"/>`;
-            o += '<rect x="42" y="862" width="636" height="80" fill="#b27a44" stroke="#3d2610" stroke-width="2"/>';
-            o += '<rect x="230" y="886" width="220" height="40" fill="none" stroke="#5a3a1e" stroke-width="1.5"/><text x="340" y="912" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="17" fill="#5a3a1e">Klappe schließen</text>';
-            o += btn('m-odpoj', 'Vytáhnout všechny kabely', '<rect x="506" y="882" width="160" height="42" rx="4" fill="#3d2610" stroke="#111" stroke-width="2"/><text x="586" y="908" text-anchor="middle" font-family="Montserrat,Segoe UI,sans-serif" font-weight="700" font-size="12" fill="#f1ecdd">VYTÁHNOUT KABELY</text>');
+            o += '<g id="m-klapka"></g>'; // zavřená klapka zakryje desku, kabely se pak nekreslí
             o += '<g id="m-kabely" pointer-events="none"></g>';
             svg.innerHTML = o;
             const $ = id => document.getElementById(id);
@@ -1062,6 +1060,7 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
             }
             const sock = ch => { const [ri, x] = pos[ch]; return [x, PLUG_Y + ri * 44]; };
             function drawCables() {
+                if (!flap) { $('m-kabely').innerHTML = ''; return; }
                 const pairs = Object.entries(machine.plugboard).filter(([a, b]) => a < b);
                 let g = '';
                 pairs.forEach(([a, b], n) => {
@@ -1076,7 +1075,23 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
                 $('m-kabely').innerHTML = g;
             }
 
-            function refresh() { syncMachineSettings(); drawCover(); drawCables(); }
+            // klapka před propojovací deskou: zavřená zakrývá desku, otevřená leží sklopená vpředu
+            const mbtn = (id, label, x, y, w, h, t) => btn(id, label, `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#151515" stroke="#9a968c" stroke-width="2.5"/><rect x="${x + w / 2 - 16}" y="${y + 6}" width="32" height="5" rx="2" fill="url(#m-kov)"/><text x="${x + w / 2}" y="${y + h / 2 + 10}" text-anchor="middle" font-family="Montserrat,Segoe UI,sans-serif" font-weight="800" font-size="14" fill="#f1ecdd">${t}</text>`);
+            function drawFlap() {
+                let c = '';
+                if (flap) {
+                    c += '<rect x="42" y="862" width="636" height="80" fill="#b27a44" stroke="#3d2610" stroke-width="2"/>';
+                    c += mbtn('m-klappe', 'Klappe schließen – zavřít klapku propojovací desky', 150, 880, 220, 46, 'KLAPPE SCHLIESSEN');
+                    c += btn('m-odpoj', 'Vytáhnout všechny kabely', '<rect x="506" y="882" width="160" height="42" rx="4" fill="#3d2610" stroke="#111" stroke-width="2"/><text x="586" y="908" text-anchor="middle" font-family="Montserrat,Segoe UI,sans-serif" font-weight="700" font-size="12" fill="#f1ecdd">VYTÁHNOUT KABELY</text>');
+                } else {
+                    c += '<rect x="42" y="700" width="636" height="150" fill="#b27a44" stroke="#3d2610" stroke-width="2"/>';
+                    for (let k = 0; k < 9; k++) { const x = 60 + k * 72 + (k % 2) * 9; c += `<path d="M${x} 704 C ${x + 18} 740, ${x - 12} 800, ${x + 8} 846" stroke="#8d5a2b" stroke-width="1.5" fill="none" opacity=".6"/>`; }
+                    for (const x of [64, 656]) c += `<rect x="${x - 10}" y="760" width="20" height="30" rx="2" fill="url(#m-kov)" stroke="#6d695f"/>`;
+                    c += mbtn('m-klappe', 'Klappe öffnen – otevřít klapku propojovací desky', 250, 752, 220, 46, 'KLAPPE ÖFFNEN');
+                }
+                $('m-klapka').innerHTML = c;
+            }
+            function refresh() { syncMachineSettings(); drawCover(); drawCables(); drawFlap(); }
 
             function lightOff() { svg.querySelectorAll('#m-lampy circle.on').forEach(c => { c.classList.remove('on'); c.setAttribute('fill', '#cfc8b2'); }); }
             function keyUp() { svg.querySelectorAll('#m-klavesy circle.on').forEach(c => { c.classList.remove('on'); c.setAttribute('fill', '#151515'); c.setAttribute('stroke', '#e8e3d4'); }); }
@@ -1133,6 +1148,7 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
                 if ((m = id.match(/^m-pick-([IV]+)$/))) { const i = pick; pick = null; setType(i, m[1]); if (!e) $('m-typ-' + i)?.focus(); return; }
                 if ((m = id.match(/^m-r(m|p)-(\d)$/))) return setRing(+m[2], m[1] === 'p' ? 1 : -1);
                 if (id === 'm-vika') { open = !open; pick = null; refresh(); if (!e) $('m-vika')?.focus(); return; }
+                if (id === 'm-klappe') { flap = !flap; sel = null; refresh(); if (!e) $('m-klappe')?.focus(); return; }
                 if (id === 'm-odpoj') { plugboardInput.value = ''; sel = null; refresh(); return; }
                 if (id === 'm-ukw') { const s = document.getElementById('reflector-type'); s.value = s.value === 'B' ? 'C' : 'B'; syncMachineSettings(); refresh(); }
             }
