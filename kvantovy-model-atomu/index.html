@@ -452,6 +452,16 @@ body.fsl{overflow:hidden}
 .part{position:relative;border-left:0;padding:0 0 0 38px;min-height:28px}.part b{display:block;min-height:28px;padding-top:3px}.part .pn{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:9px;background:var(--pri);color:#fff;font-style:normal;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .bac svg,.bvis{background:radial-gradient(circle at 50% 42%,#ffffff,#e2e8ef);border-radius:14px}
 .bac svg{color:#20262F}
+.otb{display:flex;align-items:center;min-height:44px;padding-right:122px;margin:0 0 6px}
+.seg.otab{margin:0;flex:1;max-width:260px;padding:3px}.seg.otab button{font-size:18px;font-weight:800;font-style:italic;min-height:36px;padding:2px 6px}
+.ochs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding:1px}.ochs::-webkit-scrollbar{display:none}
+.ochs .chip{flex:none;padding:5px 12px;font-size:15px;min-height:36px}
+.v3w{position:relative}.v3ov{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}.v3ov>*{pointer-events:auto}
+.v3ov .seg{margin:0;background:rgba(255,255,255,.9);border-color:#d6dbe1;box-shadow:0 1px 4px rgba(0,0,0,.08)}.v3ov .seg button{color:#5b6370;flex:none}.v3ov .seg button.on{background:#20262F;color:#fff}
+.v3rs{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid #d6dbe1;background:rgba(255,255,255,.9);color:#20262F;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.fsc.ocard .fsk{top:12px;right:12px}
+.fsc.ocard:is(:fullscreen,.fsx) .ochs .chip{font-size:19px;padding:8px 16px}
+.fsc:is(:fullscreen,.fsx) .v3ov .seg button{font-size:15px;min-height:38px}
 </style>
 </head>
 <body>
@@ -973,17 +983,19 @@ const OTXT={s:'Orbital s je kulově souměrný, nemá žádný směr. Pravděpod
  d:'Orbitaly d jsou čtyřlaločné (d<sub>xy</sub>, d<sub>yz</sub>, d<sub>xz</sub>, d<sub>x²−y²</sub>), pátý orbital d<sub>z²</sub> má dva laloky s prstencem. Pět orbitalů d téže podsféry je degenerovaných.',
  f:'Orbitaly f mají ještě složitější tvary se šesti nebo osmi laloky. V podsféře je jich sedm. Zaplňují se u lanthanoidů (4f) a aktinoidů (5f).'};
 function viewOrb(){app.className='wide';let sel=store.get('osel','všechny 2p'),mode=store.get('omode','surf');
- const vw=h('div',{cls:'v3'}),txt=h('div'),picks=h('div');let V;
+ const vw=h('div',{cls:'v3'}),txt=h('div'),tabs=h('div',{cls:'seg otab'}),chs=h('div',{cls:'ochs'});let V;
  const find=()=>{for(const [t,L] of OSETS)for(const [lab,set] of L)if(lab===sel)return[t,lab,set];return['p','všechny 2p',[[2,1,0],[2,1,1],[2,1,2]]]};
- function draw(){const [t,lab,set]=find();store.set('osel',sel);picks.innerHTML='';
-  OSETS.forEach(([tp,L])=>picks.append(h('div',{cls:'qrow'},h('span',{cls:'ql'},tp),h('div',{cls:'qch'},L.map(([lb])=>h('button',{cls:'chip'+(lb===sel?' on':''),html:'<span>'+lb+'</span>',on:{click:()=>{sel=lb;draw()}}}))))));
+ function draw(){const [t,lab,set]=find();store.set('osel',sel);store.set('osel_'+t,sel);
+  tabs.innerHTML='';OSETS.forEach(([tp,L])=>tabs.append(h('button',{cls:tp===t?'on':'',on:{click:()=>{if(tp===t)return;const r=store.get('osel_'+tp,null);sel=L.some(x=>x[0]===r)?r:L[0][0];draw()}}},tp)));
+  chs.innerHTML='';OSETS.find(x=>x[0]===t)[1].forEach(([lb])=>chs.append(h('button',{cls:'chip'+(lb===sel?' on':''),html:'<span>'+lb+'</span>',on:{click:()=>{sel=lb;draw()}}})));
   V.set(set.map(([n,l,k],i)=>set.length>1?{n,l,k,pos:MULTI[i],neg:MULTI[i]}:{n,l,k,pos:OCOL.pos,neg:OCOL.neg}),mode);
   txt.innerHTML='';txt.append(h('h3',{style:'margin:2px 0 6px;font-size:19px',html:set.length>1?(set.length===3?'Všechny tři orbitaly 2p':'Všech pět orbitalů 3d'):'Orbital '+lab}),P(OTXT[t]),
    set.length>1?P('Každý orbital má svou barvu. Dohromady tvoří podsféru, kterou elektrony zaplňují podle Hundova pravidla. Pro přehlednost jsou tu laloky kreslené zjednodušeně, užší, aby se nepřekrývaly.'):P('Dvě barvy odlišují znaménko vlnové funkce (fázi). Pro chemii stačí tvar a orientace orbitalu.'),
    P(mode==='surf'?'<b>Tvar orbitalu:</b> plocha ohraničuje oblast, ve které se elektron vyskytuje s pravděpodobností asi 90 %.':'<b>Elektronový oblak:</b> každá tečka je jedno možné místo výskytu elektronu. Kde jsou tečky hustě, tam je pravděpodobnost výskytu největší.'))}
- const ms=h('div',{cls:'seg sm',style:'margin-top:8px'},[['surf','Tvar orbitalu'],['cloud','Elektronový oblak']].map(([k,t])=>h('button',{cls:k===mode?'on':'',on:{click:()=>{mode=k;store.set('omode',k);[...ms.children].forEach(b=>b.classList.toggle('on',b.textContent===t));draw()}}},t)));
- app.append(backBtn(),h('h2',{},'Orbitaly ve 3D'),h('p',{cls:'mut',style:'margin:-4px 2px 12px;font-size:15px'},'Atomový orbital je oblast atomu s nejvyšší pravděpodobností výskytu elektronu. Model otáčej tažením prstem nebo myší.'),
-  h('div',{cls:'xgrid'},h('div',{},fsW(card2('v3c',vw,h('div',{cls:'row',style:'margin-top:8px;gap:8px;flex-wrap:nowrap'},ms,h('button',{cls:'btn s sm',style:'flex:none',on:{click:()=>V.reset()}},'Výchozí pohled'))))),h('div',{},card(picks),card2('txt',txt))));
+ const ms=h('div',{cls:'seg sm'},[['surf','Tvar orbitalu'],['cloud','Elektronový oblak']].map(([k,t])=>h('button',{cls:k===mode?'on':'',on:{click:()=>{mode=k;store.set('omode',k);[...ms.children].forEach(b=>b.classList.toggle('on',b.textContent===t));draw()}}},t)));
+ const rs=h('button',{cls:'v3rs',title:'Výchozí pohled','aria-label':'Výchozí pohled',html:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>',on:{click:()=>V.reset()}});
+ app.append(backBtn(),h('h2',{},'Orbitaly ve 3D'),h('p',{cls:'mut',style:'margin:-4px 2px 12px;font-size:15px'},'Atomový orbital je oblast atomu s nejvyšší pravděpodobností výskytu elektronu. Vyber typ a orbital, model otáčej tažením prstem nebo myší.'),
+  h('div',{cls:'xgrid'},h('div',{},fsW(card2('v3c ocard',h('div',{cls:'otb'},tabs),chs,h('div',{cls:'v3w'},vw,h('div',{cls:'v3ov'},ms,rs))))),h('div',{},card2('txt',txt))));
  V=ORB.viewer(vw,{maxH:520});cleanup=()=>V.stop();draw()}
 
 /* =================== MODELY ATOMU =================== */
