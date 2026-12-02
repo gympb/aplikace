@@ -1,0 +1,2626 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta name="description" content="Procvičte si spolkové země Rakouska a kantony Švýcarska pomocí interaktivní mapy a kvízů zaměřených na regiony a hlavní města.">
+<meta name="author" content="Libuše Fořtová">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="gymplikace">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:title" content="Österreich und die Schweiz : Interaktive Karte">
+<meta property="og:description" content="Procvičte si spolkové země Rakouska a kantony Švýcarska pomocí interaktivní mapy a kvízů zaměřených na regiony a hlavní města.">
+<meta property="og:url" content="https://aplikace.gympb.cz/osterreich-und-die-schweiz-interaktive-karte/">
+<meta property="og:image" content="https://aplikace.gympb.cz/osterreich-und-die-schweiz-interaktive-karte/nahled.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Landeskunde Österreich & Schweiz – Interaktive Karte (Offline)</title>
+    <style>
+        :root {
+            --bg-app: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-light: #64748b;
+            --border-color: #cbd5e1;
+            --border-light: #e2e8f0;
+
+            /* DACH / Alpine Accent Colors */
+            --brand-dark: #18181b;
+            --brand-red: #d90429;
+            --brand-gold: #f59e0b;
+            --brand-gold-hover: #d97706;
+
+            /* Feedback Colors */
+            --ok-bg: #ecfdf5;
+            --ok-border: #6ee7b7;
+            --ok-text: #065f46;
+            --ok-fill: #10b981;
+
+            --err-bg: #fef2f2;
+            --err-border: #fca5a5;
+            --err-text: #991b1b;
+            --err-fill: #ef4444;
+
+            --warn-bg: #fffbeb;
+            --warn-border: #fcd34d;
+            --warn-text: #92400e;
+            --warn-fill: #f59e0b;
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+        }
+
+        /* HEADER */
+        header {
+            background-color: var(--brand-dark);
+            color: #ffffff;
+            border-bottom: 4px solid var(--brand-red);
+            box-shadow: var(--shadow-md);
+            z-index: 20;
+        }
+
+        .header-inner {
+            max-width: 1480px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .flags-pair {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .flag-at {
+            width: 30px;
+            height: 20px;
+            border-radius: 3px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #3f3f46;
+        }
+
+        .flag-at span {
+            flex: 1;
+            display: block;
+        }
+
+        .flag-ch {
+            width: 20px;
+            height: 20px;
+            background-color: #d90429;
+            border-radius: 3px;
+            position: relative;
+            border: 1px solid #3f3f46;
+        }
+
+        .flag-ch::before,
+        .flag-ch::after {
+            content: "";
+            position: absolute;
+            background-color: #ffffff;
+        }
+
+        .flag-ch::before {
+            width: 12px;
+            height: 3.6px;
+            top: 7.2px;
+            left: 3px;
+        }
+
+        .flag-ch::after {
+            width: 3.6px;
+            height: 12px;
+            top: 3px;
+            left: 7.2px;
+        }
+
+        .brand-title {
+            font-size: 1.12rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+        }
+
+        .brand-subtitle {
+            font-size: 0.78rem;
+            color: #cbd5e1;
+        }
+
+        .header-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-group {
+            display: flex;
+            flex-wrap: wrap;
+            background-color: #27272a;
+            padding: 4px;
+            border-radius: var(--radius-md);
+            border: 1px solid #3f3f46;
+            gap: 4px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            color: #e2e8f0;
+            border: none;
+            padding: 7px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-btn:hover {
+            background-color: #3f3f46;
+            color: #ffffff;
+        }
+
+        .nav-btn.active-country {
+            background-color: #ffffff;
+            color: var(--brand-dark);
+            font-weight: 800;
+        }
+
+        .nav-btn.active-mode {
+            background-color: var(--brand-gold);
+            color: var(--brand-dark);
+            font-weight: 800;
+        }
+
+        .lang-btn {
+            background: transparent;
+            color: #cbd5e1;
+            border: none;
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .lang-btn.active {
+            background-color: var(--brand-red);
+            color: #ffffff;
+        }
+
+        /* MAIN LAYOUT */
+        main {
+            flex: 1;
+            max-width: 1480px;
+            width: 100%;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            padding: 16px;
+        }
+
+        @media (min-width: 980px) {
+            main {
+                grid-template-columns: 1.3fr 1fr;
+                height: calc(100vh - 76px);
+                overflow: hidden;
+            }
+        }
+
+        /* MAP PANEL */
+        .map-section {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            min-height: 430px;
+        }
+
+        .map-section.blind-mode {
+            background-color: #e2e8f0;
+            background-image: radial-gradient(#cbd5e1 1.2px, transparent 1.2px);
+            background-size: 18px 18px;
+        }
+
+        .map-topbar {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+            z-index: 10;
+            gap: 8px;
+        }
+
+        .map-badge {
+            pointer-events: auto;
+            background-color: rgba(255, 255, 255, 0.96);
+            border: 1px solid var(--border-color);
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background-color: #10b981;
+            display: inline-block;
+        }
+
+        .status-dot.quiz {
+            background-color: var(--brand-red);
+        }
+
+        .svg-wrapper {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 14px 14px 14px;
+        }
+
+        svg#region-map {
+            width: 100%;
+            height: 100%;
+            max-height: 700px;
+            user-select: none;
+            overflow: visible;
+        }
+
+        .region-shape {
+            stroke: #ffffff;
+            stroke-width: 1.7;
+            stroke-linejoin: round;
+            cursor: pointer;
+            transition: fill 0.2s ease, stroke-width 0.15s ease, filter 0.15s ease;
+        }
+
+        .region-shape:hover,
+        .region-shape:focus {
+            outline: none;
+            stroke: var(--brand-dark);
+            stroke-width: 2.7;
+            filter: brightness(1.06);
+        }
+
+        .region-shape.selected-atlas {
+            stroke: var(--brand-dark);
+            stroke-width: 3.1;
+        }
+
+        @keyframes hintPulse {
+            0% { fill: #94a3b8; stroke-width: 1.8; stroke: #ffffff; }
+            50% { fill: #f59e0b; stroke-width: 3.5; stroke: #18181b; }
+            100% { fill: #94a3b8; stroke-width: 1.8; stroke: #ffffff; }
+        }
+
+        .region-shape.hint-pulse {
+            animation: hintPulse 1.1s ease-in-out infinite;
+        }
+
+        .capital-marker-group {
+            pointer-events: none;
+        }
+
+        .capital-dot {
+            fill: var(--brand-red);
+            stroke: #ffffff;
+            stroke-width: 1.8;
+        }
+
+        .capital-dot.highlighted {
+            fill: var(--brand-gold);
+            stroke: var(--brand-dark);
+            stroke-width: 2.2;
+        }
+
+        .capital-label-bg {
+            fill: rgba(15, 23, 42, 0.88);
+            rx: 4;
+            ry: 4;
+        }
+
+        .capital-label-text {
+            fill: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: inherit;
+        }
+
+        /* FLOATING TOOLTIP */
+        .map-tooltip {
+            position: fixed;
+            pointer-events: none;
+            background-color: rgba(24, 24, 27, 0.95);
+            color: #ffffff;
+            border: 1px solid var(--brand-gold);
+            padding: 6px 11px;
+            border-radius: var(--radius-sm);
+            font-size: 0.82rem;
+            font-weight: 600;
+            z-index: 50;
+            box-shadow: var(--shadow-md);
+            white-space: nowrap;
+            display: none;
+        }
+
+        .map-tooltip span {
+            color: #fcd34d;
+            font-weight: 500;
+        }
+
+        /* SIDEBAR PANEL */
+        .side-section {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            overflow-y: auto;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* DETAIL CARD (ATLAS) */
+        .detail-card {
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 16px;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+        }
+
+        .region-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .color-swatch {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 0 1px var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .region-name-de {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.2;
+        }
+
+        .region-code-badge {
+            font-size: 0.72rem;
+            font-weight: 800;
+            background-color: #e2e8f0;
+            color: #334155;
+            padding: 2px 6px;
+            border-radius: 5px;
+        }
+
+        .region-name-sub {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+            font-weight: 500;
+        }
+
+        .audio-btn {
+            background-color: var(--brand-dark);
+            color: #ffffff;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 7px 11px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            transition: background-color 0.15s ease;
+        }
+
+        .audio-btn:hover {
+            background-color: #3f3f46;
+        }
+
+        .audio-btn svg {
+            color: var(--brand-gold);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .metric-box {
+            background-color: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: 9px;
+        }
+
+        .metric-label {
+            font-size: 0.66rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-light);
+            font-weight: 700;
+        }
+
+        .metric-value {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-top: 2px;
+        }
+
+        .metric-value.capital {
+            color: var(--brand-red);
+        }
+
+        .facts-heading {
+            font-size: 0.73rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-light);
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .facts-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .fact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            font-size: 0.85rem;
+        }
+
+        .fact-bullet {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--brand-red);
+            margin-top: 7px;
+            flex-shrink: 0;
+        }
+
+        .fact-de {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .fact-cs {
+            font-size: 0.79rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* QUICK LIST OF REGIONS */
+        .quick-grid-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+
+        @media (min-width: 1280px) {
+            .quick-grid.many-items {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .region-pill {
+            background-color: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-sm);
+            padding: 7px 9px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 5px;
+            text-align: left;
+            transition: all 0.15s ease;
+        }
+
+        .region-pill:hover {
+            background-color: var(--bg-subtle);
+            border-color: var(--border-color);
+        }
+
+        .region-pill.active {
+            background-color: var(--brand-dark);
+            color: #ffffff;
+            border-color: var(--brand-dark);
+        }
+
+        .pill-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* QUIZ PANEL */
+        .score-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .score-card {
+            border-radius: var(--radius-sm);
+            padding: 9px 6px;
+            text-align: center;
+            border: 1px solid var(--border-light);
+            background-color: var(--bg-subtle);
+        }
+
+        .score-card.ok {
+            background-color: var(--ok-bg);
+            border-color: var(--ok-border);
+            color: var(--ok-text);
+        }
+
+        .score-card.err {
+            background-color: var(--err-bg);
+            border-color: var(--err-border);
+            color: var(--err-text);
+        }
+
+        .score-card.streak {
+            background-color: var(--warn-bg);
+            border-color: var(--warn-border);
+            color: var(--warn-text);
+        }
+
+        .score-lbl {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .score-val {
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-top: 2px;
+        }
+
+        .question-box {
+            background-color: var(--brand-dark);
+            color: #ffffff;
+            border-radius: var(--radius-md);
+            padding: 16px;
+            border-left: 5px solid var(--brand-gold);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .question-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .question-sub {
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #fcd34d;
+            font-weight: 700;
+        }
+
+        .question-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+
+        .hint-box {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #3f3f46;
+            font-size: 0.82rem;
+            color: #fde68a;
+        }
+
+        .feedback-box {
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.86rem;
+            font-weight: 500;
+            border: 1px solid var(--border-light);
+            background-color: var(--bg-subtle);
+            color: var(--text-muted);
+        }
+
+        .feedback-box.ok {
+            background-color: var(--ok-bg);
+            border-color: var(--ok-border);
+            color: var(--ok-text);
+        }
+
+        .feedback-box.err {
+            background-color: var(--err-bg);
+            border-color: var(--err-border);
+            color: var(--err-text);
+        }
+
+        .feedback-box.warn {
+            background-color: var(--warn-bg);
+            border-color: var(--warn-border);
+            color: var(--warn-text);
+        }
+
+        .quiz-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-secondary {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            background-color: #ffffff;
+            color: var(--text-main);
+            transition: all 0.15s ease;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--bg-subtle);
+        }
+
+        .btn-hint {
+            background-color: var(--warn-bg);
+            border-color: var(--warn-border);
+            color: var(--warn-text);
+        }
+
+        .btn-hint:hover {
+            background-color: #fef3c7;
+        }
+
+        .summary-card {
+            background-color: var(--brand-dark);
+            color: #ffffff;
+            border-radius: var(--radius-md);
+            padding: 20px;
+            text-align: center;
+            border-top: 4px solid var(--brand-gold);
+        }
+
+        .summary-pct {
+            font-size: 2.1rem;
+            font-weight: 900;
+            color: #fcd34d;
+            margin: 8px 0 4px 0;
+        }
+
+        .btn-primary {
+            width: 100%;
+            margin-top: 14px;
+            background-color: var(--brand-gold);
+            color: var(--brand-dark);
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 11px 16px;
+            font-size: 0.92rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--brand-gold-hover);
+        }
+
+        .quiz-footer {
+            margin-top: auto;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.76rem;
+            color: var(--text-light);
+        }
+
+        .legend-items {
+            display: flex;
+            gap: 10px;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .link-btn {
+            background: none;
+            border: none;
+            color: var(--text-main);
+            font-weight: 700;
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 0.76rem;
+        }
+    </style>
+</head>
+<body>
+<a href="../" style="display:inline-block;margin:12px 16px;font:600 14px system-ui,sans-serif;color:#555555;text-decoration:none">← Všechny školní aplikace</a>
+
+    <!-- HEADER -->
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <div class="flags-pair" title="Österreich & Schweiz">
+                    <div class="flag-at">
+                        <span style="background:#ed2939;"></span>
+                        <span style="background:#ffffff;"></span>
+                        <span style="background:#ed2939;"></span>
+                    </div>
+                    <div class="flag-ch"></div>
+                </div>
+                <div>
+                    <h1 class="brand-title">Landeskunde Österreich &amp; Schweiz</h1>
+                    <p class="brand-subtitle" id="ui-subtitle">Interaktive Karte &bull; Interaktivní mapa reálií (Offline)</p>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <!-- Country Switcher -->
+                <nav class="nav-group" aria-label="Land / Země">
+                    <button type="button" class="nav-btn active-country" id="country-at" onclick="switchCountry('AT')">
+                        <span id="ui-country-at">Österreich (9 Bundesländer)</span>
+                    </button>
+                    <button type="button" class="nav-btn" id="country-ch" onclick="switchCountry('CH')">
+                        <span id="ui-country-ch">Schweiz (26 Kantone)</span>
+                    </button>
+                </nav>
+
+                <!-- Mode Switcher -->
+                <nav class="nav-group" aria-label="Modus">
+                    <button type="button" class="nav-btn active-mode" id="tab-explore" onclick="switchMode('explore')">
+                        <span id="ui-tab-explore">Entdecken (Atlas)</span>
+                    </button>
+                    <button type="button" class="nav-btn" id="tab-quiz_regions" onclick="switchMode('quiz_regions')">
+                        <span id="ui-tab-regions">Quiz: Regionen</span>
+                    </button>
+                    <button type="button" class="nav-btn" id="tab-quiz_capitals" onclick="switchMode('quiz_capitals')">
+                        <span id="ui-tab-capitals">Quiz: Hauptstädte</span>
+                    </button>
+                </nav>
+
+                <!-- UI Language Switcher -->
+                <div class="nav-group" aria-label="Sprache / Jazyk">
+                    <button type="button" class="lang-btn active" id="lang-cs" onclick="setLanguage('cs')">CZ</button>
+                    <button type="button" class="lang-btn" id="lang-de" onclick="setLanguage('de')">DE</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- FLOATING TOOLTIP -->
+    <div id="map-tooltip" class="map-tooltip"></div>
+
+    <!-- MAIN CONTENT -->
+    <main>
+        <!-- LEFT: INLINE VECTOR MAP -->
+        <section class="map-section" id="map-section">
+            <div class="map-topbar">
+                <div class="map-badge">
+                    <span class="status-dot" id="map-status-dot"></span>
+                    <span id="ui-map-badge">Atlas: Klikněte na region na mapě</span>
+                </div>
+            </div>
+
+            <div class="svg-wrapper">
+                <svg id="region-map" viewBox="0 0 820 440" role="img" aria-label="Interaktive Karte Österreich und Schweiz">
+                    <g id="layer-regions"></g>
+                    <g id="layer-capitals"></g>
+                </svg>
+            </div>
+        </section>
+
+        <!-- RIGHT: INFO & QUIZ SIDEBAR -->
+        <aside class="side-section">
+
+            <!-- ATLAS / EXPLORE VIEW -->
+            <div id="panel-explore">
+                <div class="detail-card" id="region-detail-card">
+                    <!-- Injected via JS -->
+                </div>
+
+                <div style="margin-top: 16px;">
+                    <div class="quick-grid-header">
+                        <span class="facts-heading" style="margin-bottom:0;" id="ui-list-heading">Všech 9 spolkových zemí</span>
+                        <span class="facts-heading" style="margin-bottom:0;" id="ui-list-count">9</span>
+                    </div>
+                    <div class="quick-grid" id="regions-quick-grid">
+                        <!-- Buttons injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- QUIZ / BLINDE KARTE VIEW -->
+            <div id="panel-quiz" class="hidden" style="display:flex; flex-direction:column; gap:13px; flex:1;">
+
+                <!-- Scoreboard -->
+                <div class="score-grid">
+                    <div class="score-card ok">
+                        <div class="score-lbl" id="ui-lbl-correct">Správně</div>
+                        <div class="score-val" id="quiz-correct">0</div>
+                    </div>
+                    <div class="score-card err">
+                        <div class="score-lbl" id="ui-lbl-wrong">Chyby</div>
+                        <div class="score-val" id="quiz-wrong">0</div>
+                    </div>
+                    <div class="score-card streak">
+                        <div class="score-lbl" id="ui-lbl-streak">Série</div>
+                        <div class="score-val" id="quiz-streak">0</div>
+                    </div>
+                    <div class="score-card">
+                        <div class="score-lbl" id="ui-lbl-progress">Postup</div>
+                        <div class="score-val" id="quiz-progress">1 / 9</div>
+                    </div>
+                </div>
+
+                <!-- Active Question -->
+                <div class="question-box" id="quiz-question-box">
+                    <div class="question-top">
+                        <span class="question-sub" id="ui-quiz-sub">Najdi na slepé mapě:</span>
+                        <button type="button" class="audio-btn" style="padding:4px 9px; font-size:0.74rem; background:#27272a;" onclick="speakCurrentTarget()" title="Aussprache anhören">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+                            <span id="ui-audio-lang-badge">AT</span>
+                        </button>
+                    </div>
+                    <div class="question-title" id="quiz-question-text">Wo liegt: Tirol?</div>
+                    <div class="hint-box hidden" id="quiz-hint-box"></div>
+                </div>
+
+                <!-- Feedback -->
+                <div class="feedback-box" id="quiz-feedback">
+                    Klikněte na příslušný region na mapě vlevo.
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="quiz-actions" id="quiz-actions">
+                    <button type="button" class="btn-secondary btn-hint" onclick="triggerHint()" id="ui-btn-hint">Nápověda</button>
+                    <button type="button" class="btn-secondary" onclick="skipQuestion()" id="ui-btn-skip">Přeskočit</button>
+                </div>
+
+                <!-- Summary Screen -->
+                <div class="summary-card hidden" id="quiz-summary">
+                    <h3 style="font-size:1.2rem; font-weight:800;" id="ui-sum-title">Výborně! Kvíz dokončen</h3>
+                    <p style="font-size:0.84rem; color:#cbd5e1; margin-top:4px;" id="ui-sum-sub">Prošli jste všechny regiony.</p>
+                    <div class="summary-pct" id="summary-pct">100 %</div>
+                    <p style="font-size:0.8rem; color:#94a3b8;" id="summary-details">9 z 9 napoprvé</p>
+                    <button type="button" class="btn-primary" onclick="restartQuiz()" id="ui-btn-restart-big">Hrát znovu</button>
+                </div>
+
+                <!-- Footer -->
+                <div class="quiz-footer">
+                    <div class="legend-items">
+                        <span class="legend-item"><span class="pill-dot" style="background:#10b981;"></span> <span id="ui-leg-ok">Uhodnuto</span></span>
+                        <span class="legend-item"><span class="pill-dot" style="background:#f59e0b;"></span> <span id="ui-leg-rev">Odhaleno</span></span>
+                    </div>
+                    <button type="button" class="link-btn" onclick="restartQuiz()" id="ui-btn-restart-small">Restartovat kvíz</button>
+                </div>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. COMPLETE DATASETS FOR AUSTRIA (9 BUNDESLÄNDER) & SWITZERLAND (26 KANTONE)
+         * ============================================================================
+         */
+        const COUNTRIES_DATA = {
+            AT: {
+                viewBox: "0 0 820 440",
+                speechLang: "de-AT",
+                speechBadge: "de-AT",
+                defaultRegion: "Tirol",
+                regions: {
+                    "Vorarlberg": {
+                        code: "V",
+                        nameDe: "Vorarlberg",
+                        nameCs: "Vorarlbersko",
+                        capital: "Bregenz",
+                        capX: 48,
+                        capY: 248,
+                        color: "#0284c7",
+                        metric3LabelCs: "Jazyk / Poloha",
+                        metric3LabelDe: "Sprache / Lage",
+                        metric3Val: "Alemannisch",
+                        population: "0,41 Mio.",
+                        area: "2 602 km²",
+                        regionCs: "Nej západnější spolková země u Bodamského jezera (hranice se Švýcarskem a Německem).",
+                        regionDe: "Westlichstes Bundesland am Bodensee (Grenze zur Schweiz und zu Deutschland).",
+                        zIndex: 1,
+                        paths: [
+                            "M 36,242 L 66,244 L 74,274 L 68,314 L 42,312 L 28,282 Z"
+                        ],
+                        facts: [
+                            { de: "Das westlichste Bundesland Österreichs – als einziges wird hier ein alemannischer Dialekt gesprochen.", cs: "Nejzápadnější spolková země Rakouska – jako jediná mluví alemanským dialektem (podobným švýcarské němčině)." },
+                            { de: "Bregenz liegt direkt am Bodensee und ist berühmt für die Bregenzer Festspiele auf der Seebühne.", cs: "Bregenz leží přímo u Bodamského jezera a je proslulý operními slavnostmi na plovoucí scéně." },
+                            { de: "Bekannte Wintersportregionen wie der Arlberg und das Montafon.", cs: "Známé zimní sportovní oblasti jako Arlberg a údolí Montafon." }
+                        ]
+                    },
+                    "Tirol": {
+                        code: "T",
+                        nameDe: "Tirol",
+                        nameCs: "Tyrolsko",
+                        capital: "Innsbruck",
+                        capX: 188,
+                        capY: 282,
+                        color: "#3b82f6",
+                        metric3LabelCs: "Jazyk / Poloha",
+                        metric3LabelDe: "Sprache / Lage",
+                        metric3Val: "Bairisch / Alpen",
+                        population: "0,77 Mio.",
+                        area: "12 648 km²",
+                        regionCs: "Alpská spolková země na západě (tvoří ji Severní Tyrolsko a oddělené Východní Tyrolsko).",
+                        regionDe: "Alpines Bundesland im Westen (besteht aus Nordtirol und dem getrennten Osttirol).",
+                        zIndex: 1,
+                        paths: [
+                            // Nordtirol
+                            "M 66,244 L 116,246 L 166,238 L 222,236 L 266,232 L 282,256 L 266,294 L 224,306 L 176,308 L 128,316 L 68,314 L 74,274 Z",
+                            // Osttirol (Exclave separated by Salzburg & South Tyrol)
+                            "M 278,314 L 324,308 L 344,334 L 322,362 L 282,356 L 272,334 Z"
+                        ],
+                        facts: [
+                            { de: "Das „Herz der Alpen“ – durch Südtirol (Italien) in Nordtirol und Osttirol geteilt.", cs: "„Srdce Alp“ – kvůli Jižnímu Tyrolsku (Itálie) je rozděleno na Severní a Východní Tyrolsko." },
+                            { de: "Innsbruck war zweimal Austragungsort der Olympischen Winterspiele (1964, 1976); Wahrzeichen ist das Goldene Dachl.", cs: "Innsbruck dvakrát hostil zimní olympijské hry (1964, 1976); symbolem města je Zlatá stříška (Goldenes Dachl)." },
+                            { de: "Der Großglockner (3 798 m) an der Grenze zu Kärnten ist der höchste Berg Österreichs.", cs: "Grossglockner (3 798 m) na hranici s Korutany je nejvyšší horou Rakouska." }
+                        ]
+                    },
+                    "Salzburg": {
+                        code: "S",
+                        nameDe: "Salzburg",
+                        nameCs: "Salcbursko",
+                        capital: "Salzburg",
+                        capX: 336,
+                        capY: 194,
+                        color: "#0891b2",
+                        metric3LabelCs: "Jazyk / Poloha",
+                        metric3LabelDe: "Sprache / Lage",
+                        metric3Val: "Bairisch",
+                        population: "0,57 Mio.",
+                        area: "7 155 km²",
+                        regionCs: "Středozápadní Rakousko na hranici s Bavorskem.",
+                        regionDe: "Mitte-Westen Österreichs an der Grenze zu Bayern.",
+                        zIndex: 1,
+                        paths: [
+                            "M 266,232 L 316,184 L 354,196 L 376,232 L 392,276 L 366,306 L 324,308 L 278,314 L 266,294 L 282,256 Z"
+                        ],
+                        facts: [
+                            { de: "Geburtsstadt von Wolfgang Amadeus Mozart und Schauplatz der berühmten Salzburger Festspiele.", cs: "Rodiště Wolfganga Amadea Mozarta a dějiště slavného Salcburského hudebního festivalu." },
+                            { de: "Die Festung Hohensalzburg ist eine der größten vollständig erhaltenen Burgen Europas.", cs: "Pevnost Hohensalzburg je jedním z největších plně dochovaných hradních komplexů v Evropě." },
+                            { de: "Die Krimmler Wasserfälle im Nationalpark Hohe Tauern sind die höchsten Wasserfälle Österreichs.", cs: "Krimmlské vodopády v národním parku Vysoké Taury jsou nejvyššími vodopády v Rakousku." }
+                        ]
+                    },
+                    "Oberösterreich": {
+                        code: "OÖ",
+                        nameDe: "Oberösterreich",
+                        nameCs: "Horní Rakousy",
+                        capital: "Linz",
+                        capX: 468,
+                        capY: 132,
+                        color: "#65a30d",
+                        metric3LabelCs: "Hranice",
+                        metric3LabelDe: "Grenzen",
+                        metric3Val: "CZ & DE",
+                        population: "1,53 Mio.",
+                        area: "11 982 km²",
+                        regionCs: "Severní Rakousko na hranici s Českem (Jihočeský kraj) a Bavorskem.",
+                        regionDe: "Norden Österreichs an der Grenze zu Tschechien und Bayern.",
+                        zIndex: 1,
+                        paths: [
+                            "M 316,184 L 348,128 L 396,86 L 456,74 L 494,104 L 492,158 L 482,208 L 434,228 L 376,232 L 354,196 Z"
+                        ],
+                        facts: [
+                            { de: "Linz an der Donau ist ein bedeutendes Industrie- und Kulturzentrum (Ars Electronica, Linzer Torte).", cs: "Linec (Linz) na Dunaji je významným průmyslovým a kulturním centrem (Ars Electronica, linecký koláč)." },
+                            { de: "Das Salzkammergut mit dem malerischen Ort Hallstatt gehört zum UNESCO-Welterbe.", cs: "Solná komora (Salzkammergut) s malebným městečkem Hallstatt patří na seznam UNESCO." },
+                            { de: "Oberösterreich grenzt im Norden an Tschechien (Südböhmen) und im Westen an Bayern.", cs: "Horní Rakousy sousedí na severu s Českem (Šumava / Jižní Čechy) a na západě s Bavorskem." }
+                        ]
+                    },
+                    "Niederösterreich": {
+                        code: "NÖ",
+                        nameDe: "Niederösterreich",
+                        nameCs: "Dolní Rakousy",
+                        capital: "St. Pölten",
+                        capX: 576,
+                        capY: 146,
+                        color: "#eab308",
+                        metric3LabelCs: "Hranice",
+                        metric3LabelDe: "Grenzen",
+                        metric3Val: "CZ & SK",
+                        population: "1,72 Mio.",
+                        area: "19 180 km²",
+                        regionCs: "Největší rakouská spolková země na severovýchodě – obklopuje Vídeň a sousedí s ČR a SR.",
+                        regionDe: "Flächenmäßig größtes Bundesland im Nordosten – umschließt Wien und grenzt an CZ & SK.",
+                        zIndex: 1,
+                        paths: [
+                            "M 456,74 L 516,52 L 588,46 L 664,52 L 692,88 L 684,148 L 668,198 L 614,218 L 546,216 L 482,208 L 492,158 L 494,104 Z"
+                        ],
+                        facts: [
+                            { de: "Flächenmäßig größtes Bundesland Österreichs; umschließt die Bundeshauptstadt Wien vollständig.", cs: "Rozlohou největší spolková země Rakouska; zcela obklopuje hlavní město Vídeň." },
+                            { de: "Die Wachau – berühmte Weinbauregion im Donautal zwischen Melk (Stift Melk) und Krems (UNESCO-Welterbe).", cs: "Wachau – slavná vinařská oblast v údolí Dunaje mezi klášterem Melk a Kremží (UNESCO)." },
+                            { de: "St. Pölten ist erst seit 1986 die Landeshauptstadt von Niederösterreich (davor war es Wien).", cs: "St. Pölten je hlavním městem Dolních Rakous teprve od roku 1986 (předtím jím byla Vídeň)." }
+                        ]
+                    },
+                    "Wien": {
+                        code: "W",
+                        nameDe: "Wien",
+                        nameCs: "Vídeň",
+                        capital: "Wien",
+                        capX: 646,
+                        capY: 138,
+                        color: "#d90429",
+                        metric3LabelCs: "Statut",
+                        metric3LabelDe: "Status",
+                        metric3Val: "Bundeshauptstadt",
+                        population: "2,01 Mio.",
+                        area: "415 km²",
+                        regionCs: "Východní Rakousko – spolkové hlavní město obklopené Dolními Rakousy.",
+                        regionDe: "Osten Österreichs – Bundeshauptstadt, vollständig umgeben von Niederösterreich.",
+                        zIndex: 3,
+                        paths: [
+                            "M 632,126 L 660,126 L 662,150 L 632,150 Z"
+                        ],
+                        facts: [
+                            { de: "Bundeshauptstadt und gleichzeitig kleinstes, aber bevölkerungsreichstes Bundesland Österreichs.", cs: "Spolkové hlavní město a zároveň rozlohou nejmenší, ale nejlidnatější spolková země Rakouska." },
+                            { de: "Berühmt für die Hofburg, Schloss Schönbrunn, den Stephansdom und die Wiener Kaffeehauskultur.", cs: "Proslulá císařským palácem Hofburg, zámkem Schönbrunn, katedrálou sv. Štěpána a kavárenskou kulturou." },
+                            { de: "Wien ist Sitz internationaler Organisationen wie der UNO (UNO-City), OPEC und OSZE.", cs: "Vídeň je sídlem mezinárodních organizací jako OSN (UNO-City), OPEC a OBSE." }
+                        ]
+                    },
+                    "Burgenland": {
+                        code: "B",
+                        nameDe: "Burgenland",
+                        nameCs: "Burgenland (Hradsko)",
+                        capital: "Eisenstadt",
+                        capX: 668,
+                        capY: 184,
+                        color: "#ea580c",
+                        metric3LabelCs: "Hranice",
+                        metric3LabelDe: "Grenzen",
+                        metric3Val: "HU, SK, SI",
+                        population: "0,30 Mio.",
+                        area: "3 965 km²",
+                        regionCs: "Nejvýchodnější spolková země na hranici s Maďarskem (Neziderské jezero).",
+                        regionDe: "Östlichstes Bundesland an der Grenze zu Ungarn (Neusiedler See).",
+                        zIndex: 1,
+                        paths: [
+                            "M 684,148 L 706,162 L 696,216 L 672,268 L 656,314 L 634,306 L 642,256 L 648,208 L 668,198 Z"
+                        ],
+                        facts: [
+                            { de: "Das östlichste und sonnenreichste Bundesland – kam erst 1921 von Ungarn zu Österreich.", cs: "Nejvýchodnější a nejslunečnější spolková země – k Rakousku byla připojena z Uher až v roce 1921." },
+                            { de: "Der Neusiedler See ist der größte Steppensee Mitteleuropas (UNESCO-Welterbe).", cs: "Neziderské jezero (Neusiedler See) je největším stepním jezerem ve střední Evropě (UNESCO)." },
+                            { de: "In Eisenstadt wirkte jahrzehntelang der Komponist Joseph Haydn am Hof der Familie Esterházy.", cs: "V Eisenstadtu působil desítky let skladatel Joseph Haydn na dvoře rodu Esterházyů." }
+                        ]
+                    },
+                    "Steiermark": {
+                        code: "ST",
+                        nameDe: "Steiermark",
+                        nameCs: "Štýrsko",
+                        capital: "Graz",
+                        capX: 558,
+                        capY: 278,
+                        color: "#16a34a",
+                        metric3LabelCs: "Přezdívka",
+                        metric3LabelDe: "Beiname",
+                        metric3Val: "Grünes Herz",
+                        population: "1,27 Mio.",
+                        area: "16 399 km²",
+                        regionCs: "Jihovýchodní Rakousko – „Zelené srdce Rakouska“ na hranici se Slovinskem.",
+                        regionDe: "Südosten Österreichs – „Das grüne Herz Österreichs“ an der Grenze zu Slowenien.",
+                        zIndex: 1,
+                        paths: [
+                            "M 376,232 L 434,228 L 482,208 L 546,216 L 614,218 L 648,208 L 642,256 L 634,306 L 596,336 L 534,334 L 492,298 L 434,296 L 392,276 Z"
+                        ],
+                        facts: [
+                            { de: "Bekannt als das „Grüne Herz Österreichs“ wegen seines hohen Waldanteils (über 60 %).", cs: "Známé jako „Zelené srdce Rakouska“ díky mimořádné lesnatosti (přes 60 % území)." },
+                            { de: "Graz ist die zweitgrößte Stadt Österreichs; Wahrzeichen ist der Grazer Uhrturm auf dem Schlossberg.", cs: "Štýrský Hradec (Graz) je druhé největší město Rakouska; symbolem je hodinová věž na vrchu Schlossberg." },
+                            { de: "Berühmt für das Steirische Kürbiskernöl und die Lipizzaner-Pferde in Piber.", cs: "Proslulé štýrským dýňovým olejem a chovem běloušů lipicánů v hřebčíně Piber." }
+                        ]
+                    },
+                    "Kärnten": {
+                        code: "K",
+                        nameDe: "Kärnten",
+                        nameCs: "Korutany",
+                        capital: "Klagenfurt",
+                        capX: 454,
+                        capY: 344,
+                        color: "#2563eb",
+                        metric3LabelCs: "Hranice",
+                        metric3LabelDe: "Grenzen",
+                        metric3Val: "IT & SI",
+                        population: "0,57 Mio.",
+                        area: "9 537 km²",
+                        regionCs: "Nejjižnější spolková země na hranici s Itálií a Slovinskem (teplá alpská jezera).",
+                        regionDe: "Südlichstes Bundesland an der Grenze zu Italien und Slowenien.",
+                        zIndex: 1,
+                        paths: [
+                            "M 324,308 L 366,306 L 392,276 L 434,296 L 492,298 L 534,334 L 516,368 L 444,374 L 366,368 L 322,362 L 344,334 Z"
+                        ],
+                        facts: [
+                            { de: "Das südlichste Bundesland Österreichs – berühmt für seine warmen Badeseen wie den Wörthersee.", cs: "Nejjižnější spolková země Rakouska – proslulá teplými jezery ke koupání, zejména Wörthersee." },
+                            { de: "Klagenfurt am Wörthersee ist die Landeshauptstadt; Wahrzeichen ist der Lindwurm-Brunnen.", cs: "Celovec (Klagenfurt am Wörthersee) je hlavním městem; symbolem je kašna se saní (Lindwurm)." },
+                            { de: "In Kärnten lebt eine anerkannte slowenischsprachige Volksgruppe (Kärntner Slowenen).", cs: "V Korutanech žije uznávaná slovinsky mluvící menšina (korutanští Slovinci)." }
+                        ]
+                    }
+                }
+            },
+            CH: {
+                viewBox: "0 0 820 460",
+                speechLang: "de-CH",
+                speechBadge: "de-CH",
+                defaultRegion: "Bern",
+                regions: {
+                    "Zürich": {
+                        code: "ZH",
+                        nameDe: "Zürich",
+                        nameCs: "Curych",
+                        capital: "Zürich",
+                        capX: 468,
+                        capY: 112,
+                        color: "#0284c7",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprache",
+                        metric3Val: "Deutsch",
+                        population: "1,60 Mio.",
+                        area: "1 729 km²",
+                        regionCs: "Severovýchodní Švýcarsko – nejlidnatější kanton a ekonomické centrum země.",
+                        regionDe: "Nordostschweiz – bevölkerungsreichster Kanton und Wirtschaftszentrum.",
+                        zIndex: 1,
+                        paths: [
+                            "M 442,74 L 484,72 L 504,108 L 494,146 L 456,148 L 442,114 Z"
+                        ],
+                        facts: [
+                            { de: "Der bevölkerungsreichste Kanton der Schweiz mit der größten Schweizer Stadt Zürich.", cs: "Nejlidnatější kanton Švýcarska s největším švýcarským městem Curychem." },
+                            { de: "Bedeutendes internationales Finanzzentrum, Bahnhofstrasse und die renommierte Hochschule ETH Zürich.", cs: "Významné světové finanční centrum, třída Bahnhofstrasse a prestižní technika ETH Zürich." },
+                            { de: "Der Zürichsee prägt das Stadtbild und die Region.", cs: "Curyšské jezero (Zürichsee) dotváří podobu města i celého regionu." }
+                        ]
+                    },
+                    "Bern": {
+                        code: "BE",
+                        nameDe: "Bern",
+                        nameCs: "Bern",
+                        capital: "Bern",
+                        capX: 288,
+                        capY: 186,
+                        color: "#d90429",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprachen",
+                        metric3Val: "DE / FR",
+                        population: "1,06 Mio.",
+                        area: "5 959 km²",
+                        regionCs: "Středozápadní Švýcarsko – sahá od pohoří Jura přes hlavní město až po Bernské Alpy.",
+                        regionDe: "Mitte-Westen der Schweiz – vom Jura bis zu den Berner Alpen.",
+                        zIndex: 1,
+                        paths: [
+                            "M 234,116 L 288,128 L 326,154 L 344,202 L 368,248 L 324,278 L 266,268 L 246,222 L 244,168 L 222,144 Z"
+                        ],
+                        facts: [
+                            { de: "Die Stadt Bern ist die Bundesstadt (Regierungssitz) der Schweiz; die Altstadt ist UNESCO-Welterbe.", cs: "Město Bern je spolkovým městem (sídlem vlády a parlamentu) Švýcarska; staré město je v UNESCO." },
+                            { de: "Zweisprachiger Kanton (Deutsch und Französisch) mit dem Berner Oberland (Eiger, Mönch, Jungfrau).", cs: "Dvojjazyčný kanton (němčina a francouzština) s oblastí Berner Oberland (Eiger, Mönch, Jungfrau)." },
+                            { de: "Das Wappentier von Bern ist der Bär (BärenPark in Bern).", cs: "Znakem Bernu je medvěd (v centru města se nachází Medvědí park – BärenPark)." }
+                        ]
+                    },
+                    "Luzern": {
+                        code: "LU",
+                        nameDe: "Luzern",
+                        nameCs: "Lucern",
+                        capital: "Luzern",
+                        capX: 392,
+                        capY: 174,
+                        color: "#2563eb",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprache",
+                        metric3Val: "Deutsch",
+                        population: "0,43 Mio.",
+                        area: "1 493 km²",
+                        regionCs: "Střední Švýcarsko u Lucernského jezera (Vierwaldstättersee).",
+                        regionDe: "Zentralschweiz am Vierwaldstättersee.",
+                        zIndex: 1,
+                        paths: [
+                            "M 338,142 L 386,138 L 408,176 L 384,206 L 344,202 L 326,154 Z"
+                        ],
+                        facts: [
+                            { de: "Luzern liegt am Vierwaldstättersee und ist berühmt für die mittelalterliche Kapellbrücke.", cs: "Lucern leží u jezera Vierwaldstättersee a je proslulý středověkým dřevěným Kapličkovým mostem." },
+                            { de: "Hausberg von Luzern ist der Pilatus (2 128 m) mit der steilsten Zahnradbahn der Welt.", cs: "Domovskou horou Lucernu je Pilatus (2 128 m) s nejstrmější zubačkou na světě." },
+                            { de: "Kulturelles Zentrum der Zentralschweiz (KKL Luzern, Verkehrshaus der Schweiz).", cs: "Kulturní centrum středního Švýcarska (koncertní sál KKL, Švýcarské muzeum dopravy)." }
+                        ]
+                    },
+                    "Uri": {
+                        code: "UR",
+                        nameDe: "Uri",
+                        nameCs: "Uri",
+                        capital: "Altdorf",
+                        capX: 446,
+                        capY: 218,
+                        color: "#eab308",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprache",
+                        metric3Val: "Deutsch",
+                        population: "0,04 Mio.",
+                        area: "1 077 km²",
+                        regionCs: "Střední Švýcarsko – jeden ze tří zakládajících prakantonů (Gotthardský průsmyk).",
+                        regionDe: "Zentralschweiz – einer der drei Urkantone am Gotthardpass.",
+                        zIndex: 1,
+                        paths: [
+                            "M 428,192 L 466,196 L 472,258 L 434,266 L 418,226 Z"
+                        ],
+                        facts: [
+                            { de: "Einer der drei Urkantone (1291) und Heimat des Schweizer Nationalhelden Wilhelm Tell (Telldenkmal in Altdorf).", cs: "Jeden ze tří zakládajících prakantonů (1291) a domov národního hrdiny Viléma Tella (pomník v Altdorfu)." },
+                            { de: "Hier befindet sich die Rütli-Wiese, auf der 1291 der Rütlischwur geleistet worden sein soll.", cs: "Nachází se zde louka Rütli, kde byla podle tradice roku 1291 složena přísaha věčné jednoty." },
+                            { de: "Wichtige Nord-Süd-Transitachse durch den Gotthard-Straßentunnel und Gotthard-Basistunnel.", cs: "Klíčová severojižní dopravní tepna se silničním i železničním Gotthardským tunelem." }
+                        ]
+                    },
+                    "Schwyz": {
+                        code: "SZ",
+                        nameDe: "Schwyz",
+                        nameCs: "Schwyz",
+                        capital: "Schwyz",
+                        capX: 446,
+                        capY: 168,
+                        color: "#dc2626",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprache",
+                        metric3Val: "Deutsch",
+                        population: "0,17 Mio.",
+                        area: "908 km²",
+                        regionCs: "Střední Švýcarsko – prakanton, podle kterého získalo jméno i vlajku celé Švýcarsko.",
+                        regionDe: "Zentralschweiz – Namensgeber der gesamten Schweiz.",
+                        zIndex: 1,
+                        paths: [
+                            "M 424,148 L 456,148 L 486,154 L 484,188 L 446,194 L 424,174 Z"
+                        ],
+                        facts: [
+                            { de: "Namensgeber der Schweiz! Auch das Schweizer Wappen (weißes Kreuz auf rotem Grund) stammt aus Schwyz.", cs: "Dal jméno celému Švýcarsku (Schweiz)! Ze Schwyzu pochází i švýcarská vlajka." },
+                            { de: "Im Bundesbriefmuseum in Schwyz wird der Bundesbrief von 1291 aufbewahrt.", cs: "V muzeu Bundesbriefmuseum v městě Schwyz je uložena zakládací listina z roku 1291." },
+                            { de: "Das Kloster Einsiedeln ist der bedeutendste Marienwallfahrtsort der Schweiz.", cs: "Klášter Einsiedeln je nejvýznamnějším poutním místem ve Švýcarsku." }
+                        ]
+                    },
+                    "Obwalden": {
+                        code: "OW",
+                        nameDe: "Obwalden",
+                        nameCs: "Obwalden",
+                        capital: "Sarnen",
+                        capX: 382,
+                        capY: 214,
+                        color: "#0891b2",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprache",
+                        metric3Val: "Deutsch",
+                        population: "0,04 Mio.",
+                        area: "491 km²",
+                        regionCs: "Střední Švýcarsko – součást historického zakládajícího kantonu Unterwalden.",
+                        regionDe: "Zentralschweiz – Teil des Urkantons Unterwalden.",
+                        zIndex: 2,
+                        paths: [
+                            "M 358,202 L 392,202 L 396,236 L 364,236 Z"
+                        ],
+                        facts: [
+                            { de: "Bildet zusammen mit Nidwalden den historischen Urkanton Unterwalden.", cs: "Tvoří společně s kantonem Nidwalden historický zakládající prakanton Unterwalden." },
+                            { de: "Der Gipfel Titlis (3 238 m) bei Engelberg ist ein bekanntes Gletscher-Skigebiet.", cs: "Vrchol Titlis (3 238 m) u Engelbergu je známým ledovcovým lyžařským střediskem." },
+                            { de: "Im geografischen Mittelpunkt der Schweiz (Älggi-Alp) gelegen.", cs: "Na území kantonu (Älggi-Alp) leží geografický střed Švýcarska." }
+                        ]
+                    },
+                    "Nidwalden": {
+                        code: "NW",
+                        nameDe: "Nidwalden",
+                        nameCs: "Nidwalden",
+                        capital: "Stans",
+                        capX: 406,
+                        capY: 204,
+                        color: "#4f46e5",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprache",
+                        metric3Val: "Deutsch",
+                        population: "0,04 Mio.",
+                        area: "276 km²",
+                        regionCs: "Střední Švýcarsko na jižním břehu Lucernského jezera.",
+                        regionDe: "Zentralschweiz am Südufer des Vierwaldstättersees.",
+                        zIndex: 2,
+                        paths: [
+                            "M 392,192 L 422,192 L 422,222 L 394,222 Z"
+                        ],
+                        facts: [
+                            { de: "Zusammen mit Obwalden einer der drei Urkantone (Unterwalden) aus dem Jahr 1291.", cs: "Společně s Obwaldenem jeden ze tří zakládajících prakantonů (Unterwalden) z roku 1291." },
+                            { de: "Das Stanserhorn ist bekannt für die weltweit erste CabriO-Seilbahn mit offenem Oberdeck.", cs: "Hora Stanserhorn je známá první lanovkou na světě s otevřenou střešní palubou (CabriO)." },
+                            { de: "Liegt direkt am Vierwaldstättersee mit dem Bürgenstock.", cs: "Leží přímo u jezera Vierwaldstättersee s vyhlídkovým hřebenem Bürgenstock." }
+                        ]
+                    },
+                    "Glarus": {
+                        code: "GL",
+                        nameDe: "Glarus",
+                        nameCs: "Glarus",
+                        capital: "Glarus",
+                        capX: 506,
+                        capY: 184,
+                        color: "#059669",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprache",
+                        metric3Val: "Deutsch",
+                        population: "0,04 Mio.",
+                        area: "685 km²",
+                        regionCs: "Východní/střední Švýcarsko – proslulé přímou demokracií pod širým nebem (Landsgemeinde).",
+                        regionDe: "Ost-/Zentralschweiz – bekannt für die Landsgemeinde unter freiem Himmel.",
+                        zIndex: 1,
+                        paths: [
+                            "M 486,154 L 524,158 L 522,218 L 478,218 L 484,188 Z"
+                        ],
+                        facts: [
+                            { de: "Einer von nur zwei Kantonen, in denen bis heute die Landsgemeinde (Versammlung unter freiem Himmel) stattfindet.", cs: "Jeden z pouhých dvou kantonů, kde dodnes probíhá Landsgemeinde – hlasování občanů zvednutím ruky na náměstí." },
+                            { de: "Glarus ist der kleinste Kantonshauptort der Schweiz.", cs: "Město Glarus je nejmenším hlavním městem kantonu ve Švýcarsku." },
+                            { de: "Bekannt für den grünen Kräuterkäse Glarner Schabziger.", cs: "Proslulý tradičním zeleným bylinkovým sýrem Glarner Schabziger." }
+                        ]
+                    },
+                    "Zug": {
+                        code: "ZG",
+                        nameDe: "Zug",
+                        nameCs: "Zug",
+                        capital: "Zug",
+                        capX: 428,
+                        capY: 142,
+                        color: "#7c3aed",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprache",
+                        metric3Val: "Deutsch",
+                        population: "0,13 Mio.",
+                        area: "239 km²",
+                        regionCs: "Střední Švýcarsko u Zugského jezera (nejmenší plošný kanton mimo Basilej).",
+                        regionDe: "Zentralschweiz am Zugersee.",
+                        zIndex: 2,
+                        paths: [
+                            "M 412,134 L 442,134 L 442,154 L 412,154 Z"
+                        ],
+                        facts: [
+                            { de: "Wirtschaftlich sehr starker Kanton mit niedrigen Steuern und vielen internationalen Firmensitzen.", cs: "Ekonomicky velmi silný kanton s nízkými daněmi a sídly mnoha mezinárodních firem." },
+                            { de: "Berühmt für die Zuger Kirschtorte und den Zugersee.", cs: "Proslulý třešňovým dortem Zuger Kirschtorte a Zugským jezerem." },
+                            { de: "Gehört zu den kleinsten Kantonen der Schweiz.", cs: "Patří k rozlohou nejmenším kantonům Švýcarska." }
+                        ]
+                    },
+                    "Freiburg": {
+                        code: "FR",
+                        nameDe: "Freiburg",
+                        nameCs: "Fribourg (Freiburg)",
+                        capital: "Freiburg",
+                        capX: 214,
+                        capY: 204,
+                        color: "#ea580c",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprachen",
+                        metric3Val: "FR / DE",
+                        population: "0,34 Mio.",
+                        area: "1 671 km²",
+                        regionCs: "Západní Švýcarsko na jazykové hranici Röstigraben (francouzština a němčina).",
+                        regionDe: "Westschweiz direkt am „Röstigraben“ (Französisch und Deutsch).",
+                        zIndex: 1,
+                        paths: [
+                            "M 194,174 L 244,168 L 246,222 L 214,254 L 184,234 L 194,196 Z"
+                        ],
+                        facts: [
+                            { de: "Liegt genau auf der Sprachgrenze zwischen der französischen und deutschen Schweiz („Röstigraben“).", cs: "Leží přímo na jazykové hranici mezi francouzskou a německou částí Švýcarska (tzv. Röstigraben)." },
+                            { de: "Berühmt für den Greyerzer Käse (Le Gruyère) und das mittelalterliche Städtchen Gruyères.", cs: "Proslulý sýrem Gruyère a malebným středověkým městečkem Gruyères." },
+                            { de: "Freiburg (Fribourg) ist eine bekannte zweisprachige Universitätsstadt.", cs: "Fribourg (německy Freiburg) je významným dvojjazyčným univerzitním městem." }
+                        ]
+                    },
+                    "Solothurn": {
+                        code: "SO",
+                        nameDe: "Solothurn",
+                        nameCs: "Solothurn",
+                        capital: "Solothurn",
+                        capX: 294,
+                        capY: 112,
+                        color: "#d97706",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprache",
+                        metric3Val: "Deutsch",
+                        population: "0,29 Mio.",
+                        area: "790 km²",
+                        regionCs: "Severozápadní Švýcarsko na jižním úpatí pohoří Jura.",
+                        regionDe: "Nordwestschweiz am Jurasüdfuss.",
+                        zIndex: 2,
+                        paths: [
+                            "M 262,92 L 328,92 L 336,118 L 288,128 L 258,114 Z"
+                        ],
+                        facts: [
+                            { de: "Solothurn gilt als die schönste Barockstadt der Schweiz und ist berühmt für die heilige Zahl 11.", cs: "Solothurn je považován za nejkrásnější barokní město Švýcarska a je spjat s posvátným číslem 11." },
+                            { de: "In der St. Ursenkathedrale gibt es 11 Altäre, 11 Glocken und Treppen mit 11 Stufen.", cs: "Katedrála sv. Ursa má 11 oltářů, 11 zvonů a schodiště rozdělená po 11 stupních." },
+                            { de: "Stark durch die Uhren- und Präzisionsindustrie geprägt.", cs: "Tradiční region hodinářského a přesného strojírenství." }
+                        ]
+                    },
+                    "Basel-Stadt": {
+                        code: "BS",
+                        nameDe: "Basel-Stadt",
+                        nameCs: "Basilej-město",
+                        capital: "Basel",
+                        capX: 282,
+                        capY: 64,
+                        color: "#db2777",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprache",
+                        metric3Val: "Deutsch",
+                        population: "0,20 Mio.",
+                        area: "37 km²",
+                        regionCs: "Severozápadní Švýcarsko – trojmezí s Německem a Francií (nejmenší kanton).",
+                        regionDe: "Nordwestschweiz im Dreiländereck (DE/FR/CH) – kleinster Kanton.",
+                        zIndex: 3,
+                        paths: [
+                            "M 272,54 L 296,54 L 296,72 L 272,72 Z"
+                        ],
+                        facts: [
+                            { de: "Der flächenmäßig kleinste Kanton der Schweiz im Dreiländereck Deutschland–Frankreich–Schweiz.", cs: "Rozlohou nejmenší kanton Švýcarska na trojmezí Německa, Francie a Švýcarska." },
+                            { de: "Zentrum der Pharmaindustrie (Novartis, Roche), Kulturstadt (Art Basel) und älteste Universität der Schweiz (1460).", cs: "Centrum farmaceutického průmyslu (Novartis, Roche), veletrhu Art Basel a nejstarší univerzity v zemi (1460)." },
+                            { de: "Berühmt für die Basler Fasnacht und die Basler Läckerli.", cs: "Proslulý tradičním basilejským karnevalem (Basler Fasnacht) a perníčky Basler Läckerli." }
+                        ]
+                    },
+                    "Basel-Landschaft": {
+                        code: "BL",
+                        nameDe: "Basel-Landschaft",
+                        nameCs: "Basilej-venkov",
+                        capital: "Liestal",
+                        capX: 294,
+                        capY: 84,
+                        color: "#e11d48",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprache",
+                        metric3Val: "Deutsch",
+                        population: "0,30 Mio.",
+                        area: "518 km²",
+                        regionCs: "Severozápadní Švýcarsko v okolí Basileje.",
+                        regionDe: "Nordwestschweiz rund um Basel.",
+                        zIndex: 1,
+                        paths: [
+                            "M 248,68 L 272,68 L 272,72 L 296,72 L 326,72 L 328,92 L 262,92 L 246,84 Z"
+                        ],
+                        facts: [
+                            { de: "Entstand 1833 durch die Teilung des historischen Kantons Basel in Basel-Stadt und Basel-Landschaft.", cs: "Vznikl v roce 1833 rozdělením historického kantonu Basilej na Basilej-město a Basilej-venkov." },
+                            { de: "In Augst liegt Augusta Raurica, die besterhaltene römische Stadt nördlich der Alpen.", cs: "V obci Augst leží Augusta Raurica – nejlépe dochované římské město severně od Alp." },
+                            { de: "Hauptort ist die Kleinstadt Liestal.", cs: "Hlavním městem kantonu je Liestal." }
+                        ]
+                    },
+                    "Schaffhausen": {
+                        code: "SH",
+                        nameDe: "Schaffhausen",
+                        nameCs: "Schaffhausen",
+                        capital: "Schaffhausen",
+                        capX: 468,
+                        capY: 52,
+                        color: "#0d9488",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprache",
+                        metric3Val: "Deutsch",
+                        population: "0,09 Mio.",
+                        area: "298 km²",
+                        regionCs: "Nejsevernější kanton Švýcarska na pravém břehu Rýna (Rýnské vodopády).",
+                        regionDe: "Nördlichster Kanton der Schweiz am Rhein (Rheinfall).",
+                        zIndex: 2,
+                        paths: [
+                            "M 448,42 L 492,42 L 492,66 L 448,66 Z"
+                        ],
+                        facts: [
+                            { de: "Der nördlichste Kanton der Schweiz – liegt fast vollständig nördlich des Rheins an der Grenze zu Deutschland.", cs: "Nejsevernější kanton Švýcarska – leží téměř celý na pravém břehu Rýna obklopený Německem." },
+                            { de: "Hier befindet sich der Rheinfall bei Neuhausen, der größte Wasserfall Europas.", cs: "Nachází se zde Rýnský vodopád (Rheinfall) u Neuhausenu – nejmohutnější vodopád v Evropě." },
+                            { de: "Berühmt für die Festung Munot und die Luxusuhrenmanufaktur IWC Schaffhausen.", cs: "Proslulý kruhovou pevností Munot a luxusní hodinářskou manufakturou IWC." }
+                        ]
+                    },
+                    "Appenzell Ausserrhoden": {
+                        code: "AR",
+                        nameDe: "Appenzell Ausserrhoden",
+                        nameCs: "Appenzell Ausserrhoden",
+                        capital: "Herisau",
+                        capX: 556,
+                        capY: 112,
+                        color: "#65a30d",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprache",
+                        metric3Val: "Deutsch",
+                        population: "0,06 Mio.",
+                        area: "243 km²",
+                        regionCs: "Severovýchodní Švýcarsko – obklopený kantonem St. Gallen.",
+                        regionDe: "Nordostschweiz – vollständig umgeben vom Kanton St. Gallen.",
+                        zIndex: 2,
+                        paths: [
+                            "M 544,98 L 584,98 L 584,122 L 544,122 Z"
+                        ],
+                        facts: [
+                            { de: "Entstand 1597 durch die konfessionelle Teilung des Landes Appenzell (reformiertes Ausserrhoden).", cs: "Vznikl roku 1597 náboženským rozdělením země Appenzell (protestantský Ausserrhoden)." },
+                            { de: "Regierungssitz ist Herisau (Justiz in Trogen); bekannt für Appenzeller Käse und Brauchtum.", cs: "Sídlem vlády je Herisau; region je známý pikantním sýrem Appenzeller a lidovými tradicemi." },
+                            { de: "Vollständig vom Kanton St. Gallen umschlossen.", cs: "Zcela obklopený územím kantonu St. Gallen." }
+                        ]
+                    },
+                    "Appenzell Innerrhoden": {
+                        code: "AI",
+                        nameDe: "Appenzell Innerrhoden",
+                        nameCs: "Appenzell Innerrhoden",
+                        capital: "Appenzell",
+                        capX: 572,
+                        capY: 128,
+                        color: "#16a34a",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprache",
+                        metric3Val: "Deutsch",
+                        population: "0,02 Mio.",
+                        area: "172 km²",
+                        regionCs: "Severovýchodní Švýcarsko – nejmenší kanton podle počtu obyvatel (pohoří Alpstein).",
+                        regionDe: "Nordostschweiz – bevölkerungsärmster Kanton (Alpstein / Säntis).",
+                        zIndex: 3,
+                        paths: [
+                            "M 556,118 L 586,118 L 586,138 L 556,138 Z"
+                        ],
+                        facts: [
+                            { de: "Der bevölkerungsärmste Kanton der Schweiz (ca. 16 500 Einwohner) mit dem Berg Säntis (2 502 m).", cs: "Nejméně lidnatý kanton Švýcarska (cca 16 500 obyvatel) s výraznou horou Säntis (2 502 m)." },
+                            { de: "Neben Glarus der einzige Kanton, der noch die traditionelle Landsgemeinde auf dem Landsgemeindeplatz abhält.", cs: "Vedle Glarusu jediný kanton, který dodnes pořádá tradiční shromáždění občanů Landsgemeinde." },
+                            { de: "Führte das Frauenstimmrecht auf Kantonsebene als letzter Kanton erst 1990 per Bundesgerichtsentscheid ein.", cs: "Volební právo žen na kantonální úrovni zavedl jako poslední až v roce 1990." }
+                        ]
+                    },
+                    "St. Gallen": {
+                        code: "SG",
+                        nameDe: "St. Gallen",
+                        nameCs: "St. Gallen",
+                        capital: "St. Gallen",
+                        capX: 562,
+                        capY: 88,
+                        color: "#0ea5e9",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprache",
+                        metric3Val: "Deutsch",
+                        population: "0,54 Mio.",
+                        area: "2 028 km²",
+                        regionCs: "Východní Švýcarsko od Bodamského jezera až po údolí Rýna.",
+                        regionDe: "Ostschweiz vom Bodensee bis ins Rheintal.",
+                        zIndex: 1,
+                        paths: [
+                            "M 504,108 L 542,76 L 598,86 L 606,144 L 584,186 L 522,188 L 524,158 L 494,146 Z"
+                        ],
+                        facts: [
+                            { de: "Der Stiftsbezirk St. Gallen mit der berühmten Stiftsbibliothek gehört zum UNESCO-Welterbe.", cs: "Klášterní okrsek St. Gallen se slavnou středověkou knihovnou patří na seznam UNESCO." },
+                            { de: "Berühmt für die St. Galler Stickerei (Textilindustrie) und die St. Galler Bratwurst.", cs: "Proslulý tradičním krajkářstvím a výšivkami i klobásou St. Galler Bratwurst." },
+                            { de: "Grenzt an den Bodensee sowie an Österreich (Vorarlberg) und Liechtenstein.", cs: "Sousedí s Bodamským jezerem, Rakouskem (Vorarlbersko) a Lichtenštejnskem." }
+                        ]
+                    },
+                    "Graubünden": {
+                        code: "GR",
+                        nameDe: "Graubünden",
+                        nameCs: "Graubünden",
+                        capital: "Chur",
+                        capX: 586,
+                        capY: 214,
+                        color: "#10b981",
+                        metric3LabelCs: "Jazyky",
+                        metric3LabelDe: "Sprachen",
+                        metric3Val: "DE / RM / IT",
+                        population: "0,20 Mio.",
+                        area: "7 105 km²",
+                        regionCs: "Největší švýcarský kanton na jihovýchodě – jediný trojjazyčný kanton (němčina, rétorománština, italština).",
+                        regionDe: "Flächenmäßig größter Kanton im Südosten – einziger dreisprachiger Kanton.",
+                        zIndex: 1,
+                        paths: [
+                            "M 522,188 L 584,186 L 636,204 L 724,202 L 736,246 L 664,296 L 592,298 L 534,284 L 472,258 L 522,218 Z"
+                        ],
+                        facts: [
+                            { de: "Der flächenmäßig größte Kanton und der einzige dreisprachige Kanton (Deutsch, Rätoromanisch, Italienisch).", cs: "Rozlohou největší kanton a jediný trojjazyčný kanton (němčina, rétorománština, italština)." },
+                            { de: "Chur gilt als die älteste Stadt der Schweiz; weltbekannte Ferienorte sind Davos (WEF) und St. Moritz.", cs: "Chur je nejstarším městem Švýcarska; světoznámými středisky jsou Davos a Svatý Mořic." },
+                            { de: "Hier befindet sich der einzige Schweizer Nationalpark sowie die Rhätische Bahn (UNESCO-Welterbe).", cs: "Nachází se zde jediný Švýcarský národní park a slavná Rhétská dráha (UNESCO)." }
+                        ]
+                    },
+                    "Aargau": {
+                        code: "AG",
+                        nameDe: "Aargau",
+                        nameCs: "Aargau",
+                        capital: "Aarau",
+                        capX: 382,
+                        capY: 102,
+                        color: "#f59e0b",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprache",
+                        metric3Val: "Deutsch",
+                        population: "0,73 Mio.",
+                        area: "1 404 km²",
+                        regionCs: "Severní Švýcarsko na dolním toku řeky Aary (rodový hrad Habsburků).",
+                        regionDe: "Nordschweiz am Unterlauf der Aare (Stammschloss Habsburg).",
+                        zIndex: 1,
+                        paths: [
+                            "M 328,92 L 386,74 L 442,74 L 442,114 L 412,134 L 386,138 L 338,142 L 336,118 Z"
+                        ],
+                        facts: [
+                            { de: "Hier steht die Habsburg – das Stammschloss der Dynastie der Habsburger.", cs: "Stojí zde hrad Habsburg – původní rodové sídlo dynastie Habsburků." },
+                            { de: "Bekannt als „Wasserschloss der Schweiz“, weil hier die Flüsse Aare, Reuss und Limmat zusammenfließen.", cs: "Přezdívaný „vodní zámek Švýcarska“, protože se zde stékají řeky Aara, Reuss a Limmat." },
+                            { de: "Berühmt für die Aargauer Rüeblitorte (Karottentorte) und Thermalbäder wie Baden.", cs: "Proslulý mrkvovým dortem Aargauer Rüeblitorte a termálními lázněmi v Badenu." }
+                        ]
+                    },
+                    "Thurgau": {
+                        code: "TG",
+                        nameDe: "Thurgau",
+                        nameCs: "Thurgau",
+                        capital: "Frauenfeld",
+                        capX: 518,
+                        capY: 68,
+                        color: "#84cc16",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprache",
+                        metric3Val: "Deutsch",
+                        population: "0,29 Mio.",
+                        area: "994 km²",
+                        regionCs: "Severovýchodní Švýcarsko podél jižního břehu Bodamského jezera.",
+                        regionDe: "Nordostschweiz am Südufer des Bodensees.",
+                        zIndex: 1,
+                        paths: [
+                            "M 484,72 L 548,54 L 598,86 L 542,76 L 504,108 Z"
+                        ],
+                        facts: [
+                            { de: "Liegt am Südufer des Bodensees und ist wegen seiner vielen Obstgärten als „Mostindien“ bekannt.", cs: "Leží na jižním břehu Bodamského jezera a díky rozsáhlým ovocným sadům se mu přezdívá „Mostindien“." },
+                            { de: "Hauptort ist Frauenfeld.", cs: "Hlavním městem kantonu je Frauenfeld." },
+                            { de: "Schloss Arenenberg am Untersee war Wohnsitz von Napoleon III.", cs: "Zámek Arenenberg na břehu jezera byl sídlem císaře Napoleona III." }
+                        ]
+                    },
+                    "Tessin": {
+                        code: "TI",
+                        nameDe: "Tessin",
+                        nameCs: "Ticino (Tessin)",
+                        capital: "Bellinzona",
+                        capX: 468,
+                        capY: 326,
+                        color: "#3b82f6",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprache",
+                        metric3Val: "Italienisch",
+                        population: "0,36 Mio.",
+                        area: "2 812 km²",
+                        regionCs: "Nejjižnější kanton na jižní straně Alp – jediný čistě italsky mluvící kanton.",
+                        regionDe: "Südlichster Kanton auf der Alpensüdseite – einziger rein italienischsprachiger Kanton.",
+                        zIndex: 1,
+                        paths: [
+                            "M 434,266 L 472,258 L 516,288 L 512,356 L 474,398 L 444,366 L 432,312 Z"
+                        ],
+                        facts: [
+                            { de: "Der einzige Kanton der Schweiz, in dem Italienisch die einzige Amtssprache ist („Sonnenstube der Schweiz“).", cs: "Jediný kanton Švýcarska, kde je italština jediným úředním jazykem („sluneční světnice Švýcarska“)." },
+                            { de: "Die drei Burgen von Bellinzona gehören zum UNESCO-Welterbe.", cs: "Tři středověké hrady v hlavním městě Bellinzona jsou zapsány na seznamu UNESCO." },
+                            { de: "Bekannte Städte am Lago Maggiore und Luganersee sind Lugano, Locarno (Filmfestival) und Ascona.", cs: "Známými letovisky u jezer Lago Maggiore a Luganského jezera jsou Lugano, Locarno a Ascona." }
+                        ]
+                    },
+                    "Waadt": {
+                        code: "VD",
+                        nameDe: "Waadt",
+                        nameCs: "Vaud (Waadt)",
+                        capital: "Lausanne",
+                        capX: 142,
+                        capY: 256,
+                        color: "#6366f1",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprache",
+                        metric3Val: "Französisch",
+                        population: "0,84 Mio.",
+                        area: "3 212 km²",
+                        regionCs: "Jihozápadní Švýcarsko na severním břehu Ženevského jezera (francouzsky mluvící Romandie).",
+                        regionDe: "Südwestschweiz am Nordufer des Genfersees (Romandie).",
+                        zIndex: 1,
+                        paths: [
+                            "M 116,204 L 166,184 L 194,196 L 184,234 L 214,254 L 194,296 L 138,284 L 94,288 L 96,246 Z"
+                        ],
+                        facts: [
+                            { de: "Der größte Kanton der französischsprachigen Westschweiz (Romandie) am Genfersee.", cs: "Největší kanton francouzsky mluvícího západního Švýcarska (Romandie) u Ženevského jezera." },
+                            { de: "Lausanne ist die „Olympische Hauptstadt“ (Sitz des Internationalen Olympischen Komitees IOC).", cs: "Lausanne je „olympijským hlavním městem“ – sídlí zde Mezinárodní olympijský výbor (MOV)." },
+                            { de: "Die Weinterrassen von Lavaux am Genfersee und das Wasserschloss Chillon bei Montreux.", cs: "Viniční terasy Lavaux nad Ženevským jezerem (UNESCO) a vodní hrad Chillon u Montreux." }
+                        ]
+                    },
+                    "Wallis": {
+                        code: "VS",
+                        nameDe: "Wallis",
+                        nameCs: "Valais (Wallis)",
+                        capital: "Sitten",
+                        capX: 242,
+                        capY: 312,
+                        color: "#8b5cf6",
+                        metric3LabelCs: "Jazyky",
+                        metric3LabelDe: "Sprachen",
+                        metric3Val: "FR / DE",
+                        population: "0,37 Mio.",
+                        area: "5 224 km²",
+                        regionCs: "Jižní Švýcarsko v údolí Rhôny – nejvyšší alpské čtyřtisícovky (Matterhorn, Dufourspitze).",
+                        regionDe: "Südschweiz im Rhonetal – höchste Viertausender der Schweiz (Matterhorn).",
+                        zIndex: 1,
+                        paths: [
+                            "M 194,296 L 214,254 L 266,268 L 324,278 L 368,248 L 418,248 L 434,266 L 432,312 L 364,368 L 284,382 L 214,356 L 188,324 Z"
+                        ],
+                        facts: [
+                            { de: "Zweisprachiger Alpenkanton (Unterwallis Französisch, Oberwallis Deutsch) entlang der Rhône.", cs: "Dvojjazyčný alpský kanton (dolní Wallis francouzsky, horní Wallis německy) v údolí řeky Rhôny." },
+                            { de: "Hier stehen das berühmte Matterhorn (4 478 m) bei Zermatt und die Dufourspitze (4 634 m, höchster Gipfel der Schweiz).", cs: "Tyčí se zde slavný Matterhorn (4 478 m) u Zermattu a Dufourspitze (4 634 m, nejvyšší hora Švýcarska)." },
+                            { de: "Der Große Aletschgletscher ist der längste Gletscher der Alpen (UNESCO-Welterbe).", cs: "Velký Aletschský ledovec je nejdelším ledovcem v Alpách (přírodní dědictví UNESCO)." }
+                        ]
+                    },
+                    "Neuenburg": {
+                        code: "NE",
+                        nameDe: "Neuenburg",
+                        nameCs: "Neuchâtel (Neuenburg)",
+                        capital: "Neuenburg",
+                        capX: 168,
+                        capY: 164,
+                        color: "#ec4899",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprache",
+                        metric3Val: "Französisch",
+                        population: "0,18 Mio.",
+                        area: "802 km²",
+                        regionCs: "Západní Švýcarsko u Neuchâtelského jezera (kolébka švýcarského hodinářství).",
+                        regionDe: "Westschweiz am Neuenburgersee (Zentrum der Uhrenindustrie).",
+                        zIndex: 1,
+                        paths: [
+                            "M 142,158 L 196,136 L 204,168 L 166,184 L 136,176 Z"
+                        ],
+                        facts: [
+                            { de: "Zentrum der Schweizer Uhrenindustrie (La Chaux-de-Fonds und Le Locle sind UNESCO-Welterbe).", cs: "Kolébka švýcarského hodinářství (města La Chaux-de-Fonds a Le Locle jsou na seznamu UNESCO)." },
+                            { de: "Liegt am Neuenburgersee, dem größten vollständig in der Schweiz liegenden See.", cs: "Leží u Neuchâtelského jezera – největšího jezera ležícího celým povrchem na území Švýcarska." },
+                            { de: "Französischsprachiger Kanton im Jura-Gebirge.", cs: "Francouzsky mluvící kanton v pohoří Jura." }
+                        ]
+                    },
+                    "Genf": {
+                        code: "GE",
+                        nameDe: "Genf",
+                        nameCs: "Ženeva",
+                        capital: "Genf",
+                        capX: 82,
+                        capY: 306,
+                        color: "#f43f5e",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprache",
+                        metric3Val: "Französisch",
+                        population: "0,52 Mio.",
+                        area: "282 km²",
+                        regionCs: "Nejzápadnější kanton na jihozápadním cípu Ženevského jezera (obklopený Francií).",
+                        regionDe: "Westlichster Kanton am Genfersee (fast vollständig von Frankreich umgeben).",
+                        zIndex: 2,
+                        paths: [
+                            "M 66,294 L 94,288 L 96,318 L 68,318 Z"
+                        ],
+                        facts: [
+                            { de: "Weltstadt der Diplomatie: Europäischer Hauptsitz der UNO, des Roten Kreuzes (IKRK) und der WHO.", cs: "Světové centrum diplomacie: evropské sídlo OSN, Červeného kříže (MVČK) a WHO." },
+                            { de: "Wahrzeichen der Stadt ist der 140 Meter hohe Wasserstrahl Jet d’Eau im Genfersee.", cs: "Symbolem města je 140 metrů vysoký vodotrysk Jet d’Eau v Ženevském jezeře." },
+                            { de: "Bei Genf befindet sich das europäische Kernforschungszentrum CERN.", cs: "U Ženevy se nachází Evropská organizace pro jaderný výzkum CERN." }
+                        ]
+                    },
+                    "Jura": {
+                        code: "JU",
+                        nameDe: "Jura",
+                        nameCs: "Jura",
+                        capital: "Delsberg",
+                        capX: 224,
+                        capY: 96,
+                        color: "#14b8a6",
+                        metric3LabelCs: "Jazyk",
+                        metric3LabelDe: "Sprache",
+                        metric3Val: "Französisch",
+                        population: "0,07 Mio.",
+                        area: "839 km²",
+                        regionCs: "Severozápadní Švýcarsko na hranici s Francií – nejmladší švýcarský kanton (vznikl 1979).",
+                        regionDe: "Nordwestschweiz an der Grenze zu Frankreich – jüngster Kanton (1979).",
+                        zIndex: 1,
+                        paths: [
+                            "M 188,92 L 246,84 L 258,114 L 234,116 L 196,136 L 178,116 Z"
+                        ],
+                        facts: [
+                            { de: "Der jüngste Kanton der Schweiz! Wurde erst 1979 nach einer Volksabstimmung vom Kanton Bern abgetrennt.", cs: "Nejmladší kanton Švýcarska! Vznikl až v roce 1979 po referendu oddělením od kantonu Bern." },
+                            { de: "Französischsprachiger Kanton an der Grenze zu Frankreich; Hauptort ist Delsberg (Delémont).", cs: "Francouzsky mluvící kanton u hranic s Francií; hlavním městem je Delémont (německy Delsberg)." },
+                            { de: "Bekannt für die Freiberger Pferdezucht (Freiberge) und den Käse Tête de Moine.", cs: "Známý chovem koní plemene Freiberger a sýrem Tête de Moine." }
+                        ]
+                    }
+                }
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 2. LOCALIZATION STRINGS (CZ / DE)
+         * ============================================================================
+         */
+        const I18N = {
+            cs: {
+                subtitle: "Interaktive Karte • Interaktivní mapa reálií (Offline)",
+                countryAT: "Österreich (9 Bundesländer)",
+                countryCH: "Schweiz (26 Kantone)",
+                tabExplore: "Entdecken (Atlas)",
+                tabRegions: "Quiz: Regionen",
+                tabCapitals: "Quiz: Hauptstädte",
+                badgeExploreAT: "Atlas Rakouska: Klikněte na spolkovou zemi",
+                badgeExploreCH: "Atlas Švýcarska: Klikněte na kanton",
+                badgeQuizRegAT: "Slepá mapa Rakouska: Najděte spolkovou zemi",
+                badgeQuizRegCH: "Slepá mapa Švýcarska: Najděte kanton",
+                badgeQuizCapAT: "Slepá mapa Rakouska: Najděte hlavní město",
+                badgeQuizCapCH: "Slepá mapa Švýcarska: Najděte hlavní město",
+                capitalLabelAT: "Hlavní město",
+                capitalLabelCH: "Hlavní město (Hauptort)",
+                popLabel: "Obyvatelé",
+                areaLabel: "Rozloha",
+                listenBtn: "Aussprache anhören",
+                factsTitle: "Zajímavosti a reálie (Landeskunde)",
+                listHeadingAT: "Všech 9 spolkových zemí Rakouska",
+                listHeadingCH: "Všech 26 kantonů Švýcarska",
+                lblCorrect: "Správně",
+                lblWrong: "Chyby",
+                lblStreak: "Série",
+                lblProgress: "Postup",
+                quizSubRegAT: "Najdi spolkovou zemi:",
+                quizSubRegCH: "Najdi kanton:",
+                quizSubCapAT: "Najdi zemi s hlavním městem:",
+                quizSubCapCH: "Najdi kanton s hlavním městem:",
+                qRegion: (name) => `Wo liegt: ${name}?`,
+                qCapital: (cap) => `Wo liegt ${cap}?`,
+                initialFeedback: "Klikněte na příslušný region na mapě vlevo.",
+                btnHint: "Nápověda",
+                btnSkip: "Přeskočit",
+                btnRestartSmall: "Restartovat kvíz",
+                btnRestartBig: "Spustit kvíz znovu",
+                legOk: "Uhodnuto",
+                legRev: "Odhaleno",
+                fbOkReg: (name, cap) => `✅ Výborně! To je <strong>${name}</strong> (hlavní město: ${cap}).`,
+                fbOkCap: (cap, name) => `✅ Správně! Hlavní město <strong>${cap}</strong> leží v regionu <strong>${name}</strong>.`,
+                fbWrong: (clicked, attempt) => `❌ Chyba! Klikli jste na <strong>${clicked}</strong>. Zkuste to znovu (pokus ${attempt}/3).`,
+                fbAutoHint: (clicked, hintText) => `❌ Klikli jste na <strong>${clicked}</strong> (2. chyba – region na mapě bliká).<br>${hintText}`,
+                fbRevealed: (clicked, correct, cap) => `⚠️ Klikli jste na <strong>${clicked}</strong>. Po 3 chybách jsme odhalili správný region oranžově: <strong>${correct}</strong> (${cap}).`,
+                fbSkipped: (correct, cap) => `⏭️ Přeskočeno. Hledaný region byl <strong>${correct}</strong> (${cap}).`,
+                hintReg: (d) => `💡 Nápověda: Hlavní město je <strong>${d.capital}</strong> (${d.code}). Poloha: ${d.regionCs}`,
+                hintCap: (d) => `💡 Nápověda: Zkratka regionu je <strong>${d.code}</strong>, jazyk: ${d.metric3Val}. Poloha: ${d.regionCs}`,
+                sumTitle: "Výborně! Kvíz dokončen",
+                sumSub: (total) => `Prošli jste všech ${total} regionů na mapě.`,
+                sumDetails: (firstTry, total, errs) => `${firstTry} z ${total} uhodnuto napoprvé (${errs} chybných kliknutí)`
+            },
+            de: {
+                subtitle: "Interaktive Karte • Landeskunde D-A-CH (Offline)",
+                countryAT: "Österreich (9 Bundesländer)",
+                countryCH: "Schweiz (26 Kantone)",
+                tabExplore: "Entdecken (Atlas)",
+                tabRegions: "Quiz: Regionen",
+                tabCapitals: "Quiz: Hauptstädte",
+                badgeExploreAT: "Atlas Österreich: Klicken Sie auf ein Bundesland",
+                badgeExploreCH: "Atlas Schweiz: Klicken Sie auf einen Kanton",
+                badgeQuizRegAT: "Blinde Karte Österreich: Finden Sie das Bundesland",
+                badgeQuizRegCH: "Blinde Karte Schweiz: Finden Sie den Kanton",
+                badgeQuizCapAT: "Blinde Karte Österreich: Finden Sie die Hauptstadt",
+                badgeQuizCapCH: "Blinde Karte Schweiz: Finden Sie den Hauptort",
+                capitalLabelAT: "Landeshauptstadt",
+                capitalLabelCH: "Hauptort",
+                popLabel: "Einwohner",
+                areaLabel: "Fläche",
+                listenBtn: "Aussprache anhören",
+                factsTitle: "Sehenswürdigkeiten & Landeskunde",
+                listHeadingAT: "Alle 9 Bundesländer Österreichs",
+                listHeadingCH: "Alle 26 Kantone der Schweiz",
+                lblCorrect: "Richtig",
+                lblWrong: "Fehler",
+                lblStreak: "Serie",
+                lblProgress: "Fortschritt",
+                quizSubRegAT: "Finde das Bundesland:",
+                quizSubRegCH: "Finde den Kanton:",
+                quizSubCapAT: "Finde das Bundesland zur Hauptstadt:",
+                quizSubCapCH: "Finde den Kanton zum Hauptort:",
+                qRegion: (name) => `Wo liegt: ${name}?`,
+                qCapital: (cap) => `Wo liegt ${cap}?`,
+                initialFeedback: "Klicken Sie auf die gesuchte Region auf der Karte links.",
+                btnHint: "Hinweis",
+                btnSkip: "Überspringen",
+                btnRestartSmall: "Quiz neu starten",
+                btnRestartBig: "Quiz erneut spielen",
+                legOk: "Erraten",
+                legRev: "Aufgedeckt",
+                fbOkReg: (name, cap) => `✅ Richtig! Das ist <strong>${name}</strong> (Hauptort: ${cap}).`,
+                fbOkCap: (cap, name) => `✅ Richtig! <strong>${cap}</strong> liegt in <strong>${name}</strong>.`,
+                fbWrong: (clicked, attempt) => `❌ Leider falsch! Das ist <strong>${clicked}</strong>. Versuchen Sie es erneut (${attempt}/3).`,
+                fbAutoHint: (clicked, hintText) => `❌ Das ist <strong>${clicked}</strong> (2. Fehler – Hinweis blinkt auf der Karte).<br>${hintText}`,
+                fbRevealed: (clicked, correct, cap) => `⚠️ Das war <strong>${clicked}</strong>. Nach 3 Fehlern wurde die Lösung orange markiert: <strong>${correct}</strong> (${cap}).`,
+                fbSkipped: (correct, cap) => `⏭️ Übersprungen. Gesucht war <strong>${correct}</strong> (${cap}).`,
+                hintReg: (d) => `💡 Hinweis: Der Hauptort ist <strong>${d.capital}</strong> (${d.code}). Lage: ${d.regionDe}`,
+                hintCap: (d) => `💡 Hinweis: Kürzel <strong>${d.code}</strong>, Sprache: ${d.metric3Val}. Lage: ${d.regionDe}`,
+                sumTitle: "Ausgezeichnet! Quiz beendet",
+                sumSub: (total) => `Sie haben alle ${total} Regionen bearbeitet.`,
+                sumDetails: (firstTry, total, errs) => `${firstTry} von ${total} beim ersten Versuch erraten (${errs} Fehlversuche)`
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 3. APPLICATION STATE & VECTOR SVG RENDERING
+         * ============================================================================
+         */
+        let currentCountry = "AT"; // "AT" | "CH"
+        let currentLang = "cs";    // "cs" | "de"
+        let currentMode = "explore"; // "explore" | "quiz_regions" | "quiz_capitals"
+        let selectedRegion = "Tirol";
+
+        let regionGroupElements = {}; // { regionKey: SVGGElement }
+
+        let quiz = {
+            queue: [],
+            target: null,
+            correct: 0,
+            firstTry: 0,
+            wrong: 0,
+            streak: 0,
+            attempts: 0,
+            solved: {}, // { regionKey: "correct" | "revealed" }
+            hintPulseActive: false,
+            finished: false
+        };
+
+        const SVG_NS = "http://www.w3.org/2000/svg";
+
+        window.addEventListener("DOMContentLoaded", () => {
+            buildSvgMap();
+            renderQuickList();
+            renderDetailCard(selectedRegion);
+            updateAllLabels();
+        });
+
+        function getRegionsObj() {
+            return COUNTRIES_DATA[currentCountry].regions;
+        }
+
+        function buildSvgMap() {
+            const countryObj = COUNTRIES_DATA[currentCountry];
+            const svgEl = document.getElementById("region-map");
+            svgEl.setAttribute("viewBox", countryObj.viewBox);
+
+            const regionsLayer = document.getElementById("layer-regions");
+            regionsLayer.innerHTML = "";
+            regionGroupElements = {};
+
+            const regions = countryObj.regions;
+            const sortedKeys = Object.keys(regions).sort((a, b) => regions[a].zIndex - regions[b].zIndex);
+
+            sortedKeys.forEach(key => {
+                const reg = regions[key];
+                const g = document.createElementNS(SVG_NS, "g");
+                g.setAttribute("tabindex", "0");
+                g.setAttribute("role", "button");
+                g.setAttribute("aria-label", reg.nameDe);
+
+                reg.paths.forEach(d => {
+                    const path = document.createElementNS(SVG_NS, "path");
+                    path.setAttribute("d", d);
+                    path.setAttribute("class", "region-shape");
+                    path.setAttribute("fill", reg.color);
+                    g.appendChild(path);
+                });
+
+                g.addEventListener("mouseenter", (e) => handleRegionHover(key, e));
+                g.addEventListener("mousemove", (e) => moveTooltip(e));
+                g.addEventListener("mouseleave", () => hideTooltip());
+                g.addEventListener("click", () => handleRegionClick(key));
+                g.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        handleRegionClick(key);
+                    }
+                });
+
+                regionsLayer.appendChild(g);
+                regionGroupElements[key] = g;
+            });
+
+            refreshMapVisuals();
+        }
+
+        function refreshMapVisuals() {
+            const regions = getRegionsObj();
+            const capitalsLayer = document.getElementById("layer-capitals");
+            capitalsLayer.innerHTML = "";
+
+            Object.keys(regions).forEach(key => {
+                const reg = regions[key];
+                const g = regionGroupElements[key];
+                if (!g) return;
+
+                const paths = g.querySelectorAll("path");
+                let fillColor = reg.color;
+                let isSelectedAtlas = false;
+                let isPulsing = false;
+
+                if (currentMode === "explore") {
+                    isSelectedAtlas = (key === selectedRegion);
+                    fillColor = reg.color;
+                } else {
+                    const status = quiz.solved[key];
+                    if (status === "correct") {
+                        fillColor = "#10b981"; // Green
+                    } else if (status === "revealed") {
+                        fillColor = "#f59e0b"; // Orange
+                    } else {
+                        fillColor = "#94a3b8"; // Neutral slate for blind map
+                        if (quiz.hintPulseActive && quiz.target === key) {
+                            isPulsing = true;
+                        }
+                    }
+                }
+
+                paths.forEach(p => {
+                    p.setAttribute("fill", fillColor);
+                    p.classList.toggle("selected-atlas", isSelectedAtlas);
+                    p.classList.toggle("hint-pulse", isPulsing);
+                });
+
+                // Bring selected region in Atlas to front among zIndex=1 regions
+                if (isSelectedAtlas && reg.zIndex === 1) {
+                    const parent = g.parentNode;
+                    const firstEnclave = Array.from(parent.children).find(child => {
+                        const k = Object.keys(regionGroupElements).find(name => regionGroupElements[name] === child);
+                        return k && regions[k].zIndex > 1;
+                    });
+                    if (firstEnclave) {
+                        parent.insertBefore(g, firstEnclave);
+                    }
+                }
+
+                // Render Capital Marker
+                const showCapital = (currentMode === "explore") || Boolean(quiz.solved[key]);
+                if (showCapital) {
+                    const capGroup = document.createElementNS(SVG_NS, "g");
+                    capGroup.setAttribute("class", "capital-marker-group");
+
+                    const circle = document.createElementNS(SVG_NS, "circle");
+                    circle.setAttribute("cx", reg.capX);
+                    circle.setAttribute("cy", reg.capY);
+                    circle.setAttribute("r", isSelectedAtlas ? "5.8" : "4");
+                    circle.setAttribute("class", isSelectedAtlas ? "capital-dot highlighted" : "capital-dot");
+                    capGroup.appendChild(circle);
+
+                    const labelWidth = reg.capital.length * 6.5 + 11;
+                    const labelX = reg.capX + 7;
+                    const labelY = reg.capY - 8.5;
+
+                    const rect = document.createElementNS(SVG_NS, "rect");
+                    rect.setAttribute("x", labelX);
+                    rect.setAttribute("y", labelY);
+                    rect.setAttribute("width", labelWidth);
+                    rect.setAttribute("height", "16");
+                    rect.setAttribute("class", "capital-label-bg");
+                    if (isSelectedAtlas) {
+                        rect.setAttribute("fill", "#d90429");
+                    }
+                    capGroup.appendChild(rect);
+
+                    const text = document.createElementNS(SVG_NS, "text");
+                    text.setAttribute("x", labelX + 5.5);
+                    text.setAttribute("y", labelY + 11.8);
+                    text.setAttribute("class", "capital-label-text");
+                    text.textContent = reg.capital;
+                    capGroup.appendChild(text);
+
+                    capitalsLayer.appendChild(capGroup);
+                }
+            });
+        }
+
+        /**
+         * ============================================================================
+         * 4. TOOLTIP & MAP INTERACTIONS
+         * ============================================================================
+         */
+        function handleRegionHover(key, event) {
+            if (currentMode !== "explore") return;
+            const reg = getRegionsObj()[key];
+            const tooltip = document.getElementById("map-tooltip");
+            tooltip.innerHTML = `${reg.nameDe} (${reg.code}) <span>&bull; ${reg.capital}</span>`;
+            tooltip.style.display = "block";
+            moveTooltip(event);
+        }
+
+        function moveTooltip(event) {
+            const tooltip = document.getElementById("map-tooltip");
+            if (tooltip.style.display !== "block") return;
+            tooltip.style.left = (event.clientX + 14) + "px";
+            tooltip.style.top = (event.clientY - 28) + "px";
+        }
+
+        function hideTooltip() {
+            document.getElementById("map-tooltip").style.display = "none";
+        }
+
+        function handleRegionClick(key) {
+            if (currentMode === "explore") {
+                selectedRegion = key;
+                refreshMapVisuals();
+                renderDetailCard(key);
+                renderQuickList();
+            } else {
+                handleQuizAnswer(key);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 5. COUNTRY, MODE & LANGUAGE SWITCHING
+         * ============================================================================
+         */
+        function switchCountry(countryCode) {
+            if (currentCountry === countryCode) return;
+            currentCountry = countryCode;
+            selectedRegion = COUNTRIES_DATA[countryCode].defaultRegion;
+            hideTooltip();
+
+            document.getElementById("country-at").classList.toggle("active-country", countryCode === "AT");
+            document.getElementById("country-ch").classList.toggle("active-country", countryCode === "CH");
+            document.getElementById("ui-audio-lang-badge").textContent = countryCode;
+
+            buildSvgMap();
+            renderQuickList();
+            renderDetailCard(selectedRegion);
+
+            if (currentMode !== "explore") {
+                restartQuiz();
+            }
+            updateAllLabels();
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            hideTooltip();
+
+            ["explore", "quiz_regions", "quiz_capitals"].forEach(m => {
+                document.getElementById(`tab-${m}`).classList.toggle("active-mode", m === mode);
+            });
+
+            const mapSec = document.getElementById("map-section");
+            const dot = document.getElementById("map-status-dot");
+            const pExplore = document.getElementById("panel-explore");
+            const pQuiz = document.getElementById("panel-quiz");
+
+            if (mode === "explore") {
+                mapSec.classList.remove("blind-mode");
+                dot.classList.remove("quiz");
+                pExplore.classList.remove("hidden");
+                pQuiz.classList.add("hidden");
+                refreshMapVisuals();
+                renderDetailCard(selectedRegion);
+            } else {
+                mapSec.classList.add("blind-mode");
+                dot.classList.add("quiz");
+                pExplore.classList.add("hidden");
+                pQuiz.classList.remove("hidden");
+                restartQuiz();
+            }
+
+            updateAllLabels();
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.getElementById("lang-cs").classList.toggle("active", lang === "cs");
+            document.getElementById("lang-de").classList.toggle("active", lang === "de");
+
+            updateAllLabels();
+            renderDetailCard(selectedRegion);
+            renderQuickList();
+            if (currentMode !== "explore") {
+                updateQuizDisplay();
+            }
+        }
+
+        function updateAllLabels() {
+            const t = I18N[currentLang];
+            const isAT = (currentCountry === "AT");
+
+            document.getElementById("ui-subtitle").textContent = t.subtitle;
+            document.getElementById("ui-country-at").textContent = t.countryAT;
+            document.getElementById("ui-country-ch").textContent = t.countryCH;
+            document.getElementById("ui-tab-explore").textContent = t.tabExplore;
+            document.getElementById("ui-tab-regions").textContent = t.tabRegions;
+            document.getElementById("ui-tab-capitals").textContent = t.tabCapitals;
+
+            document.getElementById("ui-list-heading").textContent = isAT ? t.listHeadingAT : t.listHeadingCH;
+            document.getElementById("ui-list-count").textContent = Object.keys(getRegionsObj()).length;
+
+            const badge = document.getElementById("ui-map-badge");
+            if (currentMode === "explore") {
+                badge.textContent = isAT ? t.badgeExploreAT : t.badgeExploreCH;
+            } else if (currentMode === "quiz_regions") {
+                badge.textContent = isAT ? t.badgeQuizRegAT : t.badgeQuizRegCH;
+            } else {
+                badge.textContent = isAT ? t.badgeQuizCapAT : t.badgeQuizCapCH;
+            }
+
+            document.getElementById("ui-lbl-correct").textContent = t.lblCorrect;
+            document.getElementById("ui-lbl-wrong").textContent = t.lblWrong;
+            document.getElementById("ui-lbl-streak").textContent = t.lblStreak;
+            document.getElementById("ui-lbl-progress").textContent = t.lblProgress;
+            document.getElementById("ui-btn-hint").textContent = t.btnHint;
+            document.getElementById("ui-btn-skip").textContent = t.btnSkip;
+            document.getElementById("ui-btn-restart-small").textContent = t.btnRestartSmall;
+            document.getElementById("ui-btn-restart-big").textContent = t.btnRestartBig;
+            document.getElementById("ui-leg-ok").textContent = t.legOk;
+            document.getElementById("ui-leg-rev").textContent = t.legRev;
+            document.getElementById("ui-sum-title").textContent = t.sumTitle;
+        }
+
+        /**
+         * ============================================================================
+         * 6. ATLAS RENDERING & OFFLINE WEB SPEECH API (de-AT / de-CH)
+         * ============================================================================
+         */
+        function renderDetailCard(key) {
+            const reg = getRegionsObj()[key];
+            if (!reg) return;
+            const t = I18N[currentLang];
+            const isAT = (currentCountry === "AT");
+            const card = document.getElementById("region-detail-card");
+
+            const capLabel = isAT ? t.capitalLabelAT : t.capitalLabelCH;
+            const m3Label = currentLang === "cs" ? reg.metric3LabelCs : reg.metric3LabelDe;
+
+            const factsHtml = reg.facts.map(f => `
+                <li class="fact-item">
+                    <span class="fact-bullet"></span>
+                    <div>
+                        <div class="fact-de">${f.de}</div>
+                        ${currentLang === "cs" ? `<div class="fact-cs">${f.cs}</div>` : ""}
+                    </div>
+                </li>
+            `).join("");
+
+            const speechPhrase = isAT
+                ? `${reg.nameDe}, Landeshauptstadt ${reg.capital}`
+                : `${reg.nameDe}, Hauptort ${reg.capital}`;
+
+            card.innerHTML = `
+                <div class="detail-header">
+                    <div>
+                        <div class="region-title-row">
+                            <span class="color-swatch" style="background:${reg.color};"></span>
+                            <h2 class="region-name-de">${reg.nameDe}</h2>
+                            <span class="region-code-badge">${reg.code}</span>
+                        </div>
+                        <div class="region-name-sub">${currentLang === "cs" ? reg.nameCs : reg.regionDe}</div>
+                    </div>
+                    <button type="button" class="audio-btn" onclick="speakText('${speechPhrase.replace(/'/g, "\\'")}')">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+                        <span>${t.listenBtn}</span>
+                    </button>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-box">
+                        <div class="metric-label">${capLabel}</div>
+                        <div class="metric-value capital">${reg.capital}</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">${t.popLabel}</div>
+                        <div class="metric-value">${reg.population}</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-label">${m3Label} (${t.areaLabel})</div>
+                        <div class="metric-value">${reg.metric3Val}</div>
+                    </div>
+                </div>
+
+                <div class="facts-heading">${t.factsTitle}</div>
+                <ul class="facts-list">
+                    ${factsHtml}
+                </ul>
+            `;
+        }
+
+        function renderQuickList() {
+            const grid = document.getElementById("regions-quick-grid");
+            const regions = getRegionsObj();
+            const keys = Object.keys(regions).sort();
+
+            grid.classList.toggle("many-items", keys.length > 12);
+
+            grid.innerHTML = keys.map(key => {
+                const r = regions[key];
+                const isActive = (key === selectedRegion);
+                return `
+                    <button type="button" class="region-pill ${isActive ? "active" : ""}" onclick="handleRegionClick('${key}')">
+                        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${r.nameDe}</span>
+                        <span class="pill-dot" style="background:${r.color};"></span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function speakText(text) {
+            if (!("speechSynthesis" in window)) return;
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = COUNTRIES_DATA[currentCountry].speechLang;
+            utter.rate = 0.92;
+            window.speechSynthesis.speak(utter);
+        }
+
+        function speakCurrentTarget() {
+            if (!quiz.target) return;
+            const r = getRegionsObj()[quiz.target];
+            speakText(currentMode === "quiz_regions" ? r.nameDe : r.capital);
+        }
+
+        /**
+         * ============================================================================
+         * 7. BLIND MAP QUIZ ENGINE (REGIONEN & HAUPTSTÄDTE)
+         * ============================================================================
+         */
+        function restartQuiz() {
+            const keys = Object.keys(getRegionsObj());
+            for (let i = keys.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [keys[i], keys[j]] = [keys[j], keys[i]];
+            }
+
+            quiz = {
+                queue: keys,
+                target: keys[0],
+                correct: 0,
+                firstTry: 0,
+                wrong: 0,
+                streak: 0,
+                attempts: 0,
+                solved: {},
+                hintPulseActive: false,
+                finished: false
+            };
+
+            document.getElementById("quiz-summary").classList.add("hidden");
+            document.getElementById("quiz-question-box").classList.remove("hidden");
+            document.getElementById("quiz-actions").classList.remove("hidden");
+
+            const fb = document.getElementById("quiz-feedback");
+            fb.className = "feedback-box";
+            fb.innerHTML = I18N[currentLang].initialFeedback;
+
+            refreshMapVisuals();
+            updateQuizDisplay();
+        }
+
+        function updateQuizDisplay() {
+            const t = I18N[currentLang];
+            const isAT = (currentCountry === "AT");
+            const total = Object.keys(getRegionsObj()).length;
+            const solvedCount = Object.keys(quiz.solved).length;
+
+            document.getElementById("quiz-correct").textContent = quiz.correct;
+            document.getElementById("quiz-wrong").textContent = quiz.wrong;
+            document.getElementById("quiz-streak").textContent = quiz.streak;
+            document.getElementById("quiz-progress").textContent = quiz.finished
+                ? `${total} / ${total}`
+                : `${solvedCount + 1} / ${total}`;
+
+            const hintBox = document.getElementById("quiz-hint-box");
+            hintBox.classList.add("hidden");
+            hintBox.innerHTML = "";
+
+            if (quiz.finished) {
+                document.getElementById("quiz-question-box").classList.add("hidden");
+                document.getElementById("quiz-actions").classList.add("hidden");
+                document.getElementById("quiz-summary").classList.remove("hidden");
+
+                const pct = Math.round((quiz.firstTry / total) * 100);
+                document.getElementById("summary-pct").textContent = `${pct} %`;
+                document.getElementById("ui-sum-sub").textContent = t.sumSub(total);
+                document.getElementById("summary-details").textContent = t.sumDetails(quiz.firstTry, total, quiz.wrong);
+                return;
+            }
+
+            const targetData = getRegionsObj()[quiz.target];
+            if (currentMode === "quiz_regions") {
+                document.getElementById("ui-quiz-sub").textContent = isAT ? t.quizSubRegAT : t.quizSubRegCH;
+                document.getElementById("quiz-question-text").textContent = t.qRegion(targetData.nameDe);
+            } else {
+                document.getElementById("ui-quiz-sub").textContent = isAT ? t.quizSubCapAT : t.quizSubCapCH;
+                document.getElementById("quiz-question-text").textContent = t.qCapital(targetData.capital);
+            }
+        }
+
+        function handleQuizAnswer(clickedKey) {
+            if (quiz.finished || !quiz.target) return;
+            if (quiz.solved[clickedKey]) return;
+
+            const t = I18N[currentLang];
+            const targetKey = quiz.target;
+            const targetData = getRegionsObj()[targetKey];
+            const fb = document.getElementById("quiz-feedback");
+
+            if (clickedKey === targetKey) {
+                quiz.correct++;
+                quiz.streak++;
+                if (quiz.attempts === 0) {
+                    quiz.firstTry++;
+                }
+                quiz.solved[targetKey] = "correct";
+                quiz.hintPulseActive = false;
+
+                fb.className = "feedback-box ok";
+                fb.innerHTML = currentMode === "quiz_regions"
+                    ? t.fbOkReg(targetData.nameDe, targetData.capital)
+                    : t.fbOkCap(targetData.capital, targetData.nameDe);
+
+                advanceNextQuestion();
+            } else {
+                quiz.attempts++;
+                quiz.wrong++;
+                quiz.streak = 0;
+
+                // Brief red flash on wrongly clicked region
+                const clickedGroup = regionGroupElements[clickedKey];
+                if (clickedGroup) {
+                    const paths = clickedGroup.querySelectorAll("path");
+                    paths.forEach(p => p.setAttribute("fill", "#ef4444"));
+                    setTimeout(() => {
+                        if (!quiz.solved[clickedKey]) {
+                            paths.forEach(p => p.setAttribute("fill", "#94a3b8"));
+                        }
+                    }, 520);
+                }
+
+                if (quiz.attempts >= 3) {
+                    quiz.solved[targetKey] = "revealed";
+                    quiz.hintPulseActive = false;
+                    fb.className = "feedback-box warn";
+                    fb.innerHTML = t.fbRevealed(clickedKey, targetData.nameDe, targetData.capital);
+                    advanceNextQuestion();
+                } else if (quiz.attempts === 2) {
+                    // Activate pulsing highlight on the target region + text hint after 2 wrong attempts
+                    quiz.hintPulseActive = true;
+                    refreshMapVisuals();
+                    const hintMsg = currentMode === "quiz_regions" ? t.hintReg(targetData) : t.hintCap(targetData);
+                    fb.className = "feedback-box err";
+                    fb.innerHTML = t.fbAutoHint(clickedKey, hintMsg);
+                    updateQuizDisplay();
+                } else {
+                    fb.className = "feedback-box err";
+                    fb.innerHTML = t.fbWrong(clickedKey, quiz.attempts);
+                    updateQuizDisplay();
+                }
+            }
+        }
+
+        function triggerHint() {
+            if (quiz.finished || !quiz.target) return;
+            const t = I18N[currentLang];
+            const targetData = getRegionsObj()[quiz.target];
+            const hintBox = document.getElementById("quiz-hint-box");
+
+            quiz.hintPulseActive = true;
+            refreshMapVisuals();
+
+            hintBox.innerHTML = currentMode === "quiz_regions"
+                ? t.hintReg(targetData)
+                : t.hintCap(targetData);
+            hintBox.classList.remove("hidden");
+        }
+
+        function skipQuestion() {
+            if (quiz.finished || !quiz.target) return;
+            const t = I18N[currentLang];
+            const targetKey = quiz.target;
+            const targetData = getRegionsObj()[targetKey];
+
+            quiz.streak = 0;
+            quiz.hintPulseActive = false;
+            quiz.solved[targetKey] = "revealed";
+
+            const fb = document.getElementById("quiz-feedback");
+            fb.className = "feedback-box warn";
+            fb.innerHTML = t.fbSkipped(targetData.nameDe, targetData.capital);
+
+            advanceNextQuestion();
+        }
+
+        function advanceNextQuestion() {
+            quiz.queue.shift();
+            quiz.attempts = 0;
+            quiz.hintPulseActive = false;
+
+            if (quiz.queue.length === 0) {
+                quiz.target = null;
+                quiz.finished = true;
+            } else {
+                quiz.target = quiz.queue[0];
+            }
+
+            refreshMapVisuals();
+            updateQuizDisplay();
+        }
+    </script>
+<footer style="margin:32px 16px 16px;padding-top:12px;border-top:1px solid #dddddd;font:13px system-ui,sans-serif;color:#555555">Autor: Libuše Fořtová · Licence <a href="https://creativecommons.org/licenses/by/4.0/deed.cs" style="color:inherit">CC BY 4.0</a> · Aktualizace: 2. 12. 2026</footer>
+</body>
+</html>
