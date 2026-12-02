@@ -281,7 +281,7 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
   <div class="pane" id="pane-model" role="tabpanel" aria-labelledby="tab-model">
   <section>
     <div class="sec-head"><div class="eyebrow">Enigma na stole</div><h2>Model stroje</h2>
-      <p>Ovládejte stroj jako šifrant. Klepněte na klávesu, nebo pište na klávesnici počítače, a rozsvítí se lampa se zašifrovaným písmenem. Šipkami u koleček nastavíte písmena v okénkách. Vlevo na krytu přepnete reflektor a nastavíte prstence levého (L), středního (S) a pravého (P) rotoru. Tlačítkem „Deckel öffnen“ (otevřít kryt) se dostanete k rotorům a klepnutím na římské číslo rotor vyměníte. Na propojovací desce klepněte postupně na dvě zdířky a spojí se kabelem. Klepnutím na zapojenou zdířku kabel vytáhnete. Lampa svítí až do stisku další klávesy, takže písmeno stihnete opsat. Nastavení je společné se záložkou Zjednodušený model.</p></div>
+      <p>Ovládejte stroj jako šifrant. Klepněte na klávesu, nebo pište na klávesnici počítače, a rozsvítí se lampa se zašifrovaným písmenem. Šipkami u koleček nastavíte písmena v okénkách. Vlevo na krytu přepnete reflektor a nastavíte prstence levého (L), středního (S) a pravého (P) rotoru. Tlačítkem „Deckel öffnen“ (otevřít kryt) se dostanete k rotorům a klepnutím na římské číslo vyberete jiný rotor. Rotor z jiné pozice si s ním vymění místo, nepoužitý se vezme z krabičky. Na propojovací desce klepněte postupně na dvě zdířky a spojí se kabelem. Klepnutím na zapojenou zdířku kabel vytáhnete. Lampa svítí až do stisku další klávesy, takže písmeno stihnete opsat. Nastavení je společné se záložkou Zjednodušený model.</p></div>
     <div class="model">
       <svg id="model" viewBox="0 0 720 960" role="group" aria-label="Model Enigmy shora: kryt rotorů, lampové pole, klávesnice a propojovací deska"></svg>
     </div>
@@ -941,7 +941,7 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
             const SIDES = ['left', 'middle', 'right'], SIDE_CZ = ['levý', 'střední', 'pravý'];
             const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
             const LAMP_Y = 344, KEY_Y = 506, PLUG_Y = 730;
-            let open = false, sel = null, tLamp = null;
+            let open = false, sel = null, tLamp = null, pick = null; // pick = pozice rotoru, pro kterou se vybírá z krabičky
             const btn = (id, label, inner) => `<g id="${id}" class="hit" role="button" tabindex="0" aria-label="${label}">${inner}</g>`;
 
             // --- pevná část: skříňka, lampy, klávesy, deska, klapka ---
@@ -1011,7 +1011,7 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
                         const r = R[i];
                         c += `<rect x="${x - 44}" y="76" width="88" height="212" rx="6" fill="url(#m-kov)" stroke="#000" stroke-width="2"/>`;
                         for (let k = 0; k < 26; k++) c += `<path d="M${x + 34} ${82 + k * 7.8} h8" stroke="#5f5a50" stroke-width="2"/>`;
-                        c += btn(`m-typ-${i}`, `${SIDE_CZ[i]} rotor ${r.type}, klepnutím vložíte jiný`, `<rect x="${x - 32}" y="84" width="60" height="38" fill="#111"/><text x="${x - 2}" y="111" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="22" fill="#f1ecdd">${r.type}</text>`);
+                        c += btn(`m-typ-${i}`, `${SIDE_CZ[i]} rotor ${r.type}, klepnutím vložíte jiný`, `<rect x="${x - 32}" y="84" width="60" height="38" fill="#111"/><text x="${x - 2}" y="111" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="22" fill="#f1ecdd">${r.type}</text><path d="M${x + 16} 100 l5 6 l5 -6" fill="#ff972e"/>`);
                         c += btn(`m-up-${i}`, `${SIDE_CZ[i]} rotor o písmeno dál`, `<rect x="${x - 32}" y="128" width="60" height="30" fill="#2b2b2b"/><path d="M${x - 9} 149 l7 -10 l7 10" fill="#f1ecdd"/>`);
                         c += `<rect x="${x - 22}" y="162" width="40" height="38" fill="#f1ecdd" stroke="#111" stroke-width="2"/><text x="${x - 2}" y="189" text-anchor="middle" ${MONO} font-size="23" fill="#111">${String.fromCharCode(r.pos + 65)}</text>`;
                         c += btn(`m-dn-${i}`, `${SIDE_CZ[i]} rotor o písmeno zpět`, `<rect x="${x - 32}" y="204" width="60" height="30" fill="#2b2b2b"/><path d="M${x - 9} 214 l7 10 l7 -10" fill="#f1ecdd"/>`);
@@ -1024,6 +1024,17 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
                     c += '<rect x="552" y="84" width="84" height="132" rx="6" fill="#3a3a3a" stroke="#000" stroke-width="2"/><text x="594" y="108" text-anchor="middle" font-family="Montserrat,Segoe UI,sans-serif" font-weight="700" font-size="12" fill="#d6d1c3">VSTUPNÍ</text><text x="594" y="124" text-anchor="middle" font-family="Montserrat,Segoe UI,sans-serif" font-weight="700" font-size="12" fill="#d6d1c3">KOLO</text>';
                     c += '<rect x="574" y="136" width="40" height="70" rx="4" fill="url(#m-kov)"/>';
                     c += lidBtn('DECKEL', 'SCHLIESSEN', 'Deckel schließen – zavřít kryt rotorů');
+                    if (pick !== null) {
+                        // výběr rotoru: rotor z jiné pozice si s vybraným vymění místo, nepoužitý se vezme z krabičky
+                        const where = t => { const k = R.findIndex(r => r.type === t); return k < 0 ? 'v krabičce' : ['vlevo', 'uprostřed', 'vpravo'][k]; };
+                        c += '<rect x="66" y="64" width="588" height="230" fill="#141414" stroke="#ff972e" stroke-width="3"/>';
+                        c += `<text x="360" y="98" text-anchor="middle" font-family="Montserrat,Segoe UI,sans-serif" font-weight="700" font-size="17" fill="#f1ecdd">Který rotor vložit na ${['levou', 'střední', 'pravou'][pick]} pozici?</text>`;
+                        ROMAN.forEach((t, k) => {
+                            const x = 128 + k * 104, on = R[pick].type === t;
+                            c += btn(`m-pick-${t}`, `Rotor ${t} (${where(t)})`, `<rect x="${x - 44}" y="118" width="88" height="96" rx="4" fill="${on ? '#ff972e' : 'url(#m-kov)'}" stroke="#000" stroke-width="2"/><text x="${x}" y="170" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="30" fill="#111">${t}</text><text x="${x}" y="200" text-anchor="middle" font-family="Atkinson Hyperlegible,sans-serif" font-size="13" fill="#111">${where(t)}</text>`);
+                        });
+                        c += btn('m-pick-x', 'Zrušit výběr rotoru', '<rect x="300" y="232" width="120" height="44" rx="4" fill="#151515" stroke="#9a968c" stroke-width="2"/><text x="360" y="260" text-anchor="middle" font-family="Montserrat,Segoe UI,sans-serif" font-weight="700" font-size="14" fill="#f1ecdd">ZPĚT</text>');
+                    }
                 }
                 $('m-kryt').innerHTML = c;
             }
@@ -1089,9 +1100,9 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
                 updateUI(); press(ch, e, hold);
             }
 
-            function setType(i, dir) {
+            function setType(i, t) {
                 const s = document.getElementById(`rotor-${SIDES[i]}-type`);
-                s.value = ROMAN[(ROMAN.indexOf(s.value) + dir + 5) % 5];
+                s.value = t;
                 s.dispatchEvent(new Event('change')); refresh();
             }
             function setRing(i, d) {
@@ -1117,9 +1128,11 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
                 if ((m = id.match(/^m-k-([A-Z])$/))) return type(m[1], e && e.type === 'pointerdown');
                 if ((m = id.match(/^m-z-([A-Z])$/))) return socket(m[1]);
                 if ((m = id.match(/^m-(up|dn)-(\d)$/))) { changeRotorPos(SIDES[+m[2]], m[1] === 'up' ? 1 : -1); return; }
-                if ((m = id.match(/^m-typ-(\d)$/))) return setType(+m[1], 1);
+                if ((m = id.match(/^m-typ-(\d)$/))) { pick = +m[1]; refresh(); if (!e) $('m-pick-' + machine[SIDES[pick] + 'Rotor'].type)?.focus(); return; }
+                if (id === 'm-pick-x') { pick = null; refresh(); return; }
+                if ((m = id.match(/^m-pick-([IV]+)$/))) { const i = pick; pick = null; setType(i, m[1]); if (!e) $('m-typ-' + i)?.focus(); return; }
                 if ((m = id.match(/^m-r(m|p)-(\d)$/))) return setRing(+m[2], m[1] === 'p' ? 1 : -1);
-                if (id === 'm-vika') { open = !open; refresh(); if (!e) $('m-vika')?.focus(); return; }
+                if (id === 'm-vika') { open = !open; pick = null; refresh(); if (!e) $('m-vika')?.focus(); return; }
                 if (id === 'm-odpoj') { plugboardInput.value = ''; sel = null; refresh(); return; }
                 if (id === 'm-ukw') { const s = document.getElementById('reflector-type'); s.value = s.value === 'B' ? 'C' : 'B'; syncMachineSettings(); refresh(); }
             }
