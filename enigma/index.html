@@ -82,21 +82,34 @@ textarea{width:100%;min-height:110px;resize:vertical;font:500 17px/1.6 var(--f-m
 .plug-row label{display:flex;align-items:center;gap:8px}
 .note{font-size:15px;color:var(--muted);margin:0}
 
-/* pohled na stroj shora (záložka Simulace) */
-.shora{margin:0;display:grid;gap:10px;justify-items:center}
-.shora svg{width:100%;max-width:620px;height:auto;display:block;border:2px solid var(--ink)}
-.shora figcaption{font-size:14px;color:var(--muted);max-width:620px}
-.shora figcaption b{display:inline-block;min-width:20px;text-align:center;background:var(--brand);color:#111111;font:800 13px/20px var(--f-display);margin-right:3px}
-.shora .lmp circle.gl{transition:fill .2s}
-.shora .key circle{transition:fill .12s,stroke .12s}
-@media (prefers-reduced-motion:reduce){.shora .lmp circle.gl,.shora .key circle{transition:none}}
+/* záložka Model stroje */
+.model{display:grid;gap:12px;justify-items:center}
+.model-bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.model-bar .btn[aria-pressed="true"]{background:var(--brand);color:var(--on-brand)}
+#model{width:100%;max-width:640px;height:auto;display:block;border:2px solid var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#model .hit{cursor:pointer}
+#model .hit:focus{outline:none}
+#model .hit:focus-visible>*:first-child{stroke:#ff972e;stroke-width:4}
+.pasek{width:100%;max-width:640px;background:var(--panel);border:2px solid var(--ink);padding:12px 14px;display:grid;gap:6px}
+.pasek>div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:baseline}
+.pasek .tx{font:600 18px/1.4 var(--f-mono);letter-spacing:.08em;word-break:break-word}
+.pasek .tx.out{color:var(--accent-text)}
+.model>.note{max-width:640px}
+@media (min-width:1000px){.model{grid-template-columns:minmax(0,600px) minmax(0,1fr);align-items:start;justify-items:stretch;column-gap:28px}
+  .model #model{grid-column:1;grid-row:1 / span 4;max-width:none}
+  .model-bar,.pasek,.model>.note{grid-column:2;justify-content:flex-start}
+  .model-bar{flex-direction:column;align-items:stretch}
+  .pasek>div{grid-template-columns:minmax(0,1fr)}}
+.model>.note b{display:inline-block;min-width:20px;text-align:center;background:var(--brand);color:#111111;font:800 13px/20px var(--f-display)}
 .vy-a{color:var(--ink);text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:3px}
-/* záložky Simulace / Princip / Historie */
+/* záložky Model stroje / Simulace / Princip / Historie */
 .tabs{display:flex;gap:0;border:2px solid var(--ink);width:max-content;max-width:100%}
 .tabs button{font:700 15px var(--f-display);padding:10px 22px;border:0;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
 .tabs button+button{border-left:2px solid var(--ink)}
 .tabs button[aria-selected="true"]{background:var(--brand);color:var(--on-brand)}
 .tabs button:not([aria-selected="true"]):hover{background:var(--panel)}
+.tabs button{white-space:nowrap}
+@media (max-width:560px){.tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}.tabs button{padding:10px 8px}.tabs button+button{border-left:0}.tabs button:nth-child(even){border-left:2px solid var(--ink)}.tabs button:nth-child(n+3){border-top:2px solid var(--ink)}}
 .pane{display:grid;gap:40px}
 /* text záložek Princip a Historie */
 .vy p{margin:0;max-width:70ch}
@@ -269,13 +282,34 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
     </div>
     <p class="lede">Šifrovací stroj německé armády z druhé světové války. Každé písmeno projde propojovací deskou, třemi rotory a reflektorem a vrátí se zpět jako jiné písmeno. Po každém stisku se pravý rotor pootočí, takže stejné písmeno se pokaždé zašifruje jinak.</p>
     <div class="tabs" role="tablist" aria-label="Režim stránky">
-      <button role="tab" id="tab-sim" aria-selected="true" aria-controls="pane-sim">Simulace</button>
+      <button role="tab" id="tab-model" aria-selected="true" aria-controls="pane-model">Model stroje</button>
+      <button role="tab" id="tab-sim" aria-selected="false" aria-controls="pane-sim" tabindex="-1">Simulace</button>
       <button role="tab" id="tab-vyklad" aria-selected="false" aria-controls="pane-vyklad" tabindex="-1">Princip</button>
       <button role="tab" id="tab-historie" aria-selected="false" aria-controls="pane-historie" tabindex="-1">Historie</button>
     </div>
   </header>
 
-  <div class="pane" id="pane-sim" role="tabpanel" aria-labelledby="tab-sim">
+  <div class="pane" id="pane-model" role="tabpanel" aria-labelledby="tab-model">
+  <section>
+    <div class="sec-head"><div class="eyebrow">Enigma na stole</div><h2>Model stroje</h2>
+      <p>Ovládejte stroj jako šifrant. Klepněte na klávesu, nebo pište na klávesnici počítače, a rozsvítí se lampa se zašifrovaným písmenem. Šipkami u koleček nastavíte písmena v okénkách. Pod krytem vyměníte rotory (klepnutím na římské číslo), nastavíte prstence a reflektor. Na propojovací desce klepněte postupně na dvě zdířky a spojí se kabelem. Klepnutím na zapojenou zdířku kabel vytáhnete. Nastavení i text jsou společné se záložkou Simulace.</p></div>
+    <div class="model">
+      <div class="model-bar">
+        <button class="btn" id="m-kryt-btn" aria-pressed="false">Otevřít kryt rotorů</button>
+        <button class="btn" id="m-kabely-btn">Vytáhnout všechny kabely</button>
+      </div>
+      <svg id="model" viewBox="0 0 720 960" role="group" aria-label="Model Enigmy shora: kryt rotorů, lampové pole, klávesnice a propojovací deska"></svg>
+      <div class="pasek" aria-live="polite">
+        <div><span class="lab">Napsáno</span><span class="tx" id="m-psano">–</span></div>
+        <div><span class="lab">Rozsvítilo se</span><span class="tx out" id="m-svitilo">–</span></div>
+        <p class="note" id="m-stav"></p>
+      </div>
+      <p class="note"><b>4</b> rotory, <b>5</b> reflektor, <b>3</b> vstupní kolo, <b>6</b> lampové pole, <b>1</b> klávesnice, <b>2</b> propojovací deska (popis v záložce <a class="vy-a" href="#v-casti">Princip</a>). Skutečná Enigma měla 10 kabelů a rozložení kláves QWERTZ. Šifrant si zapisoval rozsvícená písmena po pěticích, tak je ukazuje i pásek.</p>
+    </div>
+  </section>
+  </div>
+
+  <div class="pane" id="pane-sim" role="tabpanel" aria-labelledby="tab-sim" hidden>
   <section>
     <div class="sec-head"><div class="eyebrow">Nastavení</div><h2>Rotory</h2>
       <p>Vyberte typ rotoru, výchozí písmeno v okénku a nastavení prstence. Příjemce musí mít stroj nastavený stejně. Každý rotor je v sadě jen jednou: když vyberete rotor, který už je ve stroji, oba rotory si vymění místa.</p></div>
@@ -350,14 +384,6 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
     </div>
   </section>
 
-  <section>
-    <div class="sec-head"><div class="eyebrow">Pro představu</div><h2>Jak stroj vypadal shora</h2>
-      <p>Zjednodušený nákres skutečné Enigmy v dřevěné skříňce. Kreslený stroj se chová jako simulace výše: v okénkách rotorů jsou stejná písmena, při psaní se stiskne klávesa a rozsvítí lampa a kabely na propojovací desce odpovídají zadaným párům. Fotografii skutečného stroje najdete v záložce <a class="vy-a" href="#v-casti">Princip</a>.</p></div>
-    <figure class="shora">
-      <svg id="shora" viewBox="0 0 720 900" role="img" aria-label="Nákres Enigmy shora: nahoře kryt se třemi okénky rotorů a kolečky pro jejich natočení, pod ním lampové pole, klávesnice a vpředu propojovací deska s kabely a sklopená dřevěná klapka."></svg>
-      <figcaption><b>4</b> okénka a kolečka rotorů, pod krytem vlevo <b>5</b> reflektor a vpravo <b>3</b> vstupní kolo, <b>6</b> lampové pole, <b>1</b> klávesnice, <b>2</b> propojovací deska. Rozložení písmen je německé (QWERTZ), proto Z vedle T. Čísla odpovídají popisu v záložce Princip.</figcaption>
-    </figure>
-  </section>
 
   </div>
 
@@ -847,7 +873,7 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
             document.getElementById('rotor-left-pos').innerText = String.fromCharCode(machine.leftRotor.pos + 65);
             document.getElementById('rotor-middle-pos').innerText = String.fromCharCode(machine.middleRotor.pos + 65);
             document.getElementById('rotor-right-pos').innerText = String.fromCharCode(machine.rightRotor.pos + 65);
-            if (typeof Shora !== 'undefined') Shora.update(machine);
+            if (typeof Model !== 'undefined' && Model) Model.refresh();
         }
 
         function syncMachineSettings() {
@@ -883,7 +909,7 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
             for (const ch of added) {
                 if (!ALPHABET.includes(ch.toUpperCase())) continue;
                 const encrypted = machine.encryptChar(ch);
-                Shora.press(ch.toUpperCase(), encrypted);
+                if (Model) Model.press(ch.toUpperCase(), encrypted);
                 const lamp = document.getElementById(`lamp-${encrypted}`);
                 if (lamp) {
                     lamp.classList.add('active');
@@ -922,127 +948,230 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
         syncMachineSettings();
         updateUI();
 
-        /* ---------- pohled na stroj shora: kreslí se jednou, pak se jen mění písmena, lampa, klávesa a kabely ---------- */
-        var Shora = (() => {
-            const svg = document.getElementById('shora');
-            if (!svg) return { update() {}, press() {} };
+        /* ---------- Model stroje: Enigma kreslená shora, ovládá se jako skutečný stroj.
+           Zdrojem nastavení jsou ovládací prvky záložky Simulace (výběr rotorů, prstence, reflektor, páry desky),
+           model je jen přepisuje a znovu načte, takže obě záložky ukazují vždy totéž. ---------- */
+        var Model = (() => {
+            const svg = document.getElementById('model');
             const NS = 'http://www.w3.org/2000/svg';
             const ROWS = ['QWERTZUIO', 'ASDFGHJK', 'PYXCVBNML'];
             const colX = (row, i) => 360 + (i - (ROWS[row].length - 1) / 2) * 62;
-            const pos = {}; // písmeno -> [řada, x]
+            const pos = {};
             ROWS.forEach((r, ri) => [...r].forEach((ch, i) => { pos[ch] = [ri, colX(ri, i)]; }));
-            let o = '';
-            // dřevo s letokruhy
-            o += '<defs><pattern id="sh-krak" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#2a2a2a"/><circle cx="1.5" cy="1.5" r=".7" fill="#333"/><circle cx="4.5" cy="4" r=".6" fill="#222"/></pattern>'
-              + '<radialGradient id="sh-zar"><stop offset="0" stop-color="#fff6c8"/><stop offset=".55" stop-color="#ffc94a"/><stop offset="1" stop-color="#ff972e"/></radialGradient></defs>';
-            o += '<rect x="0" y="0" width="720" height="900" fill="#5a3a1e"/>';
-            o += '<rect x="10" y="10" width="700" height="880" rx="8" fill="#a8703c" stroke="#3d2610" stroke-width="3"/>';
-            for (let k = 0; k < 14; k++) { const x = 18 + k * 50 + (k % 3) * 7; o += `<path d="M${x} 14 C ${x + 12} 220, ${x - 10} 520, ${x + 6} 886" stroke="#8d5a2b" stroke-width="${1 + (k % 2)}" fill="none" opacity=".55"/>`; }
-            // tělo stroje (černý krakelovaný lak)
-            o += '<rect x="42" y="42" width="636" height="596" rx="6" fill="url(#sh-krak)" stroke="#0d0d0d" stroke-width="3"/>';
-            // kryt rotorů
-            o += '<rect x="58" y="56" width="604" height="186" rx="4" fill="#303030" stroke="#111" stroke-width="2"/>';
-            for (const [x, y] of [[72, 70], [648, 70], [72, 228], [648, 228]]) o += `<circle cx="${x}" cy="${y}" r="4" fill="#777" stroke="#222"/><path d="M${x - 3} ${y} h6" stroke="#222" stroke-width="1.2"/>`;
-            o += '<rect x="246" y="80" width="230" height="122" fill="#262626" stroke="#0d0d0d" stroke-width="2"/>';
-            const rotX = [282, 352, 422];
-            rotX.forEach((x, i) => {
-                o += `<rect x="${x - 15}" y="128" width="30" height="30" fill="#111"/><rect x="${x - 12}" y="131" width="24" height="24" fill="#f1ecdd"/>`;
-                o += `<text id="sh-rot-${i}" x="${x}" y="150" text-anchor="middle" font-family="Atkinson Hyperlegible Mono,ui-monospace,monospace" font-weight="700" font-size="19" fill="#111">A</text>`;
-                // kolečko rotoru vyčnívající štěrbinou
-                o += `<rect x="${x + 22}" y="88" width="16" height="106" rx="3" fill="#111"/><rect x="${x + 24}" y="92" width="12" height="98" rx="2" fill="#bdb8ab"/>`;
-                for (let r = 0; r < 12; r++) o += `<path d="M${x + 24} ${96 + r * 8} h12" stroke="#6f6a5f" stroke-width="2"/>`;
-            });
-            // reflektor a vstupní kolo jsou pod krytem: naznačeno čárkovaně
-            o += '<rect x="196" y="92" width="36" height="98" rx="3" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="5 4"/>';
-            o += '<rect x="486" y="92" width="36" height="98" rx="3" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="5 4"/>';
-            // regulace jasu lamp a svorky baterie vpravo
-            o += '<path d="M540 196 A 44 44 0 0 1 616 196" fill="none" stroke="#cfc9b8" stroke-width="7"/><rect x="566" y="172" width="34" height="18" rx="4" fill="#111" stroke="#555"/>';
-            o += '<circle cx="636" cy="110" r="12" fill="#111" stroke="#555" stroke-width="2"/><circle cx="636" cy="146" r="12" fill="#111" stroke="#555" stroke-width="2"/>';
-            // číselné značky jako u fotografie v záložce Princip
-            const mk = (n, x, y) => `<g><rect x="${x - 14}" y="${y - 14}" width="28" height="28" fill="#ff972e" stroke="#111" stroke-width="2"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-family="Montserrat,Segoe UI,sans-serif" font-weight="800" font-size="16" fill="#111">${n}</text></g>`;
-            // lampové pole
-            o += '<g class="lmp">';
-            ROWS.forEach((r, ri) => [...r].forEach((ch, i) => {
-                const x = colX(ri, i), y = 284 + ri * 48;
-                o += `<circle cx="${x}" cy="${y}" r="19" fill="#151515" stroke="#5c5c5c" stroke-width="2"/><circle id="sh-l-${ch}" class="gl" cx="${x}" cy="${y}" r="14" fill="#cfc8b2"/>`;
-                o += `<text x="${x}" y="${y + 5}" text-anchor="middle" font-family="Atkinson Hyperlegible Mono,ui-monospace,monospace" font-weight="700" font-size="14" fill="#2b2b2b">${ch}</text>`;
-            }));
-            o += '</g>';
-            o += '<path d="M58 402 H662" stroke="#111" stroke-width="3"/><path d="M58 405 H662" stroke="#444" stroke-width="1"/>';
-            // klávesnice
-            o += '<g class="key">';
-            ROWS.forEach((r, ri) => [...r].forEach((ch, i) => {
-                const x = colX(ri, i), y = 446 + ri * 58;
-                o += `<ellipse cx="${x + 3}" cy="${y + 6}" rx="22" ry="21" fill="#000" opacity=".45"/>`;
-                o += `<circle id="sh-k-${ch}" cx="${x}" cy="${y}" r="21" fill="#151515" stroke="#e8e3d4" stroke-width="3.5"/>`;
-                o += `<text x="${x}" y="${y + 6}" text-anchor="middle" font-family="Atkinson Hyperlegible Mono,ui-monospace,monospace" font-weight="700" font-size="17" fill="#f2efe6">${ch}</text>`;
-            }));
-            o += '</g>';
-            // propojovací deska na přední stěně
-            o += '<rect x="42" y="640" width="636" height="148" fill="#1b1b1b" stroke="#0d0d0d" stroke-width="3"/>';
-            ROWS.forEach((r, ri) => [...r].forEach((ch, i) => {
-                const x = colX(ri, i), y = 670 + ri * 44;
-                o += `<text x="${x - 22}" y="${y + 4}" text-anchor="middle" font-family="Atkinson Hyperlegible Mono,ui-monospace,monospace" font-size="11" fill="#bdb8ab">${ch}</text>`;
-                o += `<rect x="${x - 9}" y="${y - 17}" width="18" height="34" rx="8" fill="#9a968c"/><circle cx="${x}" cy="${y - 8}" r="4.5" fill="#000"/><circle cx="${x}" cy="${y + 8}" r="4.5" fill="#000"/>`;
-            }));
-            // pant a sklopená klapka
-            o += '<rect x="42" y="790" width="636" height="10" fill="#c9c4b6" stroke="#6d695f"/>';
-            for (let k = 0; k < 8; k++) o += `<circle cx="${80 + k * 80}" cy="795" r="2.2" fill="#6d695f"/>`;
-            o += '<rect x="42" y="802" width="636" height="80" fill="#b27a44" stroke="#3d2610" stroke-width="2"/>';
-            o += '<rect x="250" y="822" width="220" height="40" fill="none" stroke="#5a3a1e" stroke-width="1.5"/><text x="360" y="848" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="17" fill="#5a3a1e">Klappe schließen</text>';
-            o += '<g id="sh-kab"></g>'; // kabely leží přes pant až na klapce
-            // značky
-            o += mk(4, 352, 66 + 4) + mk(5, 214, 214) + mk(3, 504, 214) + mk(6, 64, 284) + mk(1, 64, 446) + mk(2, 64, 670);
-            svg.innerHTML = o;
+            const MONO = 'font-family="Atkinson Hyperlegible Mono,ui-monospace,monospace" font-weight="700"';
+            const SIDES = ['left', 'middle', 'right'], SIDE_CZ = ['levý', 'střední', 'pravý'];
+            const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+            const LAMP_Y = 344, KEY_Y = 506, PLUG_Y = 730;
+            let open = false, sel = null, tLamp = null;
+            const btn = (id, label, inner) => `<g id="${id}" class="hit" role="button" tabindex="0" aria-label="${label}">${inner}</g>`;
 
-            const kab = document.getElementById('sh-kab');
-            const rotTxt = [0, 1, 2].map(i => document.getElementById(`sh-rot-${i}`));
-            const sock = ch => { const [ri, x] = pos[ch]; return [x, 670 + ri * 44]; };
-            function cables(str) {
-                const used = new Set(); let g = '';
-                const pairs = (str || '').toUpperCase().split(/\s+/).filter(p => /^[A-Z]{2}$/.test(p) && p[0] !== p[1]);
-                pairs.forEach((p, n) => {
-                    if (used.has(p[0]) || used.has(p[1])) return;
-                    used.add(p[0]); used.add(p[1]);
-                    const [x1, y1] = sock(p[0]), [x2, y2] = sock(p[1]);
-                    const sag = 40 + Math.abs(x2 - x1) * 0.12 + (n % 3) * 8;
-                    const yb = Math.min(Math.max(y1, y2) + sag, 870);
+            // --- pevná část: skříňka, lampy, klávesy, deska, klapka ---
+            let o = '<defs><pattern id="m-krak" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#2a2a2a"/><circle cx="1.5" cy="1.5" r=".7" fill="#333"/><circle cx="4.5" cy="4" r=".6" fill="#222"/></pattern>'
+              + '<radialGradient id="m-zar"><stop offset="0" stop-color="#fff6c8"/><stop offset=".55" stop-color="#ffc94a"/><stop offset="1" stop-color="#ff972e"/></radialGradient>'
+              + '<linearGradient id="m-kov" x1="0" x2="1"><stop offset="0" stop-color="#6d695f"/><stop offset=".45" stop-color="#d6d1c3"/><stop offset="1" stop-color="#6d695f"/></linearGradient></defs>';
+            o += '<rect x="0" y="0" width="720" height="960" fill="#5a3a1e"/><rect x="10" y="10" width="700" height="940" rx="8" fill="#a8703c" stroke="#3d2610" stroke-width="3"/>';
+            for (let k = 0; k < 14; k++) { const x = 18 + k * 50 + (k % 3) * 7; o += `<path d="M${x} 14 C ${x + 12} 240, ${x - 10} 560, ${x + 6} 946" stroke="#8d5a2b" stroke-width="${1 + (k % 2)}" fill="none" opacity=".55"/>`; }
+            o += '<rect x="42" y="42" width="636" height="656" rx="6" fill="url(#m-krak)" stroke="#0d0d0d" stroke-width="3"/>';
+            o += '<g id="m-kryt"></g>';
+            o += '<g id="m-lampy">';
+            ROWS.forEach((r, ri) => [...r].forEach((ch, i) => {
+                const x = colX(ri, i), y = LAMP_Y + ri * 48;
+                o += `<circle cx="${x}" cy="${y}" r="19" fill="#151515" stroke="#5c5c5c" stroke-width="2"/><circle id="m-l-${ch}" cx="${x}" cy="${y}" r="14" fill="#cfc8b2"/><text x="${x}" y="${y + 5}" text-anchor="middle" ${MONO} font-size="14" fill="#2b2b2b" pointer-events="none">${ch}</text>`;
+            }));
+            o += '</g><path d="M58 462 H662" stroke="#111" stroke-width="3"/><path d="M58 465 H662" stroke="#444" stroke-width="1"/>';
+            o += '<g id="m-klavesy">';
+            ROWS.forEach((r, ri) => [...r].forEach((ch, i) => {
+                const x = colX(ri, i), y = KEY_Y + ri * 58;
+                o += `<ellipse cx="${x + 3}" cy="${y + 6}" rx="22" ry="21" fill="#000" opacity=".45"/>`;
+                o += btn(`m-k-${ch}`, `Klávesa ${ch}`, `<circle cx="${x}" cy="${y}" r="23" fill="#151515" stroke="#e8e3d4" stroke-width="3.5"/><text x="${x}" y="${y + 6}" text-anchor="middle" ${MONO} font-size="18" fill="#f2efe6">${ch}</text>`).replace('<g ', `<g data-key="${ch}" `);
+            }));
+            o += '</g>';
+            o += `<rect x="42" y="700" width="636" height="148" fill="#1b1b1b" stroke="#0d0d0d" stroke-width="3"/>`;
+            o += '<g id="m-zdirky">';
+            ROWS.forEach((r, ri) => [...r].forEach((ch, i) => {
+                const x = colX(ri, i), y = PLUG_Y + ri * 44;
+                o += `<text x="${x - 22}" y="${y + 4}" text-anchor="middle" font-family="Atkinson Hyperlegible Mono,ui-monospace,monospace" font-size="11" fill="#bdb8ab" pointer-events="none">${ch}</text>`;
+                o += btn(`m-z-${ch}`, `Zdířka ${ch}`, `<rect x="${x - 20}" y="${y - 21}" width="40" height="42" fill="transparent"/><rect class="ram" x="${x - 9}" y="${y - 17}" width="18" height="34" rx="8" fill="#9a968c"/><circle cx="${x}" cy="${y - 8}" r="4.5" fill="#000"/><circle cx="${x}" cy="${y + 8}" r="4.5" fill="#000"/>`).replace('<g ', `<g data-sock="${ch}" `);
+            }));
+            o += '</g>';
+            o += '<rect x="42" y="850" width="636" height="10" fill="#c9c4b6" stroke="#6d695f"/>';
+            for (let k = 0; k < 8; k++) o += `<circle cx="${80 + k * 80}" cy="855" r="2.2" fill="#6d695f"/>`;
+            o += '<rect x="42" y="862" width="636" height="80" fill="#b27a44" stroke="#3d2610" stroke-width="2"/>';
+            o += '<rect x="250" y="882" width="220" height="40" fill="none" stroke="#5a3a1e" stroke-width="1.5"/><text x="360" y="908" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="17" fill="#5a3a1e">Klappe schließen</text>';
+            o += '<g id="m-kabely" pointer-events="none"></g>';
+            const mk = (n, x, y) => `<g pointer-events="none"><rect x="${x - 14}" y="${y - 14}" width="28" height="28" fill="#ff972e" stroke="#111" stroke-width="2"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-family="Montserrat,Segoe UI,sans-serif" font-weight="800" font-size="16" fill="#111">${n}</text></g>`;
+            o += `<g id="m-znacky">${mk(6, 64, LAMP_Y)}${mk(1, 64, KEY_Y)}${mk(2, 64, PLUG_Y)}</g>`;
+            svg.innerHTML = o;
+            const $ = id => document.getElementById(id);
+
+            // --- kryt rotorů: zavřený (okénka a kolečka) nebo otevřený (rotory, prstence, reflektor) ---
+            function drawCover() {
+                const m = machine, R = [m.leftRotor, m.middleRotor, m.rightRotor];
+                let c = '<rect x="58" y="56" width="604" height="246" rx="4" fill="#303030" stroke="#111" stroke-width="2"/>';
+                if (!open) {
+                    for (const [x, y] of [[72, 70], [648, 70], [72, 288], [648, 288]]) c += `<circle cx="${x}" cy="${y}" r="4" fill="#777" stroke="#222"/><path d="M${x - 3} ${y} h6" stroke="#222" stroke-width="1.2"/>`;
+                    c += '<rect x="236" y="96" width="250" height="176" fill="#262626" stroke="#0d0d0d" stroke-width="2"/>';
+                    [272, 347, 422].forEach((x, i) => {
+                        c += `<rect x="${x - 17}" y="166" width="34" height="34" fill="#111"/><rect x="${x - 14}" y="169" width="28" height="28" fill="#f1ecdd"/><text x="${x}" y="191" text-anchor="middle" ${MONO} font-size="21" fill="#111">${String.fromCharCode(R[i].pos + 65)}</text>`;
+                        const wx = x + 30;
+                        c += `<rect x="${wx - 10}" y="106" width="20" height="156" rx="3" fill="#111"/><rect x="${wx - 7}" y="110" width="14" height="148" rx="2" fill="url(#m-kov)"/>`;
+                        for (let r = 0; r < 18; r++) c += `<path d="M${wx - 7} ${114 + r * 8} h14" stroke="#5f5a50" stroke-width="2"/>`;
+                        c += btn(`m-up-${i}`, `${SIDE_CZ[i]} rotor o písmeno dál`, `<rect x="${wx - 16}" y="100" width="32" height="84" fill="transparent"/><path d="M${wx - 6} 128 l6 -8 l6 8" fill="#111" opacity=".75"/>`);
+                        c += btn(`m-dn-${i}`, `${SIDE_CZ[i]} rotor o písmeno zpět`, `<rect x="${wx - 16}" y="184" width="32" height="84" fill="transparent"/><path d="M${wx - 6} 240 l6 8 l6 -8" fill="#111" opacity=".75"/>`);
+                    });
+                    c += '<rect x="196" y="110" width="30" height="148" rx="3" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="5 4"/><rect x="496" y="110" width="30" height="148" rx="3" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="5 4"/>';
+                    c += mk(4, 361, 96) + mk(5, 211, 272) + mk(3, 511, 272);
+                } else {
+                    c += '<rect x="66" y="64" width="588" height="230" fill="#141414" stroke="#000" stroke-width="2"/>';
+                    c += '<path d="M66 290 H654" stroke="url(#m-kov)" stroke-width="6"/><path d="M66 70 H654" stroke="url(#m-kov)" stroke-width="4"/>';
+                    // reflektor
+                    c += '<rect x="84" y="84" width="84" height="196" rx="6" fill="#3a3a3a" stroke="#000" stroke-width="2"/><text x="126" y="108" text-anchor="middle" font-family="Montserrat,Segoe UI,sans-serif" font-weight="700" font-size="12" fill="#d6d1c3">REFLEKTOR</text>';
+                    c += btn('m-ukw', `Reflektor ${m.reflector}, klepnutím přepnete na ${m.reflector === 'B' ? 'C' : 'B'}`, `<rect x="96" y="124" width="60" height="70" fill="#f1ecdd" stroke="#111" stroke-width="2"/><text x="126" y="174" text-anchor="middle" ${MONO} font-size="38" fill="#111">${m.reflector}</text><text x="126" y="222" text-anchor="middle" font-family="Atkinson Hyperlegible,sans-serif" font-size="12" fill="#bdb8ab">klepni: B / C</text>`);
+                    c += mk(5, 126, 262);
+                    // rotory
+                    [250, 360, 470].forEach((x, i) => {
+                        const r = R[i];
+                        c += `<rect x="${x - 44}" y="76" width="88" height="212" rx="6" fill="url(#m-kov)" stroke="#000" stroke-width="2"/>`;
+                        for (let k = 0; k < 26; k++) c += `<path d="M${x + 34} ${82 + k * 7.8} h8" stroke="#5f5a50" stroke-width="2"/>`;
+                        c += btn(`m-typ-${i}`, `${SIDE_CZ[i]} rotor ${r.type}, klepnutím vložíte jiný`, `<rect x="${x - 32}" y="84" width="60" height="38" fill="#111"/><text x="${x - 2}" y="111" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="22" fill="#f1ecdd">${r.type}</text>`);
+                        c += btn(`m-up-${i}`, `${SIDE_CZ[i]} rotor o písmeno dál`, `<rect x="${x - 32}" y="128" width="60" height="30" fill="#2b2b2b"/><path d="M${x - 9} 149 l7 -10 l7 10" fill="#f1ecdd"/>`);
+                        c += `<rect x="${x - 22}" y="162" width="40" height="38" fill="#f1ecdd" stroke="#111" stroke-width="2"/><text x="${x - 2}" y="189" text-anchor="middle" ${MONO} font-size="23" fill="#111">${String.fromCharCode(r.pos + 65)}</text>`;
+                        c += btn(`m-dn-${i}`, `${SIDE_CZ[i]} rotor o písmeno zpět`, `<rect x="${x - 32}" y="204" width="60" height="30" fill="#2b2b2b"/><path d="M${x - 9} 214 l7 10 l7 -10" fill="#f1ecdd"/>`);
+                        c += `<text x="${x - 2}" y="250" text-anchor="middle" font-family="Montserrat,Segoe UI,sans-serif" font-weight="700" font-size="10" fill="#111">PRSTENEC</text>`;
+                        c += btn(`m-rm-${i}`, `Prstenec ${SIDE_CZ[i]}ho rotoru o jedna méně`, `<rect x="${x - 40}" y="254" width="24" height="28" fill="#111"/><text x="${x - 28}" y="274" text-anchor="middle" ${MONO} font-size="18" fill="#f1ecdd">−</text>`);
+                        c += `<text x="${x - 2}" y="275" text-anchor="middle" ${MONO} font-size="17" fill="#111">${String(r.ring + 1).padStart(2, '0')}</text>`;
+                        c += btn(`m-rp-${i}`, `Prstenec ${SIDE_CZ[i]}ho rotoru o jedna více`, `<rect x="${x + 12}" y="254" width="24" height="28" fill="#111"/><text x="${x + 24}" y="274" text-anchor="middle" ${MONO} font-size="18" fill="#f1ecdd">+</text>`);
+                    });
+                    c += mk(4, 360, 62);
+                    // vstupní kolo
+                    c += '<rect x="552" y="84" width="84" height="196" rx="6" fill="#3a3a3a" stroke="#000" stroke-width="2"/><text x="594" y="108" text-anchor="middle" font-family="Montserrat,Segoe UI,sans-serif" font-weight="700" font-size="12" fill="#d6d1c3">VSTUPNÍ</text><text x="594" y="124" text-anchor="middle" font-family="Montserrat,Segoe UI,sans-serif" font-weight="700" font-size="12" fill="#d6d1c3">KOLO</text>';
+                    c += '<rect x="574" y="140" width="40" height="110" rx="4" fill="url(#m-kov)"/>' + mk(3, 594, 262);
+                }
+                $('m-kryt').innerHTML = c;
+            }
+
+            const sock = ch => { const [ri, x] = pos[ch]; return [x, PLUG_Y + ri * 44]; };
+            function drawCables() {
+                const pairs = Object.entries(machine.plugboard).filter(([a, b]) => a < b);
+                let g = '';
+                pairs.forEach(([a, b], n) => {
+                    const [x1, y1] = sock(a), [x2, y2] = sock(b);
+                    const yb = Math.min(Math.max(y1, y2) + 40 + Math.abs(x2 - x1) * 0.12 + (n % 3) * 8, 930);
                     const d = `M${x1} ${y1 + 14} C ${x1} ${yb}, ${x2} ${yb}, ${x2} ${y2 + 14}`;
                     g += `<path d="${d}" fill="none" stroke="#050505" stroke-width="6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#3b3b3b" stroke-width="2"/>`;
                     for (const [x, y] of [[x1, y1], [x2, y2]]) g += `<rect x="${x - 8}" y="${y - 15}" width="16" height="30" rx="5" fill="#0b0b0b" stroke="#555" stroke-width="1.5"/><path d="M${x - 4} ${y - 6} h8 M${x - 4} ${y} h8 M${x - 4} ${y + 6} h8" stroke="#333" stroke-width="1.5"/>`;
                 });
-                kab.innerHTML = g;
+                if (sel) { const [x, y] = sock(sel); g += `<rect x="${x - 13}" y="${y - 21}" width="26" height="42" rx="10" fill="none" stroke="#ff972e" stroke-width="4"/>`; }
+                $('m-kabely').innerHTML = g;
             }
-            let tL = null, tK = null;
-            return {
-                update(m) {
-                    [m.leftRotor, m.middleRotor, m.rightRotor].forEach((r, i) => { rotTxt[i].textContent = String.fromCharCode(r.pos + 65); });
-                    cables(plugboardInput.value);
-                },
-                press(inp, out) {
-                    svg.querySelectorAll('.gl.on').forEach(c => { c.classList.remove('on'); c.setAttribute('fill', '#cfc8b2'); });
-                    svg.querySelectorAll('.key circle.on').forEach(c => { c.classList.remove('on'); c.setAttribute('fill', '#151515'); c.setAttribute('stroke', '#e8e3d4'); });
-                    const l = document.getElementById(`sh-l-${out}`), k = document.getElementById(`sh-k-${inp}`);
-                    if (l) { l.classList.add('on'); l.setAttribute('fill', 'url(#sh-zar)'); }
-                    if (k) { k.classList.add('on'); k.setAttribute('fill', '#ff972e'); k.setAttribute('stroke', '#ff972e'); }
-                    clearTimeout(tL); clearTimeout(tK);
-                    tL = setTimeout(() => { if (l) { l.classList.remove('on'); l.setAttribute('fill', '#cfc8b2'); } }, 700);
-                    tK = setTimeout(() => { if (k) { k.classList.remove('on'); k.setAttribute('fill', '#151515'); k.setAttribute('stroke', '#e8e3d4'); } }, 250);
-                }
-            };
+
+            const grp = s => s.replace(/(.{5})/g, '$1 ').trim();
+            function drawLog() {
+                const inp = inputArea.value.toUpperCase().replace(/[^A-Z]/g, ''), out = outputArea.value.replace(/[^A-Z]/g, '');
+                $('m-psano').textContent = grp(inp.slice(-50)) || '–';
+                $('m-svitilo').textContent = grp(out.slice(-50)) || '–';
+                const R = [machine.leftRotor, machine.middleRotor, machine.rightRotor];
+                const pairs = Object.entries(machine.plugboard).filter(([a, b]) => a < b).map(p => p.join(''));
+                $('m-stav').textContent = `Rotory ${R.map(r => r.type).join('-')} · prstence ${R.map(r => String(r.ring + 1).padStart(2, '0')).join('-')} · reflektor ${machine.reflector} · okénka ${R.map(r => String.fromCharCode(r.pos + 65)).join('')} · kabely: ${pairs.length ? pairs.join(' ') : 'žádné'}`;
+                $('m-kryt-btn').textContent = open ? 'Zavřít kryt rotorů' : 'Otevřít kryt rotorů';
+                $('m-kryt-btn').setAttribute('aria-pressed', String(open));
+            }
+
+            function refresh() { syncMachineSettings(); drawCover(); drawCables(); drawLog(); }
+
+            function lightOff() { svg.querySelectorAll('#m-lampy circle.on').forEach(c => { c.classList.remove('on'); c.setAttribute('fill', '#cfc8b2'); }); }
+            function keyUp() { svg.querySelectorAll('#m-klavesy circle.on').forEach(c => { c.classList.remove('on'); c.setAttribute('fill', '#151515'); c.setAttribute('stroke', '#e8e3d4'); }); }
+            function press(inp, out, hold) {
+                lightOff(); keyUp();
+                const l = $(`m-l-${out}`), k = $(`m-k-${inp}`)?.querySelector('circle');
+                if (l) { l.classList.add('on'); l.setAttribute('fill', 'url(#m-zar)'); }
+                if (k) { k.classList.add('on'); k.setAttribute('fill', '#ff972e'); k.setAttribute('stroke', '#ff972e'); }
+                clearTimeout(tLamp);
+                if (!hold) tLamp = setTimeout(() => { lightOff(); keyUp(); }, 600);
+            }
+            function release() { clearTimeout(tLamp); tLamp = setTimeout(() => { lightOff(); keyUp(); }, 350); }
+
+            // stisk klávesy na modelu: zapíše se i do polí v Simulaci, aby obě záložky šifrovaly jedním strojem
+            function type(ch, hold) {
+                syncMachineSettings();
+                const e = machine.encryptChar(ch);
+                inputArea.value += ch; prevInput = inputArea.value; outputArea.value += e;
+                const lamp = document.getElementById(`lamp-${e}`);
+                if (lamp) { lamp.classList.add('active'); setTimeout(() => lamp.classList.remove('active'), 300); }
+                updateUI(); press(ch, e, hold);
+            }
+
+            function setType(i, dir) {
+                const s = document.getElementById(`rotor-${SIDES[i]}-type`);
+                s.value = ROMAN[(ROMAN.indexOf(s.value) + dir + 5) % 5];
+                s.dispatchEvent(new Event('change')); refresh();
+            }
+            function setRing(i, d) {
+                const inp = document.getElementById(`ring-${SIDES[i]}`);
+                inp.value = ((parseInt(inp.value, 10) || 1) - 1 + d + 26) % 26 + 1;
+                syncMachineSettings(); refresh();
+            }
+            function socket(ch) {
+                const pb = machine.plugboard;
+                if (pb[ch]) { // vytažení kabelu ze zapojené zdířky
+                    const pair = [ch, pb[ch]].sort().join('');
+                    plugboardInput.value = plugboardInput.value.toUpperCase().split(/\s+/).filter(p => p && p.split('').sort().join('') !== pair).join(' ');
+                    sel = null;
+                } else if (!sel) { sel = ch; }
+                else if (sel === ch) { sel = null; }
+                else { plugboardInput.value = (plugboardInput.value.trim() + ' ' + sel + ch).trim(); sel = null; }
+                syncMachineSettings(); refresh();
+            }
+
+            function act(el, e) {
+                const id = el.id;
+                let m;
+                if ((m = id.match(/^m-k-([A-Z])$/))) return type(m[1], e && e.type === 'pointerdown');
+                if ((m = id.match(/^m-z-([A-Z])$/))) return socket(m[1]);
+                if ((m = id.match(/^m-(up|dn)-(\d)$/))) { changeRotorPos(SIDES[+m[2]], m[1] === 'up' ? 1 : -1); return; }
+                if ((m = id.match(/^m-typ-(\d)$/))) return setType(+m[1], 1);
+                if ((m = id.match(/^m-r(m|p)-(\d)$/))) return setRing(+m[2], m[1] === 'p' ? 1 : -1);
+                if (id === 'm-ukw') { const s = document.getElementById('reflector-type'); s.value = s.value === 'B' ? 'C' : 'B'; syncMachineSettings(); refresh(); }
+            }
+            let focusId = null;
+            svg.addEventListener('pointerdown', e => {
+                const el = e.target.closest('.hit'); if (!el) return;
+                e.preventDefault(); act(el, e);
+            });
+            svg.addEventListener('pointerup', release);
+            svg.addEventListener('pointercancel', release);
+            svg.addEventListener('keydown', e => {
+                const el = e.target.closest('.hit'); if (!el || (e.key !== 'Enter' && e.key !== ' ')) return;
+                e.preventDefault(); focusId = el.id; act(el); 
+                const again = document.getElementById(focusId); if (again && again !== document.activeElement) again.focus();
+            });
+            // psaní na klávesnici počítače, když je otevřená záložka Model stroje
+            document.addEventListener('keydown', e => {
+                if (document.getElementById('pane-model').hidden || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+                if (e.target.closest && e.target.closest('input,textarea,select,dialog,.hit')) return;
+                const ch = (e.key || '').toUpperCase();
+                if (ch.length === 1 && ch >= 'A' && ch <= 'Z') { e.preventDefault(); type(ch, true); }
+            });
+            document.addEventListener('keyup', e => { if (!document.getElementById('pane-model').hidden && /^[a-z]$/i.test(e.key || '')) release(); });
+            $('m-kryt-btn').addEventListener('click', () => { open = !open; refresh(); });
+            $('m-kabely-btn').addEventListener('click', () => { plugboardInput.value = ''; sel = null; syncMachineSettings(); refresh(); });
+
+            return { refresh, press: (i, o) => press(i, o, false) };
         })();
-        plugboardInput.addEventListener('input', () => Shora.update(machine));
-        Shora.update(machine);
+        plugboardInput.addEventListener('input', () => { syncMachineSettings(); Model.refresh(); });
+        ['ring-left', 'ring-middle', 'ring-right', 'reflector-type'].forEach(id => document.getElementById(id).addEventListener('change', () => { syncMachineSettings(); Model.refresh(); }));
+        Model.refresh();
 
 
         /* ---------- záložky Simulace / Princip / Historie (pamatují se v adrese jako #princip a #historie) ---------- */
-        const tabs = { sim: document.getElementById('tab-sim'), vyklad: document.getElementById('tab-vyklad'), historie: document.getElementById('tab-historie') };
-        const HASH = { sim: '', vyklad: '#princip', historie: '#historie' };
+        const tabs = { model: document.getElementById('tab-model'), sim: document.getElementById('tab-sim'), vyklad: document.getElementById('tab-vyklad'), historie: document.getElementById('tab-historie') };
+        const HASH = { model: '', sim: '#simulace', vyklad: '#princip', historie: '#historie' };
         const order = Object.keys(tabs);
         function paneOfHash(h) {
             if (h === '#historie' || h.startsWith('#h-')) return 'historie';
             if (h === '#princip' || h === '#vyklad' || h.startsWith('#v-')) return 'vyklad';
-            return 'sim';
+            if (h === '#simulace') return 'sim';
+            return 'model';
         }
         function showPane(name, focus) {
             for (const [k, t] of Object.entries(tabs)) {
@@ -1050,9 +1179,10 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
                 t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
                 document.getElementById('pane-' + k).hidden = !on;
             }
-            document.getElementById('reset-btn').hidden = name !== 'sim';
+            document.getElementById('reset-btn').hidden = name !== 'sim' && name !== 'model';
+            if (name === 'model' && typeof Model !== 'undefined' && Model) { syncMachineSettings(); Model.refresh(); }
             if (focus) tabs[name].focus();
-            if (paneOfHash(location.hash) !== name || (name !== 'sim' && location.hash !== HASH[name] && !/^#[vh]-/.test(location.hash)))
+            if (paneOfHash(location.hash) !== name || (name !== 'model' && location.hash !== HASH[name] && !/^#[vh]-/.test(location.hash)))
                 history.replaceState(null, '', HASH[name] || location.pathname + location.search);
         }
         for (const k of order) tabs[k].addEventListener('click', () => showPane(k));
