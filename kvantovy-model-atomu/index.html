@@ -475,6 +475,8 @@ ol.post{margin:0;padding-left:22px;display:grid;gap:6px;font-size:15.5px}ol.post
 :root[data-theme="dark"] .chip.on:not(.hb):not(.hint),:root[data-theme="dark"] .seg button.on{background:#EEF0F3;color:#14171C;border-color:#EEF0F3}
 .spw{margin-top:10px;color:var(--tx)}.spw .spf{animation:spf 1.2s ease-out}@keyframes spf{0%{opacity:0;transform:scaleY(.2);transform-origin:center}40%{opacity:1}}
 .fpr{margin:0 2px 10px;font-size:15px}.fkn{gap:10px;margin-top:12px}.fkn .btn{flex:1}.btn.ok{background:var(--ok);box-shadow:0 2px 0 #0f5f2d}
+.labs .q.flash{animation:qfl 1.6s ease-out}@keyframes qfl{0%{box-shadow:0 0 0 3px var(--pri)}100%{box-shadow:0 0 0 3px transparent}}
+#qret .qrb small{max-width:62vw;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -1347,7 +1349,7 @@ function result(key,score,n,wrong,again){const p=score/n,ok=p===1,good=p>=.7;set
  return [h('div',{cls:'fb '+(ok?'ok':good?'half':'ko')},h('img',{src:good?MASC:SAD,alt:'',cls:ok?'hop':good?'':'acc'}),h('div',{},h('b',{},ok?'Výborně, všechno správně!':good?'Dobrá práce!':'Ještě to chce zopakovat'),h('p',{},'Správně: '+score+' z '+n+' ('+Math.round(p*100)+' %).'))),
   wrong&&wrong.length?card(h('div',{cls:'lab',style:'margin-top:0'},'K zopakování'),wrong.map(w=>h('p',{cls:'rev',html:w}))):null,
   h('div',{cls:'row'},h('button',{cls:'btn',style:'flex:1',on:{click:again}},'Znovu'),h('button',{cls:'btn s',style:'flex:1',on:{click:()=>go('testy')}},'Jiný test'))]}
-let QSAVE=null;
+let QSAVE=null,RET=null,LABRES=null;
 function runQuiz(key,title,intro,items){let k=0,score=0,at=0,QV=null;const wrong=[],prog=h('div',{cls:'prog'},h('i')),box=h('div');const stopQV=()=>{if(QV){QV.stop();QV=null}};cleanup=()=>{clearTimeout(at);stopQV()};
  if(QSAVE&&QSAVE.key===key){items=QSAVE.items;k=QSAVE.k;score=QSAVE.score;wrong.push(...QSAVE.wrong)}QSAVE=null;
  function draw(){clearTimeout(at);stopQV();box.innerHTML='';prog.firstChild.style.width=(k/items.length*100)+'%';
@@ -1497,7 +1499,8 @@ function viewLab(){app.className='wide';const st=store.get('lab',{});
    const hint=h('div',{cls:'hint',hidden:'',html:q.h}),sol=h('div',{cls:'sol',hidden:'',html:'<b>Řešení:</b> '+q.s});
    const bh=h('button',{cls:'chip hb',on:{click:()=>{hint.hidden=!hint.hidden;bh.classList.toggle('on',!hint.hidden)}}},'Nápověda');
    const bs=h('button',{cls:'chip',on:{click:()=>{sol.hidden=!sol.hidden;bs.classList.toggle('on',!sol.hidden)}}},'Řešení');
-   return h('div',{cls:'card q'},h('h3',{},h('span',{cls:'n'},String(i+1)),q.n),h('p',{html:q.q}),ta,h('div',{cls:'tb'},bh,bs,h('button',{cls:'btn s sm',style:'padding:7px 12px',on:{click:()=>go(q.g)}},q.gl+' →'),sv2),hint,sol)})))}
+   return h('div',{cls:'card q'},h('h3',{},h('span',{cls:'n'},String(i+1)),q.n),h('p',{html:q.q}),ta,h('div',{cls:'tb'},bh,bs,h('button',{cls:'btn s sm',style:'padding:7px 12px',on:{click:()=>{RET={to:'badani',lab:'← Zpět do Bádání',sub:'úloha '+(i+1)+': '+q.n,idx:i,h:!hint.hidden,s:!sol.hidden};go(q.g)}}},q.gl+' →'),sv2),hint,sol)})));
+ if(LABRES){const r=LABRES;LABRES=null;const c=app.querySelectorAll('.labs .q')[r.idx];if(c){if(r.h){c.querySelector('.hint').hidden=false;c.querySelector('.chip.hb').classList.add('on')}if(r.s){c.querySelector('.sol').hidden=false;[...c.querySelectorAll('.tb .chip')].find(b=>b.textContent==='Řešení').classList.add('on')}setTimeout(()=>{c.scrollIntoView({block:'start'});window.scrollBy(0,-10);c.classList.add('flash')},60)}}}
 
 /* =================== POJMY =================== */
 function viewPojmy(){app.className='wide';let known=new Set(store.get('known',[]).filter(i=>i<GLOS.length)),L=GLOS.map((_,i)=>i).filter(i=>!known.has(i)),k=0,flip=false;const w=h('div',{cls:'fcw'}),list=h('div',{cls:'glos'}),pr=h('div',{cls:'fpr'});
@@ -1520,12 +1523,13 @@ function viewPojmy(){app.className='wide';let known=new Set(store.get('known',[]
 const app=$('#app');let cleanup=null;
 const go=x=>{location.hash=x};
 function route(){if(cleanup){cleanup();cleanup=null}
- const q=decodeURIComponent(location.hash.replace('#',''));app.innerHTML='';app.className='';$('#hd').className='';
+ const q=decodeURIComponent(location.hash.replace('#',''));if(RET&&q===RET.to){LABRES=RET;RET=null}app.innerHTML='';app.className='';$('#hd').className='';
  if(q.startsWith('vystavba'))viewVyst(q);else if(q.startsWith('modely'))viewModels(q);else if(q.startsWith('stavba'))viewStavba(q);else if(q.startsWith('kc'))viewKC(q);
  else if(q==='orbitaly')viewOrb();else if(q==='testy')viewTests();else if(q.startsWith('test-'))viewTest(q);else if(q==='badani')viewLab();else if(q==='pojmy')viewPojmy();else viewHome();
  const old=$('#qret');old&&old.remove();
  if(QSAVE){if(q.startsWith('test-')&&q!=='test-'+QSAVE.key)QSAVE=null;else if(!q.startsWith('test-')){const S=QSAVE;document.body.append(h('div',{id:'qret'},h('button',{cls:'qrb',on:{click:()=>go('test-'+S.key)}},'← Zpět do testu',h('small',{},S.title+' · otázka '+Math.min(S.k+1,S.items.length)+' z '+S.items.length)),h('button',{cls:'qrx',title:'Zavřít','aria-label':'Zavřít',on:{click:()=>{QSAVE=null;$('#qret').remove()}}},'×')))}}
- window.scrollTo(0,0)}
+ if(!$('#qret')&&RET&&!QSAVE){const S=RET;document.body.append(h('div',{id:'qret'},h('button',{cls:'qrb',on:{click:()=>go(S.to)}},S.lab,h('small',{},S.sub)),h('button',{cls:'qrx',title:'Zavřít','aria-label':'Zavřít',on:{click:()=>{RET=null;$('#qret').remove()}}},'×')))}
+ if(!LABRES)window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 const goHome=()=>{if(location.hash&&location.hash!=='#')go('');else window.scrollTo(0,0)};
 $('#hd').addEventListener('click',e=>{if(e.target.closest('#mw,#bub'))return;goHome()});
