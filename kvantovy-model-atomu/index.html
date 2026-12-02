@@ -641,10 +641,10 @@ const ORB=(()=>{
   const rot=(ax,a)=>{const c=Math.cos(a),s=Math.sin(a);return ax==='x'?[[1,0,0],[0,c,-s],[0,s,c]]:ax==='y'?[[c,0,s],[0,1,0],[-s,0,c]]:[[c,-s,0],[s,c,0],[0,0,1]]};
   const mul=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
   M=mul(rot('x',.32),mul(rot('y',-.5),M));const M0=M.map(r=>r.slice());
-  let sets=[],mode='surf',W=300,Hh=300,dpr=1,auto=o.auto!==false,dirty=true,raf=0,alive=true,ext=1;
+  let sets=[],mode='surf',W=300,Hh=300,dpr=1,auto=o.auto!==false,dirty=true,raf=0,alive=true,ext=1,bar=false;
   function size(){const w=wrapEl.clientWidth||300;W=w;Hh=Math.min(w,isFS(wrapEl)?Math.max(300,innerHeight-150):(o.maxH||520));dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=Hh*dpr;cv.style.width=W+'px';cv.style.height=Hh+'px';dirty=true}
   const ro=new ResizeObserver(size);ro.observe(wrapEl);size();
-  function set(list,m){mode=m||mode;sets=list.map(x=>Object.assign({},x,{d:build(x.n,x.l,x.k,x.N||(list.length>1?7000:20000),x.pct||(list.length>1?'ang':.1))}));ext=Math.max(...sets.map(s=>s.d.ext));dirty=true}
+  function set(list,m,opt){opt=opt||{};mode=m||mode;sets=list.map(x=>Object.assign({},x,{d:build(x.n,x.l,x.k,x.N||(list.length>1?7000:20000),x.pct||(list.length>1?'ang':.1))}));ext=opt.ref||Math.max(...sets.map(s=>s.d.ext));bar=!!opt.bar;dirty=true}
   function setMode(m){mode=m;dirty=true}
   function draw(){const s=Math.min(W,Hh)/2*.84/ext,cx=W/2,cy=Hh/2;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,Hh);
    const pr=(x,y,z)=>[cx+(M[0][0]*x+M[0][1]*y+M[0][2]*z)*s,cy-(M[1][0]*x+M[1][1]*y+M[1][2]*z)*s,M[2][0]*x+M[2][1]*y+M[2][2]*z];
@@ -652,8 +652,9 @@ const ORB=(()=>{
    const E=ext*1.12;ctx.lineWidth=1.2;ctx.font='600 13px Outfit,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
    [['x',[1,0,0]],['y',[0,1,0]],['z',[0,0,1]]].forEach(([t,v])=>{const a=pr(-v[0]*E,-v[1]*E,-v[2]*E),b=pr(v[0]*E,v[1]*E,v[2]*E);ctx.strokeStyle='#8a929e';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);
     const c2=pr(v[0]*E*1.07,v[1]*E*1.07,v[2]*E*1.07);ctx.fillStyle='#5b6472';ctx.fillText(t,c2[0],c2[1])});
+   const BAR=()=>{if(bar){const pp=s/52.92;let L=10;for(const v of [10,20,50,100,200,500,1000,2000,5000])if(v*pp<=Math.min(W*.3,150))L=v;const x0=16,y0=20,w=L*pp;ctx.globalAlpha=1;ctx.strokeStyle='#5b6472';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x0,y0-5);ctx.lineTo(x0,y0+5);ctx.moveTo(x0,y0);ctx.lineTo(x0+w,y0);ctx.moveTo(x0+w,y0-5);ctx.lineTo(x0+w,y0+5);ctx.stroke();ctx.fillStyle='#5b6472';ctx.font='600 13px Outfit,Arial,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText((L>=1000?String(L).replace(/(\d)(\d{3})$/,'$1 $2'):L)+' pm',x0+w+8,y0)}};
    if(mode==='cloud'){ctx.globalAlpha=.55;sets.forEach(st=>{const C=st.d.C,cp=hx(st.pos),cn=hx(st.neg||st.pos);for(let i=0;i<C.length;i+=4){const p=pr(C[i],C[i+1],C[i+2]);const c=C[i+3]>0?cp:cn;ctx.fillStyle='rgb('+c[0]+','+c[1]+','+c[2]+')';ctx.fillRect(p[0]-1.1,p[1]-1.1,2.2,2.2)}});ctx.globalAlpha=1;
-    ctx.fillStyle='#20262F';ctx.beginPath();ctx.arc(cx,cy,3,0,7);ctx.fill();return}
+    ctx.fillStyle='#20262F';ctx.beginPath();ctx.arc(cx,cy,3,0,7);ctx.fill();BAR();return}
    ctx.fillStyle='#20262F';ctx.beginPath();ctx.arc(cx,cy,3,0,7);ctx.fill();
    let tot=0;sets.forEach(st=>tot+=st.d.P.length/8);const X=new Float32Array(tot),Y=new Float32Array(tot),Z=new Float32Array(tot),RR=new Float32Array(tot),CC=new Array(tot),idx=new Uint32Array(tot);
    const L=[-.42,.55,.72],ll=Math.hypot(...L);L[0]/=ll;L[1]/=ll;L[2]/=ll;const Hv=[L[0],L[1],L[2]+1],hl=Math.hypot(...Hv);Hv[0]/=hl;Hv[1]/=hl;Hv[2]/=hl;
@@ -662,7 +663,8 @@ const ORB=(()=>{
     const bf=nz<0?-1:1,lam=Math.max(0,bf*(nx*L[0]+ny*L[1]+nz*L[2])),sp=Math.pow(Math.max(0,bf*(nx*Hv[0]+ny*Hv[1]+nz*Hv[2])),28)*.55,f=.3+.7*lam,c=P[i+6]>0?cp:cn;
     X[q]=p[0];Y[q]=p[1];Z[q]=p[2];RR[q]=Math.max(1,P[i+7]*s);CC[q]='rgb('+Math.min(255,c[0]*f+255*sp|0)+','+Math.min(255,c[1]*f+255*sp|0)+','+Math.min(255,c[2]*f+255*sp|0)+')';idx[q]=q;q++}});
    idx.sort((a,b)=>Z[a]-Z[b]);
-   for(let j=0;j<tot;j++){const i=idx[j];ctx.fillStyle=CC[i];ctx.beginPath();ctx.arc(X[i],Y[i],RR[i],0,6.2832);ctx.fill()}}
+   for(let j=0;j<tot;j++){const i=idx[j];ctx.fillStyle=CC[i];ctx.beginPath();ctx.arc(X[i],Y[i],RR[i],0,6.2832);ctx.fill()}
+   BAR()}
   function loop(){if(!alive)return;if(auto&&!drag){M=mul(M,rot('z',.006));dirty=true}if(dirty&&sets.length){draw();dirty=false}raf=requestAnimationFrame(loop)}
   let drag=null;cv.style.touchAction='none';cv.style.cursor='grab';
   cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};auto=false;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
@@ -967,7 +969,7 @@ function explorer(){let n=store.get('xn',3),l=store.get('xl',2),m=store.get('xm'
    h('p',{style:'margin:6px 0 0;font-size:15px',html:'Podsféra '+n+LL[l]+': <b>'+(2*l+1)+'</b> '+(2*l+1===1?'orbital':2*l+1<5?'degenerované orbitaly':'degenerovaných orbitalů')+', nejvýš <b>'+capL(l)+'</b> elektronů.<br>Vrstva n = '+n+': <b>'+n*n+'</b> '+(n*n===1?'orbital':n*n<5?'orbitaly':'orbitalů')+', nejvýš <b>'+2*n*n+'</b> elektronů.'}),
    h('p',{cls:'mut',style:'margin:8px 0 0;font-size:13px'},'Dva elektrony se nemohou shodovat ve všech čtyřech číslech (Pauliho princip). Ve stejném orbitalu se proto liší spinem.')));
   txt.innerHTML='';
-  if(l<=3){if(!V){V=ORB.viewer(vw,{maxH:420});const oc=cleanup;cleanup=()=>{oc&&oc();V.stop()}}V.set([{n,l,k,pos:OCOL.pos,neg:OCOL.neg}],mode);vw.hidden=false;if(vw.parentNode)vw.parentNode.hidden=false;
+  if(l<=3){if(!V){V=ORB.viewer(vw,{maxH:420});const oc=cleanup;cleanup=()=>{oc&&oc();V.stop()}}V.set([{n,l,k,pos:OCOL.pos,neg:OCOL.neg}],mode,{bar:true});vw.hidden=false;if(vw.parentNode)vw.parentNode.hidden=false;
    txt.append(h('p',{cls:'mut',style:'margin:8px 2px 0;font-size:13.5px',html:'Orbital '+lab+'. Otáčej ho tažením. Barvy odlišují znaménko vlnové funkce. Přiřazení hodnot m konkrétním tvarům je dohoda.'}))}
   else{vw.hidden=true;if(vw.parentNode)vw.parentNode.hidden=true;txt.append(h('p',{cls:'card',style:'margin:0'},'Orbitaly typu '+LL[l]+' (l = '+l+') teoreticky existují, ale v základním stavu je žádný známý atom neobsazuje. Proto je nekreslíme.'))}}
  const ms=h('div',{cls:'seg sm',style:'margin-top:8px'},[['surf','Tvar orbitalu'],['cloud','Elektronový oblak']].map(([k2,t])=>h('button',{cls:k2===mode?'on':'',on:{click:()=>{mode=k2;[...ms.children].forEach(b=>b.classList.toggle('on',b.textContent===t));V&&V.setMode(mode)}}},t)));
@@ -988,9 +990,10 @@ function viewOrb(){app.className='wide';let sel=store.get('osel','všechny 2p'),
  function draw(){const [t,lab,set]=find();store.set('osel',sel);store.set('osel_'+t,sel);
   tabs.innerHTML='';OSETS.forEach(([tp,L])=>tabs.append(h('button',{cls:tp===t?'on':'',on:{click:()=>{if(tp===t)return;const r=store.get('osel_'+tp,null);sel=L.some(x=>x[0]===r)?r:L[0][0];draw()}}},tp)));
   chs.innerHTML='';OSETS.find(x=>x[0]===t)[1].forEach(([lb])=>chs.append(h('button',{cls:'chip'+(lb===sel?' on':''),html:'<span>'+lb+'</span>',on:{click:()=>{sel=lb;draw()}}})));
-  V.set(set.map(([n,l,k],i)=>set.length>1?{n,l,k,pos:MULTI[i],neg:MULTI[i]}:{n,l,k,pos:OCOL.pos,neg:OCOL.neg}),mode);
+  const GREF={s:19.5,p:20.8,d:18.9,f:32.3},one=set.length===1;
+  V.set(set.map(([n,l,k],i)=>!one?{n,l,k,pos:MULTI[i],neg:MULTI[i]}:{n,l,k,pos:OCOL.pos,neg:OCOL.neg}),mode,one?{ref:GREF[t],bar:true}:{});
   txt.innerHTML='';txt.append(h('h3',{style:'margin:2px 0 6px;font-size:19px',html:set.length>1?(set.length===3?'Všechny tři orbitaly 2p':'Všech pět orbitalů 3d'):'Orbital '+lab}),P(OTXT[t]),
-   set.length>1?P('Každý orbital má svou barvu. Dohromady tvoří podsféru, kterou elektrony zaplňují podle Hundova pravidla. Pro přehlednost jsou tu laloky kreslené zjednodušeně, užší, aby se nepřekrývaly.'):P('Dvě barvy odlišují znaménko vlnové funkce (fázi). Pro chemii stačí tvar a orientace orbitalu.'),
+   set.length>1?P('Každý orbital má svou barvu. Dohromady tvoří podsféru, kterou elektrony zaplňují podle Hundova pravidla. Pro přehlednost jsou tu laloky kreslené zjednodušeně, užší, aby se nepřekrývaly.'):P('Dvě barvy odlišují znaménko vlnové funkce (fázi). Pro chemii stačí tvar a orientace orbitalu.'),P('<b>Velikost:</b> orbitaly téhož typu jsou kreslené ve stejném měřítku (vodík), takže je vidět, že s rostoucím n roste i orbital'+(t==='s'?': 1s &lt; 2s &lt; 3s.':t==='p'?': 2p &lt; 3p.':'.')+' Skutečnou velikost ukazuje měřítko vlevo nahoře.'),
    P(mode==='surf'?'<b>Tvar orbitalu:</b> plocha ohraničuje oblast, ve které se elektron vyskytuje s pravděpodobností asi 90 %.':'<b>Elektronový oblak:</b> každá tečka je jedno možné místo výskytu elektronu. Kde jsou tečky hustě, tam je pravděpodobnost výskytu největší.'))}
  const ms=h('div',{cls:'seg sm'},[['surf','Tvar orbitalu'],['cloud','Elektronový oblak']].map(([k,t])=>h('button',{cls:k===mode?'on':'',on:{click:()=>{mode=k;store.set('omode',k);[...ms.children].forEach(b=>b.classList.toggle('on',b.textContent===t));draw()}}},t)));
  const rs=h('button',{cls:'v3rs',title:'Výchozí pohled','aria-label':'Výchozí pohled',html:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg>',on:{click:()=>V.reset()}});
