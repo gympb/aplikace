@@ -469,6 +469,12 @@ body.fsl{overflow:hidden}
 body:has(#qret) #app{padding-bottom:90px}
 #qret .qrb small{white-space:nowrap}
 .rcw.rsh{background:#0f1720}
+ol.post{margin:0;padding-left:22px;display:grid;gap:6px;font-size:15.5px}ol.post li::marker{color:var(--pri);font-weight:800}ol.post a{color:var(--pri);font-weight:700;text-decoration:none;border-bottom:1.5px solid currentColor}
+.ionr{padding:8px 0;border-top:1px solid var(--bd)}.ionr:first-of-type{border-top:0}.ionl{font-size:15px;margin-bottom:2px}.ionr small{display:block;margin-top:2px;font-size:13px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip.on:not(.hb):not(.hint),:root:not([data-theme="light"]) .seg button.on{background:#EEF0F3;color:#14171C;border-color:#EEF0F3}:root:not([data-theme="light"]) .v3ov .seg button.on{background:#20262F;color:#fff}}
+:root[data-theme="dark"] .chip.on:not(.hb):not(.hint),:root[data-theme="dark"] .seg button.on{background:#EEF0F3;color:#14171C;border-color:#EEF0F3}
+.spw{margin-top:10px;color:var(--tx)}.spw .spf{animation:spf 1.2s ease-out}@keyframes spf{0%{opacity:0;transform:scaleY(.2);transform-origin:center}40%{opacity:1}}
+.fpr{margin:0 2px 10px;font-size:15px}.fkn{gap:10px;margin-top:12px}.fkn .btn{flex:1}.btn.ok{background:var(--ok);box-shadow:0 2px 0 #0f5f2d}
 </style>
 </head>
 <body>
@@ -573,6 +579,13 @@ const GLOS=[
  ['valenční elektrony','Elektrony poslední obsazené sféry (s nejvyšším n) a elektrony neúplně obsazených podsfér nižších sfér. Účastní se chemických reakcí.'],
  ['valenční sféra (vrstva)','Vrstva obsahující valenční elektrony. Výhodná (stabilní) je, když je zcela zaplněná, nebo prázdná.'],
  ['excitace elektronu','Přechod elektronu z nižší energetické hladiny na vyšší po dodání energie, např. absorpcí fotonu.']];
+
+/* ionty: běžné náboje vybraných prvků */
+const IONS={1:[1,-1],3:[1],4:[2],7:[-3],8:[-2],9:[-1],11:[1],12:[2],13:[3],15:[-3],16:[-2],17:[-1],19:[1],20:[2],21:[3],24:[3],25:[2],26:[2,3],27:[2,3],28:[2],29:[1,2],30:[2],31:[3],34:[-2],35:[-1],37:[1],38:[2],47:[1],48:[2],50:[2,4],53:[-1],55:[1],56:[2],80:[2],82:[2,4]};
+function ionConf(Z,q){if(q<0)return madel(Z-q);const c=conf(Z).map(x=>x.slice());for(let i=0;i<q;i++){let b=null;c.forEach(x=>{if(x[2]>0&&(!b||x[0]>b[0]||(x[0]===b[0]&&x[1]>b[1])))b=x});if(b)b[2]--}return sortO(c.filter(x=>x[2]>0))}
+function ionShort(c,order){const N=c.reduce((a,x)=>a+x[2],0);let core=0;for(const g of NOB){if(g>N)break;const cc=conf(g);if(cc.every(([n,l,e])=>{const f=c.find(x=>x[0]===n&&x[1]===l);return f&&f[2]>=e}))core=g}
+ if(!core)return{core:0,txt:cfgStr(c,order,1)};const cc=conf(core),rest=[];c.forEach(([n,l,e])=>{const f=cc.find(x=>x[0]===n&&x[1]===l);const d=e-(f?f[2]:0);if(d>0)rest.push([n,l,d])});return{core,iso:!rest.length,txt:'['+SYM[core]+']'+(rest.length?' '+cfgStr(rest,order,1):'')}}
+const qSup=q=>(Math.abs(q)>1?Math.abs(q):'')+(q>0?'+':'−');
 
 /* ================= diagramové rámečky ================= */
 const FF='font-family="Outfit,Arial,sans-serif"';
@@ -807,7 +820,7 @@ function viewHome(){app.className='wide';const best=store.get('best',{}),lab=sto
    h('button',{cls:'tl',on:{click:()=>go('testy')},html:IC.test+'<b>Testy</b><small>'+TESTS.length+' typů úloh'+(nb?' · vyzkoušeno '+nb+'/'+TESTS.length:'')+'</small>'}),
    h('button',{cls:'tl',on:{click:()=>go('badani')},html:IC.lab+'<b>Bádání</b><small>'+LAB.length+' úloh k zamyšlení'+(nl?' · rozpracováno '+nl:'')+'</small>'}),
    h('button',{cls:'tl last',on:{click:()=>go('pojmy')},html:IC.cards+'<b>Pojmy</b><small>'+GLOS.length+' kartiček k opakování</small>'})),
-  card(h('div',{cls:'lab',style:'margin-top:0'},'Doporučený postup'),h('p',{style:'margin:0'},'1. V Modelech atomu si vystřel α částice na zlatou fólii a podívej se, jak elektron v Bohrově modelu přeskakuje mezi drahami.  2. Ve Stavbě atomu si postav několik atomů a iontů.  3. Projdi Kvantová čísla a otáčej si Orbitaly ve 3D.  4. Ve Výstavbě obalu si nejdřív pusť ukázku, pak zkus obal poskládat sám.  5. Ověř se v Testech a zamysli se nad Bádáním.')))}
+  card(h('div',{cls:'lab',style:'margin-top:0'},'Doporučený postup'),h('ol',{cls:'post'},h('li',{},'V ',h('a',{href:'#modely-rutherford'},'Modelech atomu'),' si vystřel α částice na zlatou fólii a podívej se, jak elektron v Bohrově modelu přeskakuje mezi drahami.'),h('li',{},'Ve ',h('a',{href:'#stavba-stavebnice'},'Stavbě atomu'),' si postav několik atomů a iontů.'),h('li',{},'Projdi ',h('a',{href:'#kc'},'Kvantová čísla'),' a otáčej si ',h('a',{href:'#orbitaly'},'Orbitaly ve 3D'),'.'),h('li',{},'Ve ',h('a',{href:'#vystavba'},'Výstavbě obalu'),' si nejdřív pusť ukázku, pak zkus obal poskládat sám.'),h('li',{},'Ověř se v ',h('a',{href:'#testy'},'Testech'),' a zamysli se nad ',h('a',{href:'#badani'},'Bádáním'),'.'))))}
 
 /* =================== VÝSTAVBA ELEKTRONOVÉHO OBALU =================== */
 function stepsFor(Z){const out=[],cnt={};let e=0;
@@ -891,11 +904,12 @@ function viewVyst(q){app.className='wide';let Z=+(q.split('-')[1])||store.get('z
   const og=h('div',{cls:'seg sm'},[['e','podle energie'],['n','podle n']].map(([m,t])=>h('button',{cls:order===m?'on':'',on:{click:()=>{order=m;store.set('vord',m);updInfo()}}},t)));
   if(hide){info.append(card(h('div',{cls:'lab',style:'margin-top:0'},'Elektronová konfigurace'),h('p',{cls:'mut',style:'margin:0;font-size:15px'},'Zápis i valenční elektrony se ukážou, až obal správně poskládáš (nebo si zobrazíš řešení).')));return}
   const v=valence(Z),vc=valCount(Z),up=unpaired(Z);
-  info.append(card(h('div',{cls:'row',style:'margin-bottom:4px'},h('div',{cls:'lab',style:'margin:0'},'Elektronová konfigurace'),og),
+  og.style.cssText='margin:4px 0 8px;max-width:300px';info.append(card(h('div',{cls:'lab',style:'margin:0'},'Elektronová konfigurace'),og,
    h('div',{cls:'cfgl'},h('small',{},'úplný zápis'),h('div',{cls:'cfgt',html:zs(Z)+': '+cfgStr(conf(Z),order,1)})),
    h('div',{cls:'cfgl'},h('small',{},'zkrácený zápis (s využitím předchozího vzácného plynu)'),h('div',{cls:'cfgt',html:zs(Z)+': '+shortStr(Z,order,1)})),
    EXC[Z]?h('div',{cls:'exn',html:'<b>Výjimka.</b> '+excNote(Z)+' Podle výstavbového principu by vyšlo '+cfgStr(madel(Z).slice(-3),order,1)+'.'}):null,
    order==='n'?h('p',{cls:'mut',style:'margin:6px 0 0;font-size:13px'},'Při zápisu podle n se podsféry seřadí podle hlavního kvantového čísla. Zaplňují se ale podle energie.'):null),
+   ionCard(Z,order),
    card(h('div',{cls:'lab',style:'margin-top:0'},'Valenční elektrony'),
     h('div',{cls:'vrow'},h('b',{cls:'vbig'},String(vc)),h('div',{html:v.map(x=>x[0]+LL[x[1]]+'<sup>'+x[2]+'</sup>').join(' ')+'<br><span class="mut">valenční vrstva: '+Math.max(...conf(Z).map(x=>x[0]))+'. sféra ('+shellLetter(Math.max(...conf(Z).map(x=>x[0])))+'), odpovídá '+pos(Z).p+'. periodě</span>'})),
     h('p',{cls:'mut',style:'margin:8px 0 0;font-size:13.5px'},'Valenční elektrony jsou elektrony poslední obsazené sféry (s nejvyšším n) a navíc elektrony neúplně obsazených podsfér z nižších sfér.'),
@@ -923,6 +937,11 @@ function diagRule(){let s='';const X0=30,Y0=24,DX=40,DY=30;
  for(let d=1;d<=8;d++){/* n+l = d: od l=max dolů vlevo */const pts=[];for(let l=3;l>=0;l--){const n=d-l;if(n>l&&n>=1&&n<=7)pts.push([X0+l*DX,Y0+(n-1)*DY-5])}if(pts.length<1)continue;
   const a=pts[0],b=pts[pts.length-1];const ax=a[0]+14,ay=a[1]-12,bx=b[0]-12,by=b[1]+12;s+='<path d="M'+ax+' '+ay+'L'+bx+' '+by+'" stroke="#D7262E" stroke-width="2" opacity=".75" marker-end="url(#ah)"/>'}
  return '<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" style="max-width:220px;color:var(--tx);display:block;margin:0 auto"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#D7262E"/></marker></defs>'+s+'</svg>'}
+function ionCard(Z,order){const L=IONS[Z];if(!L)return null;const tm=(Z>=21&&Z<=30)||Z===47||Z===48||Z===80;
+ return card(h('div',{cls:'lab',style:'margin-top:0'},'Ionty'),...L.map(q=>{const c=ionConf(Z,q),N=c.reduce((a,x)=>a+x[2],0),sh=ionShort(c,order),ion=SYM[Z]+'<sup>'+qSup(q)+'</sup>';
+   return h('div',{cls:'ionr'},h('div',{cls:'ionl',html:(q>0?'kation ':'anion ')+'<b>'+ion+'</b>'}),h('div',{cls:'cfgt',html:N?sh.txt:'nemá žádný elektron (je to samotný proton)'}),
+    h('small',{cls:'mut',html:(q>0?'atom odevzdal '+q+' '+(q===1?'elektron':q<5?'elektrony':'elektronů'):'atom přijal '+(-q)+' '+(q===-1?'elektron':'elektrony'))+(N?', má '+N+' '+(N===1?'elektron':N>1&&N<5?'elektrony':'elektronů'):'')+(sh.iso?', stejnou konfiguraci jako atom vzácného plynu '+SYM[sh.core]:'')+'.'}))}),
+  h('p',{cls:'mut',style:'margin:8px 0 0;font-size:13px'},tm?'U přechodných kovů vznikají kationty nejdřív odtržením elektronů z podsféry ns (např. 4s), teprve potom z (n − 1)d, i když se 4s zaplňuje dřív než 3d.':'Kation vzniká odtržením elektronů z nejvyšší sféry, anion přijetím elektronů do první neúplné podsféry.'))}
 
 /* =================== KVANTOVÁ ČÍSLA =================== */
 const KCT=[['prehled','Přehled'],['pruzkumnik','Průzkumník orbitalů'],['tabulka','Vrstvy a podsféry']];
@@ -1194,10 +1213,20 @@ function mBohr(){const NMAX=5,rN=n=>20+26*(n-1),E=n=>-13.6/(n*n),yE=e=>300-(e+13
  function go2(m){if(tr||m===n)return;const i=lamInfo(n,m);tr={from:n,to:m,t0:performance.now()/1000,dur:2.2,i};last={from:n,to:m,i};
   const y1=yE(E(n)),y2=yE(E(m));$s('#tra').innerHTML='<path d="M88 '+y1.toFixed(1)+'V'+(y2+(m>n?8:-8)).toFixed(1)+'" stroke="'+i.col+'" stroke-width="3.5"/><path d="M81 '+(y2+(m>n?12:-12)).toFixed(1)+'L88 '+y2.toFixed(1)+'L95 '+(y2+(m>n?12:-12)).toFixed(1)+'z" fill="'+i.col+'"/>';
   cap.innerHTML=(m>n?'<b>Absorpce:</b> elektron přijal foton o energii '+fmt(i.dE,2)+' eV a přešel z dráhy n = '+n+' na vyšší dráhu n = '+m+' (excitace).':'<b>Emise:</b> elektron přešel z dráhy n = '+n+' na nižší dráhu n = '+m+' a vyzářil foton o energii '+fmt(i.dE,2)+' eV.')+'<br><span class="pw" style="background:'+i.col+'"></span> λ = '+Math.round(i.l)+' nm, '+i.txt+'.';
-  drawCh();if(SND)buzz(true)}
+  drawCh();if(SND)buzz(true);if(m<n){const L=Math.round(i.l),sp=()=>{if(!alive)return;if(i.l<380)uvF=true;else if(i.l>750)irF=true;else found.add(L);drawSpec(L)};setTimeout(sp,1000)}}
  function drawCh(){chs.innerHTML='';for(let m=1;m<=NMAX;m++)chs.append(h('button',Object.assign({cls:'chip'+(m===n?' on':''),on:{click:()=>go2(m)}},tr?{disabled:''}:{}),m===n?'elektron je na n = '+m:(m>n?'↑ ':'↓ ')+'n = '+m))}
+ const found=new Set();let uvF=false,irF=false;const spw=h('div',{cls:'spw'});
+ const BAL=[[3,2],[4,2],[5,2]].map(([a,b])=>lamInfo(a,b).l),sx=l=>16+(l-380)/(750-380)*268;
+ function drawSpec(hl){let o='<svg viewBox="0 0 300 92" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:auto"><g '+FF+'><text x="0" y="12" font-size="12.5" font-weight="700" fill="currentColor">Emisní spektrum vodíku</text><text x="300" y="12" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">viditelné čáry: '+found.size+' / 3</text>';
+  o+='<defs><linearGradient id="spg" x1="0" x2="1"><stop offset="0" stop-color="#3b0764"/><stop offset=".5" stop-color="#0f1720"/><stop offset="1" stop-color="#3f0d12"/></linearGradient><filter id="glw" x="-2" y="-1" width="5" height="3"><feGaussianBlur stdDeviation="2.2"/></filter></defs>';
+  o+='<rect x="16" y="20" width="268" height="44" rx="6" fill="#0f1720"/>';
+  for(let l=380;l<750;l+=5)o+='<rect x="'+sx(l).toFixed(1)+'" y="60" width="'+(268/74+.3).toFixed(2)+'" height="4" fill="'+wl2rgb(l+2.5)+'" opacity=".85"/>';
+  BAL.forEach(l=>{const x=sx(l).toFixed(1),on=found.has(Math.round(l)),c=wl2rgb(l);o+=on?'<rect x="'+(x-2.5)+'" y="22" width="5" height="36" fill="'+c+'" filter="url(#glw)"'+(hl===Math.round(l)?' class="spf"':'')+'/><rect x="'+(x-1.2)+'" y="22" width="2.4" height="36" fill="'+c+'"/><text x="'+(Math.round(l)===434?x-3:Math.round(l)===486?+x+3:x)+'" y="76" text-anchor="'+(Math.round(l)===434?'end':Math.round(l)===486?'start':'middle')+'" font-size="10.5" fill="currentColor">'+Math.round(l)+' nm</text>':'<path d="M'+x+' 24V58" stroke="#ffffff" stroke-opacity=".18" stroke-dasharray="2 3"/><text x="'+x+'" y="76" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".45">?</text>'});
+  o+='<text x="8" y="46" text-anchor="middle" font-size="10" font-weight="700" fill="'+(uvF?'#8b5cf6':'currentColor')+'" opacity="'+(uvF?1:.4)+'">UV</text><text x="292" y="46" text-anchor="middle" font-size="10" font-weight="700" fill="'+(irF?'#be123c':'currentColor')+'" opacity="'+(irF?1:.4)+'">IR</text>';
+  o+='<text x="150" y="89" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".7">'+(found.size<3?'Čáru rozsvítí návrat elektronu na dráhu n = 2 (Balmerova série).':'Všechny tři viditelné čáry nalezeny. Na n = 1 vede UV, na n = 3 IR.')+'</text></g></svg>';spw.innerHTML=o}
+ drawSpec();
  cap.innerHTML='Elektron je na dráze <b>n = 1</b> (základní stav). Vyber dráhu, na kterou má přejít. Energie elektronu se mění jen v určitých kvantech.';drawCh();
- app.append(h('div',{cls:'two'},fsW(card(svgw,cap,h('p',{cls:'mut',style:'margin:8px 0 0;font-size:12.5px'},'Atom vodíku. Poloměry drah nejsou v měřítku (ve skutečnosti rostou s n²).'))),
+ app.append(h('div',{cls:'two'},fsW(card(svgw,cap,spw,h('p',{cls:'mut',style:'margin:8px 0 0;font-size:12.5px'},'Atom vodíku. Poloměry drah nejsou v měřítku (ve skutečnosti rostou s n²). Každý přechod dává foton jediné vlnové délky, proto má spektrum vodíku jen několik ostrých čar.'))),
   h('div',{},card(H3('Doplnění planetárního modelu'),h('div',{cls:'parts'},h('div',{cls:'part'},h('b',{},h('i',{cls:'pn'},'1'),'Stacionární dráhy'),h('span',{},'Elektrony se pohybují jen po stacionárních drahách: kružnicích s určitým poloměrem, po kterých se elektron pohybuje s konstantní energií.')),h('div',{cls:'part'},h('b',{},h('i',{cls:'pn'},'2'),'Energie elektronu je kvantována'),h('span',{},'Energie se mění jen při přechodu z jedné stacionární dráhy na jinou, a to o určité kvantum. Při přechodu na vyšší dráhu atom foton absorbuje, při návratu ho vyzáří.')),h('div',{cls:'part'},h('b',{},'Hlavní kvantové číslo n'),h('span',{},'Dráhy se číslují celými kladnými čísly n = 1, 2, 3, … Čím větší n, tím dál od jádra a tím vyšší energie.')))),
    card(H3('Nedostatek Bohrova modelu'),P('Přesně popisuje jen částice s jediným elektronem: H, He⁺, Li²⁺. Chování elektronů ve víceelektronových atomech vysvětlila až kvantová mechanika a kvantově mechanický model atomu.')),nextTab('modely-kvantovy','Kvantově mechanický model'))));
  raf=requestAnimationFrame(frame);cleanup=()=>{alive=false;cancelAnimationFrame(raf)}}
@@ -1309,11 +1338,11 @@ function sIzotopy(){const Hfig='<svg viewBox="0 0 330 120" xmlns="http://www.w3.
    card(H3('Která částice je těžší?'),P(nuc(2,1,'H')+' (deuterium) je těžší než '+nuc(1,1,'H')+' (protium): má navíc jeden neutron. Oba atomy mají jeden proton a jeden elektron.')))))}
 
 /* =================== TESTY =================== */
-const TESTS=[['kq','Kvantová čísla','Hodnoty n, l, m, s, podsféry a orbitaly',IC.qn],['konf','Elektronová konfigurace','Zápis konfigurace prvků',IC.boxes],['pravidla','Pravidla výstavby','Které pravidlo diagram porušuje?',IC.lab],['val','Valenční elektrony','Počet a uspořádání',IC.atom],['stavba','Stavba atomu','Protony, neutrony, elektrony, izotopy',IC.nuc],['modely','Modely atomu','Rutherford, Bohr, kvantová mechanika, tvary orbitalů',IC.orb]];
+const TESTS=[['mix','Souhrnný test','15 otázek ze všech oblastí',IC.test],['kq','Kvantová čísla','Hodnoty n, l, m, s, podsféry a orbitaly',IC.qn],['konf','Elektronová konfigurace','Zápis konfigurace prvků',IC.boxes],['pravidla','Pravidla výstavby','Které pravidlo diagram porušuje?',IC.lab],['val','Valenční elektrony','Počet a uspořádání',IC.atom],['stavba','Stavba atomu','Protony, neutrony, elektrony, izotopy',IC.nuc],['modely','Modely atomu','Rutherford, Bohr, kvantová mechanika, tvary orbitalů',IC.orb]];
 function setBest(k,sc,n){const b=store.get('best',{}),p=Math.round(100*sc/n);if(!(k in b)||p>b[k]){b[k]=p;store.set('best',b)}}
 function viewTests(){app.className='wide';const best=store.get('best',{});
  app.append(backBtn(),h('h2',{},'Testy'),h('p',{cls:'mut',style:'margin:-4px 2px 12px;font-size:15px'},'Výsledky vidíš jen ty, ukládají se pouze v tomto zařízení. Po odpovědi se další otázka zobrazí sama. Úlohy se pokaždé generují znovu.'),
-  h('div',{cls:'tiles'},TESTS.map(([k,n,d,ic],i)=>h('button',{cls:'tl'+(i===0?' red':''),on:{click:()=>go('test-'+k)},html:ic+'<b>'+n+'</b><small>'+d+(k in best?' · nejlépe '+best[k]+' %':'')+'</small>'}))))}
+  h('div',{cls:'tiles'},TESTS.map(([k,n,d,ic],i)=>h('button',{cls:'tl'+(i===0?' red wide':''),on:{click:()=>go('test-'+k)},html:ic+'<b>'+n+'</b><small>'+d+(k in best?' · nejlépe '+best[k]+' %':'')+'</small>'}))))}
 function result(key,score,n,wrong,again){const p=score/n,ok=p===1,good=p>=.7;setBest(key,score,n);if(good){fanfare();mood('spark',900)}
  return [h('div',{cls:'fb '+(ok?'ok':good?'half':'ko')},h('img',{src:good?MASC:SAD,alt:'',cls:ok?'hop':good?'':'acc'}),h('div',{},h('b',{},ok?'Výborně, všechno správně!':good?'Dobrá práce!':'Ještě to chce zopakovat'),h('p',{},'Správně: '+score+' z '+n+' ('+Math.round(p*100)+' %).'))),
   wrong&&wrong.length?card(h('div',{cls:'lab',style:'margin-top:0'},'K zopakování'),wrong.map(w=>h('p',{cls:'rev',html:w}))):null,
@@ -1427,6 +1456,7 @@ function viewTest(q){const k=q.slice(5);
  else if(k==='pravidla')runQuiz('pravidla','Pravidla výstavby','Prohlédni si diagramové rámečky a rozhodni, které pravidlo porušují.',itemsRule());
  else if(k==='val')runQuiz('val','Valenční elektrony','Valenční jsou elektrony poslední sféry a neúplně obsazených podsfér nižších sfér.',itemsVal());
  else if(k==='stavba')runQuiz('stavba','Stavba atomu','Protonové, nukleonové číslo a náboj.',itemsStavba());
+ else if(k==='mix')runQuiz('mix','Souhrnný test','Otázky ze všech oblastí: stavba atomu, modely, kvantová čísla, konfigurace, pravidla výstavby a valenční elektrony.',shuf([...shuf(itemsStavba()).slice(0,3),...shuf(QM).slice(0,2),...genOrbQ(1),...shuf(itemsKQ()).slice(0,3),...shuf(itemsKonf()).slice(0,2),...shuf(itemsRule()).slice(0,2),...shuf(itemsVal()).slice(0,2)]));
  else if(k==='modely')runQuiz('modely','Modely atomu','Od Rutherforda ke kvantové mechanice a tvarům orbitalů.',shuf([...shuf(QM).slice(0,7),...genOrbQ(3)]));
  else go('testy')}
 
@@ -1470,17 +1500,21 @@ function viewLab(){app.className='wide';const st=store.get('lab',{});
    return h('div',{cls:'card q'},h('h3',{},h('span',{cls:'n'},String(i+1)),q.n),h('p',{html:q.q}),ta,h('div',{cls:'tb'},bh,bs,h('button',{cls:'btn s sm',style:'padding:7px 12px',on:{click:()=>go(q.g)}},q.gl+' →'),sv2),hint,sol)})))}
 
 /* =================== POJMY =================== */
-function viewPojmy(){app.className='wide';let L=GLOS.map((_,i)=>i),k=0,flip=false;const w=h('div',{cls:'fcw'}),list=h('div',{cls:'glos'});
- function draw(){w.innerHTML='';const [t,d]=GLOS[L[k]];const fc=h('div',{cls:'fc'+(flip?' on':''),tabindex:'0',on:{click:()=>{flip=!flip;fc.classList.toggle('on',flip)}}},h('div',{cls:'fci'},h('div',{cls:'fcf'},h('small',{},'pojem'),h('div',{cls:'fterm'},t),h('div',{cls:'fhint'},'klepni pro vysvětlení')),h('div',{cls:'fcb'},h('small',{},t),h('div',{cls:'fdef'},d))));
-  w.append(fc,h('div',{cls:'row',style:'flex-wrap:nowrap'},h('button',{cls:'btn s sm',on:{click:()=>{k=(k+L.length-1)%L.length;flip=false;draw()}}},'← Předchozí'),h('span',{cls:'mut'},(k+1)+' / '+L.length),h('button',{cls:'btn sm',on:{click:()=>{k=(k+1)%L.length;flip=false;draw()}}},'Další →')),
-   h('div',{style:'text-align:center;margin-top:8px'},h('button',{cls:'chip',on:{click:()=>{L=shuf(L);k=0;flip=false;draw()}}},'Zamíchat')))}
+function viewPojmy(){app.className='wide';let known=new Set(store.get('known',[]).filter(i=>i<GLOS.length)),L=GLOS.map((_,i)=>i).filter(i=>!known.has(i)),k=0,flip=false;const w=h('div',{cls:'fcw'}),list=h('div',{cls:'glos'}),pr=h('div',{cls:'fpr'});
+ const save=()=>store.set('known',[...known]);
+ function drawPr(){const n=known.size,t=GLOS.length;pr.innerHTML='';pr.append(h('div',{cls:'row',style:'flex-wrap:nowrap;margin-bottom:6px'},h('span',{html:'Umím <b>'+n+'</b> z '+t}),n?h('button',{cls:'btn s sm',style:'padding:5px 10px;font-size:13px',on:{click:()=>{known.clear();save();L=GLOS.map((_,i)=>i);k=0;flip=false;draw()}}},'Začít znovu'):null),h('div',{cls:'prog',style:'margin:0'},h('i',{style:'width:'+(n/t*100)+'%'})))}
+ function drawList(){list.innerHTML='';GLOS.forEach(([t,d],i)=>list.append(h('div',{cls:'card',style:'margin-bottom:8px;padding:10px 12px'},h('b',{},(known.has(i)?'✓ ':'')+t),h('p',{style:'margin:2px 0 0;font-size:15px'},d))))}
+ function draw(){w.innerHTML='';drawPr();drawList();
+  if(!L.length){mood('spark',1200);w.append(h('div',{cls:'fb ok',style:'margin:0'},h('img',{src:MASC,alt:'',cls:'hop'}),h('div',{},h('b',{},'Všechny pojmy umíš!'),h('p',{},'Celý balíček máš naučený. Můžeš začít znovu, nebo si pojmy projít v seznamu níže.'))));return}
+  if(k>=L.length)k=0;const [t,d]=GLOS[L[k]];const fc=h('div',{cls:'fc'+(flip?' on':''),tabindex:'0',on:{click:()=>{flip=!flip;fc.classList.toggle('on',flip)}}},h('div',{cls:'fci'},h('div',{cls:'fcf'},h('small',{},'pojem'),h('div',{cls:'fterm'},t),h('div',{cls:'fhint'},'klepni pro vysvětlení')),h('div',{cls:'fcb'},h('small',{},t),h('div',{cls:'fdef'},d))));
+  w.append(fc,h('div',{cls:'row fkn',style:'flex-wrap:nowrap'},h('button',{cls:'btn s',on:{click:()=>{const x=L.splice(k,1)[0];L.push(x);if(k>=L.length)k=0;flip=false;draw()}}},'↻ Ještě ne'),h('button',{cls:'btn ok',on:{click:()=>{known.add(L[k]);save();L.splice(k,1);flip=false;draw()}}},'✓ Umím')),
+   h('div',{cls:'row',style:'flex-wrap:nowrap;margin-top:8px'},h('button',{cls:'chip',on:{click:()=>{k=(k+L.length-1)%L.length;flip=false;draw()}}},'← Předchozí'),h('span',{cls:'mut'},'zbývá '+L.length),h('button',{cls:'chip',on:{click:()=>{L=shuf(L);k=0;flip=false;draw()}}},'Zamíchat'),h('button',{cls:'chip',on:{click:()=>{k=(k+1)%L.length;flip=false;draw()}}},'Další →')))}
  {let sx=null,sy=0,mv=false;w.style.touchAction='pan-y';
-  w.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;mv=false});
-  w.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.3)return;mv=true;k=dx<0?(k+1)%L.length:(k+L.length-1)%L.length;flip=false;draw()});
+  w.addEventListener('pointerdown',e=>{if(!e.target.closest('.fc'))return;sx=e.clientX;sy=e.clientY;mv=false});
+  w.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(!L.length||Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.3)return;mv=true;k=dx<0?(k+1)%L.length:(k+L.length-1)%L.length;flip=false;draw()});
   w.addEventListener('pointercancel',()=>sx=null);
   w.addEventListener('click',e=>{if(mv){e.stopPropagation();e.preventDefault();mv=false}},true)}
- GLOS.forEach(([t,d])=>list.append(h('div',{cls:'card',style:'margin-bottom:8px;padding:10px 12px'},h('b',{},t),h('p',{style:'margin:2px 0 0;font-size:15px'},d))));
- app.append(backBtn(),h('h2',{},'Pojmy'),w,h('details',{cls:'card info'},h('summary',{},h('span',{cls:'ii'},'≡'),'Všechny pojmy'),h('div',{style:'padding:0 14px 6px'},list)));draw()}
+ app.append(backBtn(),h('h2',{},'Pojmy'),h('p',{cls:'mut',style:'margin:-4px 2px 10px;font-size:15px'},'Otoč kartičku a ohodnoť se. Pojmy, které umíš, z balíčku zmizí, ostatní se vrátí na konec. Postup se ukládá jen v tomto zařízení.'),pr,w,h('details',{cls:'card info'},h('summary',{},h('span',{cls:'ii'},'≡'),'Všechny pojmy'),h('div',{style:'padding:0 14px 6px'},list)));draw()}
 
 /* =================== SMĚROVÁNÍ =================== */
 const app=$('#app');let cleanup=null;
