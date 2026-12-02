@@ -85,6 +85,14 @@ textarea{width:100%;min-height:110px;resize:vertical;font:500 17px/1.6 var(--f-m
 /* záložka Model stroje */
 .model{display:grid;gap:12px;justify-items:center}
 #model{width:100%;max-width:780px;height:auto;display:block;border:2px solid var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+/* model na celé okno: stroj se vejde na výšku obrazovky, nic se neroluje */
+.model-stage{width:100%;display:grid;justify-items:center;gap:8px}
+.model-top{width:100%;max-width:780px;display:flex;justify-content:flex-end}
+.model-stage.full{position:fixed;inset:0;z-index:50;background:#2b1b0d;padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:hidden}
+.model-stage.full .model-top{position:absolute;top:8px;right:8px;width:auto;max-width:none;z-index:1}
+.model-stage.full .btn{background:#151515;color:#f1ecdd;border-color:#9a968c}
+.model-stage.full #model{flex:1 1 auto;min-height:0;height:100%;width:auto;max-width:100%;max-height:calc(100dvh - 16px);border:0}
+body.model-full{overflow:hidden}
 #model .hit{cursor:pointer}
 #model .hit:focus{outline:none}
 #model .hit:focus-visible>*:first-child{stroke:#ff972e;stroke-width:4}
@@ -290,7 +298,10 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
       </ul>
       <p>Nastavení je společné se záložkou Zjednodušený model.</p></div>
     <div class="model">
-      <svg id="model" viewBox="0 0 720 960" role="group" aria-label="Model Enigmy shora: kryt rotorů, lampové pole, klávesnice a propojovací deska"></svg>
+      <div class="model-stage" id="m-stage">
+        <div class="model-top"><button class="btn" id="m-full" aria-pressed="false">⛶ Na celé okno</button></div>
+        <svg id="model" viewBox="0 0 720 960" role="group" aria-label="Model Enigmy shora: kryt rotorů, lampové pole, klávesnice a propojovací deska"></svg>
+      </div>
     </div>
   </section>
   </div>
@@ -1138,6 +1149,20 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
                 if (id === 'm-ukw') { const s = document.getElementById('reflector-type'); s.value = s.value === 'B' ? 'C' : 'B'; syncMachineSettings(); refresh(); }
             }
             let focusId = null;
+            // celé okno: Fullscreen API, kde je k dispozici, jinak jen roztažení přes okno prohlížeče
+            const stage = $('m-stage'), fullBtn = $('m-full');
+            function setFull(on) {
+                stage.classList.toggle('full', on); document.body.classList.toggle('model-full', on);
+                fullBtn.textContent = on ? '✕ Zavřít celé okno (Esc)' : '⛶ Na celé okno';
+                fullBtn.setAttribute('aria-pressed', String(on));
+            }
+            fullBtn.addEventListener('click', () => {
+                const on = !stage.classList.contains('full');
+                if (on) { setFull(true); stage.requestFullscreen?.().catch(() => {}); }
+                else { setFull(false); if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); }
+            });
+            document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && stage.classList.contains('full')) setFull(false); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && stage.classList.contains('full')) setFull(false); });
             svg.addEventListener('pointerdown', e => {
                 const el = e.target.closest('.hit'); if (!el) return;
                 e.preventDefault(); act(el, e);
