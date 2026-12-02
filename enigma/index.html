@@ -82,6 +82,15 @@ textarea{width:100%;min-height:110px;resize:vertical;font:500 17px/1.6 var(--f-m
 .plug-row label{display:flex;align-items:center;gap:8px}
 .note{font-size:15px;color:var(--muted);margin:0}
 
+/* pohled na stroj shora (záložka Simulace) */
+.shora{margin:0;display:grid;gap:10px;justify-items:center}
+.shora svg{width:100%;max-width:620px;height:auto;display:block;border:2px solid var(--ink)}
+.shora figcaption{font-size:14px;color:var(--muted);max-width:620px}
+.shora figcaption b{display:inline-block;min-width:20px;text-align:center;background:var(--brand);color:#111111;font:800 13px/20px var(--f-display);margin-right:3px}
+.shora .lmp circle.gl{transition:fill .2s}
+.shora .key circle{transition:fill .12s,stroke .12s}
+@media (prefers-reduced-motion:reduce){.shora .lmp circle.gl,.shora .key circle{transition:none}}
+.vy-a{color:var(--ink);text-decoration-color:var(--brand);text-decoration-thickness:2px;text-underline-offset:3px}
 /* záložky Simulace / Princip / Historie */
 .tabs{display:flex;gap:0;border:2px solid var(--ink);width:max-content;max-width:100%}
 .tabs button{font:700 15px var(--f-display);padding:10px 22px;border:0;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
@@ -339,6 +348,15 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
       </div>
       <p class="note">Zadejte páry písmen oddělené mezerou. Písmena v páru se před vstupem do rotorů i po výstupu z nich vzájemně zamění.</p>
     </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="eyebrow">Pro představu</div><h2>Jak stroj vypadal shora</h2>
+      <p>Zjednodušený nákres skutečné Enigmy v dřevěné skříňce. Kreslený stroj se chová jako simulace výše: v okénkách rotorů jsou stejná písmena, při psaní se stiskne klávesa a rozsvítí lampa a kabely na propojovací desce odpovídají zadaným párům. Fotografii skutečného stroje najdete v záložce <a class="vy-a" href="#v-casti">Princip</a>.</p></div>
+    <figure class="shora">
+      <svg id="shora" viewBox="0 0 720 900" role="img" aria-label="Nákres Enigmy shora: nahoře kryt se třemi okénky rotorů a kolečky pro jejich natočení, pod ním lampové pole, klávesnice a vpředu propojovací deska s kabely a sklopená dřevěná klapka."></svg>
+      <figcaption><b>4</b> okénka a kolečka rotorů, pod krytem vlevo <b>5</b> reflektor a vpravo <b>3</b> vstupní kolo, <b>6</b> lampové pole, <b>1</b> klávesnice, <b>2</b> propojovací deska. Rozložení písmen je německé (QWERTZ), proto Z vedle T. Čísla odpovídají popisu v záložce Princip.</figcaption>
+    </figure>
   </section>
 
   </div>
@@ -683,7 +701,7 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
 <dt>Aplikace</dt><dd>Enigma</dd>
 <dt>Autor</dt><dd>Ivo Bešťák, Gymnázium Příbram</dd>
 <dt>Licence</dt><dd><a href="https://creativecommons.org/licenses/by/4.0/deed.cs" target="_blank" rel="noopener">CC BY 4.0</a></dd>
-<dt>Aktualizace</dt><dd>31. 10. 2026</dd>
+<dt>Aktualizace</dt><dd>2. 12. 2026</dd>
 </dl>
 <div class="cr-note">Rotory I–V a reflektory B a C mají historické zapojení. Při nastavení rotorů I-II-III na AAA se zpráva AAAAA zašifruje jako BDZGO. Enigma šifruje vratně: zašifrovaný text se stejným nastavením stroje znovu zadaný vrátí původní zprávu.</div>
 <button type="button" class="cr-x" id="cr-x">Zavřít</button>
@@ -829,6 +847,7 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
             document.getElementById('rotor-left-pos').innerText = String.fromCharCode(machine.leftRotor.pos + 65);
             document.getElementById('rotor-middle-pos').innerText = String.fromCharCode(machine.middleRotor.pos + 65);
             document.getElementById('rotor-right-pos').innerText = String.fromCharCode(machine.rightRotor.pos + 65);
+            if (typeof Shora !== 'undefined') Shora.update(machine);
         }
 
         function syncMachineSettings() {
@@ -864,6 +883,7 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
             for (const ch of added) {
                 if (!ALPHABET.includes(ch.toUpperCase())) continue;
                 const encrypted = machine.encryptChar(ch);
+                Shora.press(ch.toUpperCase(), encrypted);
                 const lamp = document.getElementById(`lamp-${encrypted}`);
                 if (lamp) {
                     lamp.classList.add('active');
@@ -901,6 +921,118 @@ dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-ap
         // Initialize
         syncMachineSettings();
         updateUI();
+
+        /* ---------- pohled na stroj shora: kreslí se jednou, pak se jen mění písmena, lampa, klávesa a kabely ---------- */
+        var Shora = (() => {
+            const svg = document.getElementById('shora');
+            if (!svg) return { update() {}, press() {} };
+            const NS = 'http://www.w3.org/2000/svg';
+            const ROWS = ['QWERTZUIO', 'ASDFGHJK', 'PYXCVBNML'];
+            const colX = (row, i) => 360 + (i - (ROWS[row].length - 1) / 2) * 62;
+            const pos = {}; // písmeno -> [řada, x]
+            ROWS.forEach((r, ri) => [...r].forEach((ch, i) => { pos[ch] = [ri, colX(ri, i)]; }));
+            let o = '';
+            // dřevo s letokruhy
+            o += '<defs><pattern id="sh-krak" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#2a2a2a"/><circle cx="1.5" cy="1.5" r=".7" fill="#333"/><circle cx="4.5" cy="4" r=".6" fill="#222"/></pattern>'
+              + '<radialGradient id="sh-zar"><stop offset="0" stop-color="#fff6c8"/><stop offset=".55" stop-color="#ffc94a"/><stop offset="1" stop-color="#ff972e"/></radialGradient></defs>';
+            o += '<rect x="0" y="0" width="720" height="900" fill="#5a3a1e"/>';
+            o += '<rect x="10" y="10" width="700" height="880" rx="8" fill="#a8703c" stroke="#3d2610" stroke-width="3"/>';
+            for (let k = 0; k < 14; k++) { const x = 18 + k * 50 + (k % 3) * 7; o += `<path d="M${x} 14 C ${x + 12} 220, ${x - 10} 520, ${x + 6} 886" stroke="#8d5a2b" stroke-width="${1 + (k % 2)}" fill="none" opacity=".55"/>`; }
+            // tělo stroje (černý krakelovaný lak)
+            o += '<rect x="42" y="42" width="636" height="596" rx="6" fill="url(#sh-krak)" stroke="#0d0d0d" stroke-width="3"/>';
+            // kryt rotorů
+            o += '<rect x="58" y="56" width="604" height="186" rx="4" fill="#303030" stroke="#111" stroke-width="2"/>';
+            for (const [x, y] of [[72, 70], [648, 70], [72, 228], [648, 228]]) o += `<circle cx="${x}" cy="${y}" r="4" fill="#777" stroke="#222"/><path d="M${x - 3} ${y} h6" stroke="#222" stroke-width="1.2"/>`;
+            o += '<rect x="246" y="80" width="230" height="122" fill="#262626" stroke="#0d0d0d" stroke-width="2"/>';
+            const rotX = [282, 352, 422];
+            rotX.forEach((x, i) => {
+                o += `<rect x="${x - 15}" y="128" width="30" height="30" fill="#111"/><rect x="${x - 12}" y="131" width="24" height="24" fill="#f1ecdd"/>`;
+                o += `<text id="sh-rot-${i}" x="${x}" y="150" text-anchor="middle" font-family="Atkinson Hyperlegible Mono,ui-monospace,monospace" font-weight="700" font-size="19" fill="#111">A</text>`;
+                // kolečko rotoru vyčnívající štěrbinou
+                o += `<rect x="${x + 22}" y="88" width="16" height="106" rx="3" fill="#111"/><rect x="${x + 24}" y="92" width="12" height="98" rx="2" fill="#bdb8ab"/>`;
+                for (let r = 0; r < 12; r++) o += `<path d="M${x + 24} ${96 + r * 8} h12" stroke="#6f6a5f" stroke-width="2"/>`;
+            });
+            // reflektor a vstupní kolo jsou pod krytem: naznačeno čárkovaně
+            o += '<rect x="196" y="92" width="36" height="98" rx="3" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="5 4"/>';
+            o += '<rect x="486" y="92" width="36" height="98" rx="3" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="5 4"/>';
+            // regulace jasu lamp a svorky baterie vpravo
+            o += '<path d="M540 196 A 44 44 0 0 1 616 196" fill="none" stroke="#cfc9b8" stroke-width="7"/><rect x="566" y="172" width="34" height="18" rx="4" fill="#111" stroke="#555"/>';
+            o += '<circle cx="636" cy="110" r="12" fill="#111" stroke="#555" stroke-width="2"/><circle cx="636" cy="146" r="12" fill="#111" stroke="#555" stroke-width="2"/>';
+            // číselné značky jako u fotografie v záložce Princip
+            const mk = (n, x, y) => `<g><rect x="${x - 14}" y="${y - 14}" width="28" height="28" fill="#ff972e" stroke="#111" stroke-width="2"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-family="Montserrat,Segoe UI,sans-serif" font-weight="800" font-size="16" fill="#111">${n}</text></g>`;
+            // lampové pole
+            o += '<g class="lmp">';
+            ROWS.forEach((r, ri) => [...r].forEach((ch, i) => {
+                const x = colX(ri, i), y = 284 + ri * 48;
+                o += `<circle cx="${x}" cy="${y}" r="19" fill="#151515" stroke="#5c5c5c" stroke-width="2"/><circle id="sh-l-${ch}" class="gl" cx="${x}" cy="${y}" r="14" fill="#cfc8b2"/>`;
+                o += `<text x="${x}" y="${y + 5}" text-anchor="middle" font-family="Atkinson Hyperlegible Mono,ui-monospace,monospace" font-weight="700" font-size="14" fill="#2b2b2b">${ch}</text>`;
+            }));
+            o += '</g>';
+            o += '<path d="M58 402 H662" stroke="#111" stroke-width="3"/><path d="M58 405 H662" stroke="#444" stroke-width="1"/>';
+            // klávesnice
+            o += '<g class="key">';
+            ROWS.forEach((r, ri) => [...r].forEach((ch, i) => {
+                const x = colX(ri, i), y = 446 + ri * 58;
+                o += `<ellipse cx="${x + 3}" cy="${y + 6}" rx="22" ry="21" fill="#000" opacity=".45"/>`;
+                o += `<circle id="sh-k-${ch}" cx="${x}" cy="${y}" r="21" fill="#151515" stroke="#e8e3d4" stroke-width="3.5"/>`;
+                o += `<text x="${x}" y="${y + 6}" text-anchor="middle" font-family="Atkinson Hyperlegible Mono,ui-monospace,monospace" font-weight="700" font-size="17" fill="#f2efe6">${ch}</text>`;
+            }));
+            o += '</g>';
+            // propojovací deska na přední stěně
+            o += '<rect x="42" y="640" width="636" height="148" fill="#1b1b1b" stroke="#0d0d0d" stroke-width="3"/>';
+            ROWS.forEach((r, ri) => [...r].forEach((ch, i) => {
+                const x = colX(ri, i), y = 670 + ri * 44;
+                o += `<text x="${x - 22}" y="${y + 4}" text-anchor="middle" font-family="Atkinson Hyperlegible Mono,ui-monospace,monospace" font-size="11" fill="#bdb8ab">${ch}</text>`;
+                o += `<rect x="${x - 9}" y="${y - 17}" width="18" height="34" rx="8" fill="#9a968c"/><circle cx="${x}" cy="${y - 8}" r="4.5" fill="#000"/><circle cx="${x}" cy="${y + 8}" r="4.5" fill="#000"/>`;
+            }));
+            // pant a sklopená klapka
+            o += '<rect x="42" y="790" width="636" height="10" fill="#c9c4b6" stroke="#6d695f"/>';
+            for (let k = 0; k < 8; k++) o += `<circle cx="${80 + k * 80}" cy="795" r="2.2" fill="#6d695f"/>`;
+            o += '<rect x="42" y="802" width="636" height="80" fill="#b27a44" stroke="#3d2610" stroke-width="2"/>';
+            o += '<rect x="250" y="822" width="220" height="40" fill="none" stroke="#5a3a1e" stroke-width="1.5"/><text x="360" y="848" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="17" fill="#5a3a1e">Klappe schließen</text>';
+            o += '<g id="sh-kab"></g>'; // kabely leží přes pant až na klapce
+            // značky
+            o += mk(4, 352, 66 + 4) + mk(5, 214, 214) + mk(3, 504, 214) + mk(6, 64, 284) + mk(1, 64, 446) + mk(2, 64, 670);
+            svg.innerHTML = o;
+
+            const kab = document.getElementById('sh-kab');
+            const rotTxt = [0, 1, 2].map(i => document.getElementById(`sh-rot-${i}`));
+            const sock = ch => { const [ri, x] = pos[ch]; return [x, 670 + ri * 44]; };
+            function cables(str) {
+                const used = new Set(); let g = '';
+                const pairs = (str || '').toUpperCase().split(/\s+/).filter(p => /^[A-Z]{2}$/.test(p) && p[0] !== p[1]);
+                pairs.forEach((p, n) => {
+                    if (used.has(p[0]) || used.has(p[1])) return;
+                    used.add(p[0]); used.add(p[1]);
+                    const [x1, y1] = sock(p[0]), [x2, y2] = sock(p[1]);
+                    const sag = 40 + Math.abs(x2 - x1) * 0.12 + (n % 3) * 8;
+                    const yb = Math.min(Math.max(y1, y2) + sag, 870);
+                    const d = `M${x1} ${y1 + 14} C ${x1} ${yb}, ${x2} ${yb}, ${x2} ${y2 + 14}`;
+                    g += `<path d="${d}" fill="none" stroke="#050505" stroke-width="6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#3b3b3b" stroke-width="2"/>`;
+                    for (const [x, y] of [[x1, y1], [x2, y2]]) g += `<rect x="${x - 8}" y="${y - 15}" width="16" height="30" rx="5" fill="#0b0b0b" stroke="#555" stroke-width="1.5"/><path d="M${x - 4} ${y - 6} h8 M${x - 4} ${y} h8 M${x - 4} ${y + 6} h8" stroke="#333" stroke-width="1.5"/>`;
+                });
+                kab.innerHTML = g;
+            }
+            let tL = null, tK = null;
+            return {
+                update(m) {
+                    [m.leftRotor, m.middleRotor, m.rightRotor].forEach((r, i) => { rotTxt[i].textContent = String.fromCharCode(r.pos + 65); });
+                    cables(plugboardInput.value);
+                },
+                press(inp, out) {
+                    svg.querySelectorAll('.gl.on').forEach(c => { c.classList.remove('on'); c.setAttribute('fill', '#cfc8b2'); });
+                    svg.querySelectorAll('.key circle.on').forEach(c => { c.classList.remove('on'); c.setAttribute('fill', '#151515'); c.setAttribute('stroke', '#e8e3d4'); });
+                    const l = document.getElementById(`sh-l-${out}`), k = document.getElementById(`sh-k-${inp}`);
+                    if (l) { l.classList.add('on'); l.setAttribute('fill', 'url(#sh-zar)'); }
+                    if (k) { k.classList.add('on'); k.setAttribute('fill', '#ff972e'); k.setAttribute('stroke', '#ff972e'); }
+                    clearTimeout(tL); clearTimeout(tK);
+                    tL = setTimeout(() => { if (l) { l.classList.remove('on'); l.setAttribute('fill', '#cfc8b2'); } }, 700);
+                    tK = setTimeout(() => { if (k) { k.classList.remove('on'); k.setAttribute('fill', '#151515'); k.setAttribute('stroke', '#e8e3d4'); } }, 250);
+                }
+            };
+        })();
+        plugboardInput.addEventListener('input', () => Shora.update(machine));
+        Shora.update(machine);
 
 
         /* ---------- záložky Simulace / Princip / Historie (pamatují se v adrese jako #princip a #historie) ---------- */
