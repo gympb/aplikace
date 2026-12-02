@@ -654,7 +654,7 @@ const MECH=[
  steps:[
   {title:'Substrát a činidlo',text:'Molekula methanu má tvar čtyřstěnu s vazebnými úhly 109,5°. Její vazby jsou nepolární a pevné, proto alkany reagují jen s velmi reaktivními částicemi, radikály.',
    pos:SR[0],bonds:[...MEB,...MEB2,['C','H4',1],['Cx','H8',1],['Cla','Clb',1],['Clc','Cld',1]],
-   arrows:[{f:[248,64],t:[228,44],bend:5,half:true},{f:[258,64],t:[278,44],bend:-5,half:true}],labels:[{x:253,y:26,t:'UV záření'}]},
+   arrows:[{f:[250,66],t:[229,48],bend:7,half:true},{f:[256,66],t:[277,48],bend:-7,half:true}],labels:[{x:253,y:26,t:'UV záření'}]},
   {title:'Iniciace: homolytické štěpení vazby Cl–Cl',text:'Vazba Cl–Cl se rozštěpila homolyticky: každý atom chloru si ponechal jeden původně vazebný elektron. Vznikly dva radikály Cl•. Jeden z nich napadá atom vodíku v methanu.',
    pos:SR[1],bonds:[...MEB,...MEB2,['C','H4',1],['Cx','H8',1],['Clc','Cld',1]],marks:{Cla:'•',Clb:'•'},arrows:[{f:'Cla',t:'H4',bend:-10,half:true}]},
   {title:'Propagace: vznik methylového radikálu',text:'Radikál Cl• způsobil homolytické rozštěpení vazby C–H v methanu. Navázal na sebe atom vodíku a vznikl chlorovodík. Na atomu uhlíku zůstal nepárový elektron. Methylový radikál CH₃• napadá molekulu chloru.',
@@ -1195,7 +1195,10 @@ function arrowSvg(a,pos,m,op,bonds){
   const l=Math.hypot(x2-cx,y2-cy)||1,ux=(x2-cx)/l,uy=(y2-cy)/l,px=-uy,py=ux;
   const bx=x2-ux*9,by=y2-uy*9;
   const head=a.half?`M${x2} ${y2} L${bx+px*5} ${by+py*5} L${x2-ux*6} ${y2-uy*6} Z`:`M${x2} ${y2} L${bx+px*4.5} ${by+py*4.5} L${bx-px*4.5} ${by-py*4.5} Z`;
-  return `<g opacity="${op}"><path d="M${x0} ${y0} Q${cx} ${cy} ${x2-ux*5} ${y2-uy*5}" fill="none" stroke="var(--electron)" stroke-width="2.2" stroke-linecap="round"/><path d="${head}" fill="var(--electron)"/></g>`;
+  // tělo šipky = část téže křivky (de Casteljau), takže plynule navazuje na hrot bez zlomu
+  const Bq=t=>[(1-t)*(1-t)*x0+2*(1-t)*t*cx+t*t*x2,(1-t)*(1-t)*y0+2*(1-t)*t*cy+t*t*y2];let tt=1;for(let i=0;i<20;i++){const q=Bq(tt);if(Math.hypot(q[0]-x2,q[1]-y2)>=6)break;tt-=.02}
+  const [ex,ey]=Bq(tt),kx=x0+(cx-x0)*tt,ky=y0+(cy-y0)*tt;
+  return `<g opacity="${op}"><path d="M${x0} ${y0} Q${kx} ${ky} ${ex} ${ey}" fill="none" stroke="var(--electron)" stroke-width="2.2" stroke-linecap="round"/><path d="${head}" fill="var(--electron)"/></g>`;
 }
 // π/σ komplex: název přímo u struktury, pod ním druh částice
 MECH.forEach(m=>m.steps.forEach(s=>{const t=s.title||'';let k=null,sub='';
