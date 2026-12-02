@@ -462,6 +462,12 @@ body.fsl{overflow:hidden}
 .fsc.ocard .fsk{top:12px;right:12px}
 .fsc.ocard:is(:fullscreen,.fsx) .ochs .chip{font-size:19px;padding:8px 16px}
 .fsc:is(:fullscreen,.fsx) .v3ov .seg button{font-size:15px;min-height:38px}
+#qret{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:stretch;background:var(--pri);border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:calc(100vw - 24px)}
+#qret .qrb{border:0;background:none;color:#fff;font:inherit;font-weight:700;font-size:16px;padding:10px 6px 10px 16px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;text-align:left;line-height:1.2}
+#qret .qrb small{font-weight:500;font-size:12.5px;opacity:.9;margin-top:2px}
+#qret .qrx{border:0;background:none;color:#fff;font-size:24px;line-height:1;padding:0 14px;cursor:pointer;border-left:1px solid rgba(255,255,255,.3)}
+body:has(#qret) #app{padding-bottom:90px}
+#qret .qrb small{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -650,7 +656,7 @@ const ORB=(()=>{
    const pr=(x,y,z)=>[cx+(M[0][0]*x+M[0][1]*y+M[0][2]*z)*s,cy-(M[1][0]*x+M[1][1]*y+M[1][2]*z)*s,M[2][0]*x+M[2][1]*y+M[2][2]*z];
    /* osy */
    const E=ext*1.12;ctx.lineWidth=1.2;ctx.font='600 13px Outfit,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-   [['x',[1,0,0]],['y',[0,1,0]],['z',[0,0,1]]].forEach(([t,v])=>{const a=pr(-v[0]*E,-v[1]*E,-v[2]*E),b=pr(v[0]*E,v[1]*E,v[2]*E);ctx.strokeStyle='#8a929e';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);
+   if(!o.noAxes)[['x',[1,0,0]],['y',[0,1,0]],['z',[0,0,1]]].forEach(([t,v])=>{const a=pr(-v[0]*E,-v[1]*E,-v[2]*E),b=pr(v[0]*E,v[1]*E,v[2]*E);ctx.strokeStyle='#8a929e';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);
     const c2=pr(v[0]*E*1.07,v[1]*E*1.07,v[2]*E*1.07);ctx.fillStyle='#5b6472';ctx.fillText(t,c2[0],c2[1])});
    const BAR=()=>{if(bar){const pp=s/52.92;let L=10;for(const v of [10,20,50,100,200,500,1000,2000,5000])if(v*pp<=Math.min(W*.3,150))L=v;const x0=16,y0=20,w=L*pp;ctx.globalAlpha=1;ctx.strokeStyle='#5b6472';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x0,y0-5);ctx.lineTo(x0,y0+5);ctx.moveTo(x0,y0);ctx.lineTo(x0+w,y0);ctx.moveTo(x0+w,y0-5);ctx.lineTo(x0+w,y0+5);ctx.stroke();ctx.fillStyle='#5b6472';ctx.font='600 13px Outfit,Arial,sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText((L>=1000?String(L).replace(/(\d)(\d{3})$/,'$1 $2'):L)+' pm',x0+w+8,y0)}};
    if(mode==='cloud'){ctx.globalAlpha=.55;sets.forEach(st=>{const C=st.d.C,cp=hx(st.pos),cn=hx(st.neg||st.pos);for(let i=0;i<C.length;i+=4){const p=pr(C[i],C[i+1],C[i+2]);const c=C[i+3]>0?cp:cn;ctx.fillStyle='rgb('+c[0]+','+c[1]+','+c[2]+')';ctx.fillRect(p[0]-1.1,p[1]-1.1,2.2,2.2)}});ctx.globalAlpha=1;
@@ -1310,7 +1316,9 @@ function result(key,score,n,wrong,again){const p=score/n,ok=p===1,good=p>=.7;set
  return [h('div',{cls:'fb '+(ok?'ok':good?'half':'ko')},h('img',{src:good?MASC:SAD,alt:'',cls:ok?'hop':good?'':'acc'}),h('div',{},h('b',{},ok?'Výborně, všechno správně!':good?'Dobrá práce!':'Ještě to chce zopakovat'),h('p',{},'Správně: '+score+' z '+n+' ('+Math.round(p*100)+' %).'))),
   wrong&&wrong.length?card(h('div',{cls:'lab',style:'margin-top:0'},'K zopakování'),wrong.map(w=>h('p',{cls:'rev',html:w}))):null,
   h('div',{cls:'row'},h('button',{cls:'btn',style:'flex:1',on:{click:again}},'Znovu'),h('button',{cls:'btn s',style:'flex:1',on:{click:()=>go('testy')}},'Jiný test'))]}
+let QSAVE=null;
 function runQuiz(key,title,intro,items){let k=0,score=0,at=0,QV=null;const wrong=[],prog=h('div',{cls:'prog'},h('i')),box=h('div');const stopQV=()=>{if(QV){QV.stop();QV=null}};cleanup=()=>{clearTimeout(at);stopQV()};
+ if(QSAVE&&QSAVE.key===key){items=QSAVE.items;k=QSAVE.k;score=QSAVE.score;wrong.push(...QSAVE.wrong)}QSAVE=null;
  function draw(){clearTimeout(at);stopQV();box.innerHTML='';prog.firstChild.style.width=(k/items.length*100)+'%';
   if(k>=items.length){box.append(...result(key,score,items.length,wrong,()=>route()).filter(Boolean));return}
   const q=items[k],fb=h('div'),idx=q.fix?q.o.map((_,i)=>i):shuf(q.o.map((_,i)=>i)),ai=idx.indexOf(q.a);
@@ -1322,23 +1330,19 @@ function runQuiz(key,title,intro,items){let k=0,score=0,at=0,QV=null;const wrong
    const stopB=h('button',{cls:'qpz',title:'Pauza',html:IC.pause,on:{click:()=>{pz=!pz;if(pz){clearTimeout(at);left-=Date.now()-t1;bar.firstChild.style.animationPlayState='paused'}else{t1=Date.now();bar.firstChild.style.animationPlayState='running';at=setTimeout(adv,Math.max(300,left))}stopB.innerHTML=pz?IC.play:IC.pause;stopB.title=pz?'Pokračovat v odpočtu':'Pauza';stopB.classList.toggle('on',pz)}}});
    b.classList.add(ok?'ok':'ko');if(!ok)opts[ai].classList.add('ok');opts.forEach((x,j)=>{if(j!==i&&j!==ai)x.classList.add('dim')});
    fb.append(h('div',{cls:'fb '+(ok?'ok':'ko')},h('img',{src:ok?MASC:SAD,alt:'',cls:ok?'hop':'acc'}),h('div',{},h('b',{},ok?['Správně!','Přesně tak!','Výborně!'][k%3]:'Tohle není ono.'),q.e?h('p',{html:q.e}):null,
-    h('div',{cls:'row',style:'gap:8px;margin-top:8px;justify-content:flex-start'},q.g?h('button',{cls:'btn s sm',on:{click:()=>{clearTimeout(at);go(q.g)}}},'Ukaž mi to'):null,h('button',{cls:'btn sm',on:{click:adv}},k<items.length-1?'Další otázka →':'Výsledek →')),h('div',{cls:'qtb'},stopB,bar))));
+    h('div',{cls:'row',style:'gap:8px;margin-top:8px;justify-content:flex-start'},q.g?h('button',{cls:'btn s sm',on:{click:()=>{clearTimeout(at);QSAVE={key,title,items,k:k+1,score,wrong:wrong.slice()};q.pre&&q.pre();go(q.g)}}},'Ukaž mi to'):null,h('button',{cls:'btn sm',on:{click:adv}},k<items.length-1?'Další otázka →':'Výsledek →')),h('div',{cls:'qtb'},stopB,bar))));
    at=setTimeout(adv,ms);if(ok)mood('spark',600);fb.scrollIntoView({block:'nearest',behavior:'smooth'})});
   const ov=q.orb?h('div',{cls:'v3'}):null;
   box.append(h('div',{cls:'qcard'+(q.fig||q.orb?' wf':'')},q.fig?h('div',{cls:'card figc qfig',html:q.fig}):q.orb?h('div',{cls:'card figc qfig v3c'},ov,h('p',{cls:'mut',style:'margin:6px 4px 2px;font-size:13px'},'Model můžeš otáčet tažením.')):null,card(h('div',{cls:'qtop'},h('div',{cls:'lab',style:'margin:0'},'Otázka '+(k+1)+' z '+items.length),sndBtn()),h('h3',{style:'margin:0 0 12px',html:q.q}),h('div',{cls:'qz'},opts)),fb));
-  if(ov){QV=ORB.viewer(ov,{maxH:Math.min(320,Math.round(innerHeight*.32))});QV.set([{n:q.orb[0],l:q.orb[1],k:q.orb[2],pos:OCOL.pos,neg:OCOL.neg}],'surf')}}
+  if(ov){QV=ORB.viewer(ov,{maxH:Math.min(320,Math.round(innerHeight*.32)),noAxes:true});QV.set([{n:q.orb[0],l:q.orb[1],k:q.orb[2],pos:OCOL.pos,neg:OCOL.neg}],'surf')}}
  app.className='wide';app.append(backBtn('testy','Všechny testy'),h('h2',{},title),h('p',{cls:'mut',style:'margin:-4px 2px 12px;font-size:15px'},intro),prog,box);draw()}
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 /* --- typ orbitalu podle 3D modelu --- */
 function genOrbQ(cnt){const out=[],TY=['s','p','d','f'],POOL={s:[[1,0,0],[2,0,0],[3,0,0]],p:[[2,1,0],[2,1,1],[2,1,2],[3,1,2]],d:[0,1,2,3,4].map(k=>[3,2,k]),f:[0,1,2,3,4,5,6].map(k=>[4,3,k])};
  const TE={s:'Orbital s je kulový, nemá žádný směr.',p:'Orbital p má dva laloky na opačných stranách jádra, mezi nimi je uzlová rovina.',d:'Orbital d má většinou čtyři laloky. Jen orbital d<sub>z²</sub> má dva laloky a prstenec kolem jádra.',f:'Orbital f má složitější tvar se šesti nebo osmi laloky, případně s prstenci.'};
- const OE={'1,0':'Laloky leží na ose x.','1,1':'Laloky leží na ose y.','1,2':'Laloky leží na ose z.','2,0':'Laloky leží mezi osami x a y.','2,1':'Laloky leží mezi osami y a z.','2,2':'Laloky leží mezi osami x a z.','2,3':'Laloky leží přímo na osách x a y.','2,4':'Dva laloky na ose z a prstenec v rovině xy.'};
- const lab=o=>o[0]+ORB.LAB[o[1]][o[2]];let tys=shuf(TY.slice());
- for(let i=0;i<cnt;i++){if(i%2===0){const t=tys[i/2%4],o=rnd(POOL[t]);
-   out.push({orb:o,q:'Jaký typ orbitalu znázorňuje 3D model?',o:TY.map(x=>'orbital '+x),a:TY.indexOf(t),fix:true,e:'Je to orbital '+lab(o)+'. '+TE[t],rv:'Typ orbitalu '+lab(o)+':',g:'orbitaly'})}
-  else{const l=Math.random()<.4?1:2,ks=l===1?[0,1,2]:[0,1,2,3,4],kk=rnd(ks),n=l===1?2:3,o=[n,l,kk];
-   const others=shuf(ks.filter(x=>x!==kk)).slice(0,3),all=[kk,...others].sort((a,b)=>a-b);
-   out.push({orb:o,q:'Který orbital znázorňuje 3D model? Všimni si popisu os.',o:all.map(x=>n+ORB.LAB[l][x]),a:all.indexOf(kk),fix:true,e:OE[l+','+kk]+' Je to orbital '+lab(o)+'.',rv:'Orientace orbitalu na 3D modelu:',g:'orbitaly'})}}
+ const lab=o=>o[0]+ORB.LAB[o[1]][o[2]],tys=shuf(TY.slice());
+ for(let i=0;i<cnt;i++){const t=tys[i%4],o=rnd(POOL[t]);
+  out.push({orb:o,q:'Jaký typ orbitalu znázorňuje 3D model?',o:TY.map(x=>'orbital '+x),a:TY.indexOf(t),fix:true,e:'Je to orbital '+lab(o)+'. '+TE[t],rv:'Typ orbitalu '+lab(o)+':',g:'orbitaly',pre:()=>store.set('osel',lab(o))})}
  return out}
 /* vybere 3 různé distraktory odlišné od správné odpovědi */
 function opts4(cor,cands,fill){const out=[cor];for(const c of cands){if(out.length>=4)break;if(c!=null&&!out.includes(c))out.push(c)}if(Array.isArray(fill)){for(const c of fill){if(out.length>=4)break;if(c!=null&&!out.includes(c))out.push(c)}}else{let g=0;while(out.length<4&&fill&&g++<50){const c=fill();if(!out.includes(c))out.push(c)}}return{o:out,a:0}}
@@ -1483,6 +1487,8 @@ function route(){if(cleanup){cleanup();cleanup=null}
  const q=decodeURIComponent(location.hash.replace('#',''));app.innerHTML='';app.className='';$('#hd').className='';
  if(q.startsWith('vystavba'))viewVyst(q);else if(q.startsWith('modely'))viewModels(q);else if(q.startsWith('stavba'))viewStavba(q);else if(q.startsWith('kc'))viewKC(q);
  else if(q==='orbitaly')viewOrb();else if(q==='testy')viewTests();else if(q.startsWith('test-'))viewTest(q);else if(q==='badani')viewLab();else if(q==='pojmy')viewPojmy();else viewHome();
+ const old=$('#qret');old&&old.remove();
+ if(QSAVE){if(q.startsWith('test-')&&q!=='test-'+QSAVE.key)QSAVE=null;else if(!q.startsWith('test-')){const S=QSAVE;document.body.append(h('div',{id:'qret'},h('button',{cls:'qrb',on:{click:()=>go('test-'+S.key)}},'← Zpět do testu',h('small',{},S.title+' · otázka '+Math.min(S.k+1,S.items.length)+' z '+S.items.length)),h('button',{cls:'qrx',title:'Zavřít','aria-label':'Zavřít',on:{click:()=>{QSAVE=null;$('#qret').remove()}}},'×')))}}
  window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 const goHome=()=>{if(location.hash&&location.hash!=='#')go('');else window.scrollTo(0,0)};
