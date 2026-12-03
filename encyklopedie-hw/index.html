@@ -340,6 +340,12 @@ body.quiz #labels{display:none}body.quiz .parts,body.tour .parts{display:none}
 .h-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
 .rej{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
 .rej li{display:flex}
+.rej li.tnode{grid-column:1/-1;display:block}
+.rej li.tnode>.rej{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.tkids{margin:8px 0 4px 22px;padding-left:16px;border-left:2px solid var(--line2)}
+.pos.nad{margin-top:-2px}
+button.lnk{appearance:none;font:inherit;background:none;border:0;padding:0 2px;min-height:40px;color:var(--blue);text-decoration:underline;cursor:pointer}
+.tk-h{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em}
 .rej button{appearance:none;font:inherit;width:100%;height:100%;display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:6px 10px 6px 6px;color:var(--ink);cursor:pointer;min-height:60px}
 .rej button:hover{border-color:var(--ink);background:var(--acc-bg)}
 .rej .h-mini.sm{padding:3px;aspect-ratio:4/3;border-radius:8px}
@@ -438,7 +444,7 @@ body.proj .h-art p,body.proj .ptab,body.proj .osa p{font-size:19px}
   <p><span class="rzdot"></span>Barevně podložené bloky a hesla jsou rozšiřující učivo. Bez podbarvení je základ, který odpovídá běžné všeobecně vzdělávací střední škole (podle amerických standardů CSTA pro všechny žáky).</p>
   <p><b>Zdroje a ověření.</b> Klíčové údaje o současném stavu (rok 2026) byly ověřeny v prosinci 2026 v oficiálních materiálech výrobců (Intel, AMD, Apple, Seagate, Nvidia) a v odborných médiích (Tom’s Hardware, heise, c’t, Phoronix, TechPowerUp). Historické údaje vycházejí ze standardních přehledových prací o vývoji PC. Plánované produkty jsou výslovně označeny jako očekávané. Ceny ani přesné modely se rychle mění, proto encyklopedie uvádí hlavně rozsahy a principy.</p>
   <p>Parametry v heslech odpovídají stavu na konci roku 2026.</p>
-  <p>Aplikace nic neukládá ani neodesílá.</p>
+  <p>Aplikace nic neodesílá. V prohlížeči si pamatuje jen to, zda máte zapnuté vysvětlivky pojmů.</p>
   <button type="button" class="btn" data-close>Zavřít</button>
 </dialog>
 <noscript><p style="padding:16px">Aplikace potřebuje zapnutý JavaScript.</p></noscript>
@@ -493,6 +499,15 @@ for (const E of Object.values(ENC)) {
   E.rel = E.rel.filter(r => ENC[r] && r !== E.id);
   E.def = (String(E.k[0] || '').match(/^.*?[.!?](?=\s|$)/) || [E.k[0] || ''])[0];
 }
+/* hierarchie pojmů: heslo je součástí hesla dílu, který se na výkresu rozkládá na jeho výkres (lze přepsat polem nad) */
+for (const p of Object.values(PART)) {
+  const up = p.scene && PARENT[p.scene], h = eid(p.id);
+  if (!up || !ENC[h] || ENC[h].nad) continue;
+  const par = eid(up.part);
+  if (par !== h && ENC[par] && par !== 'skrin') ENC[h].nad = par;
+}
+for (const E of Object.values(ENC)) { if (HESLA[E.id].nad) E.nad = HESLA[E.id].nad; E.pod = []; }
+for (const id of ENC_PORADI) { const n = ENC[id].nad; if (n && ENC[n]) ENC[n].pod.push(id); }
 const jeRozsir = p => { const E = ENC[eid(p.id)]; return E ? !E.zak : true; };
 const hasDrawing = sc => vis(sc).some(p => p.b || p.cab);
 /* Základní učivo: rozšiřující díly z výkresů úplně zmizí, čísla se přečíslují, výkresy jen s rozšiřujícími díly nejdou otevřít. */
@@ -1371,6 +1386,11 @@ function encIlu(E, big) {
   const pid = E.ilu && E.ilu.part;
   return pid && PART[pid] ? `<div class="h-mini${big ? '' : ' sm'}" aria-hidden="true">${miniSVG(pid)}</div>` : '';
 }
+function encStrom(ids) {
+  const set = new Set(ids), leafFirst = l => l.filter(x => !ids.some(y => ENC[y].nad === x)).concat(l.filter(x => ids.some(y => ENC[y].nad === x))), kids = id => leafFirst(ids.filter(x => ENC[x].nad === id));
+  const node = id => { const k = kids(id); return k.length ? `<li class="tnode">${`<ul class="rej">${encCard(id)}</ul>`}<div class="tkids"><p class="tk-h">Části: ${esc(ENC[id].n)}</p><ul class="rej">${k.map(node).join('')}</ul></div></li>` : encCard(id); };
+  return `<ul class="rej">${ids.filter(id => !set.has(ENC[id].nad)).map(node).join('')}</ul>`;
+}
 function encCard(id) {
   const E = ENC[id]; if (!E) return '';
   return `<li${E.zak ? '' : ' class="rzl"'}><button type="button" data-heslo="${id}">${encIlu(E)}<span><b>${esc(E.n)}</b><small>${esc(E.en || '')}</small></span></button></li>`;
@@ -1411,14 +1431,15 @@ function showHeslo(id, push, zoomed) {
   if (zaklMode() && !E.zak) return E.kat && E.kat.sub.some(x => x[1].some(okH)) ? showKat(E.kat.id, push) : showSystematika(push);
   LXC = pojmyOn() ? { seen: new Set(), self: id } : null;
   const K = E.kat, ids = K ? K.sub.find(s => s[0] === E.sub)[1].filter(x => okH(x) || x === id) : [], i = ids.indexOf(id), prev = ids[i - 1], next = ids[i + 1];
-  const rel = E.rel.filter(okH).map(r => `<button type="button" class="chip" data-heslo="${r}">${esc(encName(r))}</button>`).join('');
+  const rel = E.rel.filter(r => okH(r) && r !== E.nad && !E.pod.includes(r)).map(r => `<button type="button" class="chip" data-heslo="${r}">${esc(encName(r))}</button>`).join('');
   const sek = x => `<section><h3>${esc(x.h)}</h3>${x.html || ''}${(x.p || []).map(t => `<p>${tx(t)}</p>`).join('')}${x.ul ? `<ul class="h-ul">${x.ul.map(t => `<li>${Array.isArray(t) ? `<b>${esc(t[0])}</b> ${tx(t[1])}` : tx(t)}</li>`).join('')}</ul>` : ''}${x.t ? tab(x.t[0], x.t[1]) : ''}${(x.po || []).map(t => `<p class="small muted">${tx(t)}</p>`).join('')}</section>`;
   const ilu = E.vyk.length ? `<button type="button" class="h-mini h-back${zoomed ? ' zin' : ''}" data-go-sel="${E.vyk[0].part}" title="Ukázat na výkresu"><span class="sr">Ukázat na výkresu</span>${miniSVG(E.vyk[0].part)}<span class="h-cap">na výkresu ›</span></button>` : encIlu(E, true);
   page(`${crumbs([['Systematika', 'data-nav="systematika"'], [K ? K.n : 'Ostatní', K ? `data-kat="${K.id}"` : 'data-nav="systematika"'], [E.n]])}
   <article class="card h-art">
-    <header class="h-head"><div><p class="pos">${esc(K ? K.n : '')}${E.sub ? ' · ' + esc(E.sub) : ''}</p><h2>${esc(E.n)}</h2><p class="en">${esc(E.en || '')}${E.syn.length ? ' · ' + esc(E.syn.join(', ')) : ''}</p></div>${ilu}</header>
+    <header class="h-head"><div><p class="pos">${esc(K ? K.n : '')}${E.sub ? ' · ' + esc(E.sub) : ''}</p>${E.nad && okH(E.nad) ? `<p class="pos nad">Součást: <button type="button" class="lnk" data-heslo="${E.nad}">${esc(ENC[E.nad].n)}</button></p>` : ''}<h2>${esc(E.n)}</h2><p class="en">${esc(E.en || '')}${E.syn.length ? ' · ' + esc(E.syn.join(', ')) : ''}</p></div>${ilu}</header>
     ${hesloTelo(E, sek)}
     ${E.vyk.some(v => sceneOK(v.scene) && PART[v.part].no) ? `<section><h3>Na výkresech</h3><div class="chips">${E.vyk.filter(v => sceneOK(v.scene) && PART[v.part].no).map(v => `<button type="button" class="chip ext" data-go-sel="${v.part}">Výkres ${esc(SCENES[v.scene].n)}, pozice ${PART[v.part].no} ›</button>`).join('')}</div></section>` : ''}
+    ${E.pod.filter(okH).length ? `<section><h3>Skládá se z</h3><div class="chips">${E.pod.filter(okH).map(r => `<button type="button" class="chip" data-heslo="${r}">${esc(ENC[r].n)}</button>`).join('')}</div></section>` : ''}
     ${rel ? `<section><h3>Viz též</h3><div class="chips">${rel}</div></section>` : ''}
     <div class="h-nav"><button type="button" class="btn quiet" ${K ? `data-kat="${K.id}"` : 'data-nav="systematika"'}>‹ ${esc(K ? K.n : 'Systematika')}</button>${prev ? `<button type="button" class="btn quiet" data-heslo="${prev}">‹ ${esc(encName(prev))}</button>` : ''}${next ? `<button type="button" class="btn quiet" data-heslo="${next}">${esc(encName(next))} ›</button>` : ''}</div>
   </article>`, E.n, push, 'heslo/' + id);
@@ -1433,7 +1454,7 @@ function showSystematika(push) {
 function showKat(id, push) {
   const K = KATEGORIE.find(k => k.id === id); if (!K) return showSystematika(push);
   page(`${crumbs([['Systematika', 'data-nav="systematika"'], [K.n]])}<article class="card h-art"><h2>${esc(K.n)}</h2><p class="muted">${esc(K.popis)}</p><p class="small rz-leg"><span class="rzdot"></span>Barevně podložená hesla jsou rozšiřující učivo.</p>
-  ${K.sub.filter(([, ids]) => ids.some(okH)).map(([sn, ids]) => `<h3>${esc(sn)}</h3><ul class="rej">${ids.filter(okH).map(encCard).join('')}</ul>`).join('')}</article>`, K.n, push, 'kat/' + id);
+  ${K.sub.filter(([, ids]) => ids.some(okH)).map(([sn, ids]) => `<h3>${esc(sn)}</h3>${encStrom(ids.filter(okH))}`).join('')}</article>`, K.n, push, 'kat/' + id);
 }
 function showAZ(push) {
   const ids = ENC_PORADI.slice().sort((a, b) => ENC[a].n.localeCompare(ENC[b].n, 'cs'));
