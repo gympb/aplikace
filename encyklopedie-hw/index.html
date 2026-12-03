@@ -187,9 +187,6 @@ dialog.cr p{margin:0 0 12px;font-size:15px;color:var(--ink2)}
 .rej li.rzl>button,.az-list li.rzl>button,#plist li.rzl>button{background:var(--rz-bg);box-shadow:inset 4px 0 0 var(--rz-line)}
 .rzdot{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--rz-bg);border:2px solid var(--rz-line);vertical-align:-1px;margin-right:4px}
 .zakl{margin:10px 0 0;padding-left:20px}.zakl li{margin:2px 0}
-.plus{display:inline-block;font-family:var(--mono);font-size:13px;font-weight:500;color:#fff;background:var(--plus);border-radius:5px;padding:1px 6px;vertical-align:middle;letter-spacing:.03em}
-:root[data-theme="dark"] .plus{color:#0E1630}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .plus{color:#0E1630}}
 .parts h3{font-size:16px;margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .parts h3 small{font-weight:400;color:var(--ink3);font-size:13.5px}
 .plist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
@@ -257,7 +254,7 @@ body.quiz #labels{display:none}body.quiz .parts,body.tour .parts{display:none}
 .stubnote{font-size:14px;color:var(--ink3);border:1.5px dashed var(--line2);border-radius:10px;padding:6px 10px;display:inline-block}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chfilter{margin:6px 0 4px}
-.osa.chron .ch-link{appearance:none;font:inherit;font-size:13.5px;background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;cursor:pointer;min-height:24px;display:block}
+.osa.chron .ch-link{appearance:none;font:inherit;font-size:13.5px;background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;cursor:pointer;min-height:40px;min-width:44px;display:flex;align-items:center;text-align:left}
 .rej.kat button{grid-template-columns:72px 1fr;min-height:72px}
 @media (max-width:700px){.encnav{width:100%}.encnav button{flex:1;padding:6px 6px;font-size:14.5px}.search{max-width:none}}
 /* rejstřík a schéma */
@@ -290,11 +287,6 @@ body.quiz #labels{display:none}body.quiz .parts,body.tour .parts{display:none}
 /* propojení výkresu a hesel */
 .cl circle.hm{fill:var(--acc);stroke:var(--card);stroke-width:1.5px;vector-effect:non-scaling-stroke}
 .cl.hi circle.hm{fill:var(--ink)}
-.plist .hb{display:inline-block;font-size:13px;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:0 6px;margin-right:6px;line-height:1.5}
-.td{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--line2);border-radius:10px;overflow:hidden;margin:0 0 12px;font-size:15px;line-height:1.35}
-.td div{padding:8px 10px}
-.td div+div{border-left:1.5px solid var(--line2);background:var(--acc-bg)}
-.td span{display:block;font-family:var(--mono);font-size:13.5px;color:var(--ink3);margin-bottom:2px}
 .h-back{appearance:none;font:inherit;color:inherit;cursor:pointer;position:relative;flex-direction:column}
 .h-back:hover{border-color:var(--ink)}
 .h-back svg{flex:1;min-height:0}
@@ -472,7 +464,7 @@ for (const [sid, sc] of Object.entries(SCENES)) {
 }
 for (const [id, p] of Object.entries(ODEB)) Object.assign(p, { virt: true, sk: 'Periferie', scene: null, no: '' }) && (PART[id] = p);
 for (const p of Object.values(PART)) if (p.rel) p.rel = p.rel.filter(r => PART[r]);
-const isPlus = p => { const E = ENC[eid(p.id)]; return E ? !E.zak : true; };
+const jeRozsir = p => { const E = ENC[eid(p.id)]; return E ? !E.zak : true; };
 const hasDrawing = sc => sc.parts.some(p => p.b || p.cab);
 
 /* ================= ISOMETRIE ================= */
@@ -857,8 +849,8 @@ function renderChrome() {
   $('#ex').value = Math.round(st.t * 100);
   $('#play').textContent = st.t > .5 ? 'Složit' : 'Rozebrat';
   $('#pcount').textContent = sc.parts.length + ' dílů';
-  $('#plist').innerHTML = sc.parts.map(p => `<li${isPlus(p) ? ' class="rzl"' : ''}><button type="button" data-id="${p.id}"><span class="n">${p.no}</span><span>${esc(p.n)}</span><span class="more">${p.child ? 'dá se rozložit' : ''}</span></button></li>`).join('');
-  $('#legend').innerHTML = sc.parts.some(isPlus) ? '<span class="rzdot"></span>rozšiřující učivo' : '';
+  $('#plist').innerHTML = sc.parts.map(p => `<li${jeRozsir(p) ? ' class="rzl"' : ''}><button type="button" data-id="${p.id}"><span class="n">${p.no}</span><span>${esc(p.n)}</span><span class="more">${p.child ? 'dá se rozložit' : ''}</span></button></li>`).join('');
+  $('#legend').innerHTML = sc.parts.some(jeRozsir) ? '<span class="rzdot"></span>rozšiřující učivo' : '';
   renderDetail();
 }
 function renderDetail() {
@@ -873,7 +865,7 @@ function renderDetail() {
   const p = PART[st.sel];
   const rel = (p.rel || []).filter(id => PART[id]).map(id => { const q = PART[id], same = q.scene === st.scene; if (!q.scene || !SCENES[q.scene]) return ENC[eid(id)] ? `<button type="button" class="chip ext" data-heslo="${eid(id)}">${esc(q.n)} ›</button>` : ''; return `<button type="button" class="chip${same ? '' : ' ext'}" data-rel="${id}" title="${same ? 'Na tomto výkresu' : 'Na výkresu ' + esc(SCENES[q.scene].n)}">${same ? q.no + ' · ' : ''}${esc(q.n)}${same ? '' : ' ↗'}</button>`; }).join('');
   const od = p.odhad ? `<div class="odhad"><b>Zkus odhadnout</b>${esc(p.odhad.q)}${st.odhad[p.id] ? `<p class="ans">${esc(p.odhad.a)}</p>` : `<div style="margin-top:6px"><button type="button" class="btn quiet" data-odhad="${p.id}">Ukázat odpověď</button></div>`}</div>` : '';
-  el.innerHTML = `<p class="pos">Pozice ${p.no} · ${esc(sc.n)}</p><h2>${esc(p.n)}</h2><p class="en">${esc(p.en)}</p>${isPlus(p) ? `<div class="rz"><p class="rz-h">Rozšiřující učivo</p><p>${esc(p.d)}</p></div>` : `<p>${esc(p.d)}</p>`}`
+  el.innerHTML = `<p class="pos">Pozice ${p.no} · ${esc(sc.n)}</p><h2>${esc(p.n)}</h2><p class="en">${esc(p.en)}</p>${jeRozsir(p) ? `<div class="rz"><p class="rz-h">Rozšiřující učivo</p><p>${esc(p.d)}</p></div>` : `<p>${esc(p.d)}</p>`}`
     + (p.omyl ? `<div class="omyl"><b>Častý omyl</b>${esc(p.omyl)}</div>` : '')
     + od
     + (rel ? `<p class="sub">Souvisí s</p><div class="chips">${rel}</div>` : '')
@@ -959,7 +951,7 @@ function endMode(silent) { MODE = { k: null }; document.body.classList.remove('q
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function quizStart(ids) {
   const sc = SCENES[st.scene];
-  const all = sc.parts.filter(p => (p.b || p.cab) && !p.virt && (!zaklMode() || !isPlus(p))).map(p => p.id);
+  const all = sc.parts.filter(p => (p.b || p.cab) && !p.virt && (!zaklMode() || !jeRozsir(p))).map(p => p.id);
   MODE = { k: 'quiz', list: shuffle(ids || all), i: 0, ok: 0, tries: 0, miss: [], state: 'ask', empty: !all.length };
   document.body.classList.remove('tour'); document.body.classList.add('quiz'); st.sel = null; render(); renderDetail(); applyStates();
 }
@@ -1135,7 +1127,6 @@ function refit() { const sc = SCENES[st.scene]; if (hasDrawing(sc)) { st.vb0 = f
 /* ================= HESLA =================
    Samostatné stránky komponent (#heslo/id): k (k čemu slouží), p (parametry 2026: [parametr, běžný počítač, špička]),
    o (časová osa: [rok, nadpis, text]). Parametry odpovídají stavu ke konci roku 2026. */
-for (const [id, v] of Object.entries(TD)) if (HESLA[id]) HESLA[id].td = v;
 const HESLA_PORADI = ['skrin', 'monitor', 'klavesnice', 'mys', 'reproduktory', 'webkamera', 'ups', 'kabely',
   'zakladni-deska', 'procesor', 'chladic', 'ram', 'gpu', 'ssd-m2', 'hdd', 'zdroj', 'ventilatory',
   'socket', 'chipset', 'vrm', 'pcie', 'm2', 'sata', 'uefi', 'cmos', 'io', 'atx24'];
@@ -1181,7 +1172,7 @@ const eid = id => PART2ENC[id] || id;
 const ENC = {};
 for (const [id, H] of Object.entries(HESLA)) {
   const p = PART[id] || {};
-  ENC[id] = { id, n: H.t || p.n, en: p.en, k: H.k, p: H.p || [], o: H.o || [], s: H.s || [], omyl: H.omyl || p.omyl, td: H.td, rel: (p.rel || []).slice(), ilu: { part: id }, vyk: [] };
+  ENC[id] = { id, n: H.t || p.n, en: p.en, k: H.k, p: H.p || [], o: H.o || [], s: H.s || [], omyl: H.omyl || p.omyl, rel: (p.rel || []).slice(), ilu: { part: id }, vyk: [] };
 }
 for (const [id, P0] of Object.entries(PORTY)) {
   const s = [{ h: 'Kde ho najdeš', p: [P0.kde] }, { h: 'Jak ho poznáš', p: [P0.poznej] }];
