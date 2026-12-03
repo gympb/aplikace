@@ -857,9 +857,60 @@ function drawMouse(it) {
     + `<path d="${logo}" fill="none" style="stroke:rgba(255,255,255,.14);${sw(.7)}"/>`
     + `<path class="ol" d="${pstr(sil)}"/></g>`;
 }
+/* VR brýle: zaoblený štít (superelipsoid) a pásek kolem hlavy, stínované podle normál */
+function drawVR(it) {
+  const { X, Y, Z, W, D, H } = it, t = it.b.t || 'dark', cs = getComputedStyle(document.documentElement);
+  const cT = hexRGB(cs.getPropertyValue('--' + t + '-t')), cL = hexRGB(cs.getPropertyValue('--' + t + '-l')), cR = hexRGB(cs.getPropertyValue('--' + t + '-r'));
+  const Lv = [-.35, -.25, .9], Ln = Math.hypot(...Lv), V = 1 / Math.sqrt(3);
+  const col = (n, k = 1, spk = .45) => {
+    const wt = Math.max(0, n[2]), wr = Math.max(0, n[0]), wl = Math.max(0, n[1]), sm = wt + wr + wl || 1;
+    let c = [0, 1, 2].map(i => (cT[i] * wt + cR[i] * wr + cL[i] * wl) / sm * k);
+    const hv = [Lv[0] / Ln + V, Lv[1] / Ln + V, Lv[2] / Ln + V], hn = Math.hypot(...hv), sp = Math.pow(Math.max(0, (n[0] * hv[0] + n[1] * hv[1] + n[2] * hv[2]) / hn), 16) * spk;
+    c = c.map(v => Math.round(v + (255 - v) * sp));
+    return `rgb(${c[0]},${c[1]},${c[2]})`;
+  };
+  const a = W / 2, b = 42, c = H * .44, vx = X + a, vy = Y + D - b, vz = Z + H / 2;
+  const sp = (w, m) => Math.sign(w) * Math.pow(Math.abs(w), m), e = .45;
+  const Q = [];
+  const quad = (pts, k, spk, ctr, inward) => {
+    const [p0, p1, p2, p3] = pts, e1 = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]], e2 = [p3[0] - p1[0], p3[1] - p1[1], p3[2] - p1[2]];
+    let n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]; const nl = Math.hypot(...n) || 1; n = n.map(v => v / nl);
+    const m = pts.reduce((s, q) => [s[0] + q[0] / 4, s[1] + q[1] / 4, s[2] + q[2] / 4], [0, 0, 0]);
+    if (((m[0] - ctr[0]) * n[0] + (m[1] - ctr[1]) * n[1] + (m[2] - ctr[2]) * n[2] < 0) !== !!inward) n = n.map(v => -v);
+    if (n[0] + n[1] + n[2] <= 0) return;
+    Q.push({ d: m[0] + m[1] + m[2], f: col(n, k, spk), pts: pts.map(q => P(...q)) });
+  };
+  // štít
+  const NU = 40, NV = 24, S = [];
+  for (let j = 0; j <= NV; j++) { const v = -Math.PI / 2 + Math.PI * j / NV, row = []; for (let i = 0; i <= NU; i++) { const u = -Math.PI + 2 * Math.PI * i / NU; row.push([vx + a * sp(Math.cos(v), e) * sp(Math.cos(u), e), vy + b * sp(Math.cos(v), e) * sp(Math.sin(u), e), vz + c * sp(Math.sin(v), e)]); } S.push(row); }
+  for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) quad([S[j][i], S[j][i + 1], S[j + 1][i + 1], S[j + 1][i]], 1, .45, [vx, vy, vz]);
+  // pásek kolem hlavy (jen část za štítem)
+  const rx = a * .9, ry = (D - b) * .62, by = vy - ry * .55, bz0 = vz - 13, bz1 = vz + 13, NB = 64;
+  for (let r of [0, 1]) for (let i = 0; i < NB; i++) {
+    const u0 = 2 * Math.PI * i / NB, u1 = 2 * Math.PI * (i + 1) / NB, R = r ? .94 : 1;
+    const p = u => [vx + rx * R * Math.cos(u), by + ry * R * Math.sin(u)];
+    const A = p(u0), B = p(u1); if (A[1] > vy - b * .55 && B[1] > vy - b * .55) continue;
+    quad([[A[0], A[1], bz0], [B[0], B[1], bz0], [B[0], B[1], bz1], [A[0], A[1], bz1]], r ? .55 : .8, .2, [vx, by, (bz0 + bz1) / 2], !!r);
+  }
+  // horní pásek přes hlavu
+  for (let i = 0; i < 24; i++) {
+    const t0 = i / 24, t1 = (i + 1) / 24, y0 = vy - b * .6, y1 = by - ry * .97, yA = y0 + (y1 - y0) * t0, yB = y0 + (y1 - y0) * t1, zf = tt => vz + c * .85 + (bz1 - vz - c * .85) * tt + Math.sin(Math.PI * tt) * 34;
+    quad([[vx - 14, yA, zf(t0)], [vx + 14, yA, zf(t0)], [vx + 14, yB, zf(t1)], [vx - 14, yB, zf(t1)]], .75, .25, [vx, (yA + yB) / 2, vz]);
+  }
+  Q.sort((p, q) => p.d - q.d);
+  const qs = Q.map(q => `<path d="${pstr(q.pts)}" fill="${q.f}" style="stroke:${q.f};stroke-width:.7px"/>`).join('');
+  // čelní kamery a čidla na přední ploše štítu
+  const fy = vy + b - .2, cam = (cx, cz, r, fill) => `<path d="${pstr(Array.from({ length: 20 }, (_, i) => { const w = i / 20 * 2 * Math.PI; return P(cx + r * Math.cos(w), fy, cz + r * Math.sin(w)); }))}" style="fill:${fill};stroke:rgba(0,0,0,.5);stroke-width:.8px"/>`;
+  const front = cam(vx - a * .62, vz + c * .35, 7, '#0d0e10') + cam(vx + a * .62, vz + c * .35, 7, '#0d0e10') + cam(vx - a * .62, vz - c * .4, 5, '#0d0e10') + cam(vx + a * .62, vz - c * .4, 5, '#0d0e10') + cam(vx - a * .2, vz, 4, '#2a2c31') + cam(vx + a * .2, vz, 4, '#2a2c31');
+  const sil = hull(S.flat().map(q => P(q[0], q[1], Z)));
+  const attr = it.id ? ` data-id="${it.id}"` : '';
+  const vsil = hull(S.flat().map(q => P(...q)));
+  return `<g class="bx t-${t}${it.id ? ' part' : ''}"${attr}><path class="shd" d="${pstr(shift(sil, 1.6 * KU, 3 * KU))}"/>${qs}${front}<path class="ol" d="${pstr(vsil)}"/></g>`;
+}
 function drawBox(it) {
   if (it.b.cy) return drawCyl(it);
   if (it.b.mys) return drawMouse(it);
+  if (it.b.vr) return drawVR(it);
   const { X, Y, Z, W, D, H } = it, b = it.b, t = b.t || 'paper';
   const A = P(X, Y + D, Z), B = P(X + W, Y + D, Z), C = P(X + W, Y, Z), A2 = P(X, Y + D, Z + H), B2 = P(X + W, Y + D, Z + H), C2 = P(X + W, Y, Z + H), O2 = P(X, Y, Z + H);
   const py = [A, B, B2, A2], px = [C, B, B2, C2], tp = [O2, C2, B2, A2], sil = [A, B, C, C2, O2, A2];

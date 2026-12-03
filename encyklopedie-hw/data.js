@@ -3360,11 +3360,7 @@ const HESLA = {
     omyl: ['Brýle pro virtuální realitu jsou jen displej, který potřebuje výkonný počítač.', 'Dnes jsou to často samostatné počítače s vlastním procesorem a baterií. Počítač nebo konzoli potřebují jen některé brýle.'],
     tip: 'Při používání si uvolněte prostor kolem sebe a dělejte přestávky – nesoulad mezi tím, co vidíte, a tím, co cítí tělo, může vyvolat nevolnost. Výrobci uvádějí doporučený minimální věk (obvykle 10–13 let).',
     rel: ['monitor', 'typy', 'gpu', 'procesor'],
-    b: [
-      BX([0, 0, 30], [180, 110, 90], 'dark', [rc('py', 20, 16, 140, 58, 'dk'), ci('py', 50, 66, 6, 'sc'), ci('py', 130, 66, 6, 'sc'), ci('py', 50, 20, 6, 'sc'), ci('py', 130, 20, 6, 'sc')]),
-      BX([-10, -60, 55], [10, 120, 30], 'dark'),
-      BX([180, -60, 55], [10, 120, 30], 'dark'),
-      BX([0, -70, 55], [180, 10, 30], 'dark')] },
+    b: [Object.assign(BX([0, -170, 0], [200, 254, 120], 'dark', []), { vr: true })] },
   tiskarny: { n: 'Tiskárny', en: 'printers', zak: true,
     syn: ['tiskárna', 'CMYK', 'laserová', 'inkoustová'],
     k: [
