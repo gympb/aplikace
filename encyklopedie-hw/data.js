@@ -161,7 +161,7 @@ const SCENES = {
         rel: ['skrin', 'kabely'],
         e: [70, 210, 100],
         b: [
-          BX([620, 455, 0], [64, 118, 38], 'dark', [ln('top', [[32, 0], [32, 48]], 'thin'), ln('top', [[0, 48], [64, 48]], 'thin'), rc('top', 28, 14, 8, 20, 'sc'), lines('top', 29, 15, 6, 18, 5, 'u', 'thin'), rc('py', 12, 14, 18, 5, 'dk'), rc('py', 34, 14, 14, 5, 'dk'), ci('top', 32, 98, 3, 'ledg')])] },
+          Object.assign(BX([620, 455, 0], [64, 118, 38], 'dark', []), { mys: true })] },
       { id: 'skrin', n: 'Počítačová skříň', en: 'PC case',
         d: 'Skříň ukrývá vlastní počítač: základní desku, procesor, paměti, disky, grafickou kartu a zdroj. Klepni na „Rozložit dál“ a podívej se dovnitř.',
         rel: ['monitor', 'klavesnice', 'mys', 'reproduktory', 'ups', 'kabely'],
