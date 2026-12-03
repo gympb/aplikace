@@ -1201,7 +1201,7 @@ const HESLA = {
           'Kolik PPI stačí, závisí na vzdálenosti oka. Telefon držíme ve 30 cm, takže potřebuje 400 PPI i víc; monitor je asi 60 cm daleko, stačí 90–160 PPI; televizi sledujeme ze 2–3 m, a i 4K na 65" (asi 68 PPI) proto vypadá ostře.',
           'Tisk potřebuje víc bodů než displej: tiskárna skládá každou barvu z drobných kapek nebo bodů toneru. Fotografie se tiskne ze souboru se 300 PPI, aby nebyly vidět pixely.',
           'Převod pro tisk: rozměr v pixelech : PPI = rozměr v palcích. Fotka 3000 × 2000 px při 300 PPI vyjde 10 × 6,7 palce, tedy asi 25 × 17 cm.'] },
-      { h: 'Příklady hustoty', zak: true, t: [['Zařízení nebo použití', 'Rozlišení', 'Hustota'], [
+      { h: 'Příklady hustoty', t: [['Zařízení nebo použití', 'Rozlišení', 'Hustota'], [
         ['Monitor 24" Full HD', '1920 × 1080', 'asi 92 PPI'],
         ['Monitor 27" QHD', '2560 × 1440', 'asi 109 PPI'],
         ['Monitor 27" 4K', '3840 × 2160', 'asi 163 PPI'],
