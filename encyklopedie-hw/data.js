@@ -3383,10 +3383,11 @@ const HESLA = {
   reproduktory: { n: 'Reproduktory', en: 'speakers', zak: true,
     k: [
       'Reproduktory převádějí elektrický signál ze zvukového výstupu počítače zpět na kmitání membrány, tedy na zvuk. Digitální zvuk nejdřív převede zvukový čip (kodek) na analogové napětí, zesilovač ho posílí a reproduktor rozkmitá vzduch.',
-      'Aktivní reproduktory mají vlastní zesilovač a napájení; větší soustavy přidávají basový reproduktor (subwoofer).'],
+      'Větší soustavy přidávají basový reproduktor (subwoofer): sestava 2.1 znamená dva reproduktory a jeden subwoofer.'],
     zp: [
       ['Připojení', '3,5mm jack, USB, Bluetooth'],
-      ['Sestava', 'stereo 2.0 nebo 2.1']],
+      ['Sestava', 'stereo 2.0 nebo 2.1'],
+      ['U počítače', 'aktivní reproduktory – s vlastním zesilovačem a napájením']],
     p: [
       ['Zvukový výstup', 'integrovaný kodek na desce, 3,5mm jack', 'externí převodník (DAC) přes USB'],
       ['Kvalita převodu', '24 bitů / 192 kHz', '32 bitů / 384 kHz'],
@@ -3401,6 +3402,19 @@ const HESLA = {
       ['2004', 'HD Audio', 'Intel High Definition Audio přináší vícekanálový zvuk ve vyšší kvalitě; dodnes je základem zvuku na deskách.'],
       ['2010s', 'Sluchátka a USB', 'Sluchátka a USB headsety s vlastním převodníkem jsou častější než reproduktory; Bluetooth ruší kabel.'],
       ['2026', 'Kvalitní zvuk všude', 'Integrované kodeky mají odstup signálu od šumu přes 110 dB, běžný je prostorový zvuk pro hry a Bluetooth LE Audio.']],
+    s: [
+      { h: 'Aktivní a pasivní reproduktory', zak: true, ul: [
+        ['Reproduktor potřebuje zesilovač.', 'Signál ze zvukového výstupu počítače je slabý – stačí na sluchátka, ale ne na rozhýbání membrány většího reproduktoru. Zesilovač signál zesílí a dodá potřebný výkon.'],
+        ['Pasivní reproduktor', 'je jen ozvučnice s reproduktorem, bez elektroniky a bez napájení. Potřebuje samostatný zesilovač (například receiver), ke kterému se připojí reproduktorovými kabely. Tak se zapojují domácí kina a hi-fi sestavy.'],
+        ['Aktivní reproduktor', 'má zesilovač zabudovaný uvnitř a vlastní napájení ze zásuvky, z USB nebo z baterie. Stačí ho připojit přímo k počítači, telefonu nebo televizi.'],
+        ['Proč jsou u počítače většinou aktivní:', 'počítač zesilovač pro reproduktory nemá, jeho zvukový výstup je určený pro sluchátka a pro „linkovou“ úroveň signálu. Aktivní reproduktory jsou levné, malé, nepotřebují další krabici ani kabely a zesilovač je přesně sladěný s reproduktory. Bluetooth a USB reproduktory jsou aktivní vždy, protože v sobě mají i přijímač nebo převodník zvuku.'],
+        ['Jak je poznáte:', 'aktivní reproduktor má napájecí kabel nebo baterii a obvykle knoflík hlasitosti; pasivní má jen svorky pro reproduktorový kabel.']] },
+      { h: 'Srovnání', zak: true, t: [['Vlastnost', 'Aktivní', 'Pasivní'], [
+        ['Zesilovač', 'uvnitř reproduktoru', 'samostatný přístroj'],
+        ['Napájení', 'ano (zásuvka, USB, baterie)', 'ne'],
+        ['Připojení', 'přímo k počítači, telefonu, TV (jack, USB, Bluetooth, optický kabel)', 'reproduktorovými kabely k zesilovači'],
+        ['Typické použití', 'počítač, přenosné reproduktory, soundbary, studiové monitory', 'domácí kino, hi-fi, ozvučení sálů'],
+        ['Výhoda', 'jednoduché zapojení, vše sladěné', 'reproduktory i zesilovač lze vyměnit a kombinovat']]] }],
     rel: ['skrin', 'kabely'],
     b: [
       BX([-200, 150, 0], [110, 110, 200], 'dark', [ci('py', 55, 75, 38, 'lt'), ci('py', 55, 75, 12, 'dk'), ci('py', 55, 158, 16, 'lt'), ci('py', 55, 75, 28, 'thin'), ci('py', 55, 75, 20, 'thin'), ci('py', 55, 158, 10, 'thin'), ci('py', 90, 15, 2.5, 'lt')], [-160, 0, 110]),
