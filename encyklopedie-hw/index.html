@@ -230,6 +230,8 @@ body.quiz #labels{display:none}body.quiz .parts,body.tour .parts{display:none}
 .blist{list-style:none;margin:0;padding:0;display:grid;gap:8px}.bc{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;border:1px solid var(--line2);border-radius:10px;padding:8px 10px;background:var(--card)}.bc p{margin:2px 0 6px}
 .bi{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff}.bc.ok .bi{background:#3E8E52}.bc.warn .bi{background:#C48A1A}.bc.err .bi{background:#C0533A}
 .uc-zakl .rz-only{display:none}
+@media print{.h-cap,.chips,.top,.encbar,.ctrl,.ctrl2,.hint,.crumbs,.h-nav,.ladder,.qbar,.parts,.zhint,.cr-btn{display:none!important}body{background:#fff}.card{box-shadow:none;border:0}.rz{-webkit-print-color-adjust:exact;print-color-adjust:exact}.h-art section{break-inside:avoid}a{color:inherit}}
+#svg:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
 .panning,.panning *{cursor:grabbing!important}
 .encbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}
 .encnav{display:flex;gap:4px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:3px}
@@ -379,7 +381,7 @@ body.proj .h-art p,body.proj .ptab,body.proj .osa p{font-size:19px}
       <nav class="crumbs" id="crumbs" aria-label="Kde jsem"></nav>
       <div class="ladder" id="ladder" aria-label="Měřítko"></div>
       <div class="draw" id="draw">
-        <svg id="svg" role="img" aria-label="Rozložený výkres" xmlns="http://www.w3.org/2000/svg"></svg>
+        <svg id="svg" role="img" tabindex="0" aria-label="Rozložený výkres. Šipkami vybereš díl, Enter ho rozloží nebo otevře heslo." xmlns="http://www.w3.org/2000/svg"></svg>
         <div class="titleblock" id="tblock" aria-hidden="true"></div>
         <div class="zhint" id="zhint" aria-hidden="true">Přiblížení: <kbd>Ctrl</kbd> + kolečko myši</div>
       </div>
@@ -869,7 +871,7 @@ function renderDetail() {
     return;
   }
   const p = PART[st.sel];
-  const rel = (p.rel || []).filter(id => PART[id]).map(id => { const q = PART[id], same = q.scene === st.scene; return `<button type="button" class="chip${same ? '' : ' ext'}" data-rel="${id}" title="${same ? 'Na tomto výkresu' : 'Na výkresu ' + esc(SCENES[q.scene].n)}">${same ? q.no + ' · ' : ''}${esc(q.n)}${same ? '' : ' ↗'}</button>`; }).join('');
+  const rel = (p.rel || []).filter(id => PART[id]).map(id => { const q = PART[id], same = q.scene === st.scene; if (!q.scene || !SCENES[q.scene]) return ENC[eid(id)] ? `<button type="button" class="chip ext" data-heslo="${eid(id)}">${esc(q.n)} ›</button>` : ''; return `<button type="button" class="chip${same ? '' : ' ext'}" data-rel="${id}" title="${same ? 'Na tomto výkresu' : 'Na výkresu ' + esc(SCENES[q.scene].n)}">${same ? q.no + ' · ' : ''}${esc(q.n)}${same ? '' : ' ↗'}</button>`; }).join('');
   const od = p.odhad ? `<div class="odhad"><b>Zkus odhadnout</b>${esc(p.odhad.q)}${st.odhad[p.id] ? `<p class="ans">${esc(p.odhad.a)}</p>` : `<div style="margin-top:6px"><button type="button" class="btn quiet" data-odhad="${p.id}">Ukázat odpověď</button></div>`}</div>` : '';
   el.innerHTML = `<p class="pos">Pozice ${p.no} · ${esc(sc.n)}</p><h2>${esc(p.n)}</h2><p class="en">${esc(p.en)}</p>${isPlus(p) ? `<div class="rz"><p class="rz-h">Rozšiřující učivo</p><p>${esc(p.d)}</p></div>` : `<p>${esc(p.d)}</p>`}`
     + (p.omyl ? `<div class="omyl"><b>Častý omyl</b>${esc(p.omyl)}</div>` : '')
@@ -884,7 +886,7 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function baseVB() { const e = ease(st.t); return st.vb0.map((v, i) => v + (st.vb1[i] - v) * e); }
 function userVB(v) { if (st.uz <= 1) return v; const w = v[2] / st.uz, h = v[3] / st.uz, cx = v[0] + v[2] / 2 + st.ux, cy = v[1] + v[3] / 2 + st.uy; return [cx - w / 2, cy - h / 2, w, h]; }
 function clampPan() { if (!st.vb0) return; const v = baseVB(), mx = v[2] / 2 * (1 - 1 / st.uz), my = v[3] / 2 * (1 - 1 / st.uz); st.ux = Math.max(-mx, Math.min(mx, st.ux)); st.uy = Math.max(-my, Math.min(my, st.uy)); }
-function resetUZ() { st.uz = 1; st.ux = 0; st.uy = 0; }
+function resetUZ() { st.uz = 1; st.ux = 0; st.uy = 0; if (typeof svg !== 'undefined') svg.style.touchAction = ''; }
 function setVB(v) { VB = v; svg.setAttribute('viewBox', v.map(n => n.toFixed(1)).join(' ')); }
 function goScene(sid, opts = {}) {
   resetUZ();
@@ -896,7 +898,7 @@ function goScene(sid, opts = {}) {
   const sc = SCENES[sid];
   st.vb0 = st.vb1 = null;
   if (hasDrawing(sc)) { st.vb0 = fitAspect(sceneVB(sc, [0])); st.vb1 = fitAspect(sceneVB(sc, [0, 1])); setVB(st.vb0); }
-  if (location.hash.slice(1) !== sid) history.replaceState(null, '', '#' + sid);
+  if (hashBase() !== sid) history.replaceState(null, '', H(sid));
   renderChrome(); render();
   svg.classList.remove('fadeout', 'enter'); void svg.getBoundingClientRect();
   if (opts.enter && !reduced()) svg.classList.add('enter');
@@ -945,6 +947,13 @@ function select(id) {
 
 /* ================= POZNEJ DÍL a PROHLÍDKY ================= */
 let MODE = { k: null };
+function hashBase() { return decodeURIComponent(location.hash.slice(1)).split('?')[0]; }
+function H(x) { return '#' + x + (zaklMode() ? '?zaklad' : ''); }
+function setUC(z, fromRoute) {
+  document.documentElement.classList.toggle('uc-zakl', z);
+  document.querySelectorAll('.ucsw button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.uc === 'zakl') === z)));
+  if (!fromRoute) history.replaceState(null, '', H(hashBase() || st.scene));
+}
 const zaklMode = () => document.documentElement.classList.contains('uc-zakl');
 function endMode(silent) { MODE = { k: null }; document.body.classList.remove('quiz', 'tour'); st.sel = null; if (!silent) { render(); renderDetail(); applyStates(); } }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -1027,6 +1036,22 @@ svg.addEventListener('wheel', e => {
   render();
 }, { passive: false });
 let hintT = null;
+const touches = new Map(); let pinch = null;
+svg.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; touches.set(e.pointerId, [e.clientX, e.clientY]); if (touches.size === 2 && st.vb0) { const [a, b] = [...touches.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: st.uz, ux: st.ux, uy: st.uy, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; } else if (touches.size === 1 && st.uz > 1) { drag = { x: e.clientX, y: e.clientY, ux: st.ux, uy: st.uy }; dragged = false; } });
+svg.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'touch' || !touches.has(e.pointerId)) return;
+  touches.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pinch && touches.size === 2) {
+    const [a, b] = [...touches.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), r = svg.getBoundingClientRect();
+    const nz = Math.max(1, Math.min(14, pinch.z * d / pinch.d)), base = baseVB();
+    const fx = (pinch.m[0] - r.left) / r.width, fy = (pinch.m[1] - r.top) / r.height;
+    const v0 = userVB(base), px = v0[0] + fx * v0[2], py = v0[1] + fy * v0[3];
+    st.uz = nz; if (nz <= 1) resetUZ(); else { const w = base[2] / nz, h = base[3] / nz; st.ux = px - fx * w + w / 2 - (base[0] + base[2] / 2); st.uy = py - fy * h + h / 2 - (base[1] + base[3] / 2); clampPan(); }
+    svg.style.touchAction = st.uz > 1 ? 'none' : ''; render(); e.preventDefault();
+  }
+});
+const tEnd = e => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; };
+svg.addEventListener('pointerup', tEnd); svg.addEventListener('pointercancel', tEnd);
 function zoomHint() { const h = $('#zhint'); if (!h) return; h.hidden = false; h.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => { h.classList.remove('on'); }, 1400); }
 let drag = null, dragged = false;
 svg.addEventListener('pointerdown', e => { if (e.button !== 0 || st.uz <= 1 || e.pointerType === 'touch') return; drag = { x: e.clientX, y: e.clientY, ux: st.ux, uy: st.uy }; dragged = false; });
@@ -1059,7 +1084,7 @@ svg.addEventListener('pointerover', e => {
 svg.addEventListener('pointerleave', () => { if (st.hov) { st.hov = null; applyStates(); } });
 document.addEventListener('click', e => {
   const u = e.target.closest('[data-uc]');
-  if (u) { const z = u.dataset.uc === 'zakl'; document.documentElement.classList.toggle('uc-zakl', z); document.querySelectorAll('.ucsw button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.uc === 'zakl') === z))); return; }
+  if (u) { setUC(u.dataset.uc === 'zakl'); return; }
   const t = e.target.closest('[data-go],[data-zoom],[data-rel],[data-odhad],[data-desel],[data-heslo],[data-heslo-zoom],[data-rejstrik],[data-port],[data-porty],[data-kat],[data-chk],[data-azl],[data-nav],[data-go-sel],#plist button[data-id]');
   if (!t) return;
   if (t.dataset.hesloZoom) { const id = t.dataset.hesloZoom; return zoomTo(id, () => showHeslo(hid(id), true, true)); }
@@ -1067,12 +1092,12 @@ document.addEventListener('click', e => {
   if (t.dataset.kat) return showKat(t.dataset.kat, true);
   if (t.dataset.chk !== undefined) { CHRON_KAT = t.dataset.chk; return showChronologie(false); }
   if (t.dataset.azl) { const el = document.getElementById('az-' + t.dataset.azl); if (el) el.scrollIntoView(); return; }
-  if (t.dataset.nav) { const n = t.dataset.nav; if (n === 'atlas') { history.pushState(null, '', '#' + st.scene); view('stage'); setNav('atlas'); return goScene(st.scene, { enter: true }); } return n === 'systematika' ? showSystematika(true) : n === 'az' ? showAZ(true) : n === 'sestav' ? showSestav(true) : showChronologie(true); }
+  if (t.dataset.nav) { const n = t.dataset.nav; if (n === 'atlas') { history.pushState(null, '', H(st.scene)); view('stage'); setNav('atlas'); return goScene(st.scene, { enter: true }); } return n === 'systematika' ? showSystematika(true) : n === 'az' ? showAZ(true) : n === 'sestav' ? showSestav(true) : showChronologie(true); }
   if ('rejstrik' in t.dataset) return showSystematika(true);
   if (t.dataset.port) return showHeslo(t.dataset.port, true);
   if ('porty' in t.dataset) return showKat('rozhrani', true);
-  if (t.dataset.goSel) { const p = PART[t.dataset.goSel]; history.pushState(null, '', '#' + p.scene); goScene(p.scene, { enter: true, sel: p.id, autoExplode: true }); window.scrollTo(0, 0); return; }
-  if (t.dataset.go && !$('#heslo').hidden) { history.pushState(null, '', '#' + t.dataset.go); goScene(t.dataset.go, { enter: true }); window.scrollTo(0, 0); return; }
+  if (t.dataset.goSel) { const p = PART[t.dataset.goSel]; history.pushState(null, '', H(p.scene)); goScene(p.scene, { enter: true, sel: p.id, autoExplode: true }); window.scrollTo(0, 0); return; }
+  if (t.dataset.go && !$('#heslo').hidden) { history.pushState(null, '', H(t.dataset.go)); goScene(t.dataset.go, { enter: true }); window.scrollTo(0, 0); return; }
   if (t.dataset.go) goScene(t.dataset.go, { enter: true });
   else if (t.dataset.zoom) zoomInto(t.dataset.zoom);
   else if (t.dataset.rel) select(t.dataset.rel);
@@ -1082,10 +1107,22 @@ document.addEventListener('click', e => {
 });
 $('#plist').addEventListener('pointerover', e => { const b = e.target.closest('button[data-id]'); if (b && e.pointerType === 'mouse') { st.hov = b.dataset.id; applyStates(); } });
 $('#plist').addEventListener('pointerleave', () => { st.hov = null; applyStates(); });
+svg.addEventListener('keydown', e => {
+  const sc = SCENES[st.scene], ids = sc.parts.filter(p => p.b || p.cab).map(p => p.id); if (!ids.length) return;
+  if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)) {
+    e.preventDefault(); const i = ids.indexOf(st.sel), d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
+    const id = ids[(i < 0 ? (d > 0 ? -1 : 0) : i) + d < 0 ? ids.length - 1 : ((i < 0 ? (d > 0 ? -1 : 0) : i) + d) % ids.length];
+    if (MODE.k === 'quiz') { st.hov = id; applyStates(); } else select(id);
+  } else if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    if (MODE.k === 'quiz') { if (st.hov) quizAnswer(st.hov); return; }
+    const p = PART[st.sel]; if (!p) return; if (p.child) zoomInto(p.id); else if (ENC[eid(p.id)]) showHeslo(eid(p.id), true);
+  }
+});
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
   if (MODE.k && !$('.stage').hidden) { endMode(); return; }
-  if (!$('#heslo').hidden) { history.pushState(null, '', '#' + st.scene); goScene(st.scene, { enter: true }); return; }
+  if (!$('#heslo').hidden) { history.pushState(null, '', H(st.scene)); goScene(st.scene, { enter: true }); return; }
   if (st.sel) { st.sel = null; renderDetail(); applyStates(); } else goUp();
 });
 $('#projbtn').addEventListener('click', e => { const on = document.body.classList.toggle('proj'); e.currentTarget.setAttribute('aria-pressed', on); requestAnimationFrame(refit); });
@@ -1239,7 +1276,7 @@ function encCard(id) {
 const crumbs = items => `<nav class="crumbs" aria-label="Kde jsem">${items.map((x, i) => i === items.length - 1 ? `<span class="cur" aria-current="page">${esc(x[0])}</span>` : `<button type="button" ${x[1]}>${esc(x[0])}</button><span class="sep" aria-hidden="true">›</span>`).join('')}</nav>`;
 function page(html, title, push, hash) {
   stopAnim();
-  if (push) history.pushState(null, '', '#' + hash);
+  if (push) history.pushState(null, '', H(hash));
   $('#heslo').innerHTML = html;
   view('heslo'); document.title = title + ' – Encyklopedie HW'; window.scrollTo(0, 0);
   setNav(hash.split('/')[0]);
@@ -1370,7 +1407,7 @@ document.addEventListener('change', e => { const t = e.target.closest('[data-bui
 document.addEventListener('click', e => { if (e.target.closest('[data-build-reset]')) { Object.assign(BUILD, BUILD_DEF); showSestav(false); } });
 
 function route() {
-  const h = decodeURIComponent(location.hash.slice(1));
+  const h = hashBase(); setUC(/[?&]zaklad\b/.test(location.hash), true);
   if (h.startsWith('heslo/')) return showHeslo(h.slice(6));
   if (h.startsWith('port/')) return showHeslo(h.slice(5));
   if (h.startsWith('kat/')) return showKat(h.slice(4));
