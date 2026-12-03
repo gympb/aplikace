@@ -216,6 +216,11 @@ body.proj .plist button{font-size:17.5px}
 .encnav{display:flex;gap:4px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:3px}
 .encnav button{appearance:none;font:inherit;font-size:15.5px;font-weight:700;min-height:42px;padding:6px 14px;border:0;border-radius:9px;background:none;color:var(--ink2);cursor:pointer}
 .encnav button:hover{background:var(--acc-bg)}
+.ucsw button[aria-pressed="true"]{background:var(--ink);color:var(--card)}.ucsw button[data-uc="rozs"][aria-pressed="true"]{background:var(--rz-line);color:#fff}
+.uc-zakl .h-art .rz,.uc-zakl .rej li.rzl,.uc-zakl .az-list li.rzl,.uc-zakl .chron,.uc-zakl .chfilter,.uc-zakl .chron-h,.uc-zakl .rz-leg{display:none}
+.uc-zakl #detail .rz{display:none}.uc-zakl #plist li.rzl{opacity:.45}
+.rz-note{display:none}.uc-zakl .rz-note{display:block;background:var(--rz-bg);border-left:4px solid var(--rz-line);border-radius:10px;padding:12px 16px;margin:16px 0}
+.rz-note button{appearance:none;font:inherit;font-weight:700;min-height:42px;margin-top:8px;padding:6px 14px;border:1.5px solid var(--rz-line);border-radius:9px;background:var(--card);color:var(--ink);cursor:pointer}
 .encnav button[aria-current="page"]{background:var(--ink);color:var(--bg)}
 .search{position:relative;flex:1 1 260px;max-width:480px}
 .search input{width:100%;font:inherit;font-size:16px;min-height:46px;padding:8px 14px;border:2px solid var(--line2);border-radius:12px;background:var(--card);color:var(--ink)}
@@ -348,7 +353,7 @@ body.proj .h-art p,body.proj .ptab,body.proj .osa p{font-size:19px}
 <div class="shell">
   <div class="top"><a href="../">← Všechny školní aplikace</a><button type="button" class="cr-btn" id="crbtn" aria-haspopup="dialog">Autor a licence</button></div>
   <div class="brand"><h1>Encyklopedie HW</h1><small>encyklopedie hardwaru osobního počítače</small></div>
-  <div class="encbar"><nav class="encnav" aria-label="Části encyklopedie"><button type="button" data-nav="atlas" aria-current="page">Atlas</button><button type="button" data-nav="systematika">Systematika</button><button type="button" data-nav="az">A–Z</button><button type="button" data-nav="chronologie">Chronologie</button></nav><form class="search" role="search" id="sform"><label class="sr" for="q">Hledat v encyklopedii</label><input type="search" id="q" placeholder="Hledat heslo, zkratku, anglický název…" autocomplete="off"><ul class="sug" id="sug" role="listbox" hidden></ul></form></div>
+  <div class="encbar"><nav class="encnav" aria-label="Části encyklopedie"><button type="button" data-nav="atlas" aria-current="page">Atlas</button><button type="button" data-nav="systematika">Systematika</button><button type="button" data-nav="az">A–Z</button><button type="button" data-nav="chronologie">Chronologie</button></nav><div class="encnav ucsw" role="group" aria-label="Rozsah učiva"><button type="button" data-uc="zakl" aria-pressed="false">Základní učivo</button><button type="button" data-uc="rozs" aria-pressed="true">Rozšiřující učivo</button></div><form class="search" role="search" id="sform"><label class="sr" for="q">Hledat v encyklopedii</label><input type="search" id="q" placeholder="Hledat heslo, zkratku, anglický název…" autocomplete="off"><ul class="sug" id="sug" role="listbox" hidden></ul></form></div>
   <div class="stage">
     <section class="card sheet" aria-label="Výkres">
       <nav class="crumbs" id="crumbs" aria-label="Kde jsem"></nav>
@@ -843,7 +848,6 @@ function renderDetail() {
   el.innerHTML = `<p class="pos">Pozice ${p.no} · ${esc(sc.n)}</p><h2>${esc(p.n)}</h2><p class="en">${esc(p.en)}</p>${isPlus(p) ? `<div class="rz"><p class="rz-h">Rozšiřující učivo</p><p>${esc(p.d)}</p></div>` : `<p>${esc(p.d)}</p>`}`
     + (p.omyl ? `<div class="omyl"><b>Častý omyl</b>${esc(p.omyl)}</div>` : '')
     + od
-    + (HESLA[hid(p.id)] && HESLA[hid(p.id)].td ? `<div class="td" role="group" aria-label="Tehdy a dnes"><div><span>1981</span>${esc(HESLA[hid(p.id)].td[0])}</div><div><span>2026</span>${esc(HESLA[hid(p.id)].td[1])}</div></div>` : '')
     + (rel ? `<p class="sub">Souvisí s</p><div class="chips">${rel}</div>` : '')
     + `<div style="display:flex;gap:8px;flex-wrap:wrap">${HESLA[hid(p.id)] ? `<button type="button" class="btn" data-heslo-zoom="${p.id}">Celé heslo ›</button>` : ''}${p.child ? `<button type="button" class="btn primary" data-zoom="${p.id}">Rozložit dál ›</button>` : ''}<button type="button" class="btn quiet" data-desel>Zavřít</button></div>`;
 }
@@ -919,6 +923,8 @@ svg.addEventListener('pointerover', e => {
 });
 svg.addEventListener('pointerleave', () => { if (st.hov) { st.hov = null; applyStates(); } });
 document.addEventListener('click', e => {
+  const u = e.target.closest('[data-uc]');
+  if (u) { const z = u.dataset.uc === 'zakl'; document.documentElement.classList.toggle('uc-zakl', z); document.querySelectorAll('.ucsw button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.uc === 'zakl') === z))); return; }
   const t = e.target.closest('[data-go],[data-zoom],[data-rel],[data-odhad],[data-desel],[data-heslo],[data-heslo-zoom],[data-rejstrik],[data-port],[data-porty],[data-kat],[data-chk],[data-azl],[data-nav],[data-go-sel],#plist button[data-id]');
   if (!t) return;
   if (t.dataset.hesloZoom) { const id = t.dataset.hesloZoom; return zoomTo(id, () => showHeslo(hid(id), true, true)); }
@@ -1111,7 +1117,7 @@ function hesloTelo(E, sek) {
   const his = E.o.length ? `<section><h3>${rokKey(E.o[0][0]) < 1981 ? 'Historie' : 'Historie od roku 1981'}</h3><p class="muted small">${rokKey(E.o[0][0]) < 1981 ? 'Začíná vynálezem; od roku 1981 sleduje osobní počítače od IBM PC (model 5150).' : 'Výchozím bodem je osobní počítač IBM PC (model 5150) z roku 1981.'}</p><ol class="osa">${E.o.map(r => `<li${r[0] === '1981' ? ' class="start"' : ''}${r[0] === '2026' ? ' class="now"' : ''}><span class="rok">${esc(r[0])}</span><div><b>${esc(r[1])}</b><p>${esc(r[2])}</p></div></li>`).join('')}</ol></section>` : '';
   const tip = E.tip ? `<div class="tipbox"><b>Tip</b>${esc(E.tip)}</div>` : '';
   const P = t => `<p>${esc(t)}</p>`;
-  if (!E.zak) return `<div class="rz"><p class="rz-h">Rozšiřující heslo</p><section><p class="def">${esc(E.def)}</p>${k0 ? P(k0) : ''}${rest.map(P).join('')}${stub}${omyl}</section>${E.s.map(sek).join('')}${par}${his}${tip}</div>`;
+  if (!E.zak) return `<div class="rz-note"><p style="margin:0">Toto heslo patří k rozšiřujícímu učivu.</p><button type="button" data-uc="rozs">Zobrazit rozšiřující učivo</button></div><div class="rz"><p class="rz-h">Rozšiřující heslo</p><section><p class="def">${esc(E.def)}</p>${k0 ? P(k0) : ''}${rest.map(P).join('')}${stub}${omyl}</section>${E.s.map(sek).join('')}${par}${his}${tip}</div>`;
   const bez = E.p.slice(0, 3).filter(r => r[1] && r[1] !== '—');
   const zakl = bez.length ? `<p class="small muted" style="margin:14px 0 0">Běžně v roce 2026:</p><ul class="zakl">${bez.map(r => `<li>${esc(r[0])}: <b>${esc(r[1])}</b></li>`).join('')}</ul>` : '';
   const ext = rest.map(P).join('') + E.s.map(sek).join('') + par + his + tip;
@@ -1140,7 +1146,7 @@ function showSystematika(push) {
 }
 function showKat(id, push) {
   const K = KATEGORIE.find(k => k.id === id); if (!K) return showSystematika(push);
-  page(`${crumbs([['Systematika', 'data-nav="systematika"'], [K.n]])}<article class="card h-art"><h2>${esc(K.n)}</h2><p class="muted">${esc(K.popis)}</p><p class="small"><span class="rzdot"></span>Barevně podložená hesla jsou rozšiřující učivo.</p>
+  page(`${crumbs([['Systematika', 'data-nav="systematika"'], [K.n]])}<article class="card h-art"><h2>${esc(K.n)}</h2><p class="muted">${esc(K.popis)}</p><p class="small rz-leg"><span class="rzdot"></span>Barevně podložená hesla jsou rozšiřující učivo.</p>
   ${K.sub.map(([sn, ids]) => `<h3>${esc(sn)}</h3><ul class="rej">${ids.map(encCard).join('')}</ul>`).join('')}</article>`, K.n, push, 'kat/' + id);
 }
 function showAZ(push) {
@@ -1148,7 +1154,7 @@ function showAZ(push) {
   const groups = {};
   for (const id of ids) { let ch = ENC[id].n[0].toUpperCase(); if (/\d/.test(ch)) ch = '0–9'; if (ch === 'C' && /^ch/i.test(ENC[id].n)) ch = 'Ch'; (groups[ch] = groups[ch] || []).push(id); }
   const keys = Object.keys(groups);
-  page(`${crumbs([['Abecední rejstřík']])}<article class="card h-art"><h2>Abecední rejstřík</h2><p class="small"><span class="rzdot"></span>Barevně podložená hesla jsou rozšiřující učivo.</p>
+  page(`${crumbs([['Abecední rejstřík']])}<article class="card h-art"><h2>Abecední rejstřík</h2><p class="small rz-leg"><span class="rzdot"></span>Barevně podložená hesla jsou rozšiřující učivo.</p>
   <nav class="az-letters" aria-label="Písmena">${keys.map(k => `<a href="#az" data-azl="${esc(k)}">${esc(k)}</a>`).join('')}</nav>
   ${keys.map(k => `<h3 id="az-${esc(k)}">${esc(k)}</h3><ul class="az-list">${groups[k].map(id => `<li${ENC[id].zak ? '' : ' class="rzl"'}><button type="button" data-heslo="${id}"><b>${esc(ENC[id].n)}</b> <span>${esc(ENC[id].kat ? ENC[id].kat.n : '')}</span></button></li>`).join('')}</ul>`).join('')}</article>`, 'Abecední rejstřík', push, 'az');
 }
@@ -1158,9 +1164,9 @@ function showChronologie(push) {
   for (const id of ENC_PORADI) for (const r of ENC[id].o) if (!CHRON_KAT || ENC[id].kat.id === CHRON_KAT) ev.push({ id, r, k: rokKey(r[0]) });
   ev.sort((a, b) => a.k - b.k || encName(a.id).localeCompare(encName(b.id), 'cs'));
   const dek = {}; for (const e of ev) { const d = Math.floor(e.k / 10) * 10; (dek[d] = dek[d] || []).push(e); }
-  page(`${crumbs([['Chronologie']])}<article class="card h-art"><h2>Chronologie</h2><p class="muted">Události ze všech hesel na jedné časové ose. Klepnutím na událost otevřeš heslo.</p><p class="small"><span class="rzdot"></span>Historie patří k rozšiřujícímu učivu.</p>
+  page(`${crumbs([['Chronologie']])}<article class="card h-art"><h2>Chronologie</h2><p class="muted">Události ze všech hesel na jedné časové ose. Klepnutím na událost otevřeš heslo.</p><p class="small rz-leg"><span class="rzdot"></span>Historie patří k rozšiřujícímu učivu.</p><div class="rz-note"><p style="margin:0">Historie patří k rozšiřujícímu učivu.</p><button type="button" data-uc="rozs">Zobrazit rozšiřující učivo</button></div>
   <div class="chips chfilter"><button type="button" class="chip${CHRON_KAT ? '' : ' on'}" data-chk="">Vše</button>${KATEGORIE.map(K => `<button type="button" class="chip${CHRON_KAT === K.id ? ' on' : ''}" data-chk="${K.id}">${esc(K.n)}</button>`).join('')}</div>
-  ${Object.keys(dek).map(d => `<h3>${+d < 2000 ? String(d).slice(2) + '. léta' : 'léta ' + d + '–' + (+d + 9)}</h3><ol class="osa chron">${dek[d].map(e => `<li><span class="rok">${esc(e.r[0])}</span><div><button type="button" class="ch-link" data-heslo="${e.id}">${esc(encName(e.id))}</button><b>${esc(e.r[1])}</b><p>${esc(e.r[2])}</p></div></li>`).join('')}</ol>`).join('')}</article>`, 'Chronologie', push, 'chronologie');
+  ${Object.keys(dek).map(d => `<h3 class="chron-h">${+d < 2000 ? String(d).slice(2) + '. léta' : 'léta ' + d + '–' + (+d + 9)}</h3><ol class="osa chron">${dek[d].map(e => `<li><span class="rok">${esc(e.r[0])}</span><div><button type="button" class="ch-link" data-heslo="${e.id}">${esc(encName(e.id))}</button><b>${esc(e.r[1])}</b><p>${esc(e.r[2])}</p></div></li>`).join('')}</ol>`).join('')}</article>`, 'Chronologie', push, 'chronologie');
 }
 function searchEnc(q) {
   const n = norm(q).trim(); if (!n) return [];
