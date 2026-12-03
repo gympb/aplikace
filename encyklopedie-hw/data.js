@@ -1835,3 +1835,47 @@ const TOURS = [
     { s: 'jadro', hi: ['alu', 'fpu', 'dekoder'], t: .3, h: 'Uvnitř jádra', p: 'Dekodér rozloží instrukce na kroky, výpočetní jednotky (ALU a vektorová jednotka) je provedou, registry a cache drží data.' },
     { s: 'tranzistor', hi: ['gate', 'kanal'], t: .6, h: 'Tranzistor', p: 'Vše je postavené z miliard tranzistorů. Napětí na hradle otevře nebo zavře kanál mezi oblastmi source a drain – vypínač pro jedničky a nuly.' }] }
 ];
+
+/* ================= SESTAV SI POČÍTAČ =================
+   Obecné typy dílů (bez konkrétních modelů), stav 2026. Kontroly: zak = základní učivo. */
+const BUILD_OPT = {
+  cpu: { n: 'Procesor', heslo: 'procesor', o: [
+    { id: 'a6', n: 'AMD, 6 jader, s grafikou', socket: 'AM5', w: 65, igpu: true, ddr: 'DDR5' },
+    { id: 'a8', n: 'AMD, 8 jader, s velkou cache (pro hry)', socket: 'AM5', w: 120, igpu: true, ddr: 'DDR5' },
+    { id: 'a16', n: 'AMD, 16 jader', socket: 'AM5', w: 170, igpu: true, ddr: 'DDR5' },
+    { id: 'i14', n: 'Intel, 14 jader, s grafikou', socket: 'LGA 1851', w: 125, igpu: true, ddr: 'DDR5' },
+    { id: 'i24f', n: 'Intel, 24 jader, bez grafiky (verze F)', socket: 'LGA 1851', w: 250, igpu: false, ddr: 'DDR5' },
+    { id: 'a4', n: 'Starší AMD, 8 jader (patice AM4)', socket: 'AM4', w: 105, igpu: false, ddr: 'DDR4' }] },
+  mb: { n: 'Základní deska', heslo: 'zakladni-deska', o: [
+    { id: 'am5atx', n: 'AM5, ATX, 4 sloty DDR5', socket: 'AM5', ff: 'ATX', ddr: 'DDR5', slots: 4 },
+    { id: 'am5m', n: 'AM5, micro-ATX, 2 sloty DDR5', socket: 'AM5', ff: 'mATX', ddr: 'DDR5', slots: 2 },
+    { id: 'am5itx', n: 'AM5, mini-ITX, 2 sloty DDR5', socket: 'AM5', ff: 'ITX', ddr: 'DDR5', slots: 2 },
+    { id: 'lgaatx', n: 'LGA 1851, ATX, 4 sloty DDR5', socket: 'LGA 1851', ff: 'ATX', ddr: 'DDR5', slots: 4 },
+    { id: 'am4atx', n: 'AM4, ATX, 4 sloty DDR4', socket: 'AM4', ff: 'ATX', ddr: 'DDR4', slots: 4 }] },
+  ram: { n: 'Operační paměť', heslo: 'ram', o: [
+    { id: '2x8', n: '2 × 8 GB DDR5', ddr: 'DDR5', gb: 16, mods: 2 },
+    { id: '2x16', n: '2 × 16 GB DDR5', ddr: 'DDR5', gb: 32, mods: 2 },
+    { id: '4x16', n: '4 × 16 GB DDR5', ddr: 'DDR5', gb: 64, mods: 4 },
+    { id: '1x8', n: '1 × 8 GB DDR5', ddr: 'DDR5', gb: 8, mods: 1 },
+    { id: 'd4', n: '2 × 16 GB DDR4', ddr: 'DDR4', gb: 32, mods: 2 }] },
+  gpu: { n: 'Grafická karta', heslo: 'gpu', o: [
+    { id: 'none', n: 'žádná (stačí grafika procesoru)', w: 0, len: 0 },
+    { id: 'mid', n: 'střední třída, 8 GB, 160 W, délka 240 mm', w: 160, len: 240 },
+    { id: 'high', n: 'vyšší třída, 16 GB, 300 W, délka 320 mm', w: 300, len: 320 },
+    { id: 'top', n: 'nejvýkonnější, 32 GB, 575 W, délka 360 mm', w: 575, len: 360 }] },
+  disk: { n: 'Úložiště', heslo: 'ssd-m2', o: [
+    { id: 'ssd1', n: 'SSD M.2 NVMe 1 TB', ssd: true },
+    { id: 'ssd2', n: 'SSD M.2 NVMe 2 TB', ssd: true },
+    { id: 'hdd', n: 'jen pevný disk HDD 4 TB', ssd: false }] },
+  psu: { n: 'Zdroj', heslo: 'zdroj', o: [
+    { id: '450', n: '450 W', w: 450 }, { id: '650', n: '650 W', w: 650 }, { id: '850', n: '850 W', w: 850 }, { id: '1000', n: '1 000 W', w: 1000 }] },
+  cool: { n: 'Chladič procesoru', heslo: 'chladic', o: [
+    { id: 'box', n: 'malý chladič z balení (do 65 W)', w: 65, h: 60 },
+    { id: 'tower', n: 'věžový vzduchový (do 200 W)', w: 200, h: 158 },
+    { id: 'aio', n: 'kapalinový AIO 360 mm (do 280 W)', w: 280, h: 0 }] },
+  case: { n: 'Skříň', heslo: 'skrin', o: [
+    { id: 'midi', n: 'midi tower pro ATX (karta do 380 mm, chladič do 165 mm, radiátor 360 mm)', ff: ['ATX', 'mATX', 'ITX'], gpu: 380, cool: 165, aio: true },
+    { id: 'mini', n: 'malá skříň pro micro-ATX (karta do 300 mm, chladič do 160 mm)', ff: ['mATX', 'ITX'], gpu: 300, cool: 160, aio: false },
+    { id: 'itx', n: 'mini skříň pro mini-ITX (karta do 280 mm, chladič do 70 mm)', ff: ['ITX'], gpu: 280, cool: 70, aio: false }] }
+};
+const BUILD_DEF = { cpu: 'a6', mb: 'am5atx', ram: '2x16', gpu: 'none', disk: 'ssd1', psu: '650', cool: 'box', case: 'midi' };
