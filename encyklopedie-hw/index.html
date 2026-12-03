@@ -935,7 +935,7 @@ function renderDetail() {
     return;
   }
   const p = PART[st.sel];
-  const rel = (p.rel || []).filter(id => PART[id]).map(id => { const q = PART[id], same = q.scene === st.scene; if (!q.scene || !SCENES[q.scene]) return ENC[eid(id)] ? `<button type="button" class="chip ext" data-heslo="${eid(id)}">${esc(q.n)} ›</button>` : ''; return `<button type="button" class="chip${same ? '' : ' ext'}" data-rel="${id}" title="${same ? 'Na tomto výkresu' : 'Na výkresu ' + esc(SCENES[q.scene].n)}">${same ? q.no + ' · ' : ''}${esc(q.n)}${same ? '' : ' ↗'}</button>`; }).join('');
+  const rel = (p.rel || []).filter(id => PART[id] && okP(PART[id]) && (PART[id].scene || okH(eid(id)))).map(id => { const q = PART[id], same = q.scene === st.scene; if (!q.scene || !SCENES[q.scene]) return ENC[eid(id)] ? `<button type="button" class="chip ext" data-heslo="${eid(id)}">${esc(q.n)} ›</button>` : ''; return `<button type="button" class="chip${same ? '' : ' ext'}" data-rel="${id}" title="${same ? 'Na tomto výkresu' : 'Na výkresu ' + esc(SCENES[q.scene].n)}">${same ? q.no + ' · ' : ''}${esc(q.n)}${same ? '' : ' ↗'}</button>`; }).join('');
   const od = p.odhad ? `<div class="odhad"><b>Zkus odhadnout</b>${esc(p.odhad.q)}${st.odhad[p.id] ? `<p class="ans">${esc(p.odhad.a)}</p>` : `<div style="margin-top:6px"><button type="button" class="btn quiet" data-odhad="${p.id}">Ukázat odpověď</button></div>`}</div>` : '';
   el.innerHTML = `<p class="pos">Pozice ${p.no} · ${esc(sc.n)}</p><h2>${esc(p.n)}</h2><p class="en">${esc(p.en)}</p>${jeRozsir(p) ? `<div class="rz"><p class="rz-h">Rozšiřující učivo</p><p>${esc(p.d)}</p></div>` : `<p>${esc(p.d)}</p>`}`
     + omylHTML(p.omyl)
@@ -1027,6 +1027,8 @@ function setUC(z, fromRoute) {
   else route();
 }
 const zaklMode = () => document.documentElement.classList.contains('uc-zakl');
+const okH = id => !!ENC[id] && (!zaklMode() || ENC[id].zak);
+const okP = q => !zaklMode() || (!jeRozsir(q) && (!q.scene || (sceneOK(q.scene) && !!q.no)));
 function endMode(silent) { MODE = { k: null }; document.body.classList.remove('quiz', 'tour'); st.sel = null; if (!silent) { render(); renderDetail(); applyStates(); } }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function quizStart(ids) {
@@ -1049,7 +1051,7 @@ function quizPanel() {
   const quit = `<button type="button" class="btn quiet" data-qa="quit">Ukončit</button>`;
   if (!n) { el.innerHTML = hd + `<p>Na tomto výkresu nejsou žádné díly ${zaklMode() ? 'základního učiva. Přepni na rozšiřující učivo nebo se vrať o úroveň výš.' : 'k procvičení.'}</p><div class="qbar">${quit}</div></div>`; return; }
   if (MODE.state === 'end') {
-    const miss = MODE.miss.map(id => `<li><button type="button" class="chip" data-heslo="${eid(id)}">${esc(PART[id].n)}</button></li>`).join('');
+    const miss = MODE.miss.map(id => okH(eid(id)) ? `<li><button type="button" class="chip" data-heslo="${eid(id)}">${esc(PART[id].n)}</button></li>` : `<li><span class="chip">${esc(PART[id].n)}</span></li>`).join('');
     el.innerHTML = hd + `<h2>Hotovo: ${MODE.ok} z ${n} napoprvé</h2>${MODE.miss.length ? `<p>Tyto díly si zopakuj:</p><ul class="chips" style="list-style:none;padding:0">${miss}</ul>` : '<p>Všechny díly jsi poznal napoprvé nebo napodruhé.</p>'}<div class="qbar">${MODE.miss.length ? '<button type="button" class="btn primary" data-qa="again-miss">Procvičit chybné</button>' : ''}<button type="button" class="btn" data-qa="again">Znovu vše</button>${quit}</div></div>`;
     return;
   }
@@ -1058,7 +1060,7 @@ function quizPanel() {
   if (MODE.state === 'ok') fb = `<div class="qfb ok"><b>Správně.</b> ${esc(want.d)}</div>`;
   else if (MODE.state === 'show') fb = `<div class="qfb no"><b>Hledaný díl je zvýrazněný.</b> ${esc(want.d)}</div>`;
   else if (MODE.wrong) fb = `<div class="qfb no"><b>To je ${esc(PART[MODE.wrong].n)}.</b> Zkus to ještě jednou. Nápověda: ${esc(want.d.split(/(?<=\.)\s/)[0])}</div>`;
-  const next = MODE.state === 'ask' ? '' : `<button type="button" class="btn primary" data-qa="next">${MODE.i + 1 < n ? 'Další díl' : 'Výsledek'}</button>${ENC[eid(want.id)] ? `<button type="button" class="btn quiet" data-heslo="${eid(want.id)}">Heslo ›</button>` : ''}`;
+  const next = MODE.state === 'ask' ? '' : `<button type="button" class="btn primary" data-qa="next">${MODE.i + 1 < n ? 'Další díl' : 'Výsledek'}</button>${okH(eid(want.id)) ? `<button type="button" class="btn quiet" data-heslo="${eid(want.id)}">Heslo ›</button>` : ''}`;
   el.innerHTML = hd + `<p class="qmeta">${MODE.i + 1} / ${n} · napoprvé ${MODE.ok}</p><p>Klepni na výkresu na díl:</p><p class="qask">${esc(want.n)}</p>${fb}<div class="qbar">${next}${quit}</div><p class="small muted" style="margin-top:12px">Čísla a kusovník jsou skryté. Výkres můžeš rozebrat posuvníkem.</p></div>`;
 }
 function tourMenu() {
@@ -1288,7 +1290,7 @@ function encCard(id) {
 const crumbs = items => `<nav class="crumbs" aria-label="Kde jsem">${items.map((x, i) => i === items.length - 1 ? `<span class="cur" aria-current="page">${esc(x[0])}</span>` : `<button type="button" ${x[1]}>${esc(x[0])}</button><span class="sep" aria-hidden="true">›</span>`).join('')}</nav>`;
 function page(html, title, push, hash) {
   stopAnim();
-  if (push) history.pushState(null, '', H(hash));
+  if (push) history.pushState(null, '', H(hash)); else if (hashBase() !== hash) history.replaceState(null, '', H(hash));
   $('#heslo').innerHTML = html;
   view('heslo'); document.title = title + ' – Encyklopedie HW'; window.scrollTo(0, 0);
   setNav(hash.split('/')[0]);
@@ -1318,8 +1320,9 @@ function hesloTelo(E, sek) {
 function showHeslo(id, push, zoomed) {
   id = eid(id);
   const E = ENC[id]; if (!E) return;
-  const K = E.kat, ids = K ? K.sub.find(s => s[0] === E.sub)[1].filter(x => ENC[x]) : [], i = ids.indexOf(id), prev = ids[i - 1], next = ids[i + 1];
-  const rel = E.rel.map(r => `<button type="button" class="chip" data-heslo="${r}">${esc(encName(r))}</button>`).join('');
+  if (zaklMode() && !E.zak) return E.kat && E.kat.sub.some(x => x[1].some(okH)) ? showKat(E.kat.id, push) : showSystematika(push);
+  const K = E.kat, ids = K ? K.sub.find(s => s[0] === E.sub)[1].filter(x => okH(x) || x === id) : [], i = ids.indexOf(id), prev = ids[i - 1], next = ids[i + 1];
+  const rel = E.rel.filter(okH).map(r => `<button type="button" class="chip" data-heslo="${r}">${esc(encName(r))}</button>`).join('');
   const sek = x => `<section><h3>${esc(x.h)}</h3>${x.html || ''}${(x.p || []).map(t => `<p>${esc(t)}</p>`).join('')}${x.ul ? `<ul class="h-ul">${x.ul.map(t => `<li>${Array.isArray(t) ? `<b>${esc(t[0])}</b> ${esc(t[1])}` : esc(t)}</li>`).join('')}</ul>` : ''}${x.t ? tab(x.t[0], x.t[1]) : ''}${(x.po || []).map(t => `<p class="small muted">${esc(t)}</p>`).join('')}</section>`;
   const ilu = E.vyk.length ? `<button type="button" class="h-mini h-back${zoomed ? ' zin' : ''}" data-go-sel="${E.vyk[0].part}" title="Ukázat na výkresu"><span class="sr">Ukázat na výkresu</span>${miniSVG(E.vyk[0].part)}<span class="h-cap">na výkresu ›</span></button>` : encIlu(E, true);
   page(`${crumbs([['Systematika', 'data-nav="systematika"'], [K ? K.n : 'Ostatní', K ? `data-kat="${K.id}"` : 'data-nav="systematika"'], [E.n]])}
@@ -1334,13 +1337,13 @@ function showHeslo(id, push, zoomed) {
 function katIcon(K) { return K.ikona[0] === '@' ? `<div class="pg-box sm">${portGlyph(K.ikona.slice(1))}</div>` : (ENC[K.ikona] ? encIlu(ENC[K.ikona]) : ''); }
 function pocetHesel(n) { return n + (n === 1 ? ' heslo' : n >= 2 && n <= 4 ? ' hesla' : ' hesel'); }
 function showSystematika(push) {
-  page(`${crumbs([['Systematika']])}<article class="card h-art"><h2>Systematika</h2><p class="muted">Encyklopedie třídí hesla podle povahy věcí do ${KATEGORIE.length} kategorií. Celkem ${ENC_PORADI.length} hesel.</p>
-  <ul class="rej kat">${KATEGORIE.map(K => `<li><button type="button" data-kat="${K.id}">${katIcon(K)}<span><b>${esc(K.n)}</b><small>${esc(K.popis)} · ${pocetHesel(K.sub.reduce((a, s) => a + s[1].filter(x => ENC[x]).length, 0))}</small></span></button></li>`).join('')}</ul></article>`, 'Systematika', push, 'systematika');
+  page(`${crumbs([['Systematika']])}<article class="card h-art"><h2>Systematika</h2><p class="muted">Encyklopedie třídí hesla podle povahy věcí do ${KATEGORIE.filter(K => K.sub.some(s => s[1].some(okH))).length} kategorií. Celkem ${pocetHesel(ENC_PORADI.filter(okH).length)}.</p>
+  <ul class="rej kat">${KATEGORIE.filter(K => K.sub.some(s => s[1].some(okH))).map(K => `<li><button type="button" data-kat="${K.id}">${katIcon(K)}<span><b>${esc(K.n)}</b><small>${esc(K.popis)} · ${pocetHesel(K.sub.reduce((a, s) => a + s[1].filter(okH).length, 0))}</small></span></button></li>`).join('')}</ul></article>`, 'Systematika', push, 'systematika');
 }
 function showKat(id, push) {
   const K = KATEGORIE.find(k => k.id === id); if (!K) return showSystematika(push);
   page(`${crumbs([['Systematika', 'data-nav="systematika"'], [K.n]])}<article class="card h-art"><h2>${esc(K.n)}</h2><p class="muted">${esc(K.popis)}</p><p class="small rz-leg"><span class="rzdot"></span>Barevně podložená hesla jsou rozšiřující učivo.</p>
-  ${K.sub.map(([sn, ids]) => `<h3>${esc(sn)}</h3><ul class="rej">${ids.map(encCard).join('')}</ul>`).join('')}</article>`, K.n, push, 'kat/' + id);
+  ${K.sub.filter(([, ids]) => ids.some(okH)).map(([sn, ids]) => `<h3>${esc(sn)}</h3><ul class="rej">${ids.filter(okH).map(encCard).join('')}</ul>`).join('')}</article>`, K.n, push, 'kat/' + id);
 }
 function showAZ(push) {
   const ids = ENC_PORADI.slice().sort((a, b) => ENC[a].n.localeCompare(ENC[b].n, 'cs'));
@@ -1369,6 +1372,7 @@ function searchEnc(q) {
   const n = norm(q).trim(); if (!n) return [];
   const sc = [];
   for (const id of ENC_PORADI) {
+    if (!okH(id)) continue;
     const E = ENC[id], name = norm(E.n), keys = [norm(E.en), ...E.syn.map(norm), norm(id)];
     let s = 0;
     if (name.startsWith(n)) s = 100; else if (name.includes(n)) s = 80; else if (keys.some(k => k.startsWith(n))) s = 70; else if (keys.some(k => k.includes(n))) s = 50; else if (norm(E.k.join(' ')).includes(n)) s = 20;
