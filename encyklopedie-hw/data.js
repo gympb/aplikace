@@ -2567,11 +2567,16 @@ const HESLA = {
       ['2010s', 'Vícefázové obvody', 'S příkonem přes 200 W.'],
       ['2025', 'Stovky ampér', 'Karty s příkonem kolem 575 W.']],
     rel: ['gpu-cip', 'gpu-napajeni'] },
-  ups: { n: 'Záložní zdroj (UPS)', en: 'uninterruptible power supply',
+  ups: { n: 'Záložní zdroj (UPS)', en: 'uninterruptible power supply', zak: true,
     syn: ['UPS', 'záložní zdroj'],
     k: [
       'Záložní zdroj (UPS, uninterruptible power supply) stojí mezi zásuvkou a počítačem. Při výpadku proudu okamžitě přepne na svůj akumulátor a střídač z něj vyrobí střídavé napětí. Typicky vydrží několik minut – dost na uložení práce a bezpečné vypnutí.',
       'Podle konstrukce rozlišujeme UPS záložní (offline), line-interactive (umí i vyrovnávat kolísání napětí) a online s dvojí konverzí (počítač běží stále z měniče).'],
+    zp: [
+      ['K čemu', 'při výpadku proudu napájí počítač z akumulátoru'],
+      ['Jak dlouho', 'obvykle jen několik minut – na uložení práce a vypnutí'],
+      ['U běžného počítače', 'obvykle se nepoužívá'],
+      ['Kde ano', 'servery, síťové prvky, počítače, které nesmějí vypadnout']],
     p: [
       ['Výkon', '600–1 500 VA', '3 000 VA a víc'],
       ['Typ', 'line-interactive', 'online s dvojí konverzí'],
@@ -2585,6 +2590,13 @@ const HESLA = {
       ['2000s', 'USB a line-interactive', 'UPS se připojují přes USB a samy vyrovnávají podpětí i přepětí.'],
       ['2010s', 'Čistá sinusovka', 'Moderní zdroje počítačů s aktivním PFC potřebují kvalitní výstupní napětí; rozšiřují se UPS s čistou sinusovkou.'],
       ['2026', 'Lithiové akumulátory', 'Akumulátory LiFePO4 vydrží v UPS výrazně déle než olověné; UPS jsou součástí domácích sítí i chytrých domácností.']],
+    s: [
+      { h: 'Kdy se UPS používá', zak: true, ul: [
+        ['U běžného počítače ne.', 'Doma ani ve škole se k počítači UPS obvykle nepřipojuje: výpadky proudu jsou vzácné, dokumenty se ukládají automaticky (často do cloudu) a notebook má vlastní baterii, takže výpadek ani nepozná. UPS navíc stojí peníze a její akumulátor je potřeba po 3–5 letech vyměnit.'],
+        ['Servery a datová centra:', 'musí běžet nepřetržitě; náhlé vypnutí by přerušilo služby pro mnoho uživatelů a mohlo poškodit data. UPS překlene výpadek, než naskočí dieselový generátor, nebo server bezpečně vypne.'],
+        ['Síťové prvky:', 'router, přepínače a Wi-Fi ve škole nebo firmě – aby při krátkém výpadku nespadla celá síť.'],
+        ['Počítače, které nesmějí vypadnout:', 'pokladny, lékařské a laboratorní přístroje, řízení výroby, ale i domácí úložiště (NAS), kde by náhlé vypnutí mohlo poškodit disky.'],
+        ['Místa s nestabilní sítí:', 'kde proud často vypadává nebo kolísá napětí; UPS typu line-interactive napětí zároveň vyrovnává.']] }],
     omyl: ['UPS je prodlužovačka s přepěťovou ochranou.', 'UPS má v sobě akumulátor a měnič, který z něj při výpadku vyrábí střídavé napětí – počítač běží dál.'],
     rel: ['skrin', 'monitor', 'kabely'],
     e: [300, 0, 40],
