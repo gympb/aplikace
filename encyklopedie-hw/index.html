@@ -1025,7 +1025,7 @@ const rokKey = r => { const m = String(r).match(/(\d{4})/); if (m) return +m[1] 
 for (const H of Object.values(HESLA)) H.o.sort((a, b) => rokKey(a[0]) - rokKey(b[0]));
 for (const [id, v] of Object.entries(VIRT)) {
   HESLA[id] = { k: v.k, p: v.p, s: v.s, o: v.o || [], omyl: v.omyl };
-  PART[id] = { id, n: v.n, en: v.en, virt: true, sk: v.sk, b: v.b, rel: [], scene: null };
+  PART[id] = { id, n: v.n, en: v.en, virt: true, sk: v.sk, b: v.b, rel: (v.rel || []).slice(), scene: null };
   HESLA_PORADI.push(id);
 }
 VIRT.raid.rel = ['hdd', 'ssd-m2', 'server']; PART.raid.rel = ['hdd', 'ssd-m2', 'server'];
@@ -1036,7 +1036,7 @@ PART.pcie.rel.push('karty'); PART.monitor.rel.push('projektor');
 
 /* ================= NOVÁ HESLA ZE ŠVP A TEMATICKÝ REJSTŘÍK ================= */
 for (const [id, v] of Object.entries(NOVA)) {
-  HESLA[id] = { k: v.k, p: v.p, s: v.s, o: v.o };
+  HESLA[id] = { k: v.k, p: v.p, s: v.s, o: v.o, omyl: v.omyl, tip: v.tip };
   PART[id] = { id, n: v.n, en: v.en, virt: true, sk: v.sk, b: v.b, rel: [], scene: null };
 }
 PART.typy.rel = ['skrin', 'server', 'procesor']; PART.schema.rel = ['procesor', 'ram', 'zakladni-deska', 'chipset', 'pcie']; PART.ergonomie.rel = ['monitor', 'klavesnice', 'mys'];
@@ -1155,12 +1155,12 @@ function hesloTelo(E, sek) {
   const omyl = E.omyl ? `<div class="omyl"><b>Pozor</b>${esc(E.omyl)}</div>` : '';
   const stub = E.stub ? '<p class="stubnote">Heslo se doplňuje: parametry a historie budou přidány.</p>' : '';
   const par = E.p.length ? `<section><h3>Parametry v roce 2026</h3>${tab(['Parametr', 'Běžný počítač', 'Špička'], E.p)}<p class="tiny">Stav na konci roku 2026. Špičkou se myslí nejvýkonnější díly pro osobní počítače, ne servery (pokud není uvedeno jinak).</p></section>` : '';
-  const his = E.o.length ? `<section><h3>${rokKey(E.o[0][0]) < 1981 ? 'Historie' : 'Historie od roku 1981'}</h3><p class="muted small">${rokKey(E.o[0][0]) < 1981 ? 'Začíná vynálezem; od roku 1981 sleduje osobní počítače od IBM PC (model 5150).' : 'Výchozím bodem je osobní počítač IBM PC (model 5150) z roku 1981.'}</p><ol class="osa">${E.o.map(r => `<li${r[0] === '1981' ? ' class="start"' : ''}${r[0] === '2026' ? ' class="now"' : ''}><span class="rok">${esc(r[0])}</span><div><b>${esc(r[1])}</b><p>${esc(r[2])}</p></div></li>`).join('')}</ol></section>` : '';
+  const his = E.o.length ? `<section><h3>${rokKey(E.o[0][0]) < 1981 ? 'Historie' : 'Historie od roku 1981'}</h3><p class="muted small">${rokKey(E.o[0][0]) < 1981 ? 'Začíná před érou osobních počítačů; od roku 1981 sleduje osobní počítače od IBM PC (model 5150).' : 'Výchozím bodem je osobní počítač IBM PC (model 5150) z roku 1981.'}</p><ol class="osa">${E.o.map(r => `<li${r[0] === '1981' ? ' class="start"' : ''}${r[0] === '2026' ? ' class="now"' : ''}><span class="rok">${esc(r[0])}</span><div><b>${esc(r[1])}</b><p>${esc(r[2])}</p></div></li>`).join('')}</ol></section>` : '';
   const tip = E.tip ? `<div class="tipbox"><b>Tip</b>${esc(E.tip)}</div>` : '';
   const P = t => `<p>${esc(t)}</p>`;
   if (!E.zak) return `<div class="rz-note"><p style="margin:0">Toto heslo patří k rozšiřujícímu učivu.</p><button type="button" data-uc="rozs">Zobrazit rozšiřující učivo</button></div><div class="rz"><p class="rz-h">Rozšiřující heslo</p><section><p class="def">${esc(E.def)}</p>${k0 ? P(k0) : ''}${rest.map(P).join('')}${stub}${omyl}</section>${E.s.map(sek).join('')}${par}${his}${tip}</div>`;
-  const bez = E.p.slice(0, 3).filter(r => r[1] && r[1] !== '—');
-  const zakl = bez.length ? `<p class="small muted" style="margin:14px 0 0">Běžně v roce 2026:</p><ul class="zakl">${bez.map(r => `<li>${esc(r[0])}: <b>${esc(r[1])}</b></li>`).join('')}</ul>` : '';
+  const bez = ZP[E.id] || [];
+  const zakl = bez.length ? `<p class="small muted" style="margin:14px 0 0">Základní údaje (2026):</p><ul class="zakl">${bez.map(r => `<li>${esc(r[0])}: <b>${esc(r[1])}</b></li>`).join('')}</ul>` : '';
   const ext = rest.map(P).join('') + E.s.map(sek).join('') + par + his + tip;
   return `<section><p class="def">${esc(E.def)}</p>${k0 ? P(k0) : ''}${stub}${omyl}${zakl}</section>${ext ? `<div class="rz"><p class="rz-h">Rozšiřující učivo</p>${rest.length ? `<section>${rest.map(P).join('')}</section>` : ''}${E.s.map(sek).join('')}${par}${his}${tip}</div>` : ''}`;
 }
