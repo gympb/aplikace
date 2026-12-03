@@ -1030,7 +1030,7 @@ const HESLA = {
     zp: [
       ['Stolní počítač', 'nejvíc výkonu, snadné rozšíření'],
       ['Notebook', 'vše v jednom, baterie na 8–15 h'],
-      ['Tablet a telefon', 'dotykový displej, čip ARM']],
+      ['Tablet a telefon', 'dotykový displej, úsporný procesor ARM (jiný druh procesoru než v PC, spotřebuje málo energie)']],
     p: [
       ['Stolní počítač', '6–8 jader, 16–32 GB RAM', '16–24 jader, 128 GB RAM'],
       ['Notebook', '13–16″, 16 GB RAM, výdrž 8–15 h', 'herní notebooky s výkonnou grafikou'],
@@ -1268,7 +1268,8 @@ const HESLA = {
     zp: [
       ['Počet jader', '6–8'],
       ['Frekvence', '4,5–5,2 GHz'],
-      ['Výrobci', 'Intel, AMD (x86), Apple a Qualcomm (ARM)']],
+      ['Výrobci', 'Intel, AMD (x86), Apple a Qualcomm (ARM)'],
+      ['x86 a ARM', 'dva druhy procesorů, které rozumějí jiným příkazům (instrukcím): x86 je v běžných PC a noteboocích, úsporný ARM v telefonech, tabletech a počítačích Apple; programy se pro každý druh připravují zvlášť']],
     p: [
       ['Počet jader', '6–8', '16 (AMD Ryzen 9), 24 (Intel Core Ultra 9)'],
       ['Frekvence (boost)', '4,5–5,2 GHz', '5,7 GHz'],
