@@ -71,21 +71,22 @@ const SCENES = {
         omyl: 'Monitor není počítač. Jen zobrazuje; když ho vypneš, počítač běží dál.',
         e: [0, -40, 230],
         b: [
-          BX([230, 110, 0], [180, 150, 12], 'dark', [scr('top', 90, 75, 5)]),
-          BX([305, 120, 12], [30, 25, 160], 'dark'),
-          BX([20, 145, 140], [600, 30, 360], 'dark', [rc('py', 12, 14, 576, 334, 'screen'), ln('py', [[60, 300], [180, 180]], 'thin'), ln('py', [[90, 310], [220, 180]], 'thin'), rc('py', 14, 16, 572, 14, 'dk'), lab('py', 50, 110, 230, 170), lab('py', 300, 70, 250, 220), rc('py', 20, 18, 10, 10, 'lt'), ci('px', 15, 30, 3, 'lt'), ci('px', 15, 45, 2, 'lt'), ci('px', 15, 55, 2, 'lt')])] },
+          { ...BX([220, 95, 0], [200, 170, 8], 'metal', [rc('top', 70, 60, 60, 40, 'thin')]), r: 4 },
+          BX([300, 112, 8], [40, 22, 250], 'metal', [rc('py', 12, 20, 16, 50, 'dk')]),
+          { ...BX([110, 120, 150], [420, 25, 300], 'dark'), r: 6 },
+          BX([15, 145, 120], [610, 14, 370], 'dark', [rc('py', 7, 22, 596, 341, 'screen'), rc('py', 7, 22, 596, 18, 'dk'), rc('py', 14, 26, 12, 10, 'lt'), rc('py', 34, 26, 12, 10, 'lt'), rc('py', 54, 26, 12, 10, 'lt'), lab('py', 40, 120, 250, 200), lab('py', 320, 80, 260, 240), ln('py', [[80, 330], [200, 220]], 'thin'), ci('py', 590, 9, 2.5, 'ledg'), rc('px', 3, 30, 8, 30, 'dk'), ci('px', 7, 80, 3, 'sc')])] },
       { id: 'klavesnice', n: 'Klávesnice', en: 'keyboard',
         d: 'Vstupní zařízení. Po stisku klávesy pošle počítači kód klávesy, ne písmeno. Jaký znak se napíše, rozhodne až operační systém podle nastaveného rozložení kláves.',
         rel: ['skrin', 'kabely'],
         e: [0, 200, 70],
         b: [
-          BX([60, 420, 0], [460, 150, 22], 'paper', [grid('top', 12, 14, 436, 122, 15, 5, 'lt'), rc('top', 150, 118, 180, 15, 'lt'), ci('top', 440, 8, 2, 'gold'), ci('top', 448, 8, 2, 'gold'), ci('top', 456, 8, 2, 'gold')])] },
+          { ...BX([80, 430, 0], [440, 135, 18], 'dark', [grid('top', 8, 6, 290, 16, 13, 1, 'key'), grid('top', 8, 28, 290, 76, 15, 4, 'key'), grid('top', 8, 106, 64, 18, 3, 1, 'key'), rc('top', 76, 107, 144, 15, 'key'), grid('top', 224, 106, 74, 18, 4, 1, 'key'), grid('top', 306, 6, 50, 16, 3, 1, 'key'), grid('top', 306, 28, 50, 38, 3, 2, 'key'), grid('top', 323, 87, 17, 18, 1, 1, 'key'), grid('top', 306, 106, 50, 18, 3, 1, 'key'), grid('top', 364, 28, 68, 96, 4, 5, 'key'), ci('top', 380, 13, 2, 'ledg'), ci('top', 395, 13, 2, 'ledg'), ci('top', 410, 13, 2, 'ledg')]), r: 3 }] },
       { id: 'mys', n: 'Myš', en: 'mouse',
         d: 'Optický snímač na spodní straně myši fotografuje podložku tisíckrát za sekundu. Z posunu mezi snímky myš spočítá, kam se pohnula.',
         rel: ['skrin', 'kabely'],
         e: [70, 210, 100],
         b: [
-          BX([610, 450, 0], [62, 105, 34], 'paper', [ln('top', [[31, 0], [31, 46]]), ln('top', [[0, 46], [62, 46]]), rc('top', 27, 14, 8, 18, 'dk'), ci('top', 31, 80, 8, 'thin'), ln('top', [[8, 46], [8, 95]], 'thin'), ln('top', [[54, 46], [54, 95]], 'thin')])] },
+          BX([620, 455, 0], [64, 118, 38], 'dark', [ln('top', [[32, 0], [32, 48]], 'thin'), ln('top', [[0, 48], [64, 48]], 'thin'), rc('top', 28, 14, 8, 20, 'sc'), lines('top', 29, 15, 6, 18, 5, 'u', 'thin'), rc('py', 12, 14, 18, 5, 'dk'), rc('py', 34, 14, 14, 5, 'dk'), ci('top', 32, 98, 3, 'ledg')])] },
       { id: 'skrin', n: 'Počítačová skříň', en: 'PC case',
         d: 'Skříň ukrývá vlastní počítač: základní desku, procesor, paměti, disky, grafickou kartu a zdroj. Klepni na „Rozložit dál“ a podívej se dovnitř.',
         rel: ['monitor', 'klavesnice', 'mys', 'reproduktory', 'ups', 'kabely'],
@@ -93,7 +94,7 @@ const SCENES = {
         child: 'skrin',
         e: [230, -30, 60],
         b: [
-          BX([950, 80, 0], [450, 214, 460], 'metal', [rc('py', 18, 18, 414, 424, 'screen'), rc('py', 60, 210, 250, 200, 'thin'), rc('py', 70, 240, 220, 26, 'dk'), ci('py', 160, 360, 36, 'thin'), rc('py', 20, 30, 140, 70, 'dk'), rc('px', 14, 30, 186, 400, 'dk'), lines('px', 24, 50, 166, 360, 12, 'v', 'thin'), ci('px', 107, 440, 8, 'lt'), lines('top', 60, 30, 330, 150, 14, 'v', 'thin'), rc('px', 50, 425, 12, 6, 'dk'), rc('px', 66, 425, 12, 6, 'dk'), ci('px', 140, 428, 4, 'dk'), ci('px', 152, 428, 4, 'dk'), rc('py', 240, 320, 60, 60, 'dk'), ci('py', 270, 350, 22, 'thin'), scr('py', 30, 440, 5), scr('py', 420, 440, 5), scr('py', 30, 30, 5), scr('py', 420, 30, 5)])] }
+          BX([950, 80, 0], [450, 214, 460], 'metal', [rc('py', 18, 18, 414, 424, 'screen'), rc('py', 60, 210, 250, 200, 'thin'), rc('py', 70, 240, 220, 26, 'dk'), ci('py', 160, 360, 36, 'thin'), rc('py', 20, 30, 140, 70, 'dk'), rc('px', 14, 30, 186, 400, 'dk'), lines('px', 24, 50, 166, 360, 12, 'v', 'thin'), ci('px', 180, 444, 7, 'sc'), ci('px', 180, 444, 4.5, 'dk2'), lines('top', 60, 30, 330, 150, 14, 'v', 'thin'), port('px', 22, 440, 'usba'), port('px', 40, 440, 'usba'), port('px', 60, 441.5, 'usbc'), port('px', 76, 439, 'jack', 'jk'), ci('px', 200, 444, 2, 'ledg'), rc('py', 240, 320, 60, 60, 'dk'), ci('py', 270, 350, 22, 'thin'), scr('py', 30, 440, 5), scr('py', 420, 440, 5), scr('py', 30, 30, 5), scr('py', 420, 30, 5)])] }
     ] },
   skrin: {
     n: 'Skříň', lvl: 1,

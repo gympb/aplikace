@@ -146,7 +146,7 @@ dialog.cr p{margin:0 0 12px;font-size:15px;color:var(--ink2)}
 .bx .dc{vector-effect:non-scaling-stroke;stroke:var(--stroke);stroke-width:.8px;fill:none}
 .bx .dc.gl{fill:var(--gold);stroke-width:.4px}.bx .dc.sc{fill:#B9BEC4;stroke-width:.6px}.bx .dc.tr{stroke:#C8A44A;stroke-width:.7px;opacity:.85}.bx .dc.chipl{stroke:#8C9096;stroke-width:.6px}.bx .dc.capt{fill:#9AA1A8}.bx .dc.cpu{fill:#2E3F2C}
 .bx .dc.lt{fill:var(--lt)}.bx .dc.dk{fill:var(--dk)}.bx .dc.gold{fill:var(--gold)}.bx .dc.screen{fill:var(--screen)}
-.bx .dc.hf{fill:#16181B;stroke:none}.bx .dc.hw1{fill:#474B52;stroke:none}.bx .dc.hw2{fill:#5F646C;stroke:none}.bx .dc.dk2{fill:#2A2C30;stroke-width:.4px}.bx .dc.kbd{fill:#33363B;stroke:none}.bx .dc.sc2{fill:#9AA0A7;stroke-width:.4px}.bx .dc.usb3{fill:#2F6FD0;stroke-width:.4px}.bx .dc.usb2{fill:#2A2C30;stroke-width:.4px}.bx .dc.usbr{fill:#C8352E;stroke-width:.4px}.bx .dc.ledg{fill:#6CC04A;stroke-width:.4px}.bx .dc.ledo{fill:#F2A33A;stroke-width:.4px}.bx .dc.jg{fill:#7BC043;stroke-width:.5px}.bx .dc.jp{fill:#E98DB4;stroke-width:.5px}.bx .dc.jb{fill:#5B9BD8;stroke-width:.5px}.bx .dc.jk{fill:#3A3C40;stroke-width:.5px}.bx .dc.jo{fill:#F2A33A;stroke-width:.5px}.bx .dc.pin{fill:#C9A14A;stroke:#8E7232;stroke-width:.4px}.bx .dc.pint{fill:#EFD58E;stroke:none}.bx .dc.cont{stroke:#D9B65C;stroke-width:1.1px;stroke-dasharray:1.4 1.4}.bx .dc.nos{stroke:none}.bx .dc.wt{fill:#E9E6DE;stroke-width:.4px}
+.bx .dc.hf{fill:#16181B;stroke:none}.bx .dc.hw1{fill:#474B52;stroke:none}.bx .dc.hw2{fill:#5F646C;stroke:none}.bx .dc.dk2{fill:#2A2C30;stroke-width:.4px}.bx .dc.kbd{fill:#33363B;stroke:none}.bx .dc.sc2{fill:#9AA0A7;stroke-width:.4px}.bx .dc.usb3{fill:#2F6FD0;stroke-width:.4px}.bx .dc.usb2{fill:#2A2C30;stroke-width:.4px}.bx .dc.usbr{fill:#C8352E;stroke-width:.4px}.bx .dc.ledg{fill:#6CC04A;stroke-width:.4px}.bx .dc.ledo{fill:#F2A33A;stroke-width:.4px}.bx .dc.jg{fill:#7BC043;stroke-width:.5px}.bx .dc.jp{fill:#E98DB4;stroke-width:.5px}.bx .dc.jb{fill:#5B9BD8;stroke-width:.5px}.bx .dc.jk{fill:#3A3C40;stroke-width:.5px}.bx .dc.jo{fill:#F2A33A;stroke-width:.5px}.bx .dc.pin{fill:#C9A14A;stroke:#8E7232;stroke-width:.4px}.bx .dc.pint{fill:#EFD58E;stroke:none}.bx .dc.cont{stroke:#D9B65C;stroke-width:1.1px;stroke-dasharray:1.4 1.4}.bx .dc.nos{stroke:none}.bx .dc.wt{fill:#E9E6DE;stroke-width:.4px}.bx .dc.key{fill:#3F4247;stroke:#6E7279;stroke-width:.5px}
 .bx .dc.thin{stroke-width:.6px;stroke:var(--stroke2)}
 .bx.t-dark .dc{stroke:#9A9488}
 .bx.t-dark .dc.dk{fill:#26282C}
@@ -764,6 +764,17 @@ function layoutLabels(sc, items, k) {
   const pos = l => { l.x = cx + rx * Math.cos(l.ang); l.y = cy + ry * Math.sin(l.ang); };
   L.sort((a, b) => a.ang - b.ang || a.p.no - b.p.no);
   L.forEach((l, i) => { l.ang += i * .004; });
+  /* shluky: když popisky obsadí jen část elipsy (velká prázdná mezera), rozprostři je rovnoměrněji ve stejném pořadí */
+  if (L.length > 3) {
+    const n = L.length, T = 2 * Math.PI; let gap = 0;
+    for (let i = 0; i < n; i++) gap = Math.max(gap, ((L[(i + 1) % n].ang - L[i].ang) % T + T) % T || T);
+    if (gap > 2.2 || n >= 8) {
+      const w = Math.max(n >= 8 ? .5 : 0, Math.min(.65, (gap - 2.2) / 1.6));
+      let sx = 0, sy = 0; L.forEach((l, i) => { const d = l.ang - i * T / n; sx += Math.cos(d); sy += Math.sin(d); });
+      const t0 = Math.atan2(sy, sx);
+      L.forEach((l, i) => { let d = t0 + i * T / n - l.ang; d = ((d + Math.PI) % T + T) % T - Math.PI; l.ang += w * d; });
+    }
+  }
   const need = 2 * R + 8 * k;
   for (let it = 0; it < 300; it++) {
     let moved = false; L.forEach(pos);
