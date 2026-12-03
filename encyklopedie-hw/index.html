@@ -212,6 +212,7 @@ body.proj .plist button{font-size:17.5px}
 
 
 /* encyklopedie */
+.panning,.panning *{cursor:grabbing!important}
 .encbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}
 .encnav{display:flex;gap:4px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:3px}
 .encnav button{appearance:none;font:inherit;font-size:15.5px;font-weight:700;min-height:42px;padding:6px 14px;border:0;border-radius:9px;background:none;color:var(--ink2);cursor:pointer}
@@ -370,7 +371,7 @@ body.proj .h-art p,body.proj .ptab,body.proj .osa p{font-size:19px}
         <button type="button" class="btn quiet" id="play">Rozebrat</button>
         <button type="button" class="btn quiet" id="projbtn" aria-pressed="false">Projekce</button>
       </div>
-      <p class="hint">Klepni na díl nebo na jeho číslo. Díl s tučným kroužkem se dá rozložit dál, oranžová tečka u čísla znamená, že díl má v encyklopedii heslo. Zpět o úroveň: klávesa Esc nebo odkaz nahoře.</p>
+      <p class="hint">Klepni na díl nebo na jeho číslo. Díl s tučným kroužkem se dá rozložit dál (také dvojklikem), oranžová tečka u čísla znamená, že díl má v encyklopedii heslo. Zpět o úroveň: klávesa Esc nebo odkaz nahoře. Kolečkem myši výkres přiblížíš, tažením posuneš, dvojklik do prázdna vrátí celý pohled.</p>
     </section>
     <aside class="side">
       <section class="card detail" id="detail" aria-live="polite"></section>
@@ -613,7 +614,7 @@ function decal(dc, X, Y, Z, W, D, H) {
 }
 
 /* ================= STAV ================= */
-const st = { scene: 'pracoviste', t: 0, sel: null, hov: null, odhad: {}, anim: null };
+const st = { uz: 1, ux: 0, uy: 0, scene: 'pracoviste', t: 0, sel: null, hov: null, odhad: {}, anim: null };
 const svg = $('#svg');
 let VB = [0, 0, 100, 100];
 
@@ -779,7 +780,7 @@ function layoutLabels(sc, items, k) {
 function render() {
   const sc = SCENES[st.scene];
   if (!hasDrawing(sc)) { svg.innerHTML = ''; return; }
-  if (st.vb0) { const e = ease(st.t); setVB(st.vb0.map((v, i) => v + (st.vb1[i] - v) * e)); }
+  if (st.vb0) { const e = ease(st.t); setVB(userVB(st.vb0.map((v, i) => v + (st.vb1[i] - v) * e))); }
   const items = order(boxesAt(sc, st.t)), k = unit(); KU = k; CLIPN = 0;
   let s = `<defs><pattern id="hatch" width="${(5 * k).toFixed(2)}" height="${(5 * k).toFixed(2)}" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><line x1="0" y1="0" x2="0" y2="${(5 * k).toFixed(2)}" stroke="var(--hatch)" stroke-width="${(.8 * k).toFixed(2)}"/></pattern></defs>`;
   s += '<g id="geo">';
@@ -854,8 +855,14 @@ function renderDetail() {
 
 /* ================= NAVIGACE ================= */
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* uživatelské přiblížení kolečkem myši a posun tažením (nad základním pohledem) */
+function baseVB() { const e = ease(st.t); return st.vb0.map((v, i) => v + (st.vb1[i] - v) * e); }
+function userVB(v) { if (st.uz <= 1) return v; const w = v[2] / st.uz, h = v[3] / st.uz, cx = v[0] + v[2] / 2 + st.ux, cy = v[1] + v[3] / 2 + st.uy; return [cx - w / 2, cy - h / 2, w, h]; }
+function clampPan() { if (!st.vb0) return; const v = baseVB(), mx = v[2] / 2 * (1 - 1 / st.uz), my = v[3] / 2 * (1 - 1 / st.uz); st.ux = Math.max(-mx, Math.min(mx, st.ux)); st.uy = Math.max(-my, Math.min(my, st.uy)); }
+function resetUZ() { st.uz = 1; st.ux = 0; st.uy = 0; }
 function setVB(v) { VB = v; svg.setAttribute('viewBox', v.map(n => n.toFixed(1)).join(' ')); }
 function goScene(sid, opts = {}) {
+  resetUZ();
   if (!SCENES[sid]) sid = 'pracoviste';
   stopAnim();
   view('stage'); document.title = 'Encyklopedie HW';
@@ -910,9 +917,36 @@ function select(id) {
 }
 
 /* ================= UDÁLOSTI ================= */
+svg.addEventListener('wheel', e => {
+  if (!st.vb0 || st.anim) return;
+  e.preventDefault();
+  const r = svg.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+  const v0 = userVB(baseVB()), px = v0[0] + fx * v0[2], py = v0[1] + fy * v0[3];
+  const dz = Math.exp(-Math.max(-60, Math.min(60, e.deltaMode ? e.deltaY * 16 : e.deltaY)) * .0025);
+  const nz = Math.max(1, Math.min(14, st.uz * dz)); if (nz === st.uz) return;
+  st.uz = nz;
+  if (nz <= 1) resetUZ(); else { const b = baseVB(), w = b[2] / nz, h = b[3] / nz; st.ux = px - fx * w + w / 2 - (b[0] + b[2] / 2); st.uy = py - fy * h + h / 2 - (b[1] + b[3] / 2); clampPan(); }
+  render();
+}, { passive: false });
+let drag = null, dragged = false;
+svg.addEventListener('pointerdown', e => { if (e.button !== 0 || st.uz <= 1 || e.pointerType === 'touch') return; drag = { x: e.clientX, y: e.clientY, ux: st.ux, uy: st.uy }; dragged = false; });
+window.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!dragged && Math.hypot(dx, dy) < 5) return;
+  if (!dragged) { dragged = true; svg.classList.add('panning'); }
+  const r = svg.getBoundingClientRect(), v = userVB(baseVB()), k = Math.max(v[2] / r.width, v[3] / r.height);
+  st.ux = drag.ux - dx * k; st.uy = drag.uy - dy * k; clampPan(); render();
+});
+window.addEventListener('pointerup', () => { if (drag) { drag = null; svg.classList.remove('panning'); setTimeout(() => { dragged = false; }, 0); } });
+svg.addEventListener('dblclick', e => {
+  const g = e.target.closest('[data-id]'), p = g && PART[g.getAttribute('data-id')];
+  if (p && p.child) { e.preventDefault(); resetUZ(); zoomInto(p.id); }
+  else if (!g && st.uz > 1) { resetUZ(); render(); }
+});
 $('#ex').addEventListener('input', e => { stopAnim(); st.t = e.target.value / 100; render(); $('#play').textContent = st.t > .5 ? 'Složit' : 'Rozebrat'; });
 $('#play').addEventListener('click', () => animateT(st.t > .5 ? 0 : 1));
 svg.addEventListener('click', e => {
+  if (dragged) return;
   const g = e.target.closest('[data-id]');
   if (g) select(g.getAttribute('data-id')); else if (st.sel) { st.sel = null; renderDetail(); applyStates(); }
 });
