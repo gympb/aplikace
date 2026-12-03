@@ -91,7 +91,7 @@ const SCENES = {
       { id: 'monitor', n: 'Monitor', en: 'monitor, display',
         d: 'Zobrazuje obraz, který vytvoří grafická karta nebo grafické jádro procesoru. Dnešní monitory jsou ploché panely LCD nebo OLED a obraz dostávají kabelem DisplayPort nebo HDMI.',
         rel: ['skrin', 'kabely', 'webkamera', 'gpu', 'projektor'],
-        omyl: 'Monitor není počítač. Jen zobrazuje; když ho vypneš, počítač běží dál.',
+        omyl: ['Počítač je to, co stojí na stole – monitor.', 'Monitor jen zobrazuje obraz. Počítač je ve skříni (nebo v notebooku); když monitor vypneš, počítač běží dál.'],
         e: [0, -40, 230],
         b: [
           { ...BX([220, 95, 0], [200, 170, 8], 'metal', [rc('top', 70, 60, 60, 40, 'thin')]), r: 4 },
@@ -113,7 +113,7 @@ const SCENES = {
       { id: 'skrin', n: 'Počítačová skříň', en: 'PC case',
         d: 'Skříň ukrývá vlastní počítač: základní desku, procesor, paměti, disky, grafickou kartu a zdroj. Klepni na „Rozložit dál“ a podívej se dovnitř.',
         rel: ['monitor', 'klavesnice', 'mys', 'reproduktory', 'ups', 'kabely'],
-        omyl: 'Na skříni nezáleží, je to jen obal. Ve skříni se špatným prouděním vzduchu se součástky přehřívají; procesor a grafická karta pak samy sníží frekvenci a počítač je pomalejší.',
+        omyl: ['Na skříni nezáleží, je to jen obal.', 'Ve skříni se špatným prouděním vzduchu se součástky přehřívají. Procesor a grafická karta pak samy sníží frekvenci a počítač je pomalejší.'],
         child: 'skrin',
         e: [230, -30, 60],
         b: [
@@ -143,7 +143,7 @@ const SCENES = {
       { id: 'procesor', n: 'Procesor (CPU)', en: 'central processing unit',
         d: 'Vykonává instrukce programů: počítá, porovnává a řídí tok dat. Většina procesorů má v sobě i integrovanou grafickou kartu, takže počítač zobrazí obraz i bez samostatné grafiky. Je vložený v patici (socketu) základní desky a shora ho chladí chladič.',
         rel: ['zakladni-deska', 'chladic', 'ram', 'ssd-m2'],
-        omyl: 'Vyšší frekvence (GHz) automaticky neznamená rychlejší procesor. Záleží také na počtu jader, na tom, kolik práce jádro udělá za jeden takt, a na velikosti cache.',
+        omyl: ['Procesor s vyšší frekvencí (GHz) je vždy rychlejší.', 'Záleží také na počtu jader, na tom, kolik práce jádro udělá za jeden takt, a na velikosti cache.'],
         odhad: { q: 'Kolik tranzistorů obsahuje dnešní procesor?', a: 'Řádově desítky miliard. Jeden tranzistor má rozměry v desítkách nanometrů.' },
         child: 'procesor',
         e: [0, 170, 0],
@@ -152,7 +152,7 @@ const SCENES = {
       { id: 'chladic', n: 'Chladič procesoru', en: 'CPU cooler',
         d: 'Odvádí teplo z procesoru: tepelné trubice ho vedou do žeber a ventilátor žebra ofukuje. Mezi procesorem a chladičem je tenká vrstva teplovodivé pasty.',
         rel: ['procesor', 'ventilatory'],
-        omyl: 'Teplovodivé pasty nemá být co nejvíc. Pasta vede teplo hůř než kov, jen vyplňuje drobné nerovnosti mezi povrchy, takže stačí tenká vrstva.',
+        omyl: ['Čím víc teplovodivé pasty, tím lepší chlazení.', 'Pasta vede teplo hůř než kov, jen vyplňuje drobné nerovnosti mezi procesorem a chladičem. Stačí tenká vrstva.'],
         e: [0, 290, 50],
         b: [
           BX([143, 14, 340], [60, 12, 60], 'metal', [scr('top', 6, 6, 3), scr('top', 54, 54, 3)]),
@@ -161,7 +161,7 @@ const SCENES = {
       { id: 'ram', n: 'Operační paměť (RAM)', en: 'random-access memory',
         d: 'Rychlá pracovní paměť pro právě spuštěné programy a jejich data. Po vypnutí počítače se její obsah ztratí.',
         rel: ['procesor', 'zakladni-deska', 'ssd-m2'],
-        omyl: 'RAM neukládá soubory natrvalo. Soubory jsou na disku (SSD, HDD) a do RAM se načtou, jen když s nimi program pracuje.',
+        omyl: ['V operační paměti (RAM) jsou uložené soubory.', 'Soubory jsou natrvalo na disku (SSD, HDD). Do RAM se načtou, jen když s nimi program pracuje, a po vypnutí se z ní smažou.'],
         odhad: { q: 'Jak dlouho vydrží data v paměťové buňce DRAM bez obnovování?', a: 'Jen desítky milisekund. Paměť proto každou buňku průběžně obnovuje, zhruba každých 64 ms.' },
         child: 'ram',
         e: [20, 150, 190],
@@ -195,7 +195,7 @@ const SCENES = {
       { id: 'zdroj', n: 'Zdroj (PSU)', en: 'power supply unit',
         d: 'Mění střídavé napětí ze zásuvky (230 V) na stejnosměrná napětí 12 V, 5 V a 3,3 V, která potřebují součástky počítače.',
         rel: ['zakladni-deska', 'gpu', 'hdd', 'sasi'],
-        omyl: 'Do součástek nejde 230 V. Zdroj síťové napětí oddělí a změní na nízká stejnosměrná napětí; procesor nakonec pracuje zhruba s 1 V.',
+        omyl: ['Do součástek počítače jde napětí 230 V ze zásuvky.', 'Zdroj síťové napětí oddělí a změní na nízká stejnosměrná napětí (12, 5 a 3,3 V); procesor nakonec pracuje zhruba s 1 V.'],
         child: 'zdroj',
         e: [-40, 160, -190],
         b: [
@@ -1083,7 +1083,7 @@ const HESLA = {
       ['2026', 'Terabajty', 'Běžný počítač má 16–32 GB paměti a 1–2 TB úložiště.']],
     s: [
       { h: 'Předpony', t: [['Jednotka', 'Desítková (SI)', 'Dvojková (IEC)'], [['kilo', '1 kB = 1 000 B', '1 KiB = 1 024 B'], ['mega', '1 MB = 1 000 kB', '1 MiB = 1 024 KiB'], ['giga', '1 GB = 1 000 MB', '1 GiB = 1 024 MiB'], ['tera', '1 TB = 1 000 GB', '1 TiB = 1 024 GiB']]] }],
-    omyl: 'Disk „1 TB“ není vadný ani ošizený, když Windows ukáže 931 GB. Jde jen o jiný způsob počítání (dvojková a desítková soustava).',
+    omyl: ['Disk „1 TB“ je vadný nebo ošizený, když Windows ukáže jen 931 GB.', 'Je v pořádku. Výrobce počítá v desítkové soustavě (1 TB = 1 000 000 000 000 B), Windows ve dvojkové (1 GiB = 1 073 741 824 B).'],
     b: [
       BX([0, 0, 0], [70, 46, 5], 'paper', [rc('top', 6, 6, 58, 34, 'gold'), ln('top', [[12, 16], [52, 16]], 'thin'), ln('top', [[12, 24], [44, 24]], 'thin'), ln('top', [[12, 32], [48, 32]], 'thin')])] },
   frekvence: { n: 'Frekvence a takt', en: 'frequency, clock rate', zak: true,
@@ -1099,7 +1099,7 @@ const HESLA = {
       ['2000', '1 GHz', 'AMD Athlon a Intel Pentium III překonávají 1 GHz.'],
       ['2004', 'Hranice 4 GHz', 'Vyšší takt naráží na spotřebu a teplo; výrobci přecházejí k více jádrům.'],
       ['2026', '5–6 GHz', 'Běžné procesory dosahují v režimu boost kolem 5 GHz, nejvýkonnější přes 6 GHz.']],
-    omyl: 'Vyšší frekvence sama neznamená rychlejší procesor. Záleží i na tom, kolik práce jádro udělá za jeden takt, a na počtu jader.',
+    omyl: ['Vyšší frekvence znamená vždy rychlejší procesor.', 'Záleží i na tom, kolik práce jádro udělá za jeden takt, a na počtu jader.'],
     b: [
       BX([0, 0, 0], [70, 46, 5], 'paper', [rc('top', 6, 6, 58, 34, 'lt'), ln('top', [[12, 16], [52, 16]], 'thin'), ln('top', [[12, 24], [44, 24]], 'thin'), ln('top', [[12, 32], [48, 32]], 'thin')])] },
   propustnost: { n: 'Rychlost přenosu dat', en: 'data rate, bandwidth', zak: true,
@@ -1117,7 +1117,7 @@ const HESLA = {
       ['2026', 'Desítky Gb/s', 'USB4 v2 až 80 Gb/s, SSD kolem 15 GB/s.']],
     s: [
       { h: 'Pro srovnání', t: [['Přenos', 'Rychlost'], [['USB 2.0', '480 Mb/s (asi 40 MB/s skutečně)'], ['Ethernet 1 Gb/s', 'asi 115 MB/s'], ['Pevný disk', '150–280 MB/s'], ['SSD PCIe 4.0', '5–7 GB/s'], ['Operační paměť DDR5', 'kolem 90 GB/s']]] }],
-    omyl: 'Internet „1 Gb/s“ nestáhne gigabajt za sekundu. Gigabit je osmina gigabajtu, takže 1 GB trvá nejméně 8 sekund.',
+    omyl: ['Internet „1 Gb/s“ stáhne gigabajt za sekundu.', 'Gigabit (Gb) je osmina gigabajtu (GB), takže stažení 1 GB trvá nejméně 8 sekund.'],
     b: [
       BX([0, 0, 0], [70, 46, 5], 'paper', [rc('top', 6, 6, 58, 34, 'screen'), ln('top', [[12, 16], [52, 16]], 'thin'), ln('top', [[12, 24], [44, 24]], 'thin'), ln('top', [[12, 32], [48, 32]], 'thin')])] },
   rozliseni: { n: 'Rozlišení a pixel', en: 'resolution, pixel', zak: true,
@@ -1172,7 +1172,7 @@ const HESLA = {
       ['2000', '180 nm', 'Pentium III a Athlon.'],
       ['2012', '22 nm', 'První tranzistory FinFET (Intel).'],
       ['2026', 'Třída 2 nm', 'První čipy s tranzistory GAA ve 2nm procesu (Apple M6, Intel 18A).']],
-    omyl: 'Proces „3 nm“ neznamená, že tranzistor měří 3 nanometry. Skutečné rozměry jsou desítky nanometrů.',
+    omyl: ['Výrobní proces „3 nm“ znamená, že tranzistor měří 3 nanometry.', 'Číslo je jen obchodní název generace výroby; skutečné rozměry tranzistoru jsou desítky nanometrů.'],
     b: [
       BX([0, 0, 0], [70, 46, 5], 'paper', [rc('top', 6, 6, 58, 34, 'dk'), ln('top', [[12, 16], [52, 16]], 'thin'), ln('top', [[12, 24], [44, 24]], 'thin'), ln('top', [[12, 32], [48, 32]], 'thin')])] },
   procesor: { n: 'Procesor (CPU)', en: 'central processing unit', zak: true,
@@ -1215,7 +1215,7 @@ const HESLA = {
     s: [
       { h: 'Výrobci a řady procesorů', t: [['Výrobce', 'Řady pro běžné počítače', 'Výkonné stanice a servery'], [['Intel', 'Core 3/5/7, Core Ultra 5/7/9 (od roku 2023; dříve Core i3, i5, i7, i9)', 'Xeon'], ['AMD', 'Ryzen 3, 5, 7, 9', 'Threadripper, EPYC'], ['Apple', 'čipy M (M1 v roce 2020 až M6 v roce 2026), architektura ARM', 'varianty Pro, Max, Ultra']]] },
       { h: 'Šířka procesorů Intel', t: [['Rok', 'Procesor', 'Šířka'], [['1971', '4004', '4 bity'], ['1972', '8008', '8 bitů'], ['1974', '8080', '8 bitů'], ['1978', '8086', '16 bitů'], ['1979', '8088 (IBM PC, 1981)', '16 bitů uvnitř, 8bitová datová sběrnice'], ['1985', '80386', '32 bitů'], ['2003–2004', 'AMD64 / Intel 64', '64 bitů']]] }],
-    omyl: 'Vyšší frekvence (GHz) automaticky neznamená rychlejší procesor. Záleží také na počtu jader, na tom, kolik práce jádro udělá za jeden takt, a na velikosti cache.',
+    omyl: ['Procesor s vyšší frekvencí (GHz) je vždy rychlejší.', 'Záleží také na počtu jader, na tom, kolik práce jádro udělá za jeden takt, a na velikosti cache.'],
     rel: ['zakladni-deska', 'chladic', 'ram', 'ssd-m2'] },
   cip: { n: 'Čip (die)', en: 'die',
     k: [
@@ -1233,7 +1233,7 @@ const HESLA = {
       ['2012', 'FinFET', 'Prostorové tranzistory (Intel Ivy Bridge, 22 nm) umožní další zmenšování.'],
       ['2019', 'Čiplety', 'AMD skládá procesor z čipletů 7 nm a čipu vstupů a výstupů.'],
       ['2026', 'Třída 2 nm', 'Apple M6 (srpen 2026) je první čip pro počítače vyrobený 2nm procesem s tranzistory GAA.']],
-    omyl: 'Označení „3 nm“ není skutečný rozměr žádné části tranzistoru. Je to obchodní název generace výroby; skutečné rozměry jsou větší (desítky nm).',
+    omyl: ['Čip „3 nm“ má části velké 3 nanometry.', 'Označení je obchodní název generace výroby, ne rozměr. Skutečné rozměry jsou větší (desítky nm).'],
     rel: ['tim', 'substrat'] },
   jadro: { n: 'Jádro procesoru', en: 'cores', zak: true,
     k: [
@@ -1255,7 +1255,7 @@ const HESLA = {
       ['2005', 'Dvě jádra', 'První dvoujádrové procesory pro PC.'],
       ['2021', 'Hybridní jádra', 'Intel kombinuje jádra P a E, podobně jako mobilní čipy ARM.'],
       ['2026', 'Až 24 jader', 'Běžné procesory mají 6–8 jader, nejvýkonnější 16 (AMD) a 24 (Intel).']],
-    omyl: 'Více jader nezrychlí každý program. Program musí umět práci rozdělit; mnoho her a běžných aplikací využije naplno jen několik jader.',
+    omyl: ['Víc jader zrychlí každý program.', 'Program musí umět práci rozdělit mezi jádra. Mnoho her a běžných aplikací využije naplno jen několik jader.'],
     rel: ['l3', 'propojeni'] },
   igpu: { n: 'Grafické jádro (iGPU)', en: 'integrated GPU', zak: true,
     k: [
@@ -1367,7 +1367,7 @@ const HESLA = {
       ['2000s', 'Učící se prediktory', 'Prediktory sledují historii mnoha skoků.'],
       ['2018', 'Spectre a Meltdown', 'Objevené zranitelnosti zneužívají spekulativní provádění; procesory i systémy dostávají ochrany.'],
       ['2026', 'Prediktory TAGE', 'Sofistikované prediktory kombinují několik historických tabulek.']],
-    omyl: 'Spekulativní provádění není chyba návrhu. Je klíčem k výkonu; problémem bylo jen to, že stopy spekulace šlo ve výjimečných případech vyčíst (Spectre).',
+    omyl: ['Spekulativní provádění je chyba návrhu procesorů.', 'Je klíčem k výkonu. Problémem bylo jen to, že stopy spekulace šlo ve výjimečných případech vyčíst (útok Spectre).'],
     rel: ['dekoder'] },
   registry: { n: 'Registry', en: 'registers',
     k: [
@@ -1435,7 +1435,7 @@ const HESLA = {
       ['1989', 'Stovky kolíků (PGA)', 'Procesory 486 mají pole kolíků.'],
       ['2004', 'LGA 775', 'Intel přesouvá kolíky do patice.'],
       ['2022', 'AMD přechází na LGA', 'Patice AM5 končí éru ohnutých kolíků u AMD.']],
-    omyl: 'Na kontaktní plošky ani kolíky patice se nesahá prsty. Mastnota a ohnutý kolík patice jsou nejčastější příčinou nefunkčního procesoru po montáži.',
+    omyl: ['Na kontakty procesoru a patice se dá bez obav sáhnout prsty.', 'Mastnota z prstů a ohnutý kolík patice jsou nejčastější příčinou nefunkčního procesoru po montáži.'],
     rel: ['substrat', 'socket'] },
   smd: { n: 'Kondenzátory na substrátu', en: 'SMD capacitors',
     k: [
@@ -1527,7 +1527,7 @@ const HESLA = {
       ['2021', 'DDR5', 'Každý modul má dva nezávislé kanály a vlastní napájecí obvod (PMIC).'],
       ['2024', 'CUDIMM', 'Moduly s vlastním generátorem hodin zvládnou vyšší rychlosti.'],
       ['2026', 'Drahá paměť', 'Výroba DRAM se přesouvá k serverům pro umělou inteligenci a ceny pamětí prudce rostou. Moduly 128 GB jsou dostupné, DDR6 se čeká po roce 2027.']],
-    omyl: 'RAM neukládá soubory natrvalo. Soubory jsou na disku (SSD, HDD) a do RAM se načtou, jen když s nimi program pracuje.',
+    omyl: ['V operační paměti (RAM) jsou uložené soubory.', 'Soubory jsou natrvalo na disku (SSD, HDD). Do RAM se načtou, jen když s nimi program pracuje, a po vypnutí se z ní smažou.'],
     rel: ['procesor', 'zakladni-deska', 'ssd-m2'] },
   dimm: { n: 'Sloty pro paměti (DIMM)', en: 'DIMM slots', zak: true,
     syn: ['slot pro paměť'],
@@ -1574,7 +1574,7 @@ const HESLA = {
       ['1997', 'SPD', 'Moduly SDRAM nesou údaje o sobě v čipu SPD.'],
       ['2007', 'XMP', 'Intel zavádí profily pro rychlejší paměti.'],
       ['2022', 'EXPO', 'AMD zavádí vlastní profily pro DDR5.']],
-    omyl: 'Paměť koupená jako „6000 MT/s“ po vložení běží na základní rychlosti. Vyšší rychlost se zapne až profilem XMP nebo EXPO v UEFI.',
+    omyl: ['Paměť koupená jako „6000 MT/s“ poběží po vložení touto rychlostí.', 'Po vložení běží na základní rychlosti. Vyšší rychlost se zapne až profilem XMP nebo EXPO v nastavení UEFI.'],
     rel: ['ram-kontakty', 'uefi'] },
   pmic: { n: 'Řídicí obvod napájení (PMIC)', en: 'power management IC',
     k: [
@@ -1652,7 +1652,7 @@ const HESLA = {
     o: [
       ['1981', 'Multiplexované adresy', 'DRAM přijímá adresu po dvou polovinách: řádek (RAS) a sloupec (CAS).'],
       ['2026', 'Stejný princip', 'Řádky a sloupce se vybírají stále stejně, jen mnohem rychleji.']],
-    omyl: 'Vyšší číslo CL neznamená vždy pomalejší paměť. Rozhoduje čas v nanosekundách: DDR5-6000 CL30 má podobnou latenci jako DDR4-3200 CL16.',
+    omyl: ['Paměť s vyšším číslem CL je vždy pomalejší.', 'Rozhoduje čas v nanosekundách: DDR5-6000 CL30 má podobnou latenci jako DDR4-3200 CL16.'],
     rel: ['banky'] },
   'bunka-dram': { n: 'Paměťová buňka DRAM', en: 'DRAM cell',
     syn: ['DRAM'],
@@ -1763,7 +1763,7 @@ const HESLA = {
       ['2008', 'GDDR5', 'Paměti GDDR5.'],
       ['2018', 'GDDR6', 'Paměti GDDR6.'],
       ['2025', 'GDDR7', 'RTX 50 přináší GDDR7.']],
-    omyl: 'Víc VRAM samo nezrychlí hru. Pomůže jen tehdy, když se textury a data do menší paměti nevejdou – pak ovšem výrazně.',
+    omyl: ['Víc grafické paměti (VRAM) vždy zrychlí hru.', 'Pomůže jen tehdy, když se textury a data do menší paměti nevejdou – pak ovšem výrazně.'],
     rel: ['gpu-cip'] },
   hdd: { n: 'Pevný disk (HDD)', en: 'hard disk drive', zak: true,
     syn: ['HDD', 'harddisk', 'disk'],
@@ -1823,7 +1823,7 @@ const HESLA = {
       ['1997', 'GMR', 'Obří magnetorezistence (Nobelova cena za fyziku 2007) zvyšuje hustotu záznamu.'],
       ['2005', 'TMR', 'Tunelová magnetorezistence.'],
       ['2024', 'HAMR', 'Hlavy s laserem v sériových discích.']],
-    omyl: 'Hlava se plotny nedotýká. Kdyby se dotkla za chodu (náraz, prach), poškodí povrch – tomu se říká „havárie hlav“.',
+    omyl: ['Čtecí hlava jezdí po plotně jako jehla gramofonu.', 'Hlava se plotny nedotýká, vznáší se nad ní na vzduchovém polštáři. Kdyby se dotkla za chodu (náraz, prach), poškodí povrch – tomu se říká „havárie hlav“.'],
     rel: ['plotny', 'ramenko'] },
   ramenko: { n: 'Raménko s aktuátorem', en: 'actuator arm',
     k: [
@@ -1991,7 +1991,7 @@ const HESLA = {
       ['2000s', 'MLC', 'Dva bity na buňku.'],
       ['2010s', 'TLC', 'Tři bity na buňku.'],
       ['2018', 'QLC', 'Čtyři bity na buňku.']],
-    omyl: 'SSD se neopotřebí za pár let běžného používání. Výrobci uvádějí stovky až tisíce TB zápisu (TBW), což při běžné práci vydrží mnoho let.',
+    omyl: ['SSD se běžným používáním za pár let opotřebí.', 'Výrobci uvádějí stovky až tisíce TB zápisu (TBW), což při běžné práci vydrží mnoho let.'],
     rel: ['vrstvy'] },
   'bn-hradlo': { n: 'Řídicí hradlo', en: 'control gate',
     k: [
@@ -2072,7 +2072,7 @@ const HESLA = {
       ['2026', 'Velká domácí úložiště', 'Domácí NAS s disky po 20 TB a víc slouží jako zálohovací a mediální centrum.']],
     s: [
       { h: 'Úrovně RAID', t: [['Úroveň', 'Princip', 'Disků', 'Při poruše disku'], [['RAID 0 (prokládání)', 'data se zapisují střídavě na disky – rychlé', '2+', 'přijdeš o všechna data'], ['RAID 1 (zrcadlení)', 'stejná data na dvou discích', '2', 'data jsou na druhém disku'], ['RAID 5', 'data a samoopravné kódy (parita) se střídají na všech discích', '3+', 'vydrží výpadek jednoho disku'], ['RAID 6', 'jako RAID 5, ale dvojí parita', '4+', 'vydrží výpadek dvou disků'], ['RAID 10', 'zrcadlené dvojice, které se prokládají', '4+', 'vydrží výpadek jednoho disku v každé dvojici']]] }],
-    omyl: 'RAID není záloha. Chrání před poruchou disku, ale ne před smazáním souboru, virem, požárem nebo krádeží – smazaný soubor zmizí ze všech disků najednou.',
+    omyl: ['Disky v RAID jsou záloha.', 'RAID chrání jen před poruchou disku, ne před smazáním souboru, virem, požárem nebo krádeží – smazaný soubor zmizí ze všech disků najednou.'],
     rel: ['hdd', 'ssd-m2', 'server'],
     b: [
       BX([0, 0, 0], [147, 102, 26], 'metal', [rc('top', 16, 14, 76, 70, 'lt'), ci('top', 116, 51, 10, 'thin')]),
@@ -2312,7 +2312,7 @@ const HESLA = {
       ['2010s', 'Účinnost a modularita', 'Zdroje dosahují účinnosti přes 90 %, kabely jsou odpojitelné.'],
       ['2022–2023', 'ATX 3.0 a 12V-2x6', 'Standard počítá s prudkými výkyvy odběru grafických karet; jediný 16pinový konektor dodá až 600 W.'],
       ['2026', 'Kilowattové zdroje', 'Počítač s nejvýkonnější grafikou potřebuje zdroj kolem 1 000 W. Běžné jsou zdroje ATX 3.1 s certifikací Gold.']],
-    omyl: 'Do součástek nejde 230 V. Zdroj síťové napětí oddělí a změní na nízká stejnosměrná napětí; procesor nakonec pracuje zhruba s 1 V.',
+    omyl: ['Do součástek počítače jde napětí 230 V ze zásuvky.', 'Zdroj síťové napětí oddělí a změní na nízká stejnosměrná napětí (12, 5 a 3,3 V); procesor nakonec pracuje zhruba s 1 V.'],
     rel: ['zakladni-deska', 'gpu', 'hdd', 'skrin'] },
   filtr: { n: 'Vstupní filtr', en: 'EMI filter',
     k: [
@@ -2440,7 +2440,7 @@ const HESLA = {
       ['2007', '8 pinů', 'Konektor 150 W.'],
       ['2022', '12VHPWR', 'Jeden 16pinový konektor až 600 W; přehřáté konektory při špatném zasunutí.'],
       ['2023', '12V-2x6', 'Upravený konektor s kratšími signálními piny – karta neběží naplno, pokud není konektor zasunutý celý.']],
-    omyl: 'Konektor 12V-2x6 musí být zasunutý úplně a kabel se nemá ostře ohýbat hned u konektoru. Částečně zasunutý konektor se může přehřát.',
+    omyl: ['Napájecí konektor grafické karty stačí zasunout, dokud drží.', 'Konektor 12V-2x6 musí být zasunutý úplně a kabel se nemá ostře ohýbat hned u konektoru. Částečně zasunutý konektor se může přehřát.'],
     rel: ['gpu-vrm', 'zdroj'] },
   'gpu-vrm': { n: 'Napájecí obvody karty', en: 'VRM',
     k: [
@@ -2471,7 +2471,7 @@ const HESLA = {
       ['2000s', 'USB a line-interactive', 'UPS se připojují přes USB a samy vyrovnávají podpětí i přepětí.'],
       ['2010s', 'Čistá sinusovka', 'Moderní zdroje počítačů s aktivním PFC potřebují kvalitní výstupní napětí; rozšiřují se UPS s čistou sinusovkou.'],
       ['2026', 'Lithiové akumulátory', 'Akumulátory LiFePO4 vydrží v UPS výrazně déle než olověné; UPS jsou součástí domácích sítí i chytrých domácností.']],
-    omyl: 'UPS není prodlužovačka s přepěťovou ochranou. Má v sobě akumulátor a měnič, který z něj vyrábí střídavé napětí.',
+    omyl: ['UPS je prodlužovačka s přepěťovou ochranou.', 'UPS má v sobě akumulátor a měnič, který z něj při výpadku vyrábí střídavé napětí – počítač běží dál.'],
     rel: ['skrin', 'monitor', 'kabely'],
     e: [300, 0, 40],
     b: [
@@ -2498,7 +2498,7 @@ const HESLA = {
       ['2009', 'Vodní chlazení pro každého', 'Uzavřené vodní okruhy (AIO) se prodávají hotové, bez nutnosti stavět vlastní okruh.'],
       ['2010s', 'Tichý výkon', 'Velké věže se 120 a 140mm ventilátory chladí potichu; nadšenci staví vlastní vodní okruhy.'],
       ['2026', 'Chlazení stovek wattů', 'Výkonné procesory odebírají až 250 W; běžné jsou dvouvěžové chladiče a AIO 360 mm, některé s displejem na čerpadle.']],
-    omyl: 'Teplovodivé pasty nemá být co nejvíc. Pasta vede teplo hůř než kov, jen vyplňuje drobné nerovnosti mezi povrchy, takže stačí tenká vrstva.',
+    omyl: ['Čím víc teplovodivé pasty, tím lepší chlazení.', 'Pasta vede teplo hůř než kov, jen vyplňuje drobné nerovnosti mezi procesorem a chladičem. Stačí tenká vrstva.'],
     rel: ['procesor', 'ventilatory'] },
   ventilatory: { n: 'Ventilátory skříně', en: 'case fans', zak: true,
     k: [
@@ -2551,7 +2551,7 @@ const HESLA = {
       { h: 'Jak poznat, co port umí', t: [['Značka', 'Schematicky', 'Význam'], [['USB 5Gbps / 10Gbps / 20Gbps / 40Gbps / 80Gbps', '@g10', 'nové označení USB-IF (od roku 2022) přímo s rychlostí'], ['Blesk (Thunderbolt)', '@tb', 'port Thunderbolt 3, 4 nebo 5 – umí vše, co USB4'], ['Symbol D s „P“ (DisplayPort)', '@dp', 'port posílá obraz'], ['Baterie nebo zástrčka', '@nab', 'port slouží k nabíjení zařízení nebo počítače'], ['60W / 240W na kabelu', '@w240', 'maximální výkon, který kabel přenese'], ['Bez značky', '@nic', 'nutno dohledat v manuálu – často jen USB 2.0 nebo 5 Gb/s']]] },
       { h: 'Další režimy', ul: ['Zvukový režim: pasivní redukce USB-C na 3,5mm jack přenáší analogový zvuk ze zvukového čipu zařízení (Audio Adapter Accessory Mode); jiné redukce mají vlastní malý převodník (DAC).', 'Obousměrné napájení: notebook může telefon nabíjet i se z něj (v nouzi) napájet; směr určí dohoda USB PD.', 'Zpětná kompatibilita: zařízení USB-C funguje v každém portu USB-C, jen nejvyšší společnou rychlostí a výkonem.'] },
       { h: 'Vývoj', t: [['Rok', 'Co se stalo'], [['2014', 'specifikace konektoru USB Type-C'], ['2015', 'první notebooky a telefony s USB-C; Thunderbolt 3 přechází na USB-C'], ['2017', 'USB 3.2 (20 Gb/s)'], ['2019', 'USB4 na základě Thunderboltu 3'], ['2020', 'Thunderbolt 4'], ['2021', 'USB PD 3.1 – až 240 W'], ['2022', 'USB4 v2 (80 Gb/s) a nové logo s rychlostí'], ['2023–2024', 'Thunderbolt 5'], ['2024', 'povinné USB-C pro nabíjení telefonů a malé elektroniky v EU'], ['2026', 'povinné USB-C i pro notebooky v EU']]] }],
-    omyl: 'USB-C neznamená rychlé USB. Je to jen tvar konektoru; port i kabel USB-C mohou umět jen 480 Mb/s (USB 2.0) a nemusí přenášet obraz ani nabíjet notebook.',
+    omyl: ['Port USB-C je vždy rychlé USB.', 'USB-C je jen tvar konektoru. Port i kabel USB-C mohou umět jen 480 Mb/s (USB 2.0) a nemusí přenášet obraz ani nabíjet notebook.'],
     tip: 'Pro připojení monitoru nebo rychlého disku hledej u portu blesk (Thunderbolt), značku DisplayPort nebo označení „40Gbps“ a použij kabel se stejným označením.',
     rel: ['usb-a', 'hdmi', 'displayport', 'napajeni'] },
   'usb-a': { n: 'USB-A', en: 'USB Type-A', zak: true, port: true,
@@ -2569,7 +2569,7 @@ const HESLA = {
       { h: 'Kde ho najdeš', p: ['Na zadním panelu desky (obvykle 4–10 portů), na předním panelu skříně, v noteboocích, monitorech a rozbočovačích.'] },
       { h: 'Jak ho poznáš', p: ['Plochý obdélník asi 12 × 4,5 mm s plastovým jazýčkem v horní polovině; zasouvá se jen jedním směrem. Porty USB 3.x mají v jazýčku 5 kontaktů navíc.'] },
       { h: 'Verze a rychlosti', t: [['Verze', 'Rok', 'Rychlost', 'Co přinesla'], [['USB 1.1', '1998', '12 Mb/s', 'první masové rozšíření'], ['USB 2.0', '2000', '480 Mb/s', 'flash disky, webkamery; černý nebo bílý jazýček'], ['USB 3.0 / 3.2 Gen 1 („USB 5Gbps“)', '2008', '5 Gb/s', 'modrý jazýček, víc proudu (900 mA)'], ['USB 3.1 / 3.2 Gen 2 („USB 10Gbps“)', '2013', '10 Gb/s', 'často tyrkysový nebo červený jazýček']]] }],
-    omyl: 'Barva jazýčku není závazná. Modrá obvykle znamená 5 Gb/s, ale červená nebo žlutá může značit i port, který napájí i vypnutý počítač. Jistotu dá jen manuál desky.',
+    omyl: ['Barva jazýčku v portu USB-A přesně říká, co port umí.', 'Barva není závazná. Modrá obvykle znamená 5 Gb/s, červená nebo žlutá může značit i port, který napájí i vypnutý počítač. Jistotu dá jen manuál desky.'],
     tip: 'Rychlost 20 Gb/s (USB 3.2 Gen 2x2) a vyšší už USB-A nemá – ta je jen u USB-C.',
     rel: ['usb-c', 'usb-b', 'usb-mikro'] },
   'usb-b': { n: 'USB-B', en: 'USB Type-B', port: true,
@@ -2595,7 +2595,7 @@ const HESLA = {
       { h: 'Kde ho najdeš', p: ['Starší telefony, powerbanky, ovladače, Bluetooth reproduktory, fotoaparáty; Micro-B USB 3.0 u starších externích disků.'] },
       { h: 'Jak ho poznáš', p: ['Micro-B je plochý lichoběžník asi 7 × 2 mm, zasouvá se jen jedním směrem. Mini-B je vyšší a má zkosené boky. Micro-B USB 3.0 je dvojitý (široký) konektor.'] },
       { h: 'Verze a rychlosti', t: [['Verze', 'Rok', 'Rychlost', 'Co přinesla'], [['Mini-USB', '2000', 'do 480 Mb/s', 'fotoaparáty, GPS, MP3'], ['Micro-USB', '2007', 'do 480 Mb/s', 'společná nabíječka telefonů v EU (dobrovolně od 2009)'], ['Micro-B USB 3.0', '2008', '5 Gb/s', 'přenosné pevné disky']]] }],
-    omyl: 'Micro-USB a USB-C nejsou zaměnitelné; pasivní redukce funguje, ale jen rychlostí a výkonem staršího Micro-USB.',
+    omyl: ['Micro-USB a USB-C jsou zaměnitelné.', 'Pasivní redukce funguje, ale jen rychlostí a výkonem staršího Micro-USB.'],
     rel: ['usb-c', 'usb-a'] },
   kabely: { n: 'Kabely', en: 'cables', zak: true,
     k: [
@@ -2639,7 +2639,7 @@ const HESLA = {
       { h: 'Kde ho najdeš', p: ['Na grafické kartě (obvykle 1 port), na zadním panelu desky (výstup integrované grafiky), na noteboocích, monitorech, televizích a projektorech.'] },
       { h: 'Jak ho poznáš', p: ['Plochý lichoběžník asi 14 × 4,5 mm se zkosenými spodními rohy, 19 kontaktů. Menší varianty: mini-HDMI (typ C) a micro-HDMI (typ D).'] },
       { h: 'Verze a rychlosti', t: [['Verze', 'Rok', 'Rychlost', 'Co přinesla'], [['HDMI 1.0', '2002', '4,95 Gb/s', 'Full HD, zvuk v jednom kabelu'], ['HDMI 1.4', '2009', '10,2 Gb/s', '4K při 30 Hz, zpětný zvukový kanál (ARC)'], ['HDMI 2.0', '2013', '18 Gb/s', '4K při 60 Hz, HDR'], ['HDMI 2.1', '2017', '48 Gb/s', '4K 120 Hz, 8K, proměnná obnovovací frekvence (VRR), eARC'], ['HDMI 2.2', '2025', '96 Gb/s', 'vyšší rozlišení a frekvence, kabely Ultra96']]] }],
-    omyl: 'Port HDMI 2.1 nemusí umět všechno. Výrobci smějí označit 2.1 i port s rychlostí starší verze; rozhodují uvedené funkce (např. 4K 120 Hz).',
+    omyl: ['Port označený HDMI 2.1 umí všechno, co HDMI 2.1 nabízí.', 'Výrobci smějí označit 2.1 i port s rychlostí starší verze; rozhodují uvedené funkce (např. 4K 120 Hz).'],
     tip: 'Pro 4K při 120 Hz je potřeba certifikovaný kabel Ultra High Speed (48 Gb/s).',
     rel: ['displayport', 'dvi', 'usb-c'] },
   displayport: { n: 'DisplayPort', en: 'DP, Mini DisplayPort', zak: true, port: true,
@@ -2682,7 +2682,7 @@ const HESLA = {
       { h: 'Kde ho najdeš', p: ['Starší monitory a projektory, servery, některé levné desky; ve školách u starších projektorů.'] },
       { h: 'Jak ho poznáš', p: ['Modrý lichoběžníkový konektor (D-Sub) s 15 piny ve třech řadách po pěti, dva šroubky.'] },
       { h: 'Verze a rychlosti', t: [['Verze', 'Rok', 'Rychlost', 'Co přinesla'], [['VGA', '1987', 'analogový', '640 × 480 bodů'], ['SVGA / XGA', '1989–1990s', 'analogový', 'rozlišení do 2048 × 1536 na kvalitních CRT']]] }],
-    omyl: 'Redukce HDMI → VGA není jen kabel: uvnitř je převodník z digitálního signálu na analogový.',
+    omyl: ['Redukce HDMI → VGA je jen kabel s jinými konci.', 'Uvnitř je převodník z digitálního signálu na analogový.'],
     rel: ['dvi', 'hdmi'] },
   vystupy: { n: 'Video výstupy', en: 'display outputs', zak: true,
     k: [
@@ -2698,7 +2698,7 @@ const HESLA = {
       ['2000s', 'DVI', 'Digitální výstup DVI.'],
       ['2010s', 'DisplayPort a HDMI', 'Karty s více výstupy pro několik monitorů.'],
       ['2025', 'DisplayPort 2.1', 'Výstupy až 80 Gb/s.']],
-    omyl: 'Když je v počítači grafická karta, monitor patří do jejího výstupu. Kabel zapojený do portu na základní desce často nedá žádný obraz nebo využije jen slabou integrovanou grafiku.',
+    omyl: ['Monitor se zapojuje do výstupu na základní desce.', 'Když je v počítači grafická karta, monitor patří do jejího výstupu. Kabel v portu na základní desce často nedá žádný obraz nebo využije jen slabou integrovanou grafiku.'],
     rel: ['gpu-cip', 'monitor'] },
   rj45: { n: 'Ethernet RJ-45', en: 'síťový konektor, LAN, 8P8C', zak: true, port: true,
     syn: ['Ethernet', 'LAN', 'síťová karta'],
@@ -2757,7 +2757,7 @@ const HESLA = {
       { h: 'Kde ho najdeš', p: ['Na zadním panelu lepších desek, na televizích, soundbarech a AV receiverech.'] },
       { h: 'Jak ho poznáš', p: ['Malý hranatý otvor s krytkou, při provozu v něm svítí červené světlo.'] },
       { h: 'Verze a rychlosti', t: [['Verze', 'Rok', 'Rychlost', 'Co přinesla'], [['TOSLINK', '1983', 'do 125 Mb/s', 'stereo PCM, komprimovaný 5.1'], ['S/PDIF koaxiální', '1980s', 'stejný signál po metalickém kabelu', 'konektor cinch']]] }],
-    omyl: 'Optický výstup nepřenese nekomprimovaný zvuk 7.1 ani formáty jako Dolby Atmos v plné kvalitě – na to je HDMI.',
+    omyl: ['Optický výstup přenese jakýkoli zvuk v plné kvalitě.', 'Nepřenese nekomprimovaný zvuk 7.1 ani formáty jako Dolby Atmos v plné kvalitě – na to je HDMI.'],
     rel: ['audio-jack', 'hdmi'] },
   napajeni: { n: 'Síťový přívod zdroje', en: 'IEC C14 / C13', port: true,
     k: [
@@ -2793,7 +2793,7 @@ const HESLA = {
       { h: 'Kde ho najdeš', p: ['Na zadním panelu některých desek (jeden kombinovaný port), u starších počítačů dva porty.'] },
       { h: 'Jak ho poznáš', p: ['Kulatý konektor se 6 piny a plastovým klíčem. Fialový pro klávesnici, zelený pro myš (barvy od roku 1999), poloviční barvy u kombinovaného portu.'] },
       { h: 'Verze a rychlosti', t: [['Verze', 'Rok', 'Rychlost', 'Co přinesla'], [['PS/2', '1987', 'pomalý sériový přenos', 'klávesnice a myš']]] }],
-    omyl: 'Port PS/2 se nemá zapojovat za chodu počítače – na rozdíl od USB to nebylo v návrhu počítáno.',
+    omyl: ['Klávesnici PS/2 lze zapojit za chodu jako USB.', 'Port PS/2 se nemá zapojovat za chodu počítače – na rozdíl od USB s tím jeho návrh nepočítal.'],
     rel: ['usb-a', 'seriovy'] },
   seriovy: { n: 'Sériový port (COM)', en: 'RS-232, DE-9', port: true,
     k: [
@@ -2962,7 +2962,7 @@ const HESLA = {
       ['2013–2015', '4K a adaptivní synchronizace', 'Rozlišení 3840 × 2160 vstupuje do běžných monitorů. G-Sync a FreeSync přizpůsobí obnovovací frekvenci grafické kartě, takže obraz se netrhá.'],
       ['2022', 'OLED na stole', 'První rozšířené OLED monitory (QD-OLED): dokonalá černá a odezva v setinách milisekundy.'],
       ['2026', 'Hranice 1 000 Hz', 'Na trh přicházejí první monitory s 1 000 Hz v rozlišení Full HD. OLED panely dosahují 240 Hz ve 4K a přes 500 Hz v rozlišení QHD.']],
-    omyl: 'Monitor není počítač. Jen zobrazuje; když ho vypneš, počítač běží dál.',
+    omyl: ['Počítač je to, co stojí na stole – monitor.', 'Monitor jen zobrazuje obraz. Počítač je ve skříni (nebo v notebooku); když monitor vypneš, počítač běží dál.'],
     rel: ['skrin', 'kabely', 'webkamera', 'gpu', 'projektor'] },
   projektor: { n: 'Projektory', en: 'projectors', zak: true,
     k: [
@@ -3090,7 +3090,7 @@ const HESLA = {
       ['2010s', 'Moderní uspořádání', 'Zdroj se stěhuje dolů, kabely se schovávají za desku, mizí pozice pro 5,25″ mechaniky. Od roku 2017 se rozšiřují skleněné bočnice.'],
       ['2020s', 'Akvária a skryté kabely', 'Dvoukomorové skříně se sklem ze dvou stran; desky s konektory na zadní straně schovávají kabely úplně.'],
       ['2026', 'Prostor pro velké karty', 'Skříně počítají s grafickými kartami dlouhými přes 35 cm a s radiátory vodního chlazení; formát ATX platí už 30 let.']],
-    omyl: 'Na skříni nezáleží, je to jen obal. Ve skříni se špatným prouděním vzduchu se součástky přehřívají; procesor a grafická karta pak samy sníží frekvenci a počítač je pomalejší.',
+    omyl: ['Na skříni nezáleží, je to jen obal.', 'Ve skříni se špatným prouděním vzduchu se součástky přehřívají. Procesor a grafická karta pak samy sníží frekvenci a počítač je pomalejší.'],
     rel: ['monitor', 'klavesnice', 'mys', 'reproduktory', 'ups', 'kabely', 'zakladni-deska', 'zdroj', 'hdd', 'ventilatory'] },
   tranzistor: { n: 'Tranzistor', en: 'transistor',
     syn: ['MOSFET', 'GAA', 'FinFET'],
@@ -3110,7 +3110,7 @@ const HESLA = {
       ['2007', 'Kovové hradlo', 'Hradla z kovu a izolant s vysokou permitivitou (45 nm).'],
       ['2012', 'FinFET', 'Prostorový tranzistor s kanálem ve tvaru ploutve (Intel, 22 nm).'],
       ['2022–2026', 'GAA', 'Tranzistory s hradlem kolem dokola (Samsung 2022, Intel a TSMC 2025–2026).']],
-    omyl: 'Tranzistor v procesoru nemá velikost „3 nm“. Toto číslo je jen obchodní název generace výroby; skutečné rozměry jsou desítky nanometrů.',
+    omyl: ['Tranzistor v procesoru „3 nm“ měří 3 nanometry.', 'Číslo je jen obchodní název generace výroby; skutečné rozměry jsou desítky nanometrů.'],
     rel: ['alu', 'registry'] },
   source: { n: 'Source (S)', en: 'source',
     k: [

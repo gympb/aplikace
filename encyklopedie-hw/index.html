@@ -178,6 +178,9 @@ dialog.cr p{margin:0 0 12px;font-size:15px;color:var(--ink2)}
 .omyl{border-left:4px solid #B3261E;background:rgba(179,38,30,.08);padding:8px 12px;border-radius:0 10px 10px 0;margin:0 0 12px;font-size:15.5px}
 .omyl b{display:block;font-size:13.5px;text-transform:uppercase;letter-spacing:.04em;color:#B3261E;margin:0 0 2px}
 :root[data-theme="dark"] .omyl b{color:#FF8D84}
+.omyl p{margin:0}.omyl .om-m{margin-bottom:8px}.omyl s{text-decoration-color:rgba(179,38,30,.6);text-decoration-thickness:1.5px}.omyl .om-l{display:block;font-size:13.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#B3261E;margin:0 0 2px;text-decoration:none}.omyl .om-m .om-l{display:block}.omyl .om-l.ok{color:#2F7A44}
+:root[data-theme="dark"] .omyl .om-l{color:#FF8D84}:root[data-theme="dark"] .omyl .om-l.ok{color:#8FD3A5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .omyl .om-l{color:#FF8D84}:root:not([data-theme="light"]) .omyl .om-l.ok{color:#8FD3A5}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .omyl b{color:#FF8D84}}
 .odhad{border:1.5px dashed var(--line2);border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:15.5px}
 .odhad b{display:block;font-size:13.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3);margin:0 0 2px}
@@ -862,7 +865,7 @@ function renderDetail() {
   const rel = (p.rel || []).filter(id => PART[id]).map(id => { const q = PART[id], same = q.scene === st.scene; if (!q.scene || !SCENES[q.scene]) return ENC[eid(id)] ? `<button type="button" class="chip ext" data-heslo="${eid(id)}">${esc(q.n)} ›</button>` : ''; return `<button type="button" class="chip${same ? '' : ' ext'}" data-rel="${id}" title="${same ? 'Na tomto výkresu' : 'Na výkresu ' + esc(SCENES[q.scene].n)}">${same ? q.no + ' · ' : ''}${esc(q.n)}${same ? '' : ' ↗'}</button>`; }).join('');
   const od = p.odhad ? `<div class="odhad"><b>Zkus odhadnout</b>${esc(p.odhad.q)}${st.odhad[p.id] ? `<p class="ans">${esc(p.odhad.a)}</p>` : `<div style="margin-top:6px"><button type="button" class="btn quiet" data-odhad="${p.id}">Ukázat odpověď</button></div>`}</div>` : '';
   el.innerHTML = `<p class="pos">Pozice ${p.no} · ${esc(sc.n)}</p><h2>${esc(p.n)}</h2><p class="en">${esc(p.en)}</p>${jeRozsir(p) ? `<div class="rz"><p class="rz-h">Rozšiřující učivo</p><p>${esc(p.d)}</p></div>` : `<p>${esc(p.d)}</p>`}`
-    + (p.omyl ? `<div class="omyl"><b>Častý omyl</b>${esc(p.omyl)}</div>` : '')
+    + omylHTML(p.omyl)
     + od
     + (rel ? `<p class="sub">Souvisí s</p><div class="chips">${rel}</div>` : '')
     + `<div style="display:flex;gap:8px;flex-wrap:wrap">${ENC[eid(p.id)] ? `<button type="button" class="btn" data-heslo-zoom="${p.id}">Celé heslo ›</button>` : ''}${canExpand(p) ? `<button type="button" class="btn primary" data-zoom="${p.id}">Rozložit dál ›</button>` : ''}<button type="button" class="btn quiet" data-desel>Zavřít</button></div>`;
@@ -1218,9 +1221,14 @@ function page(html, title, push, hash) {
   setNav(hash.split('/')[0]);
 }
 function setNav(k) { document.querySelectorAll('.encnav [data-nav]').forEach(b => b.setAttribute('aria-current', b.dataset.nav === k || (k === 'kat' && b.dataset.nav === 'systematika') ? 'page' : 'false')); }
+function omylHTML(o) {
+  if (!o) return '';
+  if (!Array.isArray(o)) return `<div class="omyl"><b>Častý omyl</b>${esc(o)}</div>`;
+  return `<div class="omyl"><p class="om-m"><span class="om-l">Častý omyl</span><s>„${esc(o[0])}“</s></p><p class="om-t"><span class="om-l ok">Ve skutečnosti</span>${esc(o[1])}</p></div>`;
+}
 function hesloTelo(E, sek) {
   const k0 = E.k[0] ? E.k[0].slice(E.def.length).trim() : '', rest = E.k.slice(1);
-  const omyl = E.omyl ? `<div class="omyl"><b>Pozor</b>${esc(E.omyl)}</div>` : '';
+  const omyl = omylHTML(E.omyl);
   const stub = E.stub ? '<p class="stubnote">Heslo se doplňuje: parametry a historie budou přidány.</p>' : '';
   const par = E.p.length ? `<section><h3>Parametry v roce 2026</h3>${tab(['Parametr', 'Běžný počítač', 'Špička'], E.p)}<p class="tiny">Stav na konci roku 2026. Špičkou se myslí nejvýkonnější díly pro osobní počítače, ne servery (pokud není uvedeno jinak).</p></section>` : '';
   const his = E.o.length ? `<section><h3>${rokKey(E.o[0][0]) < 1981 ? 'Historie' : 'Historie od roku 1981'}</h3><p class="muted small">${rokKey(E.o[0][0]) < 1981 ? 'Začíná před érou osobních počítačů; od roku 1981 sleduje osobní počítače od IBM PC (model 5150).' : 'Výchozím bodem je osobní počítač IBM PC (model 5150) z roku 1981.'}</p><ol class="osa">${E.o.map(r => `<li${r[0] === '1981' ? ' class="start"' : ''}${r[0] === '2026' ? ' class="now"' : ''}><span class="rok">${esc(r[0])}</span><div><b>${esc(r[1])}</b><p>${esc(r[2])}</p></div></li>`).join('')}</ol></section>` : '';
