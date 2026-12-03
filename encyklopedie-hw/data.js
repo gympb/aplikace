@@ -1024,13 +1024,14 @@ const SCENES = {
    Pořadí odpovídá systematice; zařazení do kategorií je v KATEGORIE. */
 const HESLA = {
   typy: { n: 'Typy počítačů', en: 'types of computers', zak: true,
-    syn: ['notebook', 'tablet', 'all-in-one', 'mini PC'],
+    syn: ['notebook', 'tablet', 'all-in-one', 'mini PC', 'herní konzole'],
     k: [
       'Počítače se liší podle toho, k čemu slouží a kde se používají. Uvnitř mají stejné součásti – procesor, paměť, úložiště a grafiku – ale v různé velikosti, výkonu a spotřebě. Čím menší počítač, tím víc součástí je napevno na jedné desce (paměť i SSD bývají připájené).'],
     zp: [
       ['Stolní počítač', 'nejvíc výkonu, snadné rozšíření'],
       ['Notebook', 'vše v jednom, baterie na 8–15 h'],
-      ['Tablet a telefon', 'dotykový displej, úsporný procesor ARM (jiný druh procesoru než v PC, spotřebuje málo energie)']],
+      ['Tablet a telefon', 'dotykový displej, úsporný procesor ARM (jiný druh procesoru než v PC, spotřebuje málo energie)'],
+      ['Herní konzole', 'speciální počítač jen pro hry, připojený k televizi nebo přenosný (PlayStation 5, Xbox Series, Nintendo Switch 2); ovládá se herním ovladačem, hry se kupují v obchodě výrobce']],
     p: [
       ['Stolní počítač', '6–8 jader, 16–32 GB RAM', '16–24 jader, 128 GB RAM'],
       ['Notebook', '13–16″, 16 GB RAM, výdrž 8–15 h', 'herní notebooky s výkonnou grafikou'],
@@ -1046,7 +1047,7 @@ const HESLA = {
       ['2020', 'ARM v počítačích', 'Notebooky Apple s čipy M ukazují, že úsporné ARM procesory zvládnou i výkonnou práci.'],
       ['2026', 'AI počítače', 'Procesory mají vlastní jednotku pro umělou inteligenci (NPU); mini PC a notebooky tvoří většinu prodejů.']],
     s: [
-      { h: 'Přehled typů', t: [['Typ', 'Typické použití', 'Zvláštnost'], [['Stolní počítač (tower, desktop)', 'práce, hry, výuka v učebně', 'nejvíc výkonu za peníze, snadný upgrade'], ['Malý počítač (SFF, mini PC, NUC)', 'kanceláře, školy, mediální centrum', 'tichý a úsporný, omezené rozšíření'], ['All-in-one', 'kancelář, recepce, domácnost', 'počítač je schovaný v monitoru'], ['Notebook', 'práce a studium kdekoli', 'baterie, vše v jednom; paměť bývá připájená'], ['Tablet a dva v jednom', 'čtení, kreslení perem, výuka', 'dotyková obrazovka, často architektura ARM'], ['Pracovní stanice', '3D, střih videa, výpočty', 'výkonné procesory, paměti ECC, profesionální grafika'], ['Server', 'služby pro mnoho uživatelů', 'běží nepřetržitě, zdvojené díly'], ['Jednodeskový počítač', 'výuka programování, elektronika', 'např. Raspberry Pi, celý počítač na jedné desce'], ['Chytrý telefon', 'komunikace, foto, aplikace', 'kapesní počítač s ARM procesorem']]] }],
+      { h: 'Přehled typů', t: [['Typ', 'Typické použití', 'Zvláštnost'], [['Stolní počítač (tower, desktop)', 'práce, hry, výuka v učebně', 'nejvíc výkonu za peníze, snadný upgrade'], ['Malý počítač (SFF, mini PC, NUC)', 'kanceláře, školy, mediální centrum', 'tichý a úsporný, omezené rozšíření'], ['All-in-one', 'kancelář, recepce, domácnost', 'počítač je schovaný v monitoru'], ['Notebook', 'práce a studium kdekoli', 'baterie, vše v jednom; paměť bývá připájená'], ['Tablet a dva v jednom', 'čtení, kreslení perem, výuka', 'dotyková obrazovka, často architektura ARM'], ['Pracovní stanice', '3D, střih videa, výpočty', 'výkonné procesory, paměti ECC, profesionální grafika'], ['Server', 'služby pro mnoho uživatelů', 'běží nepřetržitě, zdvojené díly'], ['Jednodeskový počítač', 'výuka programování, elektronika', 'např. Raspberry Pi, celý počítač na jedné desce'], ['Chytrý telefon', 'komunikace, foto, aplikace', 'kapesní počítač s ARM procesorem'], ['Herní konzole', 'hry u televize nebo v ruce', 'stejný hardware u všech kusů, hry vyladěné přímo pro něj; uzavřený systém s obchodem výrobce']]] }],
     rel: ['skrin', 'server', 'procesor'],
     b: [
       BX([0, 0, 0], [180, 380, 400], 'dark', [slots('px', 30, 40, 120, 300, 10, 'v'), ci('px', 90, 370, 6, 'lt')]),
