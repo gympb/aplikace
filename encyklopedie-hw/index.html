@@ -194,6 +194,25 @@ body.proj .draw{height:clamp(420px,74vh,1100px)}
 body.proj .detail p,body.proj .intro p{font-size:19px}
 body.proj .plist button{font-size:17.5px}
 
+
+/* nákresy portů */
+.navbtns{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.pg{width:100%;height:100%}
+.pg path,.pg rect,.pg circle{stroke:#2A241E;stroke-width:.7;stroke-linejoin:round}
+.pg .pg-metal{fill:url(#pg-metalg)}.pg .pg-plate{fill:url(#pg-plateg)}
+.pg .pg-cav{fill:#1C1E22}.pg .pg-hole{fill:#15171A;stroke-width:.4}
+.pg .pg-pin{fill:url(#pg-goldg);stroke-width:.3}.pg .pg-pinr{fill:url(#pg-goldg);stroke-width:.4}
+.pg .pg-gold{fill:url(#pg-goldg)}.pg .pg-gold2{fill:#D8B455}.pg .pg-thread{fill:none;stroke:#8A6A1E;stroke-width:.5}
+.pg .pg-screw{fill:#8E949B}.pg .pg-white{fill:#F2EFE8}.pg .pg-blue{fill:#2F5FAE}.pg .pg-pink{fill:#D98AB0}.pg .pg-purple{fill:#8A5BC2}
+.pg .pg-tongue-k{fill:#2B2D31}.pg .pg-tongue-b{fill:#2E6BD1}.pg .pg-plastic{fill:#33363B}.pg .pg-flap{fill:#4A4D53}
+.pg .pg-red{fill:#E5463A;stroke:none}.pg .pg-led-g{fill:#5BC26A}.pg .pg-led-y{fill:#F2B43A}.pg .pg-ring{stroke-width:.8}
+.pg-box{display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--card),var(--bg));border:1px solid var(--line);border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.pg-box.big{width:260px;aspect-ratio:5/3;padding:10px}
+.rej .pg-box.sm{width:72px;aspect-ratio:4/3;padding:2px;border-radius:8px}
+.tipbox{border-left:4px solid var(--blue);background:var(--blue-bg);padding:8px 12px;border-radius:0 10px 10px 0;margin:12px 0;font-size:15.5px}
+.tipbox b{display:block;font-size:13.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--blue);margin:0 0 2px}
+.h-ul{margin:0 0 10px;padding-left:1.2em;max-width:46rem}.h-ul li{margin:0 0 6px}
+@media (max-width:700px){.pg-box.big{width:100%;max-width:300px}.navbtns{margin-left:0}}
 /* propojení výkresu a hesel */
 .cl circle.hm{fill:var(--acc);stroke:var(--card);stroke-width:1.5px;vector-effect:non-scaling-stroke}
 .cl.hi circle.hm{fill:var(--ink)}
@@ -277,9 +296,10 @@ body.proj .h-art p,body.proj .ptab,body.proj .osa p{font-size:19px}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="pg-shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="2.2" stdDeviation="2" flood-color="#000" flood-opacity=".22"/></filter><linearGradient id="pg-metalg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F5F6"/><stop offset=".55" stop-color="#C9CDD2"/><stop offset="1" stop-color="#9BA1A8"/></linearGradient><linearGradient id="pg-goldg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7DD8B"/><stop offset="1" stop-color="#B98A2A"/></linearGradient><linearGradient id="pg-plateg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3E5E8"/><stop offset="1" stop-color="#B5BAC0"/></linearGradient></defs></svg>
 <div class="shell">
   <div class="top"><a href="../">← Všechny školní aplikace</a><button type="button" class="cr-btn" id="crbtn" aria-haspopup="dialog">Autor a licence</button></div>
-  <div class="brand"><h1>Encyklopedie HW</h1><small>počítač rozložený na díly</small><button type="button" class="btn quiet rejbtn" data-rejstrik>Rejstřík hesel</button></div>
+  <div class="brand"><h1>Encyklopedie HW</h1><small>počítač rozložený na díly</small><span class="navbtns"><button type="button" class="btn quiet" data-rejstrik>Rejstřík hesel</button><button type="button" class="btn quiet" data-porty>Porty a konektory</button></span></div>
   <p class="goal"><b>Cíl:</b> popíšeš, z jakých dílů se osobní počítač skládá, jak do sebe díly zapadají a které spolu přímo spolupracují. Rozebírat můžeš od pracoviště až k jednomu tranzistoru.</p>
   <div class="stage">
     <section class="card sheet" aria-label="Výkres">
@@ -1159,11 +1179,13 @@ svg.addEventListener('pointerover', e => {
 });
 svg.addEventListener('pointerleave', () => { if (st.hov) { st.hov = null; applyStates(); } });
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-go],[data-zoom],[data-rel],[data-odhad],[data-desel],[data-heslo],[data-heslo-zoom],[data-rejstrik],[data-go-sel],#plist button[data-id]');
+  const t = e.target.closest('[data-go],[data-zoom],[data-rel],[data-odhad],[data-desel],[data-heslo],[data-heslo-zoom],[data-rejstrik],[data-port],[data-porty],[data-go-sel],#plist button[data-id]');
   if (!t) return;
   if (t.dataset.hesloZoom) { const id = t.dataset.hesloZoom; return zoomTo(id, () => showHeslo(id, true, true)); }
   if (t.dataset.heslo) return showHeslo(t.dataset.heslo, true);
   if ('rejstrik' in t.dataset) return showRejstrik(true);
+  if (t.dataset.port) return showPort(t.dataset.port, true);
+  if ('porty' in t.dataset) return showPorty(true);
   if (t.dataset.goSel) { const p = PART[t.dataset.goSel]; history.pushState(null, '', '#' + p.scene); goScene(p.scene, { enter: true, sel: p.id, autoExplode: true }); window.scrollTo(0, 0); return; }
   if (t.dataset.go && !$('#heslo').hidden) { history.pushState(null, '', '#' + t.dataset.go); goScene(t.dataset.go, { enter: true }); window.scrollTo(0, 0); return; }
   if (t.dataset.go) goScene(t.dataset.go, { enter: true });
@@ -1575,6 +1597,7 @@ function showHeslo(id, push, zoomed) {
       <p class="tiny">Stav na konci roku 2026. Špičkou se myslí nejvýkonnější díly pro osobní počítače, ne servery (pokud není uvedeno jinak).</p></section>
     <section><h3>Vývoj od roku 1981</h3><p class="muted small">Výchozím bodem je osobní počítač IBM PC (model 5150) z roku 1981.</p>
       <ol class="osa">${H.o.map(r => `<li${r[0] === '1981' || r[0].startsWith('1981') ? ' class="start"' : ''}${r[0] === '2026' ? ' class="now"' : ''}><span class="rok">${esc(r[0])}</span><div><b>${esc(r[1])}</b><p>${esc(r[2])}</p></div></li>`).join('')}</ol></section>
+    ${id === 'io' || id === 'kabely' ? `<div class="tipbox"><b>Encyklopedie portů</b>Každý port na zadním panelu i kabely, které do nich vedou, popisuje samostatná část Porty a konektory – včetně všech podob USB-C. <button type="button" class="btn quiet" data-porty style="margin-top:8px">Otevřít Porty a konektory ›</button></div>` : ''}
     ${rel ? `<section><h3>Související hesla</h3><div class="chips">${rel}</div></section>` : ''}
     <div class="h-nav"><button type="button" class="btn primary" data-go-sel="${id}">‹ Ukázat na výkresu</button>${prev ? `<button type="button" class="btn quiet" data-heslo="${prev}">‹ ${esc(PART[prev].n)}</button>` : ''}${next ? `<button type="button" class="btn quiet" data-heslo="${next}">${esc(PART[next].n)} ›</button>` : ''}</div>
   </article>`;
@@ -1596,8 +1619,259 @@ function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (h.startsWith('heslo/') && HESLA[h.slice(6)]) return showHeslo(h.slice(6));
   if (h === 'hesla') return showRejstrik();
+  if (h === 'porty') return showPorty();
+  if (h.startsWith('port/') && PORTY[h.slice(5)]) return showPort(h.slice(5));
   view('stage'); document.title = 'Encyklopedie HW';
   goScene(SCENES[h] ? h : st.scene || 'pracoviste', { enter: true });
+}
+
+/* ================= ENCYKLOPEDIE PORTŮ =================
+   #porty = rejstřík, #port/<id> = stránka portu. Pole: n, alt, kat, k (k čemu), kde, poznej, v (verze: [verze, rok, rychlost, co přinesla]), omyl, tip, rel, sekce (rozšířené stránky). */
+const PORT_KAT = [['data', 'Data a periferie'], ['video', 'Obraz'], ['sit', 'Síť a bezdrát'], ['zvuk', 'Zvuk'], ['napajeni', 'Napájení'], ['historie', 'Historické porty']];
+const PORTY = {
+  'usb-c': {
+    n: 'USB-C', alt: 'USB Type-C, Thunderbolt', kat: 'data', rel: ['usb-a', 'hdmi', 'displayport', 'napajeni'],
+    k: ['USB-C je oboustranný konektor (jde zasunout oběma směry), který dnes slouží pro data, obraz i napájení. Je to ale jen tvar konektoru. Co port skutečně umí – jakou rychlostí přenáší data, jestli posílá obraz do monitoru a kolik wattů dodá – určuje elektronika za ním a použitý kabel. Dva na pohled stejné porty USB-C se proto mohou chovat úplně jinak.'],
+    kde: 'Na zadním panelu desky (1–3 porty), na předním panelu skříně, na noteboocích, telefonech, tabletech, monitorech a dokovacích stanicích. Od 28. dubna 2026 musí mít v EU nabíjení přes USB-C i nově prodávané notebooky.',
+    poznej: 'Malý oválný otvor asi 8,4 × 2,6 mm s jazýčkem uprostřed. Co port umí, napoví značka vedle něj (viz níže) – pokud ji výrobce uvede.',
+    sekce: [
+      { h: 'Co všechno může port USB-C umět', t: [['Režim', 'Rychlost dat', 'Poznámka'], [
+        ['USB 2.0', '480 Mb/s', 'nejjednodušší porty, levné telefony a příslušenství'],
+        ['USB 5Gbps (dříve USB 3.0, 3.1 Gen 1, 3.2 Gen 1)', '5 Gb/s', 'běžné externí disky'],
+        ['USB 10Gbps (USB 3.2 Gen 2)', '10 Gb/s', 'rychlé SSD v rámečku'],
+        ['USB 20Gbps (USB 3.2 Gen 2x2)', '20 Gb/s', 'jen u USB-C, používá obě řady vodičů'],
+        ['USB4 (20 nebo 40 Gb/s)', '20–40 Gb/s', 'tuneluje data, PCI Express i obraz DisplayPort'],
+        ['USB4 v2 (USB 80Gbps)', '80 Gb/s, nesouměrně 120/40 Gb/s', 'nejnovější generace'],
+        ['Thunderbolt 3', '40 Gb/s', 'Intel a Apple, 2015; základ pro USB4'],
+        ['Thunderbolt 4', '40 Gb/s', 'zaručuje dva 4K monitory, PCIe 32 Gb/s a nabíjení'],
+        ['Thunderbolt 5', '80 Gb/s, až 120 Gb/s pro monitory', 'od roku 2024; postavený na USB4 v2']]] },
+      { h: 'Obraz přes USB-C (alternativní režimy)', p: ['V režimu DisplayPort Alt Mode posílá port po vodičích USB-C přímo signál DisplayPort – až DisplayPort 2.1. Proto stačí jeden kabel USB-C k monitoru nebo redukce na HDMI a DisplayPort. Režim HDMI Alt Mode existoval, ale prakticky se neujal; redukce na HDMI uvnitř převádí DisplayPort.', 'USB4 a Thunderbolt obraz „tunelují“ spolu s daty, takže přes dokovací stanici jde připojit i dva nebo tři monitory.'] },
+      { h: 'Napájení a nabíjení (USB Power Delivery)', t: [['Úroveň', 'Napětí a proud', 'Výkon'], [
+        ['Základní USB-C', '5 V, 1,5 nebo 3 A', '7,5–15 W'],
+        ['USB PD (standardní rozsah)', '5, 9, 15, 20 V, až 3 A (5 A s čipem v kabelu)', 'až 60 W, s kabelem 5 A až 100 W'],
+        ['USB PD 3.1 – rozšířený rozsah (EPR)', '28, 36, 48 V, až 5 A', 'až 240 W'],
+        ['PPS (programovatelný zdroj)', 'napětí jemně nastavitelné po 20 mV', 'rychlé nabíjení telefonů']]], p: ['Nabíječka a zařízení se nejdřív dohodnou, jaké napětí a proud použijí; dokud se nedohodnou, teče jen 5 V. Proto jde jednou nabíječkou USB-C bezpečně nabít telefon i notebook.'] },
+      { h: 'Kabely USB-C nejsou stejné', t: [['Kabel', 'Data', 'Napájení'], [
+        ['Nabíjecí (USB 2.0)', '480 Mb/s', '60 W (3 A) nebo 240 W'],
+        ['USB 10Gbps / 20Gbps', '10–20 Gb/s', '60 nebo 240 W'],
+        ['USB4 / USB 40Gbps', '40 Gb/s', '60–240 W'],
+        ['USB 80Gbps, Thunderbolt 5', '80–120 Gb/s', 'až 240 W'],
+        ['Aktivní kabel', 'plná rychlost i na delší vzdálenost', 'obsahuje čipy pro zesílení signálu']]], p: ['Kabely pro proud nad 3 A a pro vysoké rychlosti mají v konektoru čip e-marker, který zařízení sdělí, co kabel zvládne. Pasivní kabely pro 40 Gb/s bývají krátké (do 0,8–1 m), delší musí být aktivní.'] },
+      { h: 'Jak poznat, co port umí', t: [['Značka', 'Význam'], [
+        ['USB 5Gbps / 10Gbps / 20Gbps / 40Gbps / 80Gbps', 'nové označení USB-IF (od roku 2022) přímo s rychlostí'],
+        ['Blesk (Thunderbolt)', 'port Thunderbolt 3, 4 nebo 5 – umí vše, co USB4'],
+        ['Symbol D s „P“ (DisplayPort)', 'port posílá obraz'],
+        ['Baterie nebo zástrčka', 'port slouží k nabíjení zařízení nebo počítače'],
+        ['60W / 240W na kabelu', 'maximální výkon, který kabel přenese'],
+        ['Bez značky', 'nutno dohledat v manuálu – často jen USB 2.0 nebo 5 Gb/s']]] },
+      { h: 'Další režimy', ul: ['Zvukový režim: pasivní redukce USB-C na 3,5mm jack přenáší analogový zvuk ze zvukového čipu zařízení (Audio Adapter Accessory Mode); jiné redukce mají vlastní malý převodník (DAC).', 'Obousměrné napájení: notebook může telefon nabíjet i se z něj (v nouzi) napájet; směr určí dohoda USB PD.', 'Zpětná kompatibilita: zařízení USB-C funguje v každém portu USB-C, jen nejvyšší společnou rychlostí a výkonem.'] },
+      { h: 'Vývoj', t: [['Rok', 'Co se stalo'], [['2014', 'specifikace konektoru USB Type-C'], ['2015', 'první notebooky a telefony s USB-C; Thunderbolt 3 přechází na USB-C'], ['2017', 'USB 3.2 (20 Gb/s)'], ['2019', 'USB4 na základě Thunderboltu 3'], ['2020', 'Thunderbolt 4'], ['2021', 'USB PD 3.1 – až 240 W'], ['2022', 'USB4 v2 (80 Gb/s) a nové logo s rychlostí'], ['2023–2024', 'Thunderbolt 5'], ['2024', 'povinné USB-C pro nabíjení telefonů a malé elektroniky v EU'], ['2026', 'povinné USB-C i pro notebooky v EU']]] }
+    ],
+    omyl: 'USB-C neznamená rychlé USB. Je to jen tvar konektoru; port i kabel USB-C mohou umět jen 480 Mb/s (USB 2.0) a nemusí přenášet obraz ani nabíjet notebook.',
+    tip: 'Pro připojení monitoru nebo rychlého disku hledej u portu blesk (Thunderbolt), značku DisplayPort nebo označení „40Gbps“ a použij kabel se stejným označením.'
+  },
+  'usb-a': {
+    n: 'USB-A', alt: 'USB Type-A', kat: 'data', rel: ['usb-c', 'usb-b', 'usb-mikro'],
+    k: ['Klasický obdélníkový konektor USB, nejrozšířenější port počítačů od konce 90. let. Připojují se do něj klávesnice, myši, flash disky, tiskárny, externí disky a další periferie; dodává i napájení 5 V.'],
+    kde: 'Na zadním panelu desky (obvykle 4–10 portů), na předním panelu skříně, v noteboocích, monitorech a rozbočovačích.',
+    poznej: 'Plochý obdélník asi 12 × 4,5 mm s plastovým jazýčkem v horní polovině; zasouvá se jen jedním směrem. Porty USB 3.x mají v jazýčku 5 kontaktů navíc.',
+    v: [['USB 1.1', '1998', '12 Mb/s', 'první masové rozšíření'], ['USB 2.0', '2000', '480 Mb/s', 'flash disky, webkamery; černý nebo bílý jazýček'], ['USB 3.0 / 3.2 Gen 1 („USB 5Gbps“)', '2008', '5 Gb/s', 'modrý jazýček, víc proudu (900 mA)'], ['USB 3.1 / 3.2 Gen 2 („USB 10Gbps“)', '2013', '10 Gb/s', 'často tyrkysový nebo červený jazýček']],
+    omyl: 'Barva jazýčku není závazná. Modrá obvykle znamená 5 Gb/s, ale červená nebo žlutá může značit i port, který napájí i vypnutý počítač. Jistotu dá jen manuál desky.',
+    tip: 'Rychlost 20 Gb/s (USB 3.2 Gen 2x2) a vyšší už USB-A nemá – ta je jen u USB-C.'
+  },
+  'usb-b': {
+    n: 'USB-B', alt: 'USB Type-B', kat: 'data', rel: ['usb-a', 'usb-c'],
+    k: ['Čtvercový konektor USB na straně periferie. Kabel USB-A ↔ USB-B tak nejde omylem zapojit obráceně (počítač do počítače). Typicky se s ním setkáš u tiskáren, skenerů, hudebních nástrojů a starších dokovacích stanic.'],
+    kde: 'Na tiskárnách, skenerech, MIDI klávesách, zvukových rozhraních, UPS a průmyslových zařízeních.',
+    poznej: 'Téměř čtvercový konektor se zkosenými horními rohy. Verze USB 3.0 má navíc „čepičku“ s dalšími kontakty.',
+    v: [['USB 1.1/2.0 Type-B', '1996–2000', '12–480 Mb/s', 'tiskárny a skenery'], ['USB 3.0 Type-B', '2008', '5 Gb/s', 'vyšší konektor s pěti kontakty navíc'], ['Mini-B, Micro-B', 'viz samostatné heslo', '', 'menší varianty pro mobilní zařízení']],
+    tip: 'Nová zařízení přecházejí na USB-C, ale tiskárny s USB-B se budou ve školách používat ještě dlouho.'
+  },
+  'usb-mikro': {
+    n: 'Micro-USB a Mini-USB', alt: 'Micro-B, Mini-B', kat: 'data', rel: ['usb-c', 'usb-a'],
+    k: ['Malé konektory USB pro mobilní zařízení. Mini-USB se používal v polovině 2000. let u fotoaparátů a MP3 přehrávačů, Micro-USB (Micro-B) se stal standardem pro nabíjení telefonů zhruba v letech 2010–2018. Dnes je vytlačuje USB-C.'],
+    kde: 'Starší telefony, powerbanky, ovladače, Bluetooth reproduktory, fotoaparáty; Micro-B USB 3.0 u starších externích disků.',
+    poznej: 'Micro-B je plochý lichoběžník asi 7 × 2 mm, zasouvá se jen jedním směrem. Mini-B je vyšší a má zkosené boky. Micro-B USB 3.0 je dvojitý (široký) konektor.',
+    v: [['Mini-USB', '2000', 'do 480 Mb/s', 'fotoaparáty, GPS, MP3'], ['Micro-USB', '2007', 'do 480 Mb/s', 'společná nabíječka telefonů v EU (dobrovolně od 2009)'], ['Micro-B USB 3.0', '2008', '5 Gb/s', 'přenosné pevné disky']],
+    omyl: 'Micro-USB a USB-C nejsou zaměnitelné; pasivní redukce funguje, ale jen rychlostí a výkonem staršího Micro-USB.'
+  },
+  hdmi: {
+    n: 'HDMI', alt: 'High-Definition Multimedia Interface', kat: 'video', rel: ['displayport', 'dvi', 'usb-c'],
+    k: ['Digitální rozhraní pro obraz i zvuk z jednoho kabelu. Pochází ze světa televizí, proto je na televizorech, projektorech, herních konzolích i grafických kartách. Kromě obrazu nese vícekanálový zvuk a umí ovládání (CEC) – například zapnutí televize.'],
+    kde: 'Na grafické kartě (obvykle 1 port), na zadním panelu desky (výstup integrované grafiky), na noteboocích, monitorech, televizích a projektorech.',
+    poznej: 'Plochý lichoběžník asi 14 × 4,5 mm se zkosenými spodními rohy, 19 kontaktů. Menší varianty: mini-HDMI (typ C) a micro-HDMI (typ D).',
+    v: [['HDMI 1.0', '2002', '4,95 Gb/s', 'Full HD, zvuk v jednom kabelu'], ['HDMI 1.4', '2009', '10,2 Gb/s', '4K při 30 Hz, zpětný zvukový kanál (ARC)'], ['HDMI 2.0', '2013', '18 Gb/s', '4K při 60 Hz, HDR'], ['HDMI 2.1', '2017', '48 Gb/s', '4K 120 Hz, 8K, proměnná obnovovací frekvence (VRR), eARC'], ['HDMI 2.2', '2025', '96 Gb/s', 'vyšší rozlišení a frekvence, kabely Ultra96']],
+    omyl: 'Port HDMI 2.1 nemusí umět všechno. Výrobci smějí označit 2.1 i port s rychlostí starší verze; rozhodují uvedené funkce (např. 4K 120 Hz).',
+    tip: 'Pro 4K při 120 Hz je potřeba certifikovaný kabel Ultra High Speed (48 Gb/s).'
+  },
+  displayport: {
+    n: 'DisplayPort', alt: 'DP, Mini DisplayPort', kat: 'video', rel: ['hdmi', 'usb-c', 'dvi'],
+    k: ['Digitální rozhraní pro monitory počítačů od sdružení VESA. Nabízí vysoké rozlišení a obnovovací frekvence, umí řetězit více monitorů za sebou (MST) a přenáší i zvuk. Stejný signál se dnes posílá i přes USB-C.'],
+    kde: 'Na grafických kartách (obvykle 3 porty), na zadním panelu desky, na monitorech a dokovacích stanicích; Mini DisplayPort na starších noteboocích a profesionálních kartách.',
+    poznej: 'Obdélník asi 16 × 5 mm s jedním zkoseným rohem; kabel má obvykle západku, kterou je třeba při vytahování stisknout.',
+    v: [['DP 1.0', '2006', '10,8 Gb/s', 'náhrada VGA a DVI'], ['DP 1.2', '2009', '21,6 Gb/s', 'řetězení monitorů (MST), 4K 60 Hz'], ['DP 1.4', '2016', '32,4 Gb/s', 'komprese DSC, HDR, 8K'], ['DP 2.0 / 2.1', '2019 / 2022', 'až 80 Gb/s (UHBR20)', '4K při 240 Hz a víc, 8K; kabely DP80']],
+    tip: 'Herní monitory s vysokou frekvencí se nejlépe připojují přes DisplayPort; přes redukci DP → HDMI jde jen jedním směrem.'
+  },
+  dvi: {
+    n: 'DVI', alt: 'Digital Visual Interface', kat: 'video', rel: ['vga', 'hdmi', 'displayport'],
+    k: ['První rozšířené digitální rozhraní pro monitory (1999), přechod mezi analogovým VGA a dnešním HDMI/DisplayPort. Elektricky je obrazová část shodná s HDMI, proto stačí pasivní redukce. Zvuk nepřenáší.'],
+    kde: 'Starší grafické karty a monitory (zhruba 2000–2015), dnes už jen výjimečně.',
+    poznej: 'Široký bílý konektor (asi 37 × 9 mm) s až 24 piny v mřížce a plochým kolíkem; verze DVI-I má kolem kolíku 4 piny pro analogový signál. Šroubuje se dvěma šroubky.',
+    v: [['DVI-D single link', '1999', '3,96 Gb/s', 'do 1920 × 1200 při 60 Hz'], ['DVI-D dual link', '1999', '7,92 Gb/s', 'do 2560 × 1600 při 60 Hz'], ['DVI-I', '1999', 'digitální i analogový', 'pasivní redukce na VGA']],
+    tip: 'Pasivní redukce DVI → HDMI přenese obraz, ale ne zvuk ani vyšší rozlišení než single link.'
+  },
+  vga: {
+    n: 'VGA', alt: 'D-Sub 15 (DE-15)', kat: 'video', rel: ['dvi', 'hdmi'],
+    k: ['Analogový obrazový konektor zavedený s IBM PS/2 v roce 1987. Barvy se přenášejí jako napětí na třech vodičích (červená, zelená, modrá) a monitor je převádí zpět na obraz. Čím delší kabel a vyšší rozlišení, tím víc obraz rozmazává.'],
+    kde: 'Starší monitory a projektory, servery, některé levné desky; ve školách u starších projektorů.',
+    poznej: 'Modrý lichoběžníkový konektor (D-Sub) s 15 piny ve třech řadách po pěti, dva šroubky.',
+    v: [['VGA', '1987', 'analogový', '640 × 480 bodů'], ['SVGA / XGA', '1989–1990s', 'analogový', 'rozlišení do 2048 × 1536 na kvalitních CRT']],
+    omyl: 'Redukce HDMI → VGA není jen kabel: uvnitř je převodník z digitálního signálu na analogový.'
+  },
+  rj45: {
+    n: 'Ethernet RJ-45', alt: 'síťový konektor, LAN, 8P8C', kat: 'sit', rel: ['antena', 'usb-c'],
+    k: ['Konektor pro kabelové připojení k počítačové síti. Kabel s osmi vodiči v kroucených párech vede k přepínači (switchi) nebo routeru. Kabelové připojení je stabilnější a má menší zpoždění než Wi-Fi.'],
+    kde: 'Na zadním panelu desky (integrovaná síťová karta), na noteboocích (stále méně), na routerech, switchích, tiskárnách a v zásuvkách ve zdi.',
+    poznej: 'Hranatý otvor asi 12 × 11 mm s osmi zlatými kontakty a zářezem pro západku kabelu. Dvě LED diody ukazují spojení a provoz.',
+    v: [['10BASE-T', '1990', '10 Mb/s', 'první Ethernet po kroucené dvoulince'], ['Fast Ethernet', '1995', '100 Mb/s', 'kabel kategorie 5'], ['Gigabit Ethernet', '1999', '1 Gb/s', 'všechny 4 páry, kabel Cat 5e'], ['10GBASE-T', '2006', '10 Gb/s', 'kabel Cat 6a'], ['2,5 a 5 Gb/s', '2016', '2,5 / 5 Gb/s', 'po stávajících kabelech Cat 5e/6']],
+    tip: 'Rychlost spojení určuje nejpomalejší článek: síťová karta, kabel i switch.'
+  },
+  antena: {
+    n: 'Konektory antén Wi-Fi', alt: 'RP-SMA', kat: 'sit', rel: ['rj45'],
+    k: ['Závitové konektory, na které se šroubují antény pro Wi-Fi a Bluetooth. Má je deska s bezdrátovým modulem nebo přídavná síťová karta. Bez antén bezdrátové připojení funguje jen na malou vzdálenost.'],
+    kde: 'Na zadním panelu desek s Wi-Fi (dva konektory nebo jeden rychlokonektor), na PCIe síťových kartách a routerech.',
+    poznej: 'Zlatý konektor se závitem a šestihranem, uprostřed malý kolík (provedení RP-SMA s obrácenou polaritou).',
+    v: [['Wi-Fi 4 (802.11n)', '2009', 'do 600 Mb/s', '2,4 a 5 GHz'], ['Wi-Fi 5 (802.11ac)', '2013', 'jednotky Gb/s', '5 GHz'], ['Wi-Fi 6 / 6E', '2019 / 2020', 'až 9,6 Gb/s', '6E přidává pásmo 6 GHz'], ['Wi-Fi 7 (802.11be)', '2024', 'teoreticky přes 40 Gb/s', 'kanály 320 MHz, souběh více pásem']],
+    tip: 'Antény na zadní straně skříně u zdi mají horší signál; pomůže prodlužovací kabel s magnetickým podstavcem.'
+  },
+  'audio-jack': {
+    n: 'Zvukové jacky 3,5 mm', alt: 'analogový zvuk, TRS', kat: 'zvuk', rel: ['spdif', 'usb-c'],
+    k: ['Kulaté konektory pro analogový zvuk z integrované zvukové karty: výstup na reproduktory a sluchátka, vstup z mikrofonu nebo jiného zařízení. Barvy podle doporučení PC 99 pomáhají zapojit správně.'],
+    kde: 'Na zadním panelu desky (3–6 jacků), na předním panelu skříně (sluchátka a mikrofon), na noteboocích (často jeden kombinovaný jack).',
+    poznej: 'Kulatý otvor o průměru 3,5 mm. Zástrčka má 3 kontakty (stereo: hrot, kroužek, tělo), kombinovaná sluchátka s mikrofonem 4 kontakty.',
+    vh: ['Barva', '', 'Směr', 'Připojuje se'],
+    v: [['Zelený', '', 'výstup', 'přední reproduktory nebo sluchátka'], ['Růžový', '', 'vstup', 'mikrofon'], ['Světle modrý', '', 'vstup', 'linkový vstup (např. z přehrávače)'], ['Oranžový', '', 'výstup', 'středový reproduktor a subwoofer (5.1)'], ['Černý', '', 'výstup', 'zadní reproduktory (5.1)'], ['Šedý', '', 'výstup', 'boční reproduktory (7.1)']],
+    tip: 'Moderní kodeky umí funkci jacků přepnout v ovladači, takže zelený jack může sloužit i jako vstup.'
+  },
+  spdif: {
+    n: 'Optický zvukový výstup S/PDIF', alt: 'TOSLINK', kat: 'zvuk', rel: ['audio-jack', 'hdmi'],
+    k: ['Digitální zvukový výstup, který posílá zvuk světlem po optickém kabelu. Nepřenáší elektrické rušení a vede stereo nebo komprimovaný prostorový zvuk (Dolby Digital, DTS) do zesilovače nebo soundbaru.'],
+    kde: 'Na zadním panelu lepších desek, na televizích, soundbarech a AV receiverech.',
+    poznej: 'Malý hranatý otvor s krytkou, při provozu v něm svítí červené světlo.',
+    v: [['TOSLINK', '1983', 'do 125 Mb/s', 'stereo PCM, komprimovaný 5.1'], ['S/PDIF koaxiální', '1980s', 'stejný signál po metalickém kabelu', 'konektor cinch']],
+    omyl: 'Optický výstup nepřenese nekomprimovaný zvuk 7.1 ani formáty jako Dolby Atmos v plné kvalitě – na to je HDMI.'
+  },
+  napajeni: {
+    n: 'Síťový přívod zdroje', alt: 'IEC C14 / C13', kat: 'napajeni', rel: ['usb-c'],
+    k: ['Konektor na zdroji počítače, do kterého se zapojuje napájecí kabel ze zásuvky (230 V). Vedle bývá vypínač zdroje (I/O). Stejný kabel se používá u monitorů, tiskáren a dalších zařízení.'],
+    kde: 'Na zadní straně zdroje počítače, na monitorech a UPS (výstupy UPS jsou zásuvky C13).',
+    poznej: 'Obdélníkový konektor se zkosenými horními rohy a třemi kolíky (fáze, nulový vodič, ochranný vodič). Na kabelu je protikus C13.',
+    v: [['IEC C13/C14', '1970s', 'do 10 A', 'počítače, monitory, tiskárny'], ['C5/C6 („mickey mouse“)', '', 'do 2,5 A', 'napájecí adaptéry notebooků'], ['C7/C8 („osmička“)', '', 'do 2,5 A', 'malá zařízení bez ochranného vodiče'], ['USB-C PD', '2021', 'až 240 W', 'notebooky a monitory']],
+    tip: 'Než otevřeš skříň, přepni vypínač zdroje na 0 a vytáhni kabel ze zásuvky.'
+  },
+  ps2: {
+    n: 'PS/2', alt: 'mini-DIN 6', kat: 'historie', rel: ['usb-a', 'seriovy'],
+    k: ['Kulatý konektor pro klávesnici a myš, zavedený s počítači IBM PS/2 v roce 1987. Port pracuje s přerušeními, takže stisk klávesy procesor zaznamená okamžitě. Některé herní a servisní desky ho mají dodnes.'],
+    kde: 'Na zadním panelu některých desek (jeden kombinovaný port), u starších počítačů dva porty.',
+    poznej: 'Kulatý konektor se 6 piny a plastovým klíčem. Fialový pro klávesnici, zelený pro myš (barvy od roku 1999), poloviční barvy u kombinovaného portu.',
+    v: [['PS/2', '1987', 'pomalý sériový přenos', 'klávesnice a myš']],
+    omyl: 'Port PS/2 se nemá zapojovat za chodu počítače – na rozdíl od USB to nebylo v návrhu počítáno.'
+  },
+  seriovy: {
+    n: 'Sériový port (COM)', alt: 'RS-232, DE-9', kat: 'historie', rel: ['paralelni', 'usb-a'],
+    k: ['Sériový port posílá data bit po bitu jedním vodičem. U prvních PC sloužil pro modemy, myši a terminály. Dnes ho najdeš hlavně v průmyslu, u měřicích přístrojů a síťových zařízení (konzole pro správu).'],
+    kde: 'Starší počítače, průmyslové a serverové desky (často jen jako konektor na desce), redukce USB → RS-232.',
+    poznej: 'Lichoběžníkový konektor D-Sub s 9 kolíky ve dvou řadách (5 + 4); na počítači samčí (s kolíky).',
+    v: [['RS-232', '1960 (norma), 1981 v PC', 'do 115 kb/s', 'modemy, myši, terminály']]
+  },
+  paralelni: {
+    n: 'Paralelní port (LPT)', alt: 'IEEE 1284, DB-25', kat: 'historie', rel: ['seriovy', 'usb-b'],
+    k: ['Paralelní port posílá 8 bitů najednou po osmi vodičích. Od IBM PC až do nástupu USB sloužil hlavně pro tiskárny, později i pro skenery a mechaniky ZIP.'],
+    kde: 'Počítače zhruba z let 1981–2005, dnes jen speciální průmyslová zařízení.',
+    poznej: 'Dlouhý lichoběžníkový konektor D-Sub s 25 otvory ve dvou řadách (13 + 12), často růžový.',
+    v: [['Centronics / SPP', '1981', 'asi 150 kB/s', 'tiskárny'], ['IEEE 1284 (EPP/ECP)', '1994', 'až 2 MB/s', 'obousměrný přenos, skenery']]
+  },
+  firewire: {
+    n: 'FireWire', alt: 'IEEE 1394, i.LINK', kat: 'historie', rel: ['usb-a', 'usb-c'],
+    k: ['Rychlé sériové rozhraní Applu a Sony z 90. let. Bylo oblíbené pro digitální videokamery a externí disky, protože přenášelo souvislý datový tok. Nahradilo ho USB 3.0 a Thunderbolt.'],
+    kde: 'Starší počítače Apple, zvukové karty pro studia, DV kamery (do roku 2012 zhruba).',
+    poznej: 'Šestipinový konektor s jedním zaobleným koncem, čtyřpinová verze bez napájení u kamer.',
+    v: [['FireWire 400', '1995', '400 Mb/s', 'DV kamery'], ['FireWire 800', '2002', '800 Mb/s', 'externí disky']]
+  },
+  esata: {
+    n: 'eSATA', alt: 'external SATA', kat: 'historie', rel: ['usb-a', 'usb-c'],
+    k: ['Venkovní verze rozhraní SATA pro externí pevné disky. Kolem roku 2008 byla rychlejší než USB 2.0, ale neuměla napájení. USB 3.0 ji rychle nahradilo.'],
+    kde: 'Desky a notebooky zhruba z let 2006–2012, někdy kombinovaná s USB (eSATAp).',
+    poznej: 'Plochý konektor podobný SATA, ale bez lomeného tvaru „L“.',
+    v: [['eSATA', '2004', '1,5–6 Gb/s', 'externí disky bez napájení']]
+  }
+};
+const PORT_PORADI = ['usb-c', 'usb-a', 'usb-b', 'usb-mikro', 'hdmi', 'displayport', 'dvi', 'vga', 'rj45', 'antena', 'audio-jack', 'spdif', 'napajeni', 'ps2', 'seriovy', 'paralelni', 'firewire', 'esata'];
+
+/* --- nákresy čel konektorů (pohled zepředu) --- */
+function portGlyph(id) {
+  const g = [];
+  const sh = (d, c) => g.push(`<path class="${c}" d="${d}"/>`);
+  const rr = (x, y, w, h, r, c) => g.push(`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`);
+  const ci = (x, y, r, c) => g.push(`<circle class="${c}" cx="${x}" cy="${y}" r="${r}"/>`);
+  const plate = (x0, x1, y0, y1) => { rr(x0, y0, x1 - x0, y1 - y0, 3, 'pg-plate'); ci(x0 + 6, (y0 + y1) / 2, 3.6, 'pg-screw'); ci(x1 - 6, (y0 + y1) / 2, 3.6, 'pg-screw'); };
+  const dshell = (cx, cy, wt, wb, h, c) => sh(`M${cx - wt / 2 + 3} ${cy - h / 2}H${cx + wt / 2 - 3}Q${cx + wt / 2} ${cy - h / 2} ${cx + wt / 2 - .6} ${cy - h / 2 + 3}L${cx + wb / 2} ${cy + h / 2 - 3}Q${cx + wb / 2 - .6} ${cy + h / 2} ${cx + wb / 2 - 3.5} ${cy + h / 2}H${cx - wb / 2 + 3.5}Q${cx - wb / 2 + .6} ${cy + h / 2} ${cx - wb / 2} ${cy + h / 2 - 3}L${cx - wt / 2 + .6} ${cy - h / 2 + 3}Q${cx - wt / 2} ${cy - h / 2} ${cx - wt / 2 + 3} ${cy - h / 2}Z`, c);
+  const pins = (x0, x1, y, n, w, h, c = 'pg-pin') => { for (let i = 0; i < n; i++) rr(x0 + (x1 - x0) * (i + .5) / n - w / 2, y, w, h, .4, c); };
+  const holes = (x0, x1, y, n, r, c = 'pg-hole') => { for (let i = 0; i < n; i++) ci(x0 + (x1 - x0) * (i + .5) / n, y, r, c); };
+  switch (id) {
+    case 'usb-c': rr(24, 24, 72, 24, 12, 'pg-metal'); rr(27, 27, 66, 18, 9, 'pg-cav'); rr(37, 33.5, 46, 5, 2.5, 'pg-tongue-k'); pins(39, 81, 34.2, 12, 1.6, 1.4); pins(39, 81, 36.6, 12, 1.6, 1.4); break;
+    case 'usb-a': rr(26, 20, 68, 30, 2.5, 'pg-metal'); rr(29, 23, 62, 24, 1.5, 'pg-cav'); rr(32, 26, 56, 10, 1.2, 'pg-tongue-b'); pins(35, 85, 36, 4, 7, 2.2); pins(37, 83, 33.2, 5, 4, 1.6); break;
+    case 'usb-b': sh('M46 14H74L82 22V58H38V22Z', 'pg-metal'); sh('M48 18H72L78 24V54H42V24Z', 'pg-cav'); rr(51, 26, 18, 22, 1.5, 'pg-tongue-k'); pins(52, 68, 27, 2, 3, 3); pins(52, 68, 44, 2, 3, 3); break;
+    case 'usb-mikro': sh('M36 28H84L80 44H40Z', 'pg-metal'); sh('M39 30.5H81L78 41.5H42Z', 'pg-cav'); rr(43, 32, 34, 3.4, 1, 'pg-tongue-k'); pins(45, 75, 35.4, 5, 2.6, 1.6); break;
+    case 'hdmi': sh('M28 22H92V36L84 48H36L28 36Z', 'pg-metal'); sh('M31 25H89V35L82.5 45H37.5L31 35Z', 'pg-cav'); rr(36, 31, 48, 5, 1, 'pg-tongue-k'); pins(37, 83, 30.2, 10, 1.6, 1.4); pins(39, 81, 36, 9, 1.6, 1.4); break;
+    case 'displayport': sh('M26 22H94V42L88 48H26Z', 'pg-metal'); sh('M29 25H91V40.5L86.5 45H29Z', 'pg-cav'); rr(33, 32, 52, 5, 1, 'pg-tongue-k'); pins(34, 84, 31.2, 10, 1.8, 1.4); pins(34, 84, 37, 10, 1.8, 1.4); break;
+    case 'dvi': plate(4, 116, 16, 56); dshell(60, 36, 78, 70, 30, 'pg-white'); for (let r = 0; r < 3; r++) holes(26, 82, 28 + r * 8, 8, 1.9); rr(88, 34.5, 12, 3, 1, 'pg-hole'); holes(86, 102, 29, 2, 1.6); holes(86, 102, 43, 2, 1.6); break;
+    case 'vga': plate(6, 114, 14, 58); dshell(60, 36, 66, 56, 32, 'pg-metal'); dshell(60, 36, 60, 51, 26, 'pg-blue'); holes(36, 84, 28, 5, 2); holes(39, 81, 36, 5, 2); holes(36, 84, 44, 5, 2); break;
+    case 'rj45': rr(32, 12, 56, 50, 4, 'pg-metal'); sh('M40 20H80V48H68V56H52V48H40Z', 'pg-cav'); pins(43, 77, 21, 8, 2, 7); rr(36, 14, 8, 4, 1, 'pg-led-g'); rr(76, 14, 8, 4, 1, 'pg-led-y'); break;
+    case 'antena': sh('M60 12L80.8 24V48L60 60L39.2 48V24Z', 'pg-gold'); ci(60, 36, 15, 'pg-gold2'); for (let i = 0; i < 4; i++) ci(60, 36, 15 - i * 1.2, 'pg-thread'); ci(60, 36, 8, 'pg-white'); ci(60, 36, 2.2, 'pg-gold'); break;
+    case 'audio-jack': [['#3FA34D', 30], ['#E06AA0', 60], ['#5BA7D9', 90]].forEach(([c, x]) => { g.push(`<circle cx="${x}" cy="36" r="13" fill="${c}" class="pg-ring"/>`); ci(x, 36, 7, 'pg-cav'); ci(x, 36, 3.2, 'pg-hole'); }); break;
+    case 'spdif': rr(40, 16, 40, 40, 5, 'pg-plastic'); sh('M48 24H72V48H48Z', 'pg-cav'); sh('M51 27H69V45H51Z', 'pg-flap'); ci(60, 36, 4, 'pg-red'); break;
+    case 'napajeni': sh('M40 14H80L90 24V58H30V24Z', 'pg-plastic'); sh('M43 18H77L86 26V54H34V26Z', 'pg-cav'); rr(44, 32, 4, 14, 1, 'pg-pin'); rr(72, 32, 4, 14, 1, 'pg-pin'); rr(58, 22, 4, 13, 1, 'pg-pin'); break;
+    case 'ps2': ci(60, 36, 22, 'pg-purple'); ci(60, 36, 16, 'pg-metal'); ci(60, 36, 13, 'pg-cav'); [[52, 30], [68, 30], [49, 39], [71, 39], [55, 46], [65, 46]].forEach(q => ci(q[0], q[1], 1.6, 'pg-pin')); rr(57, 23, 6, 6, 1, 'pg-plastic'); break;
+    case 'seriovy': plate(14, 106, 16, 56); dshell(60, 36, 52, 44, 28, 'pg-metal'); dshell(60, 36, 47, 40, 23, 'pg-cav'); holes(42, 78, 31, 5, 2.2, 'pg-pinr'); holes(46, 74, 41, 4, 2.2, 'pg-pinr'); break;
+    case 'paralelni': plate(2, 118, 18, 54); dshell(60, 36, 96, 88, 24, 'pg-metal'); dshell(60, 36, 92, 84, 20, 'pg-pink'); holes(17, 103, 32, 13, 1.7); holes(20, 100, 40, 12, 1.7); break;
+    case 'firewire': sh('M32 26H78A10 10 0 0 1 78 46H32Z', 'pg-metal'); sh('M35 29H77A7 7 0 0 1 77 43H35Z', 'pg-cav'); rr(38, 34, 34, 4, 1, 'pg-tongue-k'); pins(40, 70, 33, 6, 2, 1.2); break;
+    case 'esata': rr(30, 28, 60, 16, 2, 'pg-metal'); rr(33, 31, 54, 10, 1, 'pg-cav'); rr(37, 34, 46, 3, .8, 'pg-tongue-k'); pins(39, 81, 37, 7, 3, 1.4); break;
+  }
+  return `<svg viewBox="0 0 120 72" class="pg" role="img" aria-hidden="true"><g filter="url(#pg-shadow)">${g.join('')}</g></svg>`;
+}
+function showPorty(push) {
+  stopAnim(); if (push) history.pushState(null, '', '#porty');
+  $('#heslo').innerHTML = `<nav class="crumbs" aria-label="Kde jsem"><button type="button" data-go="${st.scene}">Zpět na výkres</button><span class="sep" aria-hidden="true">›</span><button type="button" data-rejstrik>Rejstřík hesel</button><span class="sep" aria-hidden="true">›</span><span class="cur" aria-current="page">Porty a konektory</span></nav>
+  <article class="card h-art"><h2>Porty a konektory</h2><p class="muted">Vnější porty počítače: k čemu slouží, jak je poznáš a jaké verze existují. Nejdůležitější je dnes USB-C – jeden tvar konektoru, který může umět velmi různé věci.</p>
+  ${PORT_KAT.map(([k, t]) => `<h3>${t}</h3><ul class="rej porty">${PORT_PORADI.filter(id => PORTY[id].kat === k).map(id => `<li><button type="button" data-port="${id}"><span class="pg-box sm">${portGlyph(id)}</span><span><b>${esc(PORTY[id].n)}</b><small>${esc(PORTY[id].alt)}</small></span></button></li>`).join('')}</ul>`).join('')}
+  </article>`;
+  view('heslo'); document.title = 'Porty a konektory – Encyklopedie HW'; window.scrollTo(0, 0);
+}
+function tab(head, rows) {
+  const keep = head.map((_, c) => head[c] || rows.some(r => r[c]));
+  const H = head.filter((_, c) => keep[c]);
+  return `<table class="ptab"><thead><tr>${H.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.filter((_, c) => keep[c]).map((v, c) => c ? `<td data-l="${esc(H[c])}">${esc(v)}</td>` : `<th scope="row">${esc(v)}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function showPort(id, push) {
+  const P0 = PORTY[id]; if (!P0) return;
+  stopAnim(); if (push) history.pushState(null, '', '#port/' + id);
+  const i = PORT_PORADI.indexOf(id), prev = PORT_PORADI[i - 1], next = PORT_PORADI[i + 1], kat = PORT_KAT.find(k => k[0] === P0.kat)[1];
+  const sek = (P0.sekce || []).map(s => `<section><h3>${esc(s.h)}</h3>${s.t ? tab(s.t[0], s.t[1]) : ''}${(s.p || []).map(t => `<p>${esc(t)}</p>`).join('')}${s.ul ? `<ul class="h-ul">${s.ul.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</section>`).join('');
+  $('#heslo').innerHTML = `<nav class="crumbs" aria-label="Kde jsem"><button type="button" data-go="${st.scene}">Výkres</button><span class="sep" aria-hidden="true">›</span><button type="button" data-porty>Porty a konektory</button><span class="sep" aria-hidden="true">›</span><span class="cur" aria-current="page">${esc(P0.n)}</span></nav>
+  <article class="card h-art">
+    <header class="h-head"><div><p class="pos">Port ${i + 1} z ${PORT_PORADI.length} · ${esc(kat)}</p><h2>${esc(P0.n)}</h2><p class="en">${esc(P0.alt)}</p></div><div class="pg-box big">${portGlyph(id)}</div></header>
+    <section><h3>K čemu slouží</h3>${P0.k.map(t => `<p>${esc(t)}</p>`).join('')}</section>
+    <section><h3>Kde ho najdeš</h3><p>${esc(P0.kde)}</p></section>
+    <section><h3>Jak ho poznáš</h3><p>${esc(P0.poznej)}</p></section>
+    ${P0.v ? `<section><h3>${P0.vh ? 'Barvy a zapojení' : 'Verze a rychlosti'}</h3>${tab(P0.vh || ['Verze', 'Rok', 'Rychlost', 'Co přinesla'], P0.v)}</section>` : ''}
+    ${sek}
+    ${P0.omyl ? `<div class="omyl"><b>Častý omyl</b>${esc(P0.omyl)}</div>` : ''}
+    ${P0.tip ? `<div class="tipbox"><b>Tip</b>${esc(P0.tip)}</div>` : ''}
+    ${P0.rel ? `<section><h3>Související porty</h3><div class="chips">${P0.rel.map(r => `<button type="button" class="chip" data-port="${r}">${esc(PORTY[r].n)}</button>`).join('')}</div></section>` : ''}
+    <div class="h-nav"><button type="button" class="btn quiet" data-porty>‹ Všechny porty</button>${prev ? `<button type="button" class="btn quiet" data-port="${prev}">‹ ${esc(PORTY[prev].n)}</button>` : ''}${next ? `<button type="button" class="btn quiet" data-port="${next}">${esc(PORTY[next].n)} ›</button>` : ''}</div>
+  </article>`;
+  view('heslo'); document.title = P0.n + ' – Encyklopedie HW'; window.scrollTo(0, 0);
 }
 
 window.addEventListener('popstate', route);
