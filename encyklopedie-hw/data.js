@@ -63,6 +63,11 @@ const CMYK_SVG = `<svg viewBox="0 0 640 230" class="schema" role="img" aria-labe
 <rect x="470" y="40" width="60" height="60" rx="6" style="fill:#EC008C;stroke:none"/><text x="500" y="118" class="s">M purpurová</text>
 <rect x="390" y="130" width="60" height="60" rx="6" style="fill:#FFF200;stroke:none"/><text x="420" y="208" class="s">Y žlutá</text>
 <rect x="470" y="130" width="60" height="60" rx="6" style="fill:#111;stroke:none"/><text x="500" y="208" class="s">K černá</text></svg>`;
+const STL_SVG = `<svg viewBox="0 0 640 230" class="schema" role="img" aria-label="Formát STL: hladký kruhový tvar modelu se v souboru STL nahradí trojúhelníky. Málo trojúhelníků dá hranatý tvar a malý soubor, hodně trojúhelníků hladší tvar a větší soubor.">
+<circle cx="110" cy="100" r="70" style="fill:#CFE3F5;stroke:var(--ink);stroke-width:1.5"/><text x="110" y="205">3D model</text><text x="110" y="222" class="s">hladký tvar v programu</text>
+<path d="M195 100 L232 100" class="arr"/><path d="M226 94 L234 100 L226 106" class="arr"/>
+<polygon points="320.0,30.0 361.1,43.4 386.6,78.4 386.6,121.6 361.1,156.6 320.0,170.0 278.9,156.6 253.4,121.6 253.4,78.4 278.9,43.4" style="fill:#CFE3F5;stroke:var(--ink);stroke-width:1.5"/><path d="M320 100L320.0 30.0M320 100L361.1 43.4M320 100L386.6 78.4M320 100L386.6 121.6M320 100L361.1 156.6M320 100L320.0 170.0M320 100L278.9 156.6M320 100L253.4 121.6M320 100L253.4 78.4M320 100L278.9 43.4" style="stroke:#3A6EA5;stroke-width:1;fill:none"/><text x="320" y="205">STL – málo trojúhelníků</text><text x="320" y="222" class="s">hranatý, malý soubor</text>
+<polygon points="530.0,30.0 542.2,31.1 553.9,34.2 565.0,39.4 575.0,46.4 583.6,55.0 590.6,65.0 595.8,76.1 598.9,87.8 600.0,100.0 598.9,112.2 595.8,123.9 590.6,135.0 583.6,145.0 575.0,153.6 565.0,160.6 553.9,165.8 542.2,168.9 530.0,170.0 517.8,168.9 506.1,165.8 495.0,160.6 485.0,153.6 476.4,145.0 469.4,135.0 464.2,123.9 461.1,112.2 460.0,100.0 461.1,87.8 464.2,76.1 469.4,65.0 476.4,55.0 485.0,46.4 495.0,39.4 506.1,34.2 517.8,31.1" style="fill:#CFE3F5;stroke:var(--ink);stroke-width:1.5"/><path d="M530 100L530.0 30.0M530 100L542.2 31.1M530 100L553.9 34.2M530 100L565.0 39.4M530 100L575.0 46.4M530 100L583.6 55.0M530 100L590.6 65.0M530 100L595.8 76.1M530 100L598.9 87.8M530 100L600.0 100.0M530 100L598.9 112.2M530 100L595.8 123.9M530 100L590.6 135.0M530 100L583.6 145.0M530 100L575.0 153.6M530 100L565.0 160.6M530 100L553.9 165.8M530 100L542.2 168.9M530 100L530.0 170.0M530 100L517.8 168.9M530 100L506.1 165.8M530 100L495.0 160.6M530 100L485.0 153.6M530 100L476.4 145.0M530 100L469.4 135.0M530 100L464.2 123.9M530 100L461.1 112.2M530 100L460.0 100.0M530 100L461.1 87.8M530 100L464.2 76.1M530 100L469.4 65.0M530 100L476.4 55.0M530 100L485.0 46.4M530 100L495.0 39.4M530 100L506.1 34.2M530 100L517.8 31.1" style="stroke:#3A6EA5;stroke-width:1;fill:none"/><text x="530" y="205">STL – hodně trojúhelníků</text><text x="530" y="222" class="s">hladší, větší soubor</text></svg>`;
 const LASER_SVG = `<svg viewBox="0 0 640 310" class="schema" role="img" aria-label="Schéma laserové tiskárny: laser a otočné zrcadlo osvítí fotoválec, nabíjecí váleček ho nabije, vyvolávací váleček s tonerem nanese toner, přenosový váleček ho přenese na papír a fixační jednotka ho zapeče.">
 <defs><marker id="lz" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" class="sch-ar"/></marker></defs>
 <g class="sch-b"><rect x="30" y="20" width="120" height="44" rx="6" class="nb"/><text x="90" y="40">Laser</text><text x="90" y="56" class="s">a otočné zrcadlo</text></g>
@@ -2988,6 +2993,13 @@ const HESLA = {
       ['2012', 'Pryskyřice na stole', 'Formlabs Form 1 přináší levnější stolní pryskyřičný tisk.'],
       ['2020s', 'Rychlé a vícebarevné', 'Tiskárny s potlačením vibrací (input shaping) tisknou několikanásobně rychleji; zásobníky filamentů umožní barevný tisk.']],
     s: [
+      { h: 'Formát STL', zak: true, html: STL_SVG, ul: [
+        'STL je nejrozšířenější formát souboru pro 3D tisk. Ukládá jen povrch tělesa, složený z malých trojúhelníků (síť, anglicky mesh).',
+        'Každý trojúhelník je zapsaný souřadnicemi svých tří vrcholů a šipkou (normálou), která ukazuje ven z tělesa – slicer tak pozná, kde je materiál a kde vzduch.',
+        'Zaoblené plochy se jen přibližují: čím víc trojúhelníků, tím hladší povrch, ale větší soubor. Při exportu z modelovacího programu se volí jemnost sítě.',
+        'STL neukládá barvy, materiál ani skutečné jednotky – čísla se obvykle berou jako milimetry. Když model po načtení vyjde 25× menší, byl uložený v palcích.',
+        'Postup: model z programu (Tinkercad, Fusion, Blender) nebo stažený z internetu (například Printables, Thingiverse) se uloží jako STL, v programu slicer se rozřeže na vrstvy a vznikne soubor G-code s pokyny pro tiskárnu.',
+        'Síť musí být uzavřená (vodotěsná) a bez děr, jinak slicer nepozná, co je uvnitř tělesa. Novější formát 3MF ukládá do jednoho souboru i barvy, materiály a nastavení tisku.'] },
       { h: 'Druhy 3D tisku', t: [['Technologie', 'Princip', 'Použití'], [['FDM / FFF', 'tryska vytlačuje roztavený plast', 'školy, prototypy, náhradní díly'], ['SLA / MSLA', 'UV světlo vytvrzuje pryskyřici', 'figurky, šperky, zubní technika'], ['SLS', 'laser spéká plastový prášek', 'pevné funkční díly'], ['SLM / DMLS', 'laser taví kovový prášek', 'letectví, implantáty']]] },
       { h: 'Materiály pro tisk z vlákna (filamenty)', t: [['Materiál', 'Tisk (tryska / podložka)', 'Vlastnosti', 'Vhodné použití'], [
         ['PLA', '190–220 °C / 50–60 °C', 'snadný tisk, tuhý, ale křehký; měkne už kolem 55 °C; vyrábí se z kukuřičného nebo cukrového škrobu', 'výuka, modely, prototypy, dekorace, předměty na stůl'],
@@ -2998,17 +3010,7 @@ const HESLA = {
         ['PA (nylon)', '250–280 °C / 70–90 °C', 'velmi houževnatý, odolný otěru, kluzký; saje vlhkost, před tiskem se suší', 'ozubená kola, panty, kluzná pouzdra, namáhané díly'],
         ['PC (polykarbonát)', '260–300 °C / 100–120 °C', 'velmi pevný a odolný nárazu i teplu (přes 110 °C); náročný tisk v uzavřené tiskárně', 'průmyslové díly, kryty světel, odolné součástky'],
         ['Kompozity CF / GF (např. PLA-CF, PA-CF)', 'podle základního plastu', 'plast s krátkými uhlíkovými nebo skelnými vlákny: výrazně tužší a rozměrově stálejší, ale křehčí; obrušuje trysku, potřebuje kalenou', 'rámy dronů, přípravky, tuhé konstrukční díly']]],
-        po: ['Teploty jsou běžná doporučení výrobců; konkrétní hodnoty jsou na cívce filamentu.'] },
-      { h: 'Mechanické vlastnosti filamentů', t: [['Materiál', 'Pevnost v tahu', 'Tuhost (modul pružnosti)', 'Houževnatost (odolnost nárazu)', 'Snese teplotu do'], [
-        ['PLA', 'asi 50–60 MPa', 'asi 3,5 GPa – tuhý', 'nízká – praská', 'asi 55 °C'],
-        ['PETG', 'asi 45–50 MPa', 'asi 2 GPa', 'střední', 'asi 70 °C'],
-        ['ABS', 'asi 40 MPa', 'asi 2,2 GPa', 'dobrá', 'asi 90 °C'],
-        ['ASA', 'asi 45 MPa', 'asi 2 GPa', 'dobrá', 'asi 90 °C'],
-        ['TPU (tvrdost 95A)', 'asi 30–50 MPa', 'velmi nízká – pružný', 'velmi vysoká, protáhne se o stovky procent', 'asi 60 °C'],
-        ['PA (nylon)', 'asi 50–70 MPa', 'asi 1,5–2 GPa', 'velmi vysoká', 'asi 80 °C'],
-        ['PC', 'asi 60 MPa', 'asi 2,3 GPa', 'velmi vysoká', 'asi 110 °C'],
-        ['PA-CF', 'asi 70–100 MPa', 'asi 5–8 GPa – velmi tuhý', 'střední', 'asi 120–150 °C']]],
-        po: ['Hodnoty jsou orientační, z katalogových listů pro vytištěné zkušební vzorky; liší se podle výrobce a nastavení tisku.', 'Vytištěný díl je nejslabší mezi vrstvami: ve svislém směru (osa Z) mívá jen asi polovinu pevnosti. Namáhané díly se proto otáčejí tak, aby síla nepůsobila kolmo na vrstvy.', 'Pevnost v tahu říká, jakou sílu na 1 mm² průřezu materiál vydrží, než se přetrhne (1 MPa = 1 N/mm²). Tuhost říká, jak málo se prohne; houževnatost, kolik energie pohltí, než praskne.'] }],
+        po: ['Teploty jsou běžná doporučení výrobců; konkrétní hodnoty jsou na cívce filamentu.'] }],
     omyl: ['3D tiskárna vytiskne cokoli za pár minut.', 'Tisk běžného předmětu trvá hodiny. Navíc je potřeba nejdřív 3D model, a ne každý tvar jde vytisknout bez podpěr.'],
     tip: 'Při tisku z PLA stačí větrat místnost; u ABS a pryskyřic je potřeba odsávání nebo uzavřený box.',
     rel: ['3d-skener', 'laser-gravirka', 'rezaci-plotr', 'tiskarny'],
@@ -3188,9 +3190,58 @@ const HESLA = {
       ['2000s', 'Projektor v každé třídě', 'Projektory s výbojkou a vstupem VGA se rozšiřují do škol.'],
       ['2010s', 'Laser a krátká projekce', 'Laserové projektory vydrží desítky tisíc hodin; ultrakrátká projekce svítí z kousku od tabule.'],
       ['2026', 'Panely místo projektorů', 'Interaktivní panely 75–86″ nahrazují projektory v učebnách; projektory zůstávají ve velkých sálech.']],
-    rel: ['monitor', 'kabely'],
+    rel: ['monitor', 'interaktivni-panel', 'kabely'],
     b: [
       BX([0, 0, 0], [300, 240, 100], 'paper', [ci('py', 80, 50, 34, 'dk'), ci('py', 80, 50, 24, 'screen'), slots('py', 160, 20, 120, 60, 7, 'v'), ci('top', 250, 40, 6, 'lt')])] },
+  'interaktivni-panel': { n: 'Interaktivní panely', en: 'interactive flat panels', zak: true,
+    k: [
+      'Interaktivní panel je velká dotyková obrazovka (65–98″), která v učebnách nahrazuje tabuli i projektor. Na obraz se dá psát prstem nebo perem, posouvat a zvětšovat ho gesty.',
+      'Panel má vlastní vestavěný počítač (obvykle s Androidem) s aplikací tabule, prohlížečem a bezdrátovým promítáním. Lze k němu připojit i notebook nebo počítač ve třídě; panel pak slouží jako jeho monitor a dotyková plocha.',
+      'Dotyk většinou snímá rámeček s infračervenými diodami a čidly po obvodu obrazovky: prst přeruší neviditelné paprsky a panel spočítá polohu. Dražší panely mají kapacitní dotyk jako telefon.'],
+    zp: [
+      ['Úhlopříčka', '65–86″'],
+      ['Rozlišení', '4K (3840 × 2160)'],
+      ['Připojení', 'HDMI + USB pro dotyk, nebo jeden kabel USB-C']],
+    p: [
+      ['Úhlopříčka', '65–86″', '98–110″'],
+      ['Rozlišení', '4K', '4K'],
+      ['Jas', '350–450 cd/m²', '500 cd/m² a víc'],
+      ['Dotyk', 'infračervený rámeček, 20–40 dotykových bodů', 'kapacitní (PCAP), 50 bodů a víc'],
+      ['Vestavěný počítač', 'Android, 4–8 GB RAM', 'slot OPS s modulem Windows'],
+      ['Vstupy', 'HDMI, USB-B (dotyk), USB-C', 'USB-C s napájením notebooku 65–100 W, síť, Wi-Fi 6']],
+    o: [
+      ['1981', 'Křída a zpětný projektor', 'Ve třídách se píše na tabuli a promítají fólie.'],
+      ['1991', 'Interaktivní tabule', 'Firma SMART Technologies uvádí SMART Board: dotyková plocha, na kterou svítí projektor.'],
+      ['2000s', 'Tabule s projektorem ve školách', 'Interaktivní tabule (SMART, Promethean) se rozšiřují i do českých škol; obraz kazí stín ruky a dopadající světlo.'],
+      ['2010', 'Slot OPS', 'Intel navrhuje standard OPS – zásuvný počítač přímo do obrazovky.'],
+      ['2010s', 'Dotykové panely LCD', 'Velké dotykové LCD panely bez projektoru: ostřejší obraz, žádný stín ani výměna výbojek.'],
+      ['2026', 'Panel v každé učebně', 'Panely 4K s Androidem, bezdrátovým promítáním a přihlášením kartou (NFC) jsou ve školách standardem.']],
+    s: [
+      { h: 'Jak panel funguje', zak: true, ul: [
+        'Obrazovka: velký panel LCD s podsvícením LED, odolné tvrzené sklo s matnou úpravou proti odleskům.',
+        'Dotyk: infračervený rámeček nebo kapacitní vrstva zjistí polohu prstu či pera; panel rozliší i více dotyků najednou (psaní několika žáků, gesto dvěma prsty).',
+        'Vestavěný počítač: Android s tabulí, prohlížečem a přehráváním souborů z USB; nemusí být zapnutý žádný jiný počítač.',
+        'Připojený počítač: obraz jde kabelem HDMI, dotyk zvlášť kabelem USB. Kabel USB-C (s režimem DisplayPort) zvládne obraz, dotyk i nabíjení notebooku najednou.',
+        'Bezdrátové promítání: obraz z notebooku, tabletu nebo telefonu se pošle přes síť (Miracast, AirPlay, Google Cast nebo aplikace výrobce).'] },
+      { h: 'Panel, nebo projektor?', zak: true, t: [['Vlastnost', 'Interaktivní panel', 'Projektor (s interaktivní tabulí)'], [
+        ['Obraz', 'ostrý a jasný i za denního světla', 'při světle bledne, je potřeba zatemnit'],
+        ['Stín', 'žádný', 'ruka u tabule vrhá stín (méně u ultrakrátké projekce)'],
+        ['Údržba', 'téměř žádná', 'výměna výbojky, čištění filtrů'],
+        ['Velikost obrazu', 'pevná, obvykle do 86″', 'může být mnohem větší'],
+        ['Cena', 'vyšší', 'nižší']]] },
+      { h: 'Technologie dotyku', t: [['Technologie', 'Princip', 'Vlastnosti'], [
+        ['Infračervená (IR)', 'po obvodu svítí neviditelné paprsky, prst nebo pero je přeruší', 'levná a spolehlivá, funguje i v rukavicích; rámeček mírně vystupuje nad sklo, dotyk se ozve těsně před dotknutím'],
+        ['Kapacitní (PCAP)', 'vodivá síť pod sklem zachytí změnu elektrického pole prstu', 'přesná, hladký povrch bez rámečku, jako u telefonu; dražší'],
+        ['Elektromagnetická', 'speciální pero vysílá signál, který zachytí síť cívek', 'velmi přesné psaní, rozliší tlak; potřebuje vlastní pero'],
+        ['Optická (kamery v rozích)', 'kamery v rozích obrazovky sledují prst', 'starší řešení, méně dotyků najednou']]] },
+      { h: 'Optické spojení a paralaxa', p: ['Mezi krycím sklem a panelem LCD bývá mezera. Pero pak píše o pár milimetrů vedle čáry, zvlášť když se díváte šikmo (paralaxa). Dražší panely mají sklo s panelem slepené průhledným lepidlem (optical bonding), takže čára vzniká přímo pod hrotem.'] }],
+    omyl: ['Když připojím notebook k panelu kabelem HDMI, budu ho ovládat dotykem.', 'HDMI přenáší jen obraz a zvuk. Pro dotyk je potřeba ještě kabel USB, nebo jeden kabel USB-C, který přenese obraz i dotyk.'],
+    tip: 'Na panel nepište fixami na bílou tabuli. Pište prstem nebo dodaným perem a čistěte ho suchým nebo lehce navlhčeným hadříkem z mikrovlákna, ne saponátem.',
+    rel: ['projektor', 'monitor', 'kabely', 'usb-c'],
+    b: [
+      BX([0, 0, 40], [320, 14, 190], 'dark', [rc('py', 8, 8, 304, 174, 'screen'), ci('py', 160, 4, 1.6, 'ledg')]),
+      BX([60, -40, 0], [14, 80, 40], 'metal'),
+      BX([246, -40, 0], [14, 80, 40], 'metal')] },
   tiskarny: { n: 'Tiskárny', en: 'printers', zak: true,
     syn: ['tiskárna', 'CMYK', 'laserová', 'inkoustová'],
     k: [
@@ -3416,7 +3467,7 @@ const KATEGORIE = [
   { id: 'rozhrani', n: 'Rozhraní a konektory', popis: 'Vnější porty počítače, kabely a konektory – včetně všech podob USB-C.', ikona: '@usb-c',
     sub: [['Data a periferie', ['usb-c', 'usb-a', 'usb-b', 'usb-mikro', 'kabely']], ['Obraz', ['hdmi', 'displayport', 'dvi', 'vga', 'vystupy']], ['Síť a bezdrát', ['rj45', 'antena']], ['Zvuk', ['audio-jack', 'spdif']], ['Napájení', ['napajeni']], ['Uvnitř počítače', ['pcie-konektor']], ['Historické porty', ['ps2', 'seriovy', 'paralelni', 'firewire', 'esata']]] },
   { id: 'periferie', n: 'Periferie a pracoviště', popis: 'Vstupní a výstupní zařízení a uspořádání pracoviště.', ikona: 'monitor',
-    sub: [['Vstupní zařízení', ['klavesnice', 'mys', 'skenery', 'webkamera']], ['Výstupní zařízení', ['monitor', 'projektor', 'tiskarny', 'reproduktory']], ['Výroba a digitalizace předmětů', ['3d-tiskarna', 'laser-gravirka', 'rezaci-plotr', '3d-skener']], ['Pracoviště', ['ergonomie']]] },
+    sub: [['Vstupní zařízení', ['klavesnice', 'mys', 'skenery', 'webkamera']], ['Výstupní zařízení', ['monitor', 'projektor', 'interaktivni-panel', 'tiskarny', 'reproduktory']], ['Výroba a digitalizace předmětů', ['3d-tiskarna', 'laser-gravirka', 'rezaci-plotr', '3d-skener']], ['Pracoviště', ['ergonomie']]] },
   { id: 'konstrukce', n: 'Konstrukce a formáty', popis: 'Počítačové skříně, jejich části a formáty.', ikona: 'skrin',
     sub: [['Skříň', ['skrin']]] },
   { id: 'polovodice', n: 'Polovodiče a mikrosvět', popis: 'Tranzistor a jeho části – základní stavební kámen všech čipů.', ikona: 'tranzistor', plus: true,
