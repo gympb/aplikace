@@ -146,6 +146,7 @@ dialog.cr p{margin:0 0 12px;font-size:15px;color:var(--ink2)}
 .bx .dc{vector-effect:non-scaling-stroke;stroke:var(--stroke);stroke-width:.8px;fill:none}
 .bx .dc.gl{fill:var(--gold);stroke-width:.4px}.bx .dc.sc{fill:#B9BEC4;stroke-width:.6px}.bx .dc.tr{stroke:#C8A44A;stroke-width:.7px;opacity:.85}.bx .dc.chipl{stroke:#8C9096;stroke-width:.6px}.bx .dc.capt{fill:#9AA1A8}.bx .dc.cpu{fill:#2E3F2C}
 .bx .dc.lt{fill:var(--lt)}.bx .dc.dk{fill:var(--dk)}.bx .dc.gold{fill:var(--gold)}.bx .dc.screen{fill:var(--screen)}
+.bx .dc.hf{fill:#16181B;stroke:none}.bx .dc.hw1{fill:#474B52;stroke:none}.bx .dc.hw2{fill:#5F646C;stroke:none}.bx .dc.dk2{fill:#2A2C30;stroke-width:.4px}.bx .dc.kbd{fill:#33363B;stroke:none}.bx .dc.sc2{fill:#9AA0A7;stroke-width:.4px}.bx .dc.usb3{fill:#2F6FD0;stroke-width:.4px}.bx .dc.usb2{fill:#2A2C30;stroke-width:.4px}.bx .dc.usbr{fill:#C8352E;stroke-width:.4px}.bx .dc.ledg{fill:#6CC04A;stroke-width:.4px}.bx .dc.ledo{fill:#F2A33A;stroke-width:.4px}.bx .dc.jg{fill:#7BC043;stroke-width:.5px}.bx .dc.jp{fill:#E98DB4;stroke-width:.5px}.bx .dc.jb{fill:#5B9BD8;stroke-width:.5px}.bx .dc.jk{fill:#3A3C40;stroke-width:.5px}.bx .dc.jo{fill:#F2A33A;stroke-width:.5px}.bx .dc.pin{fill:#C9A14A;stroke:#8E7232;stroke-width:.4px}.bx .dc.pint{fill:#EFD58E;stroke:none}.bx .dc.cont{stroke:#D9B65C;stroke-width:1.1px;stroke-dasharray:1.4 1.4}.bx .dc.nos{stroke:none}.bx .dc.wt{fill:#E9E6DE;stroke-width:.4px}
 .bx .dc.thin{stroke-width:.6px;stroke:var(--stroke2)}
 .bx.t-dark .dc{stroke:#9A9488}
 .bx.t-dark .dc.dk{fill:#26282C}
@@ -452,6 +453,74 @@ function faceMap(f, X, Y, Z, W, D, H) {
   if (f === 'px') return (u, v) => P(X + W, Y + u, Z + v);
   return (u, v) => P(X + u, Y + D, Z + v);
 }
+
+/* ---- realistické detaily: otvor s viditelnými stěnami, porty, kolíky, sloty ---- */
+const RQ = (m, u, v, w, h) => pstr([m(u, v), m(u + w, v), m(u + w, v + h), m(u, v + h)]);
+function holeR(m, u, v, w, h, d) {
+  d = Math.min(d == null ? Math.min(w, h) * .35 : d, w, h);
+  return `<path class="dc hw1" d="${pstr([m(u, v), m(u + d, v + d), m(u + d, v + h), m(u, v + h)])}"/><path class="dc hw2" d="${pstr([m(u, v), m(u + w, v), m(u + w, v + d), m(u + d, v + d)])}"/><path class="dc hf" d="${RQ(m, u + d, v + d, w - d, h - d)}"/>`;
+}
+function polyD(m, pts, c) { return `<path class="dc ${c}" d="${pstr(pts.map(q => m(q[0], q[1])))}"/>`; }
+function stadium(u, v, w, h) { const r = h / 2, pts = []; for (let i = 0; i <= 8; i++) { const a = Math.PI / 2 + i / 8 * Math.PI; pts.push([u + r + r * Math.cos(a), v + r + r * Math.sin(a)]); } for (let i = 0; i <= 8; i++) { const a = -Math.PI / 2 + i / 8 * Math.PI; pts.push([u + w - r + r * Math.cos(a), v + r + r * Math.sin(a)]); } return pts; }
+function circP(cu, cv, r, n = 24) { return Array.from({ length: n }, (_, i) => { const a = i / n * 2 * Math.PI; return [cu + r * Math.cos(a), cv + r * Math.sin(a)]; }); }
+function portD(m, dc) {
+  const { u, v, k } = dc; let s = '';
+  const R = (uu, vv, w, h, c) => `<path class="dc ${c}" d="${RQ(m, uu, vv, w, h)}"/>`;
+  if (k === 'usba') {
+    s += R(u, v, 13.1, 5.7, 'sc') + holeR(m, u + .5, v + .5, 12.1, 4.7, 1);
+    s += R(u + 1.1, v + 2.7, 10.9, 1.8, dc.c || 'usb3');
+    for (let i = 0; i < 4; i++) s += R(u + 1.9 + i * 2.6, v + 2.45, 1.4, .3, 'gl');
+  } else if (k === 'usbc') {
+    s += polyD(m, stadium(u, v, 8.4, 2.6), 'sc') + polyD(m, stadium(u + .35, v + .35, 7.7, 1.9), 'hw1') + polyD(m, stadium(u + .7, v + .6, 7.2, 1.5), 'hf');
+    s += R(u + 1, v + 1, 6.4, .62, 'dk2'); for (let i = 0; i < 6; i++) s += R(u + 1.4 + i * 1, v + 1.03, .45, .56, 'gl');
+  } else if (k === 'rj45') {
+    s += R(u, v, 16, 13.4, 'sc') + holeR(m, u + 2.15, v + 3.4, 11.7, 7, 1.6) + holeR(m, u + 5.1, v + 1.5, 5.8, 1.9, .6);
+    for (let i = 0; i < 8; i++) s += R(u + 3.3 + i * 1.02, v + 8.7, .42, 1.3, 'gl');
+    s += R(u + .8, v + 11.2, 3, 1.5, 'ledg') + R(u + 12.2, v + 11.2, 3, 1.5, 'ledo');
+  } else if (k === 'hdmi') {
+    const o = [[u, v + 5.6], [u + 15, v + 5.6], [u + 15, v + 1.6], [u + 13.5, v], [u + 1.5, v], [u, v + 1.6]];
+    s += polyD(m, o, 'sc') + polyD(m, [[u + .5, v + 5.1], [u + 14.5, v + 5.1], [u + 14.5, v + 1.8], [u + 13.2, v + .5], [u + 1.8, v + .5], [u + .5, v + 1.8]], 'hw1') + polyD(m, [[u + 1.3, v + 4.6], [u + 14.5, v + 4.6], [u + 14.5, v + 1.8], [u + 13.2, v + .5], [u + 2.6, v + .5], [u + 1.3, v + 1.8]], 'hf');
+    s += R(u + 2.2, v + 2.4, 10.6, 1.3, 'dk2'); for (let i = 0; i < 10; i++) s += R(u + 2.6 + i * 1, v + 2.2, .5, .3, 'gl');
+  } else if (k === 'dp') {
+    const o = [[u, v + 5], [u + 16.1, v + 5], [u + 16.1, v], [u + 1.8, v], [u, v + 1.8]];
+    s += polyD(m, o, 'sc') + polyD(m, [[u + .5, v + 4.5], [u + 15.6, v + 4.5], [u + 15.6, v + .5], [u + 2, v + .5], [u + .5, v + 2]], 'hw1') + polyD(m, [[u + 1.3, v + 4], [u + 15.6, v + 4], [u + 15.6, v + .5], [u + 2.8, v + .5], [u + 1.3, v + 2]], 'hf');
+    s += R(u + 2.4, v + 2.1, 11.6, 1.2, 'dk2'); for (let i = 0; i < 10; i++) s += R(u + 2.8 + i * 1.1, v + 1.9, .5, .3, 'gl');
+  } else if (k === 'jack') {
+    s += polyD(m, circP(u + 3.6, v + 3.6, 3.6), dc.c || 'jg') + polyD(m, circP(u + 3.6, v + 3.6, 2.3), 'hw1') + polyD(m, circP(u + 3.85, v + 3.85, 1.85), 'hf');
+  } else if (k === 'sma') {
+    s += polyD(m, circP(u + 4, v + 4, 4, 6), 'sc') + polyD(m, circP(u + 4, v + 4, 3, 20), 'sc2') + polyD(m, circP(u + 4, v + 4, 1.9, 16), 'hf') + polyD(m, circP(u + 4, v + 4, .55, 10), 'gl');
+  } else if (k === 'sata') {
+    s += holeR(m, u + 1, v + 1.6, 8.6, 1.9, .7) + holeR(m, u + 1, v + .6, 1.6, 1.4, .4) + R(u + 2.8, v + 2.2, 6.4, .5, 'gl');
+  } else if (k === 'btn') {
+    s += R(u, v, 6, 6, 'sc') + polyD(m, circP(u + 3, v + 3, 2.2), 'dk2');
+  }
+  return s;
+}
+function pinsD(m, dc) {
+  const { u, v, nu, nv, p } = dc, skip = new Set(dc.skip || []), L = dc.l || 6; let s = '';
+  for (let j = nv - 1; j >= 0; j--) for (let i = nu - 1; i >= 0; i--) {
+    if (skip.has(j * nu + i)) continue;
+    const cu = u + (i + .5) * p, cv = v + (j + .5) * p;
+    if (dc.k === 'mf') {           // Mini-Fit: čtvercové otvory, některé se zkoseným rohem (proti obrácení)
+      const a = p * .36; s += holeR(m, cu - a, cv - a, 2 * a, 2 * a, a * .6);
+      if ((i + j) % 2) s += polyD(m, [[cu - a, cv + a], [cu - a + a * .7, cv + a], [cu - a, cv + a - a * .7]], dc.c || 'kbd');
+      else s += polyD(m, [[cu + a, cv + a], [cu + a - a * .7, cv + a], [cu + a, cv + a - a * .7]], dc.c || 'kbd');
+    } else if (dc.k === 'dot') {
+      const a = p * .16; s += `<path class="dc gl" d="${RQ(m, cu - a, cv - a, 2 * a, 2 * a)}"/>`;
+    } else {                        // kolík trčící nahoru (jen horní stěna)
+      const a = .34, b = [m(cu - a, cv - a), m(cu + a, cv - a), m(cu + a, cv + a), m(cu - a, cv + a)], t = b.map(q => [q[0], q[1] - L]);
+      s += `<path class="dc pin" d="${pstr(hull(b.concat(t)))}"/><path class="dc pint" d="${pstr(t)}"/>`;
+    }
+  }
+  return s;
+}
+function slotD(m0, dc) {   // slot pro kartu: drážka s kontakty, klíč (přepážka), délka podél u (dir 'v': podél v)
+  const m = dc.dir === 'v' ? (a, b) => m0(b, a) : m0;
+  const { L, W } = dc, u = dc.dir === 'v' ? dc.v : dc.u, v = dc.dir === 'v' ? dc.u : dc.v, gw = dc.gw || 1.8, g0 = v + (W - gw) / 2; let s = holeR(m, u + 2, g0, L - 4, gw, gw * .55);
+  s += `<path class="dc cont" d="${pline([m(u + 2.6, g0 + gw * .62), m(u + L - 2.4, g0 + gw * .62)])}"/><path class="dc cont" d="${pline([m(u + 2.6, g0 + gw - .12), m(u + L - 2.4, g0 + gw - .12)])}"/>`;
+  for (const k of dc.key || []) s += `<path class="dc ${dc.c || 'kbd'}" d="${RQ(m, u + k - .6, g0, 1.2, gw)}"/>`;
+  return s;
+}
 function decal(dc, X, Y, Z, W, D, H) {
   const m = faceMap(dc.f, X, Y, Z, W, D, H), cls = 'dc ' + (dc.c || '');
   const circ = (cu, cv, r, n = 28) => Array.from({ length: n }, (_, i) => { const a = i / n * 2 * Math.PI; return m(cu + r * Math.cos(a), cv + r * Math.sin(a)); });
@@ -512,6 +581,13 @@ function decal(dc, X, Y, Z, W, D, H) {
       }
       return s;
     }
+    case 'hole': return holeR(m, dc.u, dc.v, dc.w, dc.h, dc.d);
+    case 'port': return portD(m, dc);
+    case 'pins': return pinsD(m, dc);
+    case 'slot': return slotD(m, dc);
+    case 'dots': { let d = ''; const gw = dc.w / dc.nu, gh = dc.h / dc.nv, a = Math.min(gw, gh) * (dc.k || .32);
+      for (let i = 0; i < dc.nu; i++) for (let j = 0; j < dc.nv; j++) { const cu = dc.u + (i + .5) * gw, cv = dc.v + (j + .5) * gh; d += pstr([m(cu - a, cv - a), m(cu + a, cv - a), m(cu + a, cv + a), m(cu - a, cv + a)]); }
+      return `<path class="dc ${dc.c || 'gl'} nos" d="${d}"/>`; }
     case 'caps': return dc.pts.map(q => `<path class="dc capt" d="${pstr(circ(q[0], q[1], dc.r, 14))}"/><path class="dc thin" d="${pline([m(q[0] - dc.r * .6, q[1]), m(q[0] + dc.r * .6, q[1])])}"/>`).join('');
     case 'label': return `<path class="dc lt" d="${pstr([m(dc.u, dc.v), m(dc.u + dc.w, dc.v), m(dc.u + dc.w, dc.v + dc.h), m(dc.u, dc.v + dc.h)])}"/>` + [.25, .5, .75].map(k => `<path class="dc thin" d="${pline([m(dc.u + dc.w * .12, dc.v + dc.h * k), m(dc.u + dc.w * (k === .75 ? .55 : .88), dc.v + dc.h * k)])}"/>`).join('');
     case 'fan': {
@@ -614,7 +690,9 @@ function drawCyl(it) {
   const { X, Y, Z, W, D, H } = it, b = it.b, t = b.t || 'paper', r = W / 2, cx = X + r, cy = Y + D / 2, N = 40;
   const ring = z => Array.from({ length: N }, (_, i) => { const a = i / N * 2 * Math.PI; return P(cx + r * Math.cos(a), cy + r * Math.sin(a), z); });
   const bot = ring(Z), top = ring(Z + H), side = hull(bot.concat(top));
-  const dcs = (b.dc || []).map(d => decal(d, X, Y, Z, W, D, H)).join('');
+  const freeD = d => d.free || (d.t === 'pins' && !d.k);
+  const dcs = (b.dc || []).filter(d => !freeD(d)).map(d => decal(d, X, Y, Z, W, D, H)).join('');
+  const dcf = (b.dc || []).filter(freeD).map(d => decal(d, X, Y, Z, W, D, H)).join('');
   const attr = it.id ? ` data-id="${it.id}"` : '';
   const shd = t === 'glass' ? '' : `<path class="shd" d="${pstr(shift(side, 1.6 * KU, 3 * KU))}"/>`;
   return `<g class="bx t-${t}${it.id ? ' part' : ''}"${attr}>${shd}<path class="fl" d="${pstr(side)}"/><path class="sh-c" d="${pstr(side)}"/><path class="ft" d="${pstr(top)}"/><path class="sh-t" d="${pstr(top)}"/>${dcs}<path class="ol" d="${pstr(side)}"/><path class="ol" d="${pstr(top)}"/></g>`;
@@ -624,15 +702,18 @@ function drawBox(it) {
   const { X, Y, Z, W, D, H } = it, b = it.b, t = b.t || 'paper';
   const A = P(X, Y + D, Z), B = P(X + W, Y + D, Z), C = P(X + W, Y, Z), A2 = P(X, Y + D, Z + H), B2 = P(X + W, Y + D, Z + H), C2 = P(X + W, Y, Z + H), O2 = P(X, Y, Z + H);
   const py = [A, B, B2, A2], px = [C, B, B2, C2], tp = [O2, C2, B2, A2], sil = [A, B, C, C2, O2, A2];
-  const minE = Math.min(W, D, H) * .9, r = Math.max(0, Math.min(7 * KU, minE * .45));
+  const rr = b.r != null ? b.r : (it.id && typeof ROUND !== 'undefined' && ROUND[it.id] != null ? ROUND[it.id] : 0);
+  const minE = Math.min(W, D, H) * .9, r = Math.max(0, Math.min(rr * KU, minE * .45));
   const silD = r > .3 * KU ? roundPath(sil, r) : pstr(sil);
   const id = 'c' + (++CLIPN);
-  const dcs = (b.dc || []).map(d => decal(d, X, Y, Z, W, D, H)).join('');
+  const freeD = d => d.free || (d.t === 'pins' && !d.k);
+  const dcs = (b.dc || []).filter(d => !freeD(d)).map(d => decal(d, X, Y, Z, W, D, H)).join('');
+  const dcf = (b.dc || []).filter(freeD).map(d => decal(d, X, Y, Z, W, D, H)).join('');
   const attr = it.id ? ` data-id="${it.id}"` : '';
   const shd = t === 'glass' || it.base ? '' : `<path class="shd" d="${r > .3 * KU ? roundPath(shift(sil, 1.6 * KU, 3 * KU), r) : pstr(shift(sil, 1.6 * KU, 3 * KU))}"/>`;
   const edge = (p, q) => `M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
   const inner = edge(B2, B) + edge(B2, A2) + edge(B2, C2);
-  return `<g class="bx t-${t}${it.id ? ' part' : ''}"${attr}>${shd}<clipPath id="${id}"><path d="${silD}"/></clipPath><g clip-path="url(#${id})"><path class="fl" d="${pstr(py)}"/><path class="sh-l" d="${pstr(py)}"/><path class="fr" d="${pstr(px)}"/><path class="sh-r" d="${pstr(px)}"/><path class="ft" d="${pstr(tp)}"/><path class="sh-t" d="${pstr(tp)}"/>${dcs}<path class="hl" d="${inner}"/></g><path class="ie" d="${inner}"/><path class="ol" d="${silD}"/></g>`;
+  return `<g class="bx t-${t}${it.id ? ' part' : ''}"${attr}>${shd}<clipPath id="${id}"><path d="${silD}"/></clipPath><g clip-path="url(#${id})"><path class="fl" d="${pstr(py)}"/><path class="sh-l" d="${pstr(py)}"/><path class="fr" d="${pstr(px)}"/><path class="sh-r" d="${pstr(px)}"/><path class="ft" d="${pstr(tp)}"/><path class="sh-t" d="${pstr(tp)}"/>${dcs}<path class="hl" d="${inner}"/></g><path class="ie" d="${inner}"/><path class="ol" d="${silD}"/>${dcf}</g>`;
 }
 
 function sceneVB(sc, ts) {
