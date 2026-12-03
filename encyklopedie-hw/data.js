@@ -2596,7 +2596,7 @@ const HESLA = {
         ['Servery a datová centra:', 'musí běžet nepřetržitě; náhlé vypnutí by přerušilo služby pro mnoho uživatelů a mohlo poškodit data. UPS překlene výpadek, než naskočí dieselový generátor, nebo server bezpečně vypne.'],
         ['Síťové prvky:', 'router, přepínače a Wi-Fi ve škole nebo firmě – aby při krátkém výpadku nespadla celá síť.'],
         ['Počítače, které nesmějí vypadnout:', 'pokladny, lékařské a laboratorní přístroje, řízení výroby, ale i domácí úložiště (NAS), kde by náhlé vypnutí mohlo poškodit disky.'],
-        ['Místa s nestabilní sítí:', 'kde proud často vypadává nebo kolísá napětí; UPS typu line-interactive napětí zároveň vyrovnává.']] }],
+        ['Místa s nestabilní sítí:', 'kde proud často vypadává nebo kolísá napětí; mnohé UPS kolísání napětí zároveň vyrovnávají.']] }],
     omyl: ['UPS je prodlužovačka s přepěťovou ochranou.', 'UPS má v sobě akumulátor a měnič, který z něj při výpadku vyrábí střídavé napětí – počítač běží dál.'],
     rel: ['skrin', 'monitor', 'kabely'],
     e: [300, 0, 40],
