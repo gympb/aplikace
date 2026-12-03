@@ -1706,11 +1706,164 @@ const HESLA_PORADI = ['skrin', 'monitor', 'klavesnice', 'mys', 'reproduktory', '
   'socket', 'chipset', 'vrm', 'pcie', 'm2', 'sata', 'uefi', 'cmos', 'io', 'atx24'];
 
 
+/* ================= DOPLŇKY HESEL (z výukových materiálů GymPB, prosinec 2026) =================
+   DOPL[id] = { k: [odstavce navíc], p: [řádky parametrů navíc], o: [body časové osy navíc], s: [sekce], omyl } – připojí se k existujícímu heslu.
+   VIRT = doplňková hesla bez dílu na výkresu (vlastní malý výkres v b). */
+const DOPL = {
+  skrin: {
+    k: ['Skříně se dělí podle polohy na ležící (desktop) a stojící (tower, věž) – dnes je to většinou jedno – a podle velikosti na velké (big tower), střední (midi tower), malé SFF (small form factor) a velmi malé USFF. Díly pro SFF a USFF bývají speciální a těžko se shánějí; z běžných dílů se staví hlavně do větších skříní.',
+        'Zvláštní kategorií jsou barebone počítače: částečně sestavená sada (skříň, deska, zdroj), kterou si uživatel doplní o procesor, paměť a disk. Známým příkladem jsou malé počítače NUC (Next Unit of Computing). Často jsou chlazené pasivně, bez ventilátoru, a slouží jako mediální centrum nebo malý domácí server.'],
+    p: [['Velikostní kategorie', 'midi tower', 'big tower; malé SFF a USFF'], ['Odhlučnění', 'protihlukové rohože, tiché ventilátory', 'pasivně chlazené mini počítače']]
+  },
+  zdroj: {
+    k: ['Kvalitní zdroj je základem stability počítače. Nekvalitní zdroj může při poruše zničit i ostatní součástky, proto se na něm nevyplácí šetřit.']
+  },
+  'zakladni-deska': {
+    k: ['Základní desky vyrábí hlavně „velká čtyřka“ tchajwanských firem: ASUS, Gigabyte, MSI a ASRock. Lepší desky mají kovem vyztužené sloty pro těžké grafické karty a diagnostické LED nebo displej, který při startu ukazuje, kterou součástku deska právě testuje a kde je případně chyba.']
+  },
+  procesor: {
+    k: ['Procesor se řídí instrukční sadou – seznamem příkazů, kterým rozumí. Procesory PC (Intel a AMD, architektura x86) patří k typu CISC (Complex Instruction Set Computing) se složitějšími instrukcemi. Procesory telefonů, tabletů a počítačů Apple s čipy M používají architekturu ARM typu RISC (Reduced Instruction Set Computing): jednodušší instrukce, které se provádějí velmi rychle a úsporně.',
+        'Další parametr je šířka (bitová architektura): kolik bitů procesor zpracuje najednou. První procesory byly 4 a 8bitové, IBM PC měl 16bitový procesor, od 386 jsou 32bitové a dnes 64bitové. Teplo, které musí chladič odvést, udává TDP (Thermal Design Power) ve wattech.'],
+    p: [['Architektura', 'x86-64 (CISC)', 'ARM (RISC) v počítačích Apple a v některých noteboocích'], ['Šířka', '64 bitů', '—']],
+    s: [{ h: 'Výrobci a řady procesorů', t: [['Výrobce', 'Řady pro běžné počítače', 'Výkonné stanice a servery'], [
+      ['Intel', 'Core 3/5/7, Core Ultra 5/7/9 (od roku 2023; dříve Core i3, i5, i7, i9)', 'Xeon'],
+      ['AMD', 'Ryzen 3, 5, 7, 9', 'Threadripper, EPYC'],
+      ['Apple', 'čipy M (M1 v roce 2020 až M6 v roce 2026), architektura ARM', 'varianty Pro, Max, Ultra']]] },
+      { h: 'Šířka procesorů Intel', t: [['Rok', 'Procesor', 'Šířka'], [['1971', '4004', '4 bity'], ['1972', '8008', '8 bitů'], ['1974', '8080', '8 bitů'], ['1978', '8086', '16 bitů'], ['1979', '8088 (IBM PC, 1981)', '16 bitů uvnitř, 8bitová datová sběrnice'], ['1985', '80386', '32 bitů'], ['2003–2004', 'AMD64 / Intel 64', '64 bitů']]] }],
+    o: [['2020', 'ARM v počítačích', 'Apple přechází z procesorů Intel na vlastní čipy M1 s architekturou ARM – úsporné a výkonné.']]
+  },
+  chladic: {
+    k: ['Chlazení může být pasivní (jen kovový žebrovaný blok) nebo aktivní (chladič s ventilátorem). Pasivně chlazené jsou úsporné procesory v malých počítačích a noteboocích.']
+  },
+  ram: {
+    k: ['Operační paměť si lze představit jako pracovní stůl: čím je větší, tím víc programů a dokumentů můžeš mít otevřených najednou, aniž by se musely odkládat do „šuplíku“ – na disk. Paměť je volatilní, po vypnutí se smaže.',
+        'Servery používají paměti ECC (Error Correction Code), které samy odhalí a opraví drobné chyby v datech, například způsobené kosmickým zářením. U počítače, který běží roky bez restartu, je to nutnost.'],
+    p: [['Oprava chyb', 'bez ECC (jen opravy uvnitř čipů DDR5)', 'ECC moduly v serverech a stanicích']]
+  },
+  hdd: {
+    k: ['Data jsou na plotnách uspořádána do soustředných stop, ty se dělí na sektory; stopy pod sebou na všech plotnách tvoří cylindr. Hlava se přesouvá mezi stopami, plotna pod ní rotuje – proto má pevný disk přístupovou dobu v milisekundách.',
+        'Pevné disky se vyrábějí ve formátech 3,5″ (stolní počítače, servery) a 2,5″ (notebooky, externí disky). Servery používají robustnější rozhraní SAS; do řadiče SAS jde zapojit i disk SATA, ale ne naopak.'],
+    p: [['Formát', '3,5″ a 2,5″', '—'], ['Přístupová doba', '5–15 ms', '—']]
+  },
+  'ssd-m2': {
+    k: ['SSD se vyrábí v několika provedeních: v krabičce 2,5″ s rozhraním SATA (náhrada disku v notebooku), jako destička M.2 do slotu na desce nebo jako rozšiřující karta PCIe. Disk M.2 může mít rozhraní SATA (pomalejší, konektor se dvěma zářezy) nebo NVMe po PCIe (rychlejší, jeden zářez).'],
+    p: [['Provedení', 'M.2 NVMe, 2,5″ SATA', 'karta PCIe']]
+  },
+  m2: {
+    k: ['Pozor na klíčování: disky M.2 NVMe mají jeden zářez (klíč M), disky M.2 SATA dva zářezy (klíče B a M). Ne každý slot M.2 umí oba typy – a starší desky slot M.2 vůbec nemají.']
+  },
+  sata: {
+    k: ['Předchůdcem SATA bylo rozhraní IDE (paralelní ATA) se širokým plochým kabelem („kšandou“), který bránil proudění vzduchu a zvládl nejvýš 133 MB/s. V serverech se místo SATA používá robustnější SAS (Serial Attached SCSI).']
+  },
+  uefi: {
+    k: ['Když firmware při startu najde chybu hardwaru (chybí paměť, nefunguje grafika), ohlásí ji pípáním v různých sekvencích, protože obraz ještě nemusí fungovat.',
+        'S firmwarem souvisejí dva pojmy: ovladač (driver) je software, díky kterému se operační systém domluví s konkrétním hardwarem, a Plug and Play je technologie, díky které systém nové zařízení sám rozpozná a nainstaluje mu ovladač.']
+  },
+  gpu: {
+    k: ['Samostatná (dedikovaná) grafická karta se v běžných domácích a kancelářských počítačích používá spíše výjimečně. Většině uživatelů stačí integrovaná grafika v procesoru: nic nestojí navíc, má nízkou spotřebu a zvládne kancelářskou práci, internet i video ve 4K. Samostatná karta je potřeba pro náročné 3D hry, střih videa, 3D modelování a umělou inteligenci.',
+        'Grafické karty vyrábějí NVIDIA (řada GeForce RTX), AMD (Radeon RX) a od roku 2022 i Intel (Arc). Ve hrách pomáhá upscaling (DLSS, FSR, XeSS): karta vykreslí obraz v nižším rozlišení a umělá inteligence ho dopočítá do vyššího – víc snímků za sekundu při téměř stejné kvalitě.'],
+    p: [['Výrobci', 'NVIDIA GeForce RTX, AMD Radeon RX', 'Intel Arc (nižší a střední třída)'], ['VRAM pro hry ve 4K', '12–16 GB', '32 GB']],
+    o: [['2017–2022', 'Těžba kryptoměn', 'Karty se masově používají k těžbě kryptoměn (např. Etherea); nedostatek karet výrazně zvedá ceny.']]
+  },
+  monitor: {
+    k: ['Starší monitory CRT kreslily obraz proudem elektronů, který po řádcích rozsvěcoval světélkující stínítko; barevné měly vše třikrát (pro červenou, zelenou a modrou). Barvy se skládají aditivně z červeného, zeleného a modrého světla (RGB) – stejně jako to vnímá lidské oko třemi druhy čípků.',
+        'LCD panel sám nesvítí: tekuté krystaly jen propouštějí nebo zastiňují světlo podsvícení (dnes LED). Typy panelů se liší: TN (levný, rychlý, horší úhly), VA (vysoký kontrast) a IPS (věrné barvy, dobré pozorovací úhly). OLED podsvícení nepotřebuje, každý bod svítí sám – proto má dokonalou černou a odezvu řádově tisíckrát kratší než LCD.',
+        'Úhlopříčka se udává v palcích: 1″ = 25,4 mm. Full HD je 1920 × 1080 bodů, 4K (UHD) 3840 × 2160 bodů.'],
+    p: [['Vstupy', 'HDMI, DisplayPort', 'USB-C s DisplayPortem'], ['Sestava', 'jeden monitor', 'dva monitory vedle sebe']]
+  },
+  mys: {
+    k: ['Kromě klasických myší existují myši pro notebooky, vertikální (ergonomické, proti syndromu karpálního tunelu), pro leváky, přesné myši pro projektanty a herní myši. Alternativou myši je trackball (kulička se otáčí prstem), grafický tablet s perem nebo 3D myš pro práci v 3D programech.'],
+    o: [['1964', 'Dřevěná krabička', 'Douglas Engelbart a Bill English sestrojí první počítačovou myš – dřevěnou krabičku se dvěma kolečky; veřejně ji předvedou v roce 1968.']]
+  },
+  klavesnice: {
+    k: ['Anglické rozložení se podle prvních písmen nazývá QWERTY, české QWERTZ (prohozené Y a Z, nahoře čísla nahrazená písmeny s diakritikou). Kromě běžných existují ergonomické klávesnice s rozděleným tvarem a herní klávesnice.']
+  },
+  'audio-jack': null
+};
+const VIRT = {
+  raid: { n: 'RAID a síťová úložiště (NAS)', en: 'Redundant Array of Independent Disks, Network Attached Storage', sk: 'Úložiště', no: '',
+    b: [BX([0, 0, 0], [147, 102, 26], 'metal', [rc('top', 16, 14, 76, 70, 'lt'), ci('top', 116, 51, 10, 'thin')]), BX([0, 0, 34], [147, 102, 26], 'metal', [rc('top', 16, 14, 76, 70, 'lt'), ci('top', 116, 51, 10, 'thin')]), BX([0, 0, 68], [147, 102, 26], 'metal', [rc('top', 16, 14, 76, 70, 'lt'), ci('top', 116, 51, 10, 'thin')])],
+    k: ['RAID spojí několik disků tak, že se navenek tváří jako jeden. Podle zapojení (úrovně RAID) přinese vyšší rychlost, ochranu dat při poruše disku, nebo obojí. V serverech je RAID prakticky nutností, v domácích počítačích je volitelný.',
+        'NAS (Network Attached Storage) je malý počítač s několika disky připojený do sítě. Slouží jako společné úložiště pro zálohy, fotky nebo filmy; chytrá televize z něj může přehrávat jako z mediálního serveru.'],
+    p: [['Disků v domácím NAS', '2–4', '8 a víc'], ['Typická úroveň', 'RAID 1 (zrcadlení)', 'RAID 5, 6, 10'], ['Připojení', 'Ethernet 1–2,5 Gb/s', '10 Gb/s']],
+    s: [{ h: 'Úrovně RAID', t: [['Úroveň', 'Princip', 'Disků', 'Při poruše disku'], [
+      ['RAID 0 (prokládání)', 'data se zapisují střídavě na disky – rychlé', '2+', 'přijdeš o všechna data'],
+      ['RAID 1 (zrcadlení)', 'stejná data na dvou discích', '2', 'data jsou na druhém disku'],
+      ['RAID 5', 'data a samoopravné kódy (parita) se střídají na všech discích', '3+', 'vydrží výpadek jednoho disku'],
+      ['RAID 6', 'jako RAID 5, ale dvojí parita', '4+', 'vydrží výpadek dvou disků'],
+      ['RAID 10', 'zrcadlené dvojice, které se prokládají', '4+', 'vydrží výpadek jednoho disku v každé dvojici']]] }],
+    omyl: 'RAID není záloha. Chrání před poruchou disku, ale ne před smazáním souboru, virem, požárem nebo krádeží – smazaný soubor zmizí ze všech disků najednou.',
+    o: [['1981', 'Jeden disk nebo žádný', 'Osobní počítače mají nanejvýš jeden disk; spojování disků se týká sálových počítačů.'], ['1987', 'Vznik pojmu RAID', 'Výzkumníci z Berkeley popíšou, jak z několika levných disků postavit úložiště rychlejší a spolehlivější než jeden drahý disk.'], ['90. léta', 'RAID v serverech', 'Řadiče RAID se stávají standardem serverů.'], ['2000s', 'RAID na deskách', 'Běžné čipové sady umějí RAID 0 a 1; vznikají první domácí NAS.'], ['2026', 'Velká domácí úložiště', 'Domácí NAS s disky po 20 TB a víc slouží jako zálohovací a mediální centrum.']] },
+  opticke: { n: 'Diskety a optické disky', en: 'floppy disk, CD, DVD, Blu-ray', sk: 'Úložiště',
+    b: [BX([0, 0, 0], [146, 170, 42], 'dark', [rc('py', 10, 14, 120, 6, 'lt'), rc('py', 120, 26, 16, 6, 'lt'), ci('py', 112, 29, 1.6, 'gold')]), CY(73, 250, 8, 60, 1.2, 'metal', [ci('top', 60, 60, 52, 'thin'), ci('top', 60, 60, 20, 'thin'), ci('top', 60, 60, 7.5, 'lt')], [0, 0, 0])],
+    k: ['Před pevnými disky a flash pamětmi se data nosila na disketách – ohebném magnetickém kotouči v obalu. Disketové mechaniky dostaly v počítači písmena A: a B:, proto má první pevný disk dodnes písmeno C:.',
+        'Optické disky (CD, DVD, Blu-ray) se čtou laserem: data jsou zapsaná jako drobné prohlubně ve spirálové stopě a laser rozlišuje, jak se od povrchu odráží světlo. Čím kratší vlnová délka laseru, tím menší prohlubně a vyšší kapacita.'],
+    p: [['Disketa', '3,5″, 1,44 MB', '—'], ['CD', '700 MB', 'CD-R (jednorázový zápis), CD-RW (přepisovatelné)'], ['DVD', '4,7 GB', '8,5 GB (dvouvrstvé)'], ['Blu-ray', '25 GB, 50 GB (2 vrstvy)', '100–128 GB (BDXL), M-DISC pro archivaci']],
+    o: [['1981', '5,25″ disketa', 'IBM PC ukládá data na 5,25″ diskety (160 KB, později 360 KB a 1,2 MB) nebo na magnetofonovou kazetu.'], ['1982', 'CD', 'Firmy Sony a Philips uvádějí na trh hudební CD; v polovině 80. let vzniká CD-ROM pro data.'], ['1987', '3,5″ disketa 1,44 MB', 'Menší disketa v pevném plastovém obalu se stává standardem na 15 let.'], ['90. léta', 'CD-ROM v každém PC', 'Mechanika CD je běžnou výbavou; programy a hry se prodávají na CD. Koncem desetiletí vypalovačky CD-R a CD-RW.'], ['1996', 'DVD', 'DVD pojme 4,7 GB – celý film; následují zapisovatelné varianty DVD±R a DVD±RW.'], ['2006', 'Blu-ray', 'Modrofialový laser umožní 25 GB na vrstvu, filmy ve Full HD a později 4K.'], ['2010s', 'Konec mechanik', 'Notebooky i skříně přestávají mít optické mechaniky; data se přenášejí přes internet a flash disky.'], ['2026', 'Archivy a filmy', 'Blu-ray se používá pro filmy ve 4K a pro dlouhodobou archivaci (M-DISC), mechaniky se prodávají jako externí přes USB.']] },
+  karty: { n: 'Přídavné karty', en: 'expansion cards', sk: 'Uvnitř skříně',
+    b: [BX([0, 0, 0], [170, 2, 100], 'pcb', [chip('py', 60, 40, 24, 24, 5, 'all'), tr('py', 10, 10, 150, 80, 10, 4), rc('py', 20, 0, 80, 6, 'gold'), caps('py', [[110, 70], [120, 70], [130, 70]], 4)]), BX([-4, -2, 0], [4, 20, 120], 'metal', [rc('py', 0.5, 30, 3, 14, 'dk'), rc('py', 0.5, 60, 3, 14, 'dk')])],
+    k: ['Přídavné (rozšiřující) karty doplňují nebo vylepšují vlastnosti počítače. Zasouvají se do slotů na základní desce, dnes prakticky jen PCI Express, odkud dostávají data i napájení. Výkonné karty potřebují i přídavné napájení přímo ze zdroje.',
+        'Před koupí karty je třeba ověřit, že je na desce volný slot, že se karta vejde (nekoliduje s chladičem nebo jinou kartou) a že je dost místa ve skříni. Malé skříně (SFF, USFF) sloty často nemají vůbec. Druh karty se dá často poznat podle konektorů na její záslepce.'],
+    s: [{ h: 'Druhy karet', t: [['Karta', 'K čemu', 'Poznámka'], [
+      ['Grafická', 'obraz a výpočty', 'viz heslo Grafická karta'],
+      ['Zvuková', 'kvalitnější zvuk, víc vstupů a výstupů', 'často externí přes USB s kvalitním převodníkem (DAC)'],
+      ['Síťová', 'rychlejší síť (10 Gb/s), Wi-Fi, více portů', ''],
+      ['Řadič USB a dalších portů', 'víc portů USB nebo rychlejší USB', 'karty se sériovým portem pro měřicí přístroje'],
+      ['Řadič RAID', 'diskové pole', 'viz heslo RAID'],
+      ['Adaptér M.2', 'jeden nebo více SSD M.2 do slotu PCIe', 'pro desky s malým počtem slotů M.2']]] }],
+    o: [['1981', 'Vše na kartách', 'IBM PC má grafiku, porty i řadič disket na kartách v 5 slotech ISA.'], ['90. léta', 'Zlatá doba karet', 'Zvuková, síťová, grafická karta a modem – typický počítač má obsazené skoro všechny sloty PCI.'], ['2000s', 'Integrace na desku', 'Zvuk, síť a USB se stěhují na desku; samostatná zůstává hlavně grafická karta.'], ['2026', 'Specializace', 'Přídavné karty se kupují pro konkrétní potřebu: výkonnou grafiku, síť 10 Gb/s, další SSD nebo profesionální zvuk.']] },
+  server: { n: 'Serverový hardware', en: 'server hardware', sk: 'Další',
+    b: [BX([0, 0, 0], [440, 600, 44], 'metal', [rc('py', 10, 8, 420, 28, 'dk'), rep(8, i => rc('py', 16 + i * 52, 11, 46, 22, 'lt')), ci('py', 430, 30, 3, 'gold')].flat()), BX([0, 0, 52], [440, 600, 44], 'metal', [rc('py', 10, 8, 420, 28, 'dk'), rep(8, i => rc('py', 16 + i * 52, 11, 46, 22, 'lt'))].flat())],
+    k: ['Servery musí běžet nepřetržitě – 24 hodin denně, 7 dní v týdnu. Proto mají zdvojené klíčové díly (dva zdroje, disky v RAID), paměti ECC, disky a ventilátory vyměnitelné za chodu (hot-swap) a vzdálenou správu: malý pomocný počítač na desce (IPMI, iDRAC, iLO), přes který jde server restartovat nebo přeinstalovat i na dálku.',
+        'V datových centrech mají servery tvar plochých „zásuvek“ (rack), které se montují nad sebe do kovových skříní. Výkonný server se pomocí virtualizace dělí na mnoho virtuálních serverů; jejich výkon lze podle potřeby zvětšovat bez sahání do hardwaru – na tom stojí cloudové služby. Disky mohou být i v samostatném úložišti připojeném rychlou sítí (např. protokolem iSCSI).'],
+    p: [['Procesory', 'Intel Xeon, AMD EPYC', 'až 256 jader v jednom procesoru (AMD EPYC Zen 6)'], ['Paměť', 'stovky GB ECC', 'terabajty'], ['Formát', 'rack 1U–2U (4,45–8,9 cm vysoký)', '—'], ['Zdroje', '2 zdroje (redundance)', '—']],
+    o: [['1981', 'Sálové počítače', 'Velké firmy používají sálové počítače a minipočítače; PC je osobní stroj.'], ['90. léta', 'PC servery', 'Servery postavené na procesorech x86 a operačních systémech Windows NT, Linux a NetWare se šíří do firem a škol.'], ['2000s', 'Racky a virtualizace', 'Servery se zmenšují do formátu rack; virtualizace umožní provozovat na jednom fyzickém serveru mnoho systémů.'], ['2010s', 'Cloud', 'Výkon se pronajímá v cloudu; aplikace běží v kontejnerech řízených systémy jako Kubernetes.'], ['2026', 'Servery pro AI', 'Datová centra se plní servery s grafickými akcelerátory pro umělou inteligenci; jejich poptávka zdražuje paměti i pro běžné počítače.']] },
+  tiskarny: { n: 'Tiskárny', en: 'printers', sk: 'Periferie',
+    b: [BX([0, 0, 0], [420, 360, 150], 'paper', [rc('top', 20, 20, 380, 40, 'dk'), rc('py', 30, 20, 360, 30, 'dk'), lab('top', 300, 280, 100, 60), ci('top', 380, 250, 8, 'lt')]), BX([60, 330, 60], [300, 120, 2], 'paper', [lines('top', 20, 20, 260, 80, 6, 'u', 'thin')])],
+    k: ['Tiskárna převádí dokument z počítače na papír. Nejrozšířenější jsou inkoustové a laserové tiskárny; barvy skládají z azurové, purpurové, žluté a černé (CMYK) – subtraktivně, opačně než monitor se světlem RGB.',
+        'Inkoustové tiskárny jsou levné na pořízení a tisknou kvalitní fotografie. S cartridgemi bývá provoz drahý, tiskárny s doplňovacími nádržkami jsou dražší, ale tisk z nich je levnější i než u laserových. Laserové tiskárny jsou dražší, rychlejší, mají větší zásobník a levný černobílý tisk; nejdřív se ale musí zahřát.'],
+    p: [['Rozlišení', '600–1 200 DPI', '4 800 DPI a víc (fotografie)'], ['Rychlost', '20–40 stran za minutu', '60+ stran za minutu'], ['Formát', 'A4', 'A3, velkoformátové až A0'], ['Připojení', 'USB, Wi-Fi, síť LAN', 'tisk z mobilu a z cloudu'], ['Funkce', 'oboustranný tisk, kopírování, skenování', 'uživatelské účty, tisk na vyžádání']],
+    s: [{ h: 'Druhy tiskáren', t: [['Druh', 'Princip', 'Použití'], [['Jehličková', 'jehličky tlačí přes barvicí pásku', 'historie; dnes pokladní a průpisy'], ['Termální', 'teplo zčerná termopapír', 'účtenky, štítky'], ['Inkoustová', 'kapičky inkoustu (tepelný bubble jet nebo piezoelektrický tisk)', 'domácnosti, fotografie'], ['Laserová', 'laser nabije válec, toner se zapeče do papíru', 'kanceláře, školy'], ['Velkoformátová', 'inkoust z role papíru', 'plakáty, výkresy (dříve plotry s perem)'], ['3D tiskárna', 'nanáší materiál po vrstvách', 'plast, kov, beton, biomateriály']]] }],
+    o: [['1981', 'Jehličkové tiskárny', 'K IBM PC se připojují jehličkové tiskárny (Epson) paralelním portem; dřív sloužily i dálnopisy.'], ['1984', 'Laser a inkoust pro kancelář', 'HP LaserJet a ThinkJet přinášejí laserový a inkoustový tisk k osobním počítačům.'], ['90. léta', 'Barevný inkoust', 'Barevné inkoustové tiskárny se stávají běžnými i v domácnostech.'], ['2000s', 'Multifunkce a síť', 'Tiskárny přidávají skener a kopírku, připojují se přes USB a síť.'], ['2010s', 'Nádržky a 3D tisk', 'Inkoustové tiskárny s doplňovacími nádržkami zlevňují tisk; 3D tiskárny pronikají do škol.'], ['2026', 'Tisk na vyžádání', 'Školní tiskárny tisknou až po přihlášení u zařízení; tiskne se z mobilu i cloudu.']] },
+  skenery: { n: 'Skenery', en: 'scanners', sk: 'Periferie',
+    b: [BX([0, 0, 0], [300, 430, 50], 'paper', [rc('top', 15, 15, 270, 380, 'screen'), rc('py', 20, 10, 60, 8, 'dk')]), BX([0, -10, 50], [300, 20, 30], 'dark')],
+    k: ['Skener převádí papírovou předlohu, fotografii nebo film na digitální obraz. Řádek senzorů přejíždí pod předlohou a po částech ji osvětluje a snímá. Rozlišení se udává v DPI (bodech na palec).'],
+    s: [{ h: 'Druhy skenerů', t: [['Druh', 'Použití'], [['Plochý', 'dokumenty, fotografie po jednom listu'], ['S podavačem (dokumentový)', 'stohy dokumentů, často oboustranně'], ['Na průhledné předlohy / filmový', 'negativy a diapozitivy; lepší umí hardwarově odstranit škrábance'], ['Přenosný a ruční', 'cestování, čárové kódy v obchodech'], ['3D skener', 'snímání předmětů a celých místností']]] }],
+    p: [['Rozlišení', '600–1 200 DPI', '4 800–6 400 DPI (filmové)'], ['Připojení', 'USB, Wi-Fi', 'skenování přímo do cloudu nebo e-mailu']],
+    o: [['1981', 'Drahé bubnové skenery', 'Skenery používají jen tiskárny a reprodukční studia.'], ['90. léta', 'Ploché skenery', 'Ploché skenery zlevní a připojují se k PC (paralelní port, SCSI, později USB).'], ['2000s', 'Multifunkce', 'Skener je součástí multifunkčních tiskáren.'], ['2026', 'Telefon jako skener', 'Mnoho dokumentů se „skenuje“ fotoaparátem telefonu; samostatné skenery zůstávají pro kvalitu, filmy a hromadné skenování.']] },
+  projektor: { n: 'Projektory', en: 'projectors', sk: 'Periferie',
+    b: [BX([0, 0, 0], [300, 240, 100], 'paper', [ci('py', 80, 50, 34, 'dk'), ci('py', 80, 50, 24, 'screen'), slots('py', 160, 20, 120, 60, 7, 'v'), ci('top', 250, 40, 6, 'lt')])],
+    k: ['Projektor promítá obraz z počítače na plátno nebo stěnu. Uvnitř je zdroj světla (výbojka, LED nebo laser) a zobrazovací čip (LCD nebo DLP se stovkami tisíc mikrozrcátek), který světlo moduluje; objektiv obraz zaostří. Ve třídách ho dnes často nahrazují velké interaktivní panely.'],
+    p: [['Jas', '3 000–5 000 lumenů', '10 000+ (sály)'], ['Rozlišení', 'Full HD', '4K'], ['Zdroj světla', 'LED, laser', '—'], ['Vstupy', 'HDMI, bezdrátové promítání', 'HDBaseT (obraz po síťovém kabelu)']],
+    o: [['1981', 'Zpětné projektory', 'Ve třídách se promítají fólie zpětným projektorem.'], ['90. léta', 'Datové projektory', 'První LCD projektory pro počítače jsou drahé a slabé.'], ['2000s', 'Projektor v každé třídě', 'Projektory s výbojkou a vstupem VGA se rozšiřují do škol.'], ['2010s', 'Laser a krátká projekce', 'Laserové projektory vydrží desítky tisíc hodin; ultrakrátká projekce svítí z kousku od tabule.'], ['2026', 'Panely místo projektorů', 'Interaktivní panely 75–86″ nahrazují projektory v učebnách; projektory zůstávají ve velkých sálech.']] }
+};
+for (const [id, d] of Object.entries(DOPL)) {
+  if (!d || !HESLA[id]) continue;
+  const H = HESLA[id];
+  if (d.k) H.k = H.k.concat(d.k);
+  if (d.p) H.p = H.p.concat(d.p);
+  if (d.s) H.s = (H.s || []).concat(d.s);
+  if (d.o) H.o = H.o.concat(d.o);
+  if (d.omyl) H.omyl = d.omyl;
+}
+const rokKey = r => { const m = String(r).match(/(\d{4})/); if (m) return +m[1] + (/s$/.test(r) ? 5 : 0); const d = String(r).match(/(\d{2})\./); if (d) return 1900 + +d[1] + (/koncem/.test(r) ? 8 : 4); return 0; };
+for (const H of Object.values(HESLA)) H.o.sort((a, b) => rokKey(a[0]) - rokKey(b[0]));
+for (const [id, v] of Object.entries(VIRT)) {
+  HESLA[id] = { k: v.k, p: v.p, s: v.s, o: v.o || [], omyl: v.omyl };
+  PART[id] = { id, n: v.n, en: v.en, virt: true, sk: v.sk, b: v.b, rel: [], scene: null };
+  HESLA_PORADI.push(id);
+}
+VIRT.raid.rel = ['hdd', 'ssd-m2', 'server']; PART.raid.rel = ['hdd', 'ssd-m2', 'server'];
+PART.opticke.rel = ['hdd', 'ssd-m2', 'sata']; PART.karty.rel = ['gpu', 'pcie', 'zakladni-deska']; PART.server.rel = ['raid', 'ram', 'procesor'];
+PART.tiskarny.rel = ['skenery', 'kabely']; PART.skenery.rel = ['tiskarny']; PART.projektor.rel = ['monitor', 'kabely'];
+for (const id of ['hdd', 'ssd-m2']) (PART[id].rel = PART[id].rel || []).push('raid');
+PART.pcie.rel.push('karty'); PART.monitor.rel.push('projektor');
+
 /* ================= STRÁNKY HESEL ================= */
 let MINI = 0;
 function miniSVG(pid) {
   const p = PART[pid]; if (!p || (!p.b && !p.cab)) return '';
-  const items = order(boxesAt(SCENES[p.scene], 0).filter(i => i.id === pid));
+  const items = order(p.virt ? boxesAt({ parts: [p] }, 0) : boxesAt(SCENES[p.scene], 0).filter(i => i.id === pid));
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const it of items) { const b = sbbox(it); x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]); }
   const w = x1 - x0, h = y1 - y0, pad = Math.max(w, h) * .08;
@@ -1724,20 +1877,21 @@ function showHeslo(id, push, zoomed) {
   const H = HESLA[id], p = PART[id]; if (!H || !p) return;
   stopAnim();
   if (push) history.pushState(null, '', '#heslo/' + id);
-  const sc = SCENES[p.scene], i = HESLA_PORADI.indexOf(id), prev = HESLA_PORADI[i - 1], next = HESLA_PORADI[i + 1];
+  const sc = p.virt ? { n: p.sk, lvl: null } : SCENES[p.scene], i = HESLA_PORADI.indexOf(id), prev = HESLA_PORADI[i - 1], next = HESLA_PORADI[i + 1];
   const rel = (p.rel || []).filter(r => HESLA[r] && r !== id).map(r => `<button type="button" class="chip" data-heslo="${r}">${esc(PART[r].n)}</button>`).join('');
-  $('#heslo').innerHTML = `<nav class="crumbs" aria-label="Kde jsem"><button type="button" data-go="${p.scene}">Výkres ${esc(sc.n)}</button><span class="sep" aria-hidden="true">›</span><button type="button" data-rejstrik>Rejstřík hesel</button><span class="sep" aria-hidden="true">›</span><span class="cur" aria-current="page">${esc(p.n)}</span></nav>
+  $('#heslo').innerHTML = `<nav class="crumbs" aria-label="Kde jsem"><button type="button" data-go="${p.virt ? st.scene : p.scene}">${p.virt ? 'Výkres' : 'Výkres ' + esc(sc.n)}</button><span class="sep" aria-hidden="true">›</span><button type="button" data-rejstrik>Rejstřík hesel</button><span class="sep" aria-hidden="true">›</span><span class="cur" aria-current="page">${esc(p.n)}</span></nav>
   <article class="card h-art">
-    <header class="h-head"><div><p class="pos">Heslo ${i + 1} z ${HESLA_PORADI.length} · úroveň ${sc.lvl} · výkres ${esc(sc.n)}, pozice ${p.no}</p><h2>${esc(p.n)}</h2><p class="en">${esc(p.en)}</p></div><button type="button" class="h-mini h-back${zoomed ? ' zin' : ''}" data-go-sel="${id}" title="Ukázat díl na výkresu ${esc(sc.n)}"><span class="sr">Ukázat na výkresu</span>${miniSVG(id)}<span class="h-cap">na výkresu ›</span></button></header>
-    <section><h3>K čemu slouží</h3>${H.k.map(t => `<p>${esc(t)}</p>`).join('')}${p.omyl ? `<div class="omyl"><b>Častý omyl</b>${esc(p.omyl)}</div>` : ''}</section>
+    <header class="h-head"><div><p class="pos">Heslo ${i + 1} z ${HESLA_PORADI.length} · ${p.virt ? 'doplňkové heslo · ' + esc(sc.n) : `úroveň ${sc.lvl} · výkres ${esc(sc.n)}, pozice ${p.no}`}</p><h2>${esc(p.n)}</h2><p class="en">${esc(p.en)}</p></div>${p.virt ? `<div class="h-mini" aria-hidden="true">${miniSVG(id)}</div>` : `<button type="button" class="h-mini h-back${zoomed ? ' zin' : ''}" data-go-sel="${id}" title="Ukázat díl na výkresu ${esc(sc.n)}"><span class="sr">Ukázat na výkresu</span>${miniSVG(id)}<span class="h-cap">na výkresu ›</span></button>`}</header>
+    <section><h3>K čemu slouží</h3>${H.k.map(t => `<p>${esc(t)}</p>`).join('')}${(H.omyl || p.omyl) ? `<div class="omyl"><b>Častý omyl</b>${esc(H.omyl || p.omyl)}</div>` : ''}</section>
     <section><h3>Hlavní parametry v roce 2026</h3>
       <table class="ptab"><thead><tr><th scope="col">Parametr</th><th scope="col">Běžný počítač</th><th scope="col">Špička</th></tr></thead><tbody>${H.p.map(r => `<tr><th scope="row">${esc(r[0])}</th><td data-l="Běžný počítač">${esc(r[1])}</td><td data-l="Špička">${esc(r[2])}</td></tr>`).join('')}</tbody></table>
       <p class="tiny">Stav na konci roku 2026. Špičkou se myslí nejvýkonnější díly pro osobní počítače, ne servery (pokud není uvedeno jinak).</p></section>
+    ${(H.s || []).map(x => `<section><h3>${esc(x.h)}</h3>${x.t ? tab(x.t[0], x.t[1]) : ''}${(x.p || []).map(t => `<p>${esc(t)}</p>`).join('')}</section>`).join('')}
     <section><h3>Vývoj od roku 1981</h3><p class="muted small">Výchozím bodem je osobní počítač IBM PC (model 5150) z roku 1981.</p>
       <ol class="osa">${H.o.map(r => `<li${r[0] === '1981' || r[0].startsWith('1981') ? ' class="start"' : ''}${r[0] === '2026' ? ' class="now"' : ''}><span class="rok">${esc(r[0])}</span><div><b>${esc(r[1])}</b><p>${esc(r[2])}</p></div></li>`).join('')}</ol></section>
     ${id === 'io' || id === 'kabely' ? `<div class="tipbox"><b>Encyklopedie portů</b>Každý port na zadním panelu i kabely, které do nich vedou, popisuje samostatná část Porty a konektory – včetně všech podob USB-C. <button type="button" class="btn quiet" data-porty style="margin-top:8px">Otevřít Porty a konektory ›</button></div>` : ''}
     ${rel ? `<section><h3>Související hesla</h3><div class="chips">${rel}</div></section>` : ''}
-    <div class="h-nav"><button type="button" class="btn primary" data-go-sel="${id}">‹ Ukázat na výkresu</button>${prev ? `<button type="button" class="btn quiet" data-heslo="${prev}">‹ ${esc(PART[prev].n)}</button>` : ''}${next ? `<button type="button" class="btn quiet" data-heslo="${next}">${esc(PART[next].n)} ›</button>` : ''}</div>
+    <div class="h-nav">${p.virt ? '' : `<button type="button" class="btn primary" data-go-sel="${id}">‹ Ukázat na výkresu</button>`}${prev ? `<button type="button" class="btn quiet" data-heslo="${prev}">‹ ${esc(PART[prev].n)}</button>` : ''}${next ? `<button type="button" class="btn quiet" data-heslo="${next}">${esc(PART[next].n)} ›</button>` : ''}</div>
   </article>`;
   view('heslo'); document.title = p.n + ' – Encyklopedie HW';
   window.scrollTo(0, 0);
@@ -1745,10 +1899,10 @@ function showHeslo(id, push, zoomed) {
 function showRejstrik(push) {
   stopAnim();
   if (push) history.pushState(null, '', '#hesla');
-  const groups = [['Pracoviště a periferie', 0], ['Uvnitř skříně', 1], ['Na základní desce', 2]];
+  const groups = [['Pracoviště a periferie', 0], ['Uvnitř skříně', 1], ['Na základní desce', 2], ['Doplňková hesla', null]];
   $('#heslo').innerHTML = `<nav class="crumbs" aria-label="Kde jsem"><button type="button" data-go="${st.scene}">Zpět na výkres</button><span class="sep" aria-hidden="true">›</span><span class="cur" aria-current="page">Rejstřík hesel</span></nav>
   <article class="card h-art"><h2>Rejstřík hesel</h2><p class="muted">Každé heslo popisuje, k čemu komponenta slouží, její hlavní parametry v roce 2026 a vývoj od IBM PC z roku 1981.</p>
-  ${groups.map(([t, l]) => `<h3>${t}</h3><ul class="rej">${HESLA_PORADI.filter(id => SCENES[PART[id].scene].lvl === l).map(id => `<li><button type="button" data-heslo="${id}"><span class="h-mini sm" aria-hidden="true">${miniSVG(id)}</span><span><b>${esc(PART[id].n)}</b><small>${esc(PART[id].en)}</small></span></button></li>`).join('')}</ul>`).join('')}
+  ${groups.map(([t, l]) => `<h3>${t}</h3><ul class="rej">${HESLA_PORADI.filter(id => l === null ? PART[id].virt : !PART[id].virt && SCENES[PART[id].scene].lvl === l).map(id => `<li><button type="button" data-heslo="${id}"><span class="h-mini sm" aria-hidden="true">${miniSVG(id)}</span><span><b>${esc(PART[id].n)}</b><small>${esc(PART[id].en)}</small></span></button></li>`).join('')}</ul>`).join('')}
   </article>`;
   view('heslo'); document.title = 'Rejstřík hesel – Encyklopedie HW';
   window.scrollTo(0, 0);
