@@ -3229,7 +3229,7 @@ const HESLA = {
         ['Údržba', 'téměř žádná', 'výměna výbojky, čištění filtrů'],
         ['Velikost obrazu', 'pevná, obvykle do 86″', 'může být mnohem větší'],
         ['Cena', 'vyšší', 'nižší']]] },
-      { h: 'Příklad: ViewSonic IFP8651 (v našich učebnách)', zak: true,
+      { h: 'Příklad: ViewSonic IFP8651 (v našich učebnách)', konec: true,
         p: ['Panel ViewBoard IFP8651 firmy ViewSonic má úhlopříčku 86″ (asi 218 cm) a rozlišení 4K. Je to typický školní panel současné generace s vlastním počítačem s Androidem.'],
         ul: [
           ['Velký a ostrý obraz:', '86″ ve 4K (3840 × 2160) – text je čitelný i ze zadních lavic, s jasem 500 cd/m² bez zatemňování třídy.'],
