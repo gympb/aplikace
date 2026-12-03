@@ -46,11 +46,34 @@ const SCHEMA_SVG = `<svg viewBox="0 0 640 330" class="schema" role="img" aria-la
 <rect x="20" y="130" width="120" height="70" rx="8"/><text x="80" y="160">Paměť RAM</text><text x="80" y="180" class="s">DDR5 · ~90 GB/s</text>
 <rect x="250" y="10" width="140" height="60" rx="8"/><text x="320" y="36">Grafická karta</text><text x="320" y="54" class="s">PCIe x16 · ~64 GB/s</text>
 <rect x="470" y="40" width="150" height="60" rx="8"/><text x="545" y="66">SSD M.2 (NVMe)</text><text x="545" y="84" class="s">PCIe x4 · ~16 GB/s</text>
-<rect x="260" y="250" width="120" height="50" rx="8"/><text x="320" y="272">Čipová sada</text><text x="320" y="288" class="s">DMI / PCIe x4–x8</text>
+<rect x="260" y="250" width="120" height="50" rx="8"/><text x="320" y="270">Čipová sada</text><text x="320" y="288" class="s">dříve jižní můstek</text>
 <rect x="470" y="250" width="150" height="40" rx="8"/><text x="545" y="275">USB · síť · Wi-Fi</text>
 <rect x="20" y="250" width="150" height="40" rx="8"/><text x="95" y="275">SATA disky · zvuk</text>
 <rect x="470" y="300" width="150" height="26" rx="6" class="dim"/><text x="545" y="318" class="s">klávesnice, myš, tiskárna</text>
 <rect x="20" y="300" width="150" height="26" rx="6" class="dim"/><text x="95" y="318" class="s">reproduktory, mikrofon</text></g></svg>`;
+const MOSTKY_SVG = `<svg viewBox="0 0 640 360" class="schema" role="img" aria-label="Schéma počítače s dvěma můstky: procesor nahoře, pod ním severní můstek s pamětí a grafikou AGP, pod ním jižní můstek s PCI, IDE, USB, zvukem a BIOSem">
+<g class="sch-l"><path d="M320 70V110"/><path d="M230 140H140"/><path d="M410 140H490"/><path d="M320 170V220"/><path d="M230 250H140"/><path d="M410 250H490"/><path d="M260 280L170 320"/><path d="M380 280L470 320"/></g>
+<g class="sch-b"><rect x="230" y="10" width="180" height="60" rx="10" class="cpu"/><text x="320" y="36">Procesor (CPU)</text><text x="320" y="54" class="s">jen jádro a cache</text>
+<rect x="230" y="110" width="180" height="60" rx="10" class="nb"/><text x="320" y="136">Severní můstek</text><text x="320" y="154" class="s">řadič paměti · grafika</text>
+<rect x="20" y="110" width="120" height="60" rx="8"/><text x="80" y="136">Paměť RAM</text><text x="80" y="154" class="s">SDRAM, DDR</text>
+<rect x="490" y="110" width="130" height="60" rx="8"/><text x="555" y="136">Grafická karta</text><text x="555" y="154" class="s">AGP, později PCIe</text>
+<rect x="230" y="220" width="180" height="60" rx="10" class="sb"/><text x="320" y="246">Jižní můstek</text><text x="320" y="264" class="s">pomalé vstupy a výstupy</text>
+<rect x="20" y="220" width="120" height="60" rx="8"/><text x="80" y="246">Disky</text><text x="80" y="264" class="s">IDE, SATA</text>
+<rect x="490" y="220" width="130" height="60" rx="8"/><text x="555" y="246">Sloty PCI</text><text x="555" y="264" class="s">zvuk, síť, modem</text>
+<rect x="40" y="320" width="160" height="32" rx="6" class="dim"/><text x="120" y="341" class="s">USB, klávesnice, myš</text>
+<rect x="440" y="320" width="160" height="32" rx="6" class="dim"/><text x="520" y="341" class="s">BIOS, hodiny, zvuk</text>
+<text x="420" y="94" class="s" style="text-anchor:start">sběrnice FSB</text></g></svg>`;
+const VONNEUMANN_SVG = `<svg viewBox="0 0 640 320" class="schema" role="img" aria-label="Von Neumannovo schéma: řadič a aritmeticko-logická jednotka tvoří procesor, propojené s operační pamětí a se vstupním a výstupním zařízením; řídicí signály a data">
+<defs><marker id="vn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="sch-ar"/></marker></defs>
+<rect x="190" y="20" width="260" height="190" rx="12" class="dim"/><text x="320" y="42" class="s">procesor</text>
+<g class="sch-b"><rect x="220" y="55" width="200" height="56" rx="8" class="cpu"/><text x="320" y="80">Řadič</text><text x="320" y="98" class="s">řídí ostatní části</text>
+<rect x="220" y="135" width="200" height="56" rx="8" class="nb"/><text x="320" y="160">ALU</text><text x="320" y="178" class="s">aritmeticko-logická jednotka</text>
+<rect x="250" y="250" width="140" height="56" rx="8" class="sb"/><text x="320" y="275">Operační paměť</text><text x="320" y="293" class="s">program i data</text>
+<rect x="20" y="135" width="130" height="56" rx="8"/><text x="85" y="160">Vstup</text><text x="85" y="178" class="s">klávesnice, myš</text>
+<rect x="490" y="135" width="130" height="56" rx="8"/><text x="555" y="160">Výstup</text><text x="555" y="178" class="s">monitor, tiskárna</text></g>
+<g class="sch-l"><path d="M150 163H218" marker-end="url(#vn)"/><path d="M422 163H488" marker-end="url(#vn)"/><path d="M300 193V248" marker-start="url(#vn)" marker-end="url(#vn)"/><path d="M340 113V133" marker-start="url(#vn)" marker-end="url(#vn)"/></g>
+<g class="sch-c"><path d="M220 83H85V133" marker-end="url(#vn)"/><path d="M420 83H555V133" marker-end="url(#vn)"/><path d="M420 100H440V278H392" marker-end="url(#vn)"/></g>
+<text x="150" y="76" class="s">řízení</text><text x="500" y="76" class="s">řízení</text><text x="290" y="232" class="s" style="text-anchor:end">data a instrukce</text></svg>`;
 
 /* ================= VÝKRESY =================
    Scéna = jeden výkres: n, lvl (úroveň), intro, base (podklad), parts (díly).
@@ -988,13 +1011,16 @@ const HESLA = {
       ['Procesor – čipová sada', 'kolem 8–16 GB/s', '—'],
       ['USB / SATA', '0,6–2,5 GB/s / 0,6 GB/s', 'USB4 až 10 GB/s']],
     o: [
+      ['1945', 'Von Neumannovo schéma', 'John von Neumann popíše počítač, který má program uložený v paměti spolu s daty. Podle tohoto schématu se stavějí skoro všechny počítače dodnes.'],
       ['1981', 'Jedna sběrnice', 'V IBM PC jsou procesor, paměť i všechny karty na jedné společné sběrnici.'],
-      ['90. léta', 'Dva můstky', 'Severní můstek propojuje procesor s pamětí a grafikou, jižní obsluhuje pomalá zařízení.'],
+      ['90. léta', 'Severní a jižní můstek', 'Čipová sada má dva čipy: severní můstek propojuje procesor s pamětí a grafikou, jižní obsluhuje pomalá zařízení (disky, PCI, USB, zvuk).'],
       ['2003–2009', 'Paměť k procesoru', 'Řadič paměti se stěhuje do procesoru (AMD 2003, Intel 2008); severní můstek mizí.'],
       ['2011', 'Grafika v procesoru', 'Grafické jádro je na stejném čipu jako procesor.'],
       ['2020s', 'Systém na čipu', 'U čipů Apple M a notebooků je procesor, grafika i paměť v jednom pouzdře – data mají nejkratší cestu.']],
     s: [
-      { h: 'Kudy tečou data', html: SCHEMA_SVG }],
+      { h: 'Kudy tečou data dnes', html: SCHEMA_SVG },
+      { h: 'Dříve: severní a jižní můstek (asi 1995–2010)', html: MOSTKY_SVG, p: ['Procesor tehdy obsahoval jen výpočetní jádro a cache. Vše ostatní obstarávala čipová sada ze dvou čipů. Severní můstek (northbridge, oranžově) byl blízko procesoru a obsluhoval rychlá zařízení: operační paměť (měl v sobě řadič paměti) a grafickou kartu přes slot AGP. S procesorem ho spojovala sběrnice FSB. Jižní můstek (southbridge, zeleně) obsluhoval pomalejší zařízení: disky IDE a SATA, sloty PCI, USB, zvuk, klávesnici a čip BIOSu.', 'Postupně se funkce severního můstku přestěhovaly do procesoru: nejdřív řadič paměti (AMD 2003, Intel 2008), pak linky PCI Express pro grafiku a grafické jádro. Dnešní čipová sada je vlastně bývalý jižní můstek.'] },
+      { h: 'Von Neumannovo schéma (1945)', html: VONNEUMANN_SVG, p: ['Matematik John von Neumann v roce 1945 popsal, z čeho se počítač skládá a jak pracuje. Počítač má pět částí: řadič, aritmeticko-logickou jednotku (ALU), operační paměť, vstupní a výstupní zařízení. Řadič a ALU dnes tvoří procesor.'], ul: ['Program i data jsou uložené ve stejné operační paměti jako čísla ve dvojkové soustavě – počítač se přeprogramuje jen změnou obsahu paměti, ne přepojením drátů.', 'Paměť je rozdělená na buňky stejné velikosti s adresami.', 'Instrukce se vykonávají postupně jedna za druhou; pořadí lze změnit skokem.', 'Cyklus procesoru: řadič načte z paměti instrukci (fetch), rozluští ji (decode), ALU ji provede (execute) a výsledek se uloží; pak se pokračuje další instrukcí.', 'Slabina: procesor i paměť sdílejí jednu cestu pro data i instrukce, takže procesor často čeká na paměť (von Neumannovo úzké hrdlo). Proto mají dnešní procesory vyrovnávací paměti cache a oddělené cache pro instrukce a data.'] }],
     rel: ['procesor', 'ram', 'zakladni-deska', 'chipset', 'pcie'],
     b: [
       BX([0, 0, 0], [80, 80, 20], 'metal', [rc('top', 15, 15, 50, 50, 'lt')]),
