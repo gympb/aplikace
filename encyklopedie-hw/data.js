@@ -1303,3 +1303,335 @@ const SYN = {
   'audio-jack': ['jack', 'zvuková karta', 'sluchátka'], tiskarny: ['tiskárna', 'CMYK', 'laserová', 'inkoustová'], typy: ['notebook', 'tablet', 'all-in-one', 'mini PC'],
   dimm: ['slot pro paměť'], 'bunka-dram': ['DRAM'], 'bunka-nand': ['NAND', 'flash'], nand: ['flash', 'NAND'], karty: ['zvuková karta', 'síťová karta', 'řadič'], server: ['Xeon', 'EPYC', 'rack', 'cloud', 'virtualizace']
 };
+
+/* ================= PLNÁ HESLA DÍLŮ (fáze 2) =================
+   ENTRIES[id] = { k, p, o, omyl?, s? } – nahradí základní popis dílu z výkresu. Stav ke konci roku 2026. */
+const ENTRIES = {
+  propojeni: {
+    k: ['Vnitřní propojení (interconnect) je síť sběrnic uvnitř procesoru, po které si jádra, cache, řadič paměti a vstupy a výstupy předávají data. Čím víc jader, tím důležitější je, aby propojení nebylo úzkým hrdlem.',
+        'Intel používá kruhovou sběrnici (ring) v běžných procesorech a mřížku (mesh) v serverech, u procesorů skládaných z dlaždic (tiles) i propojení mezi nimi. AMD spojuje čiplety s jádry a čip vstupů a výstupů sběrnicí Infinity Fabric.'],
+    p: [['Topologie', 'kruh (ring), propojení čipletů', 'mřížka (mesh) v serverech'], ['Propustnost', 'desítky GB/s na čiplet', 'stovky GB/s až TB/s mezi dlaždicemi'], ['Spotřeba', 'jednotky wattů', 'u serverů desítky wattů']],
+    o: [['1981', 'Jedna vnější sběrnice', 'Procesor 8088 má jedinou vnější sběrnici; vnitřní propojení je jednoduché.'], ['2008', 'QPI a HyperTransport', 'S řadičem paměti v procesoru přichází rychlé propojení bod–bod mezi procesory a čipovou sadou.'], ['2011', 'Kruhová sběrnice', 'Intel Sandy Bridge propojuje jádra, cache L3 a grafiku kruhem.'], ['2017', 'Infinity Fabric a mesh', 'AMD Ryzen spojuje bloky sběrnicí Infinity Fabric, Intel serverové procesory mřížkou.'], ['2019', 'Čiplety', 'Propojení vede mezi samostatnými čipy v jednom pouzdře.'], ['2023–2024', 'Dlaždice na podložce', 'Intel skládá procesor z dlaždic na křemíkové podložce (Foveros); propojení vede skrz ni.']] },
+  cip: {
+    k: ['Čip (die) je křemíková destička, na které je vyleptaný vlastní obvod procesoru – miliardy tranzistorů propojených desítkami vrstev kovových spojů. Vyrábí se po stovkách na kruhovém křemíkovém plátu (waferu) o průměru 300 mm, který se pak rozřeže.',
+        'Dnešní procesory bývají složené z několika menších čipů (čipletů): čipy s jádry z nejmodernější výroby a čip vstupů a výstupů z levnější. Menší čipy mají méně výrobních vad a dají se kombinovat do různých modelů.'],
+    p: [['Plocha čipu', '70–120 mm² (čiplet s jádry)', '750 mm² (největší grafické čipy)'], ['Výrobní proces', 'třída 4–3 nm', 'první čipy třídy 2 nm'], ['Počet tranzistorů', 'jednotky až desítky miliard', 'přes 90 miliard (grafický čip)'], ['Kovové vrstvy', '15–20', '—']],
+    o: [['1981', '3 mikrometry', 'Čip procesoru 8088 má asi 29 000 tranzistorů vyrobených 3µm technologií.'], ['1989', 'Milion tranzistorů', 'Procesor 486 překonává milion tranzistorů (1µm technologie).'], ['2000', '180 nm', 'Výrobní proces klesá pod 200 nm; wafery 300 mm.'], ['2011', 'FinFET', 'Prostorové tranzistory umožní další zmenšování (22 nm).'], ['2019', 'Čiplety', 'AMD skládá procesor z čipletů 7 nm a čipu vstupů a výstupů.'], ['2026', 'Třída 2 nm', 'První čipy třídy 2 nm s tranzistory GAA míří do počítačů (např. Apple M6).']],
+    omyl: 'Označení „3 nm“ není skutečný rozměr žádné části tranzistoru. Je to obchodní název generace výroby; skutečné rozměry jsou větší (desítky nm).' },
+  jadro: {
+    k: ['Jádro procesoru je samostatná výpočetní jednotka, která umí vykonávat jeden program (u technologie SMT dva). Má vlastní dekodér instrukcí, výpočetní jednotky, registry a cache L1 a L2. Procesor s osmi jádry tak může souběžně počítat osm úloh.',
+        'Moderní jádro provádí instrukce mimo pořadí (out-of-order) a spekulativně: odhadne, kudy program půjde, a počítá dopředu. Intel kombinuje výkonná jádra P s úspornými jádry E; AMD nabízí plná jádra Zen a úspornější Zen c.'],
+    p: [['Počet jader', '6–8', '16–24'], ['Vláken na jádro', '1–2 (SMT)', '—'], ['Instrukcí za takt', '6–8 dekódovaných', 'přes 8'], ['Cache na jádro', 'L1 80 KB, L2 1–3 MB', '—']],
+    o: [['1981', 'Jedno jednoduché jádro', 'Procesor 8088 provádí instrukce postupně, jednu instrukci za několik taktů.'], ['1993', 'Dvě instrukce za takt', 'Pentium má dvě souběžné výpočetní linky.'], ['1995', 'Mimo pořadí', 'Pentium Pro provádí instrukce mimo pořadí a překládá je na mikrooperace.'], ['2002', 'Hyper-Threading', 'Jedno jádro zpracovává dvě vlákna.'], ['2005', 'Dvě jádra', 'První dvoujádrové procesory pro PC.'], ['2021', 'Hybridní jádra', 'Intel kombinuje jádra P a E, podobně jako mobilní čipy ARM.'], ['2026', 'Až 24 jader', 'Běžné procesory mají 6–8 jader, nejvýkonnější 16 (AMD) a 24 (Intel).']],
+    omyl: 'Více jader nezrychlí každý program. Program musí umět práci rozdělit; mnoho her a běžných aplikací využije naplno jen několik jader.' },
+  igpu: {
+    k: ['Grafické jádro (iGPU) je grafický procesor zabudovaný přímo v procesoru. Používá operační paměť počítače místo vlastní VRAM a posílá obraz do výstupů HDMI a DisplayPort na zadním panelu desky nebo do displeje notebooku.',
+        'Stačí na kancelář, internet, výuku i přehrávání videa ve 4K – umí ho dekódovat hardwarově. Procesory s výkonnější integrovanou grafikou (AMD je nazývá APU) zvládnou i méně náročné hry. Pro náročné 3D hry a výpočty se přidává samostatná grafická karta.'],
+    p: [['Výkon', 'základní (2–4 grafická jádra)', 'APU s 12 jednotkami RDNA 3; v noteboocích až 40'], ['Paměť', 'sdílí operační paměť', '—'], ['Výstupy', '2–4 monitory', '—'], ['Video', 'dekódování H.265, AV1', 'kódování AV1']],
+    o: [['1981', 'Grafika na kartě', 'IBM PC potřebuje grafickou kartu MDA nebo CGA.'], ['1999', 'Grafika v čipové sadě', 'Intel 810 má grafiku v severním můstku; levné počítače nepotřebují kartu.'], ['2010–2011', 'Grafika v procesoru', 'Intel přidává grafiku do pouzdra a pak přímo na čip (Sandy Bridge); AMD uvádí APU.'], ['2020', 'Sjednocená paměť', 'Čipy Apple M sdílejí rychlou paměť mezi procesorem a grafikou.'], ['2022', 'Grafika v každém Ryzenu', 'Všechny procesory AMD pro AM5 mají základní grafiku.'], ['2026', 'Výkonné APU', 'Integrovaná grafika v noteboocích dosahuje úrovně levných samostatných karet.']] },
+  'radic-pameti': {
+    k: ['Řadič paměti (IMC, integrated memory controller) je část procesoru, která řídí komunikaci s moduly RAM: posílá adresy, čte a zapisuje data, hlídá časování a obnovování buněk. Od jeho kvality závisí, jak rychlé paměti počítač zvládne.',
+        'Běžné procesory mají dva paměťové kanály; každý modul DDR5 má navíc dva nezávislé 32bitové podkanály. Pracovní stanice a servery mají 4 až 12 kanálů.'],
+    p: [['Kanály', '2 (DDR5)', '8–12 (servery)'], ['Podporovaná rychlost', 'DDR5-5600 až 6400', 'přes 8000 MT/s (přetaktování)'], ['Propustnost', 'kolem 90 GB/s', 'stovky GB/s (servery)']],
+    o: [['1981', 'Logika na desce', 'Paměť IBM PC řídí obvody na základní desce.'], ['90. léta', 'Severní můstek', 'Řadič paměti je v čipové sadě (severním můstku).'], ['2003', 'AMD Athlon 64', 'Řadič paměti se stěhuje do procesoru – kratší cesta k paměti.'], ['2008', 'Intel Nehalem', 'I Intel přesouvá řadič paměti do procesoru.'], ['2021–2022', 'DDR5', 'Řadiče přecházejí na DDR5 se dvěma podkanály na modul.'], ['2026', 'CUDIMM', 'Řadiče podporují moduly s vlastním generátorem hodin a rychlosti přes 8000 MT/s.']] },
+  'io-cast': {
+    k: ['Část vstupů a výstupů (I/O) obsahuje řadiče, kterými procesor komunikuje s okolím: linky PCI Express pro grafickou kartu a disky M.2, propojení s čipovou sadou, u některých procesorů i USB a Thunderbolt a výstupy pro monitory.',
+        'U AMD je to samostatný čip (I/O die) vedle čipletů s jádry, vyrobený starší a levnější technologií. Intel ji má v samostatné dlaždici (SoC tile).'],
+    p: [['Linky PCIe z procesoru', '20–28 (PCIe 5.0 a 4.0)', '128 (servery)'], ['USB v procesoru', '2–4 porty USB', 'USB4 / Thunderbolt (notebooky)'], ['Propojení s čipovou sadou', 'DMI 4.0 x8 / PCIe 4.0 x4', '—']],
+    o: [['1981', 'Vše na desce', 'Procesor 8088 má jen sběrnici; vše ostatní obstarávají čipy na desce.'], ['2009', 'PCIe v procesoru', 'Linky PCI Express pro grafiku se stěhují z čipové sady do procesoru.'], ['2019', 'Samostatný čip I/O', 'AMD Ryzen 3000 odděluje vstupy a výstupy do vlastního čipu.'], ['2021–2022', 'PCIe 5.0', 'Procesory nabízejí linky PCIe 5.0 pro grafiku a SSD.'], ['2026', 'Thunderbolt a USB4', 'Procesory pro notebooky mají Thunderbolt přímo v sobě.']] },
+  alu: {
+    k: ['Aritmeticko-logická jednotka (ALU) provádí základní operace s celými čísly: sčítání, odčítání, porovnání a logické operace (AND, OR, XOR, posuny). Je postavená z logických hradel, a ta z tranzistorů.',
+        'Moderní jádro má několik ALU vedle sebe, takže v jednom taktu provede několik operací souběžně – pokud na sobě nezávisejí.'],
+    p: [['Šířka', '64 bitů', '—'], ['Počet ALU na jádro', '4–6', '—'], ['Doba operace', 'sčítání za 1 takt (asi 0,2 ns)', '—']],
+    o: [['1981', '16bitová ALU', 'Procesor 8088 má jednu 16bitovou ALU; sčítání trvá několik taktů.'], ['1985', '32 bitů', 'Procesor 386 počítá s 32bitovými čísly.'], ['1993', 'Dvě ALU', 'Pentium má dvě celočíselné linky.'], ['2003', '64 bitů', 'Architektura AMD64 rozšiřuje ALU na 64 bitů.'], ['2026', 'Šest ALU v jádře', 'Výkonná jádra mají kolem šesti celočíselných jednotek.']] },
+  fpu: {
+    k: ['Vektorová a desetinná jednotka počítá s desetinnými čísly (čísla s plovoucí řádovou čárkou) a umí jednou instrukcí zpracovat celou skupinu čísel najednou (SIMD). Využívá se ve hrách, při úpravě fotek a videa, ve vědeckých výpočtech i umělé inteligenci.',
+        'Instrukční sady se jmenují MMX, SSE, AVX a AVX-512; čím širší registry, tím víc čísel najednou – AVX-512 zpracuje 16 čísel s jednoduchou přesností v jedné instrukci.'],
+    p: [['Šířka vektoru', '256 bitů (AVX2)', '512 bitů (AVX-512)'], ['Formáty čísel', '32 a 64bitová desetinná', 'i 8 a 16bitová pro AI'], ['Výkon', 'stovky GFLOPS na procesor', 'jednotky TFLOPS']],
+    o: [['1980', 'Koprocesor 8087', 'Desetinná čísla počítá samostatný čip, který lze přidat do patice na desce IBM PC.'], ['1989', 'FPU v procesoru', 'Procesor 486DX má matematický koprocesor přímo na čipu.'], ['1997', 'MMX', 'První instrukce SIMD pro multimédia.'], ['1999', 'SSE', 'Vektory desetinných čísel (128 bitů).'], ['2011', 'AVX', 'Vektory 256 bitů.'], ['2017', 'AVX-512', 'Vektory 512 bitů v serverových procesorech.'], ['2024', 'Plná šířka 512 bitů', 'AMD Zen 5 počítá AVX-512 v plné šířce; procesory dostávají i samostatnou jednotku pro AI (NPU).']] },
+  dekoder: {
+    k: ['Dekodér instrukcí čte instrukce programu a rozkládá je na jednoduché vnitřní kroky (mikrooperace), které umí provést výpočetní jednotky. U procesorů x86 je to náročné, protože instrukce mají různou délku (1 až 15 bajtů).',
+        'Hotové mikrooperace si jádro ukládá do zvláštní cache, aby opakující se smyčky nemusely dekódovat znovu.'],
+    p: [['Šířka dekódování', '4–8 instrukcí za takt', '—'], ['Cache mikrooperací', 'tisíce mikrooperací', '—']],
+    o: [['1981', 'Mikrokód', 'Procesor 8088 provádí složité instrukce postupně podle mikrokódu uloženého v čipu.'], ['1995', 'Mikrooperace', 'Pentium Pro překládá instrukce x86 na jednoduché mikrooperace.'], ['2000', 'Trace cache', 'Pentium 4 ukládá už dekódované instrukce.'], ['2011', 'Cache mikrooperací', 'Intel Sandy Bridge zavádí cache dekódovaných mikrooperací.'], ['2024', 'Široké dekodéry', 'Výkonná jádra dekódují 8 instrukcí za takt.']] },
+  prediktor: {
+    k: ['Prediktor skoků odhaduje, kterou větví se program vydá (například zda se podmínka splní), ještě než je výsledek známý. Jádro pak spekulativně počítá dál podle odhadu. Když se splete, rozpracovanou práci zahodí a začne znovu – to stojí desítky taktů.',
+        'Moderní prediktory se učí z historie skoků a trefí se ve velké většině případů; jejich přesnost výrazně ovlivňuje výkon procesoru.'],
+    p: [['Úspěšnost', 'přes 95 %', '—'], ['Cena chybného odhadu', '15–20 taktů', '—']],
+    o: [['1981', 'Bez předpovědi', 'Procesor 8088 skoky nepředpovídá; prostě počká.'], ['1993', 'První prediktor x86', 'Pentium si pamatuje cíle skoků (BTB).'], ['2000s', 'Učící se prediktory', 'Prediktory sledují historii mnoha skoků.'], ['2018', 'Spectre a Meltdown', 'Objevené zranitelnosti zneužívají spekulativní provádění; procesory i systémy dostávají ochrany.'], ['2026', 'Prediktory TAGE', 'Sofistikované prediktory kombinují několik historických tabulek.']],
+    omyl: 'Spekulativní provádění není chyba návrhu. Je klíčem k výkonu; problémem bylo jen to, že stopy spekulace šlo ve výjimečných případech vyčíst (Spectre).' },
+  registry: {
+    k: ['Registry jsou nejrychlejší paměť přímo uvnitř jádra. Drží čísla, adresy a mezivýsledky, se kterými jádro právě počítá; přístup k nim trvá méně než jeden takt. Programátor (překladač) vidí jen několik desítek registrů, jádro jich ale fyzicky má stovky a přejmenováním je přiděluje instrukcím, aby mohly běžet souběžně.'],
+    p: [['Viditelné registry x86-64', '16 celočíselných (64 bitů), 16–32 vektorových', '32 celočíselných (APX)'], ['Fyzické registry', 'stovky', '—'], ['Přístup', 'pod 1 takt', '—']],
+    o: [['1981', '14 registrů', 'Procesor 8088 má 14 šestnáctibitových registrů (AX, BX, CX, DX, ukazatele, segmenty, IP a příznaky).'], ['1985', '32 bitů', 'Procesor 386 rozšiřuje registry na 32 bitů (EAX…).'], ['1999', 'Registry XMM', 'SSE přidává 128bitové registry pro vektory.'], ['2003', '64 bitů', 'AMD64: 16 celočíselných registrů po 64 bitech (RAX…).'], ['2017', 'Registry ZMM', 'AVX-512: 32 vektorových registrů po 512 bitech.'], ['2026', 'APX', 'Rozšíření APX zdvojnásobí počet celočíselných registrů na 32 (procesory Intel od roku 2027).']] },
+  ihs: {
+    k: ['Tepelný rozvaděč (IHS, integrated heat spreader) je kovové víčko procesoru. Chrání křehký křemíkový čip před prasknutím při montáži chladiče a rozvádí teplo z malého čipu na větší plochu, kterou se dotýká chladič. Bývá z poniklované mědi.'],
+    p: [['Materiál', 'poniklovaná měď', 'zlacené víčko (některé modely)'], ['Rozměr', 'kolem 40 × 33 mm', '—'], ['Tloušťka', '2–3 mm', '—']],
+    o: [['1981', 'Keramické pouzdro', 'Procesor 8088 je v pouzdře DIP; teplo není problém.'], ['1999–2001', 'Holý čip', 'Pentium III a Athlon mají holý čip, na který doléhá chladič; při montáži se snadno odštípne roh.'], ['2002–2003', 'Víčka', 'Pentium 4 a Athlon 64 dostávají kovový rozvaděč.'], ['2010s', 'Delidding', 'Nadšenci sundávají víčko a mění teplovodivou vrstvu za tekutý kov.'], ['2022', 'Tlusté víčko AM5', 'AMD volí silnější víčko s výřezy kvůli kompatibilitě chladičů.']] },
+  tim: {
+    k: ['Teplovodivá vrstva pod víčkem (TIM, thermal interface material) vyplňuje mezeru mezi čipem a tepelným rozvaděčem. Nejlépe vede teplo pájka (indium), levnější je teplovodivá pasta, u některých notebooků a konzolí se používá tekutý kov.'],
+    p: [['Materiál', 'pájka (indium)', 'tekutý kov'], ['Tepelná vodivost', 'desítky W/(m·K) u pájky', '—'], ['Tloušťka', 'desetiny milimetru', '—']],
+    o: [['2000s', 'Pájka', 'Procesory s víčkem mají čip k víčku připájený.'], ['2012', 'Pasta pod víčkem', 'Intel Ivy Bridge přechází na pastu; procesory hřejí víc a nadšenci je „odvíčkovávají“.'], ['2018', 'Návrat pájky', 'Intel se u výkonných modelů vrací k pájce.'], ['2020s', 'Tekutý kov', 'Herní konzole a notebooky používají tekutý kov mezi čipem a chladičem.']] },
+  substrat: {
+    k: ['Substrát je malý vícevrstvý plošný spoj, na kterém sedí čipy procesoru. Čip je k němu připojený tisíci mikroskopických kuliček pájky (flip-chip) a substrát rozvádí tyto spoje na větší kontaktní plošky ve spodní straně, které už pasují do patice.'],
+    p: [['Vrstev', '10–20', '—'], ['Spojů čip–substrát', 'tisíce až desetitisíce', '—'], ['Materiál', 'organický laminát', 'sklo (vývoj)']],
+    o: [['1981', 'Keramika a drátky', 'Čip 8088 je v pouzdře připojený tenkými drátky.'], ['1999', 'Flip-chip', 'Čipy se otáčejí „hlavou dolů“ a připojují kuličkami pájky.'], ['2019', 'Více čipů na substrátu', 'Čiplety sdílejí jeden substrát.'], ['2023', 'Skleněné substráty', 'Výrobci vyvíjejí skleněné substráty pro větší a přesnější pouzdra.']] },
+  kontakty: {
+    k: ['Kontaktní plošky jsou na spodní straně procesoru a propojují ho s paticí. Procesory AMD i Intel pro stolní počítače mají dnes provedení LGA: procesor má jen ploché pozlacené plošky a pružné kolíky jsou v patici. Starší provedení PGA mělo kolíky na procesoru. V noteboocích bývá procesor připájený (BGA).'],
+    p: [['Provedení', 'LGA (1 718 / 1 851 plošek)', 'servery přes 6 000 plošek'], ['Notebooky', 'BGA (připájené kuličky)', '—']],
+    o: [['1981', '40 vývodů', 'Procesor 8088 má 40 nožiček ve dvou řadách (DIP).'], ['1989', 'Stovky kolíků (PGA)', 'Procesory 486 mají pole kolíků.'], ['2004', 'LGA 775', 'Intel přesouvá kolíky do patice.'], ['2022', 'AMD přechází na LGA', 'Patice AM5 končí éru ohnutých kolíků u AMD.']],
+    omyl: 'Na kontaktní plošky ani kolíky patice se nesahá prsty. Mastnota a ohnutý kolík patice jsou nejčastější příčinou nefunkčního procesoru po montáži.' },
+  smd: {
+    k: ['Drobné keramické kondenzátory na substrátu (SMD, surface-mounted device) stabilizují napájecí napětí přímo u čipu. Procesor mění odběr proudu během nanosekund a kondenzátory pokryjí krátké špičky, než zareaguje napájení na desce.'],
+    p: [['Typ', 'vícevrstvé keramické (MLCC)', '—'], ['Rozměr', 'zlomky milimetru', '—']],
+    o: [['1981', 'Na desce', 'Blokovací kondenzátory jsou rozmístěné po desce IBM PC.'], ['2000s', 'Na pouzdře', 'Kondenzátory se stěhují na substrát procesoru, co nejblíž k čipu.'], ['2020s', 'Pod čipem', 'Kondenzátory jsou i uvnitř substrátu nebo pod čipem.']] },
+  'gpu-cip': {
+    k: ['Grafický čip (GPU) je procesor grafické karty. Obsahuje tisíce jednodušších výpočetních jader, která souběžně počítají barvy pixelů, geometrii scény a také výpočty pro umělou inteligenci. Má i speciální jednotky pro sledování paprsků (ray tracing) a pro maticové výpočty AI.'],
+    p: [['Výpočetní jádra', 'tisíce', 'přes 20 000 (RTX 5090)'], ['Tranzistory', 'desítky miliard', 'kolem 92 miliard'], ['Plocha', '200–400 mm²', 'kolem 750 mm²'], ['Frekvence', '2–3 GHz', '—']],
+    o: [['1981', 'Bez procesoru', 'Grafické karty IBM PC jen převádějí paměť na obraz.'], ['1996', '3D akcelerátor', 'Čipy 3dfx Voodoo počítají 3D grafiku.'], ['1999', 'GPU', 'GeForce 256 sám počítá geometrii scény.'], ['2006', 'Sjednocené shadery', 'Grafický čip se stává univerzálním paralelním procesorem.'], ['2018', 'Ray tracing a AI', 'Jednotky pro sledování paprsků a tensorová jádra.'], ['2025', 'Blackwell a RDNA 4', 'Grafické čipy řady RTX 50 a Radeon RX 9000.']] },
+  /* paměti */
+  dimm: {
+    k: ['Sloty DIMM jsou konektory na základní desce, do kterých se zasouvají moduly operační paměti. Modul se zasune svisle a zajistí západkou. Zářez v modulu je pro každou generaci DDR jinde, takže nejde zasunout nesprávný typ.',
+        'Běžné desky mají 2 nebo 4 sloty. Při osazení čtyř modulů často klesá maximální rychlost, proto se pro výkon doporučují dva moduly ve slotech označených v manuálu.'],
+    p: [['Počet slotů', '2–4', '8 (pracovní stanice)'], ['Typ', 'DDR5 DIMM (288 kontaktů)', 'CAMM2 (ploché moduly)'], ['Kapacita na slot', '16–32 GB', '128 GB']],
+    o: [['1981', 'Čipy v paticích', 'Paměť IBM PC se rozšiřuje vkládáním čipů do patic na desce.'], ['80. léta', 'SIMM', 'Paměťové moduly s 30 kontakty.'], ['1997', 'DIMM', 'Moduly se 168 kontakty pro SDRAM.'], ['2014', 'DDR4', 'Sloty s 288 kontakty.'], ['2021', 'DDR5', 'Stejný počet kontaktů, jiný zářez.'], ['2024–2026', 'CAMM2', 'Ploché moduly přišroubované k desce se objevují v noteboocích a prototypech desek.']] },
+  'dram-cip': {
+    k: ['Paměťový čip DRAM obsahuje miliardy paměťových buněk uspořádaných do bank. Modul DDR5 jich má 8 až 16 (u modulů s ECC víc). Kapacita čipu se udává v gigabitech: 16 Gb čip pojme 2 GB.'],
+    p: [['Kapacita čipu', '16–24 Gb', '32 Gb'], ['Výrobní proces', 'třída 10–12 nm', '—'], ['Čipů na modulu', '8–16', '—']],
+    o: [['1981', '16 kilobitů', 'IBM PC používá čipy 4116 s kapacitou 16 Kb.'], ['1990s', 'Megabity', 'Čipy 4–64 Mb.'], ['2000s', 'Gigabit', 'První čipy 1 Gb.'], ['2020s', '16–32 Gb', 'Čipy DDR5 mají 16–32 Gb; pro AI se čipy vrství do pouzder HBM.']] },
+  spd: {
+    k: ['Čip SPD (serial presence detect) je malá paměť na modulu RAM. Obsahuje údaje o kapacitě, rychlosti a časování; deska je přečte při startu a podle nich paměť nastaví. Jsou v něm i profily pro vyšší rychlosti (XMP u Intelu, EXPO u AMD), které se zapínají v nastavení UEFI. U DDR5 obsahuje i teplotní čidlo.'],
+    p: [['Kapacita', '1 KB (DDR5)', '—'], ['Profily', 'XMP, EXPO', '—']],
+    o: [['1981', 'Ruční nastavení', 'Velikost paměti se nastavuje přepínači na desce.'], ['1997', 'SPD', 'Moduly SDRAM nesou údaje o sobě v čipu SPD.'], ['2007', 'XMP', 'Intel zavádí profily pro rychlejší paměti.'], ['2022', 'EXPO', 'AMD zavádí vlastní profily pro DDR5.']],
+    omyl: 'Paměť koupená jako „6000 MT/s“ po vložení běží na základní rychlosti. Vyšší rychlost se zapne až profilem XMP nebo EXPO v UEFI.' },
+  pmic: {
+    k: ['Řídicí obvod napájení (PMIC, power management integrated circuit) je regulátor napětí přímo na modulu DDR5. Ze vstupního napětí desky vyrábí přesná napětí pro paměťové čipy (kolem 1,1 V). U starších generací byl regulátor na základní desce.'],
+    p: [['Vstupní napětí', '5 V', '—'], ['Výstupní napětí', '1,1 V', '1,35–1,45 V (přetaktované)']],
+    o: [['1981–2020', 'Napájení z desky', 'Napětí pro paměti vyrábí základní deska.'], ['2021', 'PMIC na modulu', 'DDR5 přenáší regulátor na každý modul – čistší napájení a vyšší rychlosti.']] },
+  'ram-pcb': {
+    k: ['Plošný spoj modulu je vícevrstvá destička, která propojuje paměťové čipy s kontakty. Délky spojů jsou pečlivě vyrovnané, aby signály dorazily ke všem čipům ve stejný okamžik.'],
+    p: [['Rozměr', '133,35 × 31,25 mm', 'nízké moduly pro malé skříně'], ['Vrstvy', '8–10', '—']],
+    o: [['80. léta', 'SIMM', 'První paměťové destičky.'], ['2021', 'DDR5', 'Víc vrstev kvůli vyšším rychlostem.']] },
+  'ram-kontakty': {
+    k: ['Kontakty modulu (edge connector) jsou zlacené plošky na spodní hraně modulu, které zapadnou do slotu. Modul DDR5 jich má 288 a zářez mimo střed, který brání zasunutí obráceně nebo do slotu jiné generace.'],
+    p: [['Počet kontaktů', '288 (DDR4, DDR5)', '—'], ['Povrch', 'zlacení', '—']],
+    o: [['80. léta', '30 kontaktů', 'SIMM.'], ['90. léta', '72 kontaktů', 'Širší SIMM.'], ['1997', '168 kontaktů', 'SDRAM DIMM.'], ['2000', '184 kontaktů', 'DDR.'], ['2004–2007', '240 kontaktů', 'DDR2 a DDR3.'], ['2014', '288 kontaktů', 'DDR4 a později DDR5.']] },
+  'ram-chladic': {
+    k: ['Pasivní chladič (heat spreader) je hliníkový plech na modulu. Rozvádí teplo z čipů a obvodu PMIC; u běžných modulů je spíš ochranou a ozdobou, u rychlých přetaktovaných pamětí má smysl. Někdy nese i osvětlení RGB.'],
+    p: [['Materiál', 'hliník', '—'], ['Výška modulu', 'standardní', 'vysoké moduly (pozor na chladič procesoru)']],
+    o: [['2000s', 'Chladiče na paměti', 'Výkonné moduly DDR2 dostávají chladiče.'], ['2010s', 'RGB', 'Moduly s osvětlením.'], ['2021', 'DDR5', 'Obvod PMIC přidává teplo, chladiče jsou běžnější.']] },
+  banky: {
+    k: ['Paměťová banka je samostatné pole buněk uvnitř čipu DRAM, uspořádané do řádků a sloupců. Banky mohou pracovat souběžně: zatímco jedna otevírá řádek, jiná už posílá data. Čip DDR5 má 32 bank v 8 skupinách.'],
+    p: [['Banky v čipu DDR5', '32 (8 skupin po 4)', '—'], ['Velikost řádku', 'kilobajty', '—']],
+    o: [['1981', 'Jedno pole', 'Čipy 4116 mají jedno pole buněk.'], ['1990s', 'Více bank', 'SDRAM zavádí banky pro souběžný provoz.'], ['2014', 'Skupiny bank', 'DDR4 seskupuje banky.'], ['2021', '32 bank', 'DDR5 zdvojnásobuje počet bank.']] },
+  zesilovace: {
+    k: ['Snímací zesilovače (sense amplifiers) čtou data z buněk DRAM. Náboj kondenzátoru buňky je nepatrný, takže na bitové lince vyvolá jen malou změnu napětí; zesilovač ji porovná s referencí a zesílí na jasnou nulu nebo jedničku. Zároveň tím obsah buňky obnoví – čtení DRAM je destruktivní.'],
+    p: [['Rozdíl napětí', 'desítky milivoltů', '—'], ['Umístění', 'mezi poli buněk', '—']],
+    o: [['1970', 'První DRAM', 'Čip Intel 1103 už potřebuje snímací zesilovače.'], ['2020s', 'Miliardy buněk', 'Zesilovače zabírají významnou část plochy čipu.']] },
+  dekodery: {
+    k: ['Dekodéry adres převedou adresu z řadiče paměti na výběr konkrétního řádku (aktivace řádku) a sloupce v bance. Časování těchto kroků udávají parametry paměti: například CL (CAS latency) je počet taktů od výběru sloupce po data.'],
+    p: [['Časování DDR5', 'CL 30–40', 'CL 26–28'], ['Latence', 'kolem 13–15 ns', '—']],
+    o: [['1981', 'Multiplexované adresy', 'DRAM přijímá adresu po dvou polovinách: řádek (RAS) a sloupec (CAS).'], ['2026', 'Stejný princip', 'Řádky a sloupce se vybírají stále stejně, jen mnohem rychleji.']],
+    omyl: 'Vyšší číslo CL neznamená vždy pomalejší paměť. Rozhoduje čas v nanosekundách: DDR5-6000 CL30 má podobnou latenci jako DDR4-3200 CL16.' },
+  'bunka-dram': {
+    k: ['Paměťová buňka DRAM uchovává jeden bit. Skládá se z jednoho tranzistoru a jednoho kondenzátoru (1T1C): nabitý kondenzátor znamená 1, vybitý 0. Náboj pomalu uniká, proto se každá buňka musí zhruba každých 64 ms obnovit (refresh) – odtud „dynamická“ paměť.',
+        'Jednoduchost buňky umožňuje vyrobit miliardy buněk na čip, a proto je DRAM levná a hustá.'],
+    p: [['Složení', '1 tranzistor + 1 kondenzátor', '—'], ['Obnovování', 'každých 64 ms (32 ms při vyšší teplotě)', '—'], ['Kapacita kondenzátoru', 'kolem 10 fF', '—']],
+    o: [['1967–1968', 'Vynález', 'Robert Dennard z IBM vynalezne buňku s jedním tranzistorem.'], ['1970', 'Intel 1103', 'První komerční DRAM (1 Kb).'], ['1981', '16 Kb', 'IBM PC používá čipy s 16 384 buňkami.'], ['2020s', 'Miliardy buněk', 'Čip DDR5 má desítky miliard buněk.'], ['2026', '3D DRAM', 'Výrobci vyvíjejí vrstvenou DRAM podobně jako u NAND.']] },
+  'bd-tranzistor': {
+    k: ['Přístupový tranzistor buňky DRAM funguje jako vypínač: když slovní linka přivede napětí na jeho hradlo, propojí kondenzátor s bitovou linkou a bit lze přečíst nebo zapsat. V dnešních čipech je hradlo zapuštěné do křemíku (buried word line), aby tranzistor zabral co nejméně místa a co nejméně propouštěl.'],
+    p: [['Typ', 'zapuštěné hradlo (BCAT)', 'svislý kanál (vývoj)']],
+    o: [['1970s', 'Planární tranzistory', 'Ploché tranzistory vedle kondenzátoru.'], ['2010s', 'Zapuštěné hradlo', 'Hradlo se zanořuje do křemíku.'], ['2026', 'Svislé tranzistory', 'Vývoj buněk se svislým kanálem pro ještě hustší paměti.']] },
+  'bd-kondenzator': {
+    k: ['Kondenzátor buňky DRAM uchovává bit jako elektrický náboj. Aby měl dost kapacity na malé ploše, je to vysoký úzký válec – mnohonásobně vyšší než široký, jako mrakodrap. Izolant je z materiálu s vysokou permitivitou.'],
+    p: [['Kapacita', 'kolem 10 fF', '—'], ['Poměr výška : šířka', 'desítky : 1', '—']],
+    o: [['1970s', 'Plochý kondenzátor', 'Kondenzátor leží vedle tranzistoru.'], ['1980s–1990s', 'Příkopy a stohy', 'Kondenzátory se zanořují do příkopů nebo stohují nad tranzistor.'], ['2020s', 'Vysoké válce', 'Extrémně vysoké válcové kondenzátory.']] },
+  bitova: {
+    k: ['Bitová linka je vodič, který vede sloupcem buněk ke snímacímu zesilovači. Po otevření řádku se na ni připojí kondenzátor vybrané buňky; zesilovač pak vyhodnotí malou změnu napětí jako bit.'],
+    p: [['Délka', 'stovky buněk na linku', '—']],
+    o: [['1970', 'Od počátku', 'Bitové a slovní linky tvoří mřížku od prvních DRAM.']] },
+  slovni: {
+    k: ['Slovní linka je vodič, který vede řádkem buněk a otevírá jejich přístupové tranzistory. Aktivací slovní linky se celý řádek (tisíce bitů) připojí k bitovým linkám najednou – proto paměť čte data po řádcích.'],
+    p: [['Bitů v řádku', 'tisíce', '—']],
+    o: [['1970', 'Od počátku', 'Slovní linky vybírají řádky od prvních DRAM.'], ['2010s', 'Zapuštěné', 'Slovní linka tvoří zapuštěné hradlo přístupových tranzistorů.']] },
+  l1: {
+    k: ['Cache L1 je nejmenší a nejrychlejší vyrovnávací paměť jádra, oddělená na část pro instrukce a část pro data. Je postavená z rychlé statické paměti SRAM (šest tranzistorů na bit) a jádro z ní čte během několika taktů.'],
+    p: [['Velikost', '32 KB instrukce + 48 KB data', '—'], ['Latence', '4–5 taktů (kolem 1 ns)', '—']],
+    o: [['1981', 'Bez cache', 'Procesor 8088 čte vše přímo z RAM.'], ['1989', 'Cache v procesoru', 'Procesor 486 má 8 KB cache na čipu.'], ['1993', 'Oddělené L1', 'Pentium dělí L1 na instrukce a data.'], ['2026', '48 KB dat', 'Jádra mají L1 pro data kolem 48 KB.']] },
+  l2: {
+    k: ['Cache L2 je větší a o něco pomalejší vyrovnávací paměť každého jádra. Drží data, která se nevešla do L1, a odfiltruje většinu požadavků, než dojdou do sdílené L3 nebo do RAM.'],
+    p: [['Velikost', '1–3 MB na jádro', '—'], ['Latence', 'kolem 14–17 taktů', '—']],
+    o: [['1980s', 'Na desce', 'Cache L2 je na základní desce.'], ['1995', 'V pouzdře', 'Pentium Pro má L2 v pouzdře procesoru.'], ['1999', 'Na čipu', 'L2 se stěhuje přímo na čip.'], ['2026', 'Megabajty na jádro', 'Každé jádro má 1–3 MB vlastní L2.']] },
+  l3: {
+    k: ['Sdílená cache L3 je největší vyrovnávací paměť procesoru, společná pro všechna jádra (nebo pro jádra jednoho čipletu). Výrazně zrychluje hry a práci s daty, které se nevejdou do menších cache. Technologie 3D V-Cache od AMD vrství další cache nad nebo pod jádra.'],
+    p: [['Velikost', '16–36 MB', '128 MB (3D V-Cache)'], ['Latence', 'kolem 40–50 taktů (10 ns)', '—']],
+    o: [['2008', 'Sdílená L3', 'Intel Nehalem a AMD Phenom zavádějí sdílenou L3.'], ['2019', 'Velká L3', 'Ryzen 3000 má až 64 MB L3.'], ['2022', '3D V-Cache', 'AMD Ryzen 7 5800X3D vrství cache nad čip.'], ['2026', 'Velké cache u Intelu', 'Intel chystá vlastní varianty s velkou cache (Nova Lake, 2027).']] },
+  vram: {
+    k: ['Grafická paměť (VRAM) je rychlá paměť přímo na grafické kartě, kolem grafického čipu. Drží textury, modely a vypočtené snímky. Má mnohem větší propustnost než operační paměť, protože grafický čip potřebuje obrovské množství dat najednou.',
+        'Používají se paměti GDDR (GDDR6, GDDR7); karty pro AI a datová centra mají vrstvené paměti HBM.'],
+    p: [['Kapacita', '8–16 GB', '32 GB (RTX 5090)'], ['Typ', 'GDDR6, GDDR7', 'HBM (karty pro AI)'], ['Propustnost', '400–900 GB/s', 'přes 1,7 TB/s']],
+    o: [['1981', '4 KB a 16 KB', 'Karta MDA má 4 KB, CGA 16 KB paměti.'], ['1987', '256 KB', 'Grafika VGA.'], ['90. léta', 'Megabajty', '1–16 MB pro 3D grafiku.'], ['2008', 'GDDR5', 'Paměti GDDR5.'], ['2018', 'GDDR6', 'Paměti GDDR6.'], ['2025', 'GDDR7', 'RTX 50 přináší GDDR7.']],
+    omyl: 'Víc VRAM samo nezrychlí hru. Pomůže jen tehdy, když se textury a data do menší paměti nevejdou – pak ovšem výrazně.' },
+  /* úložiště */
+  plotny: {
+    k: ['Plotny jsou kruhové disky s tenkou magnetickou vrstvou, na které se zapisují data. Jsou z hliníkové slitiny nebo ze skla, dokonale hladké a obě strany nesou data. Data leží v soustředných stopách; nové technologie zapisují stopy částečně přes sebe (SMR) nebo s laserovým ohřevem (HAMR).'],
+    p: [['Průměr', '95 mm (3,5″ disk)', '—'], ['Počet ploten', '1–5 (stolní)', '10–11 (datová centra)'], ['Kapacita plotny', '1–2 TB', 'kolem 4 TB'], ['Otáčky', '5 400 / 7 200 ot./min', '—']],
+    o: [['1981', '5,25″ plotny', 'Disky 5 MB mají 5,25″ plotny.'], ['1980s', 'Tenké vrstvy', 'Magnetický nátěr nahrazuje naprašovaná kovová vrstva.'], ['2005', 'Kolmý záznam', 'Magnetické domény stojí kolmo k plotně.'], ['2013', 'Helium a SMR', 'Víc ploten v heliu a překrývající se stopy.'], ['2024–2026', 'HAMR', 'Plotny pro záznam s laserovým ohřevem, kolem 4 TB na plotnu.']] },
+  hlava: {
+    k: ['Čtecí a zápisová hlava zapisuje magnetické domény a čte je zpět. Vznáší se nad rotující plotnou na tenkém polštáři vzduchu (nebo helia) jen několik nanometrů nad povrchem. Každá strana plotny má vlastní hlavu. Hlavy HAMR mají navíc malý laser, který místo zápisu na okamžik ohřeje.'],
+    p: [['Výška letu', 'jednotky nanometrů', '—'], ['Čtecí senzor', 'TMR (tunelová magnetorezistence)', '—'], ['Zápis', 'kolmý záznam', 'HAMR s laserem']],
+    o: [['1981', 'Indukční hlavy', 'Hlavy čtou i zapisují indukcí.'], ['1991', 'MR hlavy', 'Magnetorezistivní čtecí hlavy.'], ['1997', 'GMR', 'Obří magnetorezistence (Nobelova cena za fyziku 2007) zvyšuje hustotu záznamu.'], ['2005', 'TMR', 'Tunelová magnetorezistence.'], ['2024', 'HAMR', 'Hlavy s laserem v sériových discích.']],
+    omyl: 'Hlava se plotny nedotýká. Kdyby se dotkla za chodu (náraz, prach), poškodí povrch – tomu se říká „havárie hlav“.' },
+  ramenko: {
+    k: ['Raménko s aktuátorem nese hlavy a přesouvá je mezi stopami. Pohání ho cívka v poli silného permanentního magnetu (voice coil, podobně jako v reproduktoru), která raménkem natáčí kolem osy za několik milisekund. Některé velké disky mají dvě nezávislá raménka pro dvojnásobnou rychlost.'],
+    p: [['Vyhledání stopy', '8–12 ms', 'kolem 4 ms (servery)'], ['Počet aktuátorů', '1', '2 (dvojitý aktuátor)']],
+    o: [['1981', 'Krokový motor', 'Disky 5 MB posouvají hlavy krokovým motorem.'], ['1980s', 'Cívka a magnet', 'Rychlejší a přesnější aktuátory s kmitací cívkou.'], ['2021', 'Dvojitý aktuátor', 'Seagate Mach.2: dvě raménka v jednom disku.']] },
+  vreteno: {
+    k: ['Motor vřetena roztáčí plotny na stálé otáčky. Dnes má ložisko s kapalinou (FDB), které je tiché a odolné. Otáčky určují, jak rychle se data dostanou pod hlavu: stolní disky mají 5 400 nebo 7 200 ot./min.'],
+    p: [['Otáčky', '5 400 / 7 200 ot./min', '10 000–15 000 (historické serverové disky)'], ['Ložisko', 'kapalinové (FDB)', '—']],
+    o: [['1981', '3 600 ot./min', 'Disky ST-506 se točí 3 600 ot./min.'], ['1990s', '7 200 ot./min', 'Rychlejší stolní disky.'], ['2000s', 'Kapalinová ložiska', 'Kuličková ložiska nahrazují tišší FDB.'], ['2000s–2010s', '15 000 ot./min', 'Nejrychlejší serverové disky; dnes je nahradila SSD.']] },
+  'hdd-elektronika': {
+    k: ['Řídicí elektronika na spodní straně disku obsahuje řadič (procesor disku), mezipaměť DRAM, řízení motorů a rozhraní SATA nebo SAS. Řadič převádí požadavky počítače na pohyby hlav, opravuje chyby čtení a skrytě nahrazuje vadné sektory rezervními.'],
+    p: [['Mezipaměť', '256–512 MB', '—'], ['Rozhraní', 'SATA 6 Gb/s', 'SAS 12 Gb/s'], ['Diagnostika', 'S.M.A.R.T.', '—']],
+    o: [['1981', 'Řadič na kartě', 'Disky ST-506 potřebují řadič na kartě v počítači.'], ['1986', 'IDE', 'Řadič se stěhuje přímo do disku.'], ['1990s', 'S.M.A.R.T.', 'Disky samy sledují svůj stav a varují před poruchou.'], ['2021', 'OptiNAND', 'Některé disky mají vedle řadiče i flash paměť pro metadata.']] },
+  'hdd-pouzdro': {
+    k: ['Pouzdro pevného disku je uzavřená hliníková skříňka, která chrání plotny a hlavy před prachem – i smítko by hlavu poškodilo. Klasické disky mají malý filtrovaný otvor pro vyrovnání tlaku, velké disky jsou hermeticky uzavřené a plněné heliem, které klade menší odpor.'],
+    p: [['Formát', '3,5″ (101,6 × 147 × 26,1 mm)', '2,5″ (7–15 mm vysoké)'], ['Náplň', 'vzduch', 'helium']],
+    o: [['1981', '5,25″', 'Velké disky ve formátu disketové mechaniky.'], ['1980s', '3,5″', 'Menší formát.'], ['2013', 'Helium', 'Hermeticky uzavřené disky plněné heliem.']] },
+  radic: {
+    k: ['Řadič SSD je malý vícejádrový procesor disku. Překládá adresy počítače na fyzická místa v paměti NAND, rozkládá zápisy rovnoměrně mezi buňky (wear leveling), opravuje chyby čtení (kódy LDPC), uklízí neplatná data (garbage collection) a komunikuje s počítačem protokolem NVMe.'],
+    p: [['Rozhraní', 'PCIe 4.0 x4', 'PCIe 5.0 x4'], ['Kanály k NAND', '4–8', '—'], ['Výrobní proces', '6–12 nm', '—']],
+    o: [['2008', 'První řadiče SSD', 'Řadiče pro disky SATA.'], ['2009', 'TRIM', 'Systém sděluje disku smazané bloky (Windows 7).'], ['2011–2015', 'NVMe', 'Protokol navržený přímo pro flash.'], ['2023–2026', 'PCIe 5.0', 'Řadiče pro rychlosti kolem 14–15 GB/s.']] },
+  nand: {
+    k: ['Paměťové čipy NAND flash uchovávají data i bez napájení. Uvnitř jsou buňky naskládané ve stovkách vrstev; jedna buňka uchová 3 bity (TLC) nebo 4 bity (QLC). Čip obsahuje několik samostatných polí (planes), aby mohl zapisovat souběžně.'],
+    p: [['Typ buněk', 'TLC (3 bity)', 'QLC (4 bity) pro velké kapacity'], ['Vrstvy', '200–300', 'přes 300'], ['Kapacita čipu', '1 Tb', '2 Tb']],
+    o: [['1987', 'NAND flash', 'Toshiba představuje NAND flash.'], ['2000s', 'Flash disky a MP3', 'NAND v USB flash discích a přehrávačích.'], ['2013', '3D NAND', 'Samsung vrství buňky nad sebe.'], ['2020s', 'QLC', 'Čtyři bity na buňku pro levné velké disky.']] },
+  'dram-cache': {
+    k: ['Mezipaměť DRAM na SSD drží mapovací tabulku – kde v NAND leží která data. Řadič se do ní podívá rychleji než do flash paměti. Obvykle připadá 1 GB DRAM na 1 TB kapacity. Levnější disky ji nemají a používají část operační paměti počítače (Host Memory Buffer).'],
+    p: [['Velikost', '1 GB na 1 TB', '—'], ['Alternativa', 'HMB (část RAM počítače)', '—']],
+    o: [['2008', 'DRAM na SSD', 'První SSD mají mezipaměť DRAM.'], ['2014', 'HMB', 'NVMe 1.2 umožní disku půjčit si operační paměť.']] },
+  'm2-konektor': {
+    k: ['Konektor M.2 na SSD tvoří pozlacené kontakty na hraně destičky s jedním nebo dvěma výřezy (klíči). Klíč M znamená rozhraní PCIe x4 (NVMe), kombinace klíčů B+M bývá u disků SATA. Klíč E mají karty Wi-Fi.'],
+    p: [['Kontakty', '67 (75 pozic)', '—'], ['Klíče', 'M (NVMe), B+M (SATA)', 'E (Wi-Fi)']],
+    o: [['2012–2013', 'Specifikace M.2', 'Nový formát nahrazuje mSATA.']] },
+  'ssd-pcb': {
+    k: ['Plošný spoj SSD nese řadič, čipy NAND a případně DRAM. Rozměr udává čtyřmístné číslo: 2280 = 22 mm × 80 mm. Disky mohou být jednostranné (do notebooků) nebo oboustranné.'],
+    p: [['Rozměr', '2280', '2230, 2242 (malá zařízení), 22110 (servery)']],
+    o: [['2013', 'M.2', 'Formát destiček M.2.'], ['2020s', '2230', 'Krátké disky do kapesních herních počítačů a tabletů.']] },
+  vrstvy: {
+    k: ['Vrstvy buněk 3D NAND jsou střídající se vrstvy vodiče a izolantu, naskládané nad sebou jako patra mrakodrapu. Každé patro tvoří slovní linku; svislé otvory (sloupky) provrtané všemi vrstvami tvoří kanály buněk. Víc vrstev znamená víc dat na stejné ploše.'],
+    p: [['Počet vrstev', '200–300', 'přes 300'], ['Výška stohu', 'jednotky mikrometrů', '—']],
+    o: [['2013', '24 vrstev', 'První 3D NAND (Samsung V-NAND).'], ['2016–2018', '64–96 vrstev', 'Vrstvenou NAND vyrábějí všichni velcí výrobci.'], ['2020', '176 vrstev', 'Stoh se poprvé skládá ze dvou částí.'], ['2022', 'přes 200 vrstev', 'Hranici 200 vrstev překonávají Micron a SK hynix.'], ['2025', 'přes 300 vrstev', 'Čipy s více než 300 vrstvami v sériové výrobě.']] },
+  bloky: {
+    k: ['Flash paměť se zapisuje po stránkách (desítky kilobajtů), ale maže jen po celých blocích (megabajty). Přepsat jednu stránku proto nejde – řadič zapíše nová data jinam a starou stránku označí za neplatnou. Později bloky uklidí (garbage collection). Příkaz TRIM mu říká, která data už systém nepotřebuje.'],
+    p: [['Stránka', '16 KB', '—'], ['Blok', 'jednotky až desítky MB', '—']],
+    o: [['1987', 'NAND', 'Princip stránek a bloků od počátku.'], ['2009', 'TRIM', 'Systém hlásí smazané bloky.']] },
+  'bunka-nand': {
+    k: ['Paměťová buňka NAND je tranzistor, který si pamatuje zachycený náboj i bez napájení. Množství zachycených elektronů posouvá napětí, při kterém tranzistor sepne; podle toho buňka nese jednu z úrovní. SLC rozlišuje 2 úrovně (1 bit), TLC 8 úrovní (3 bity), QLC 16 úrovní (4 bity).',
+        'Každý zápis a mazání izolant trochu opotřebí, proto má buňka omezený počet přepisů a řadič je rozkládá rovnoměrně.'],
+    p: [['Bitů na buňku', '3 (TLC)', '4 (QLC), 5 (PLC ve vývoji)'], ['Počet přepisů', 'kolem 3 000 (TLC)', '100 000 (SLC)']],
+    o: [['1984', 'Flash', 'Fudžio Masuoka (Toshiba) vynalezne flash paměť.'], ['2000s', 'MLC', 'Dva bity na buňku.'], ['2010s', 'TLC', 'Tři bity na buňku.'], ['2018', 'QLC', 'Čtyři bity na buňku.']],
+    omyl: 'SSD se neopotřebí za pár let běžného používání. Výrobci uvádějí stovky až tisíce TB zápisu (TBW), což při běžné práci vydrží mnoho let.' },
+  'bn-hradlo': {
+    k: ['Řídicí hradlo buňky 3D NAND je vodivá vrstva (wolfram), která obepíná svislý kanál. Napětím na hradle se buňka čte, programuje (zapisuje) a maže. Každá vodivá vrstva stohu je hradlem pro všechny buňky v jednom patře.'],
+    p: [['Materiál', 'wolfram', '—'], ['Napětí při zápisu', 'kolem 20 V', '—']],
+    o: [['1984', 'Polykrystalický křemík', 'Hradla planárních buněk.'], ['2013', 'Obepínající hradlo', 'Ve 3D NAND hradlo obklopuje kanál ze všech stran.']] },
+  'bn-past': {
+    k: ['Vrstva pro záchyt náboje (charge trap) z nitridu křemíku zachytává elektrony, které do ní protunelují při zápisu. Zachycený náboj tam zůstane i bez napájení po roky. Starší buňky používaly plovoucí hradlo z vodivého křemíku.'],
+    p: [['Materiál', 'nitrid křemíku (SiN)', '—'], ['Uchování dat', 'roky bez napájení', '—']],
+    o: [['1984', 'Plovoucí hradlo', 'Náboj drží izolovaný kousek vodivého křemíku.'], ['2013', 'Charge trap', '3D NAND přechází na nevodivou záchytnou vrstvu.']] },
+  'bn-tunel': {
+    k: ['Tunelový oxid je velmi tenká izolační vrstva mezi kanálem a záchytnou vrstvou. Při zápisu a mazání jí elektrony projdou kvantovým tunelováním díky silnému elektrickému poli. Každý takový průchod vrstvu trochu poškodí – proto má flash omezený počet přepisů.'],
+    p: [['Tloušťka', 'jednotky nanometrů', '—'], ['Materiál', 'oxid křemičitý', '—']],
+    o: [['1984', 'Tunelování', 'Zápis do flash paměti využívá kvantové tunelování.']] },
+  'bn-kanal': {
+    k: ['Kanál buňky 3D NAND je tenká trubička polykrystalického křemíku ve svislém otvoru, který prochází všemi vrstvami. Všechny buňky nad sebou sdílejí jeden kanál a tvoří řetězec (string). Vyleptat otvory hluboké přes deset mikrometrů je jedna z nejtěžších operací výroby; stoh se proto vyrábí po částech.'],
+    p: [['Průměr otvoru', 'desítky nanometrů', '—'], ['Buněk na kanál', 'stovky', '—']],
+    o: [['2013', 'Svislé kanály', 'První 3D NAND.'], ['2020s', 'Skládání stohů', 'Stoh se vyrábí ve dvou nebo třech částech nad sebou.']] },
+  headery: {
+    k: ['Konektory pro skříň (headery) jsou skupiny kolíků na základní desce, do kterých se zapojují kabely z předního panelu a další příslušenství: tlačítko zapnutí a reset, kontrolky, porty USB a zvukové konektory na předním panelu, ventilátory a osvětlení.'],
+    s: [{ h: 'Druhy konektorů', t: [['Konektor', 'Kolíky', 'Připojuje se'], [['Přední panel (F_PANEL)', '9–10', 'tlačítka a kontrolky skříně'], ['USB 2.0', '9', 'dva porty USB 2.0'], ['USB 3.x', '19', 'dva porty USB 5 Gb/s'], ['USB-C (Key-A)', '20', 'port USB-C na předním panelu'], ['Zvuk (HD Audio)', '10', 'sluchátka a mikrofon vpředu'], ['Ventilátor (FAN)', '4', 'ventilátor s řízením PWM'], ['ARGB / RGB', '3 / 4', 'osvětlení 5 V / 12 V']]] }],
+    p: [['Ventilátorů', '4–8 konektorů', '—'], ['USB-C vpředu', '1 konektor', '—']],
+    o: [['1981', 'Bez předního panelu', 'IBM PC má jen vypínač na zdroji.'], ['1984–1995', 'Kontrolky a reset', 'Skříně AT mají tlačítko reset a kontrolky.'], ['2000s', 'USB a zvuk vpředu', 'Konektory pro přední USB a zvuk.'], ['2017', 'USB-C vpředu', 'Konektor pro port USB-C na předním panelu.']] },
+  filtr: {
+    k: ['Vstupní filtr je první obvod za síťovým konektorem zdroje. Cívky a kondenzátory brání tomu, aby rušení ze spínaného zdroje pronikalo zpět do elektrické sítě, a zároveň zachycuje rušení přicházející ze sítě. Bývá tu i pojistka a termistor, který omezí proudový náraz při zapnutí.'],
+    p: [['Součásti', 'tlumivka, kondenzátory X a Y, pojistka', '—']],
+    o: [['1981', 'Jednoduchý filtr', 'Zdroje mají základní odrušení.'], ['1990s', 'Normy EMC', 'Evropské normy elektromagnetické kompatibility vyžadují účinné filtry.']] },
+  usmernovac: {
+    k: ['Usměrňovač mění střídavé napětí sítě na stejnosměrné. Je to můstek ze čtyř diod; za ním kondenzátory vyhladí napětí na zhruba 325 V (vrcholová hodnota 230 V), v obvodu PFC až kolem 400 V.'],
+    p: [['Typ', 'diodový můstek', 'aktivní můstek (tranzistory)']],
+    o: [['1981', 'Diodový můstek', 'Princip se nemění od prvních spínaných zdrojů.'], ['2020s', 'Aktivní usměrnění', 'Nejúčinnější zdroje nahrazují diody tranzistory.']] },
+  pfc: {
+    k: ['Obvod PFC (power factor correction, korekce účiníku) zajistí, aby zdroj odebíral ze sítě proud plynule v souladu s napětím, a ne v krátkých špičkách. Aktivní PFC je zvyšující měnič, který vyrobí stálých asi 400 V a zároveň zdroji umožní pracovat v rozsahu napětí 100–240 V.'],
+    p: [['Účiník', 'přes 0,95', '0,99'], ['Výstupní napětí', 'kolem 400 V', '—']],
+    o: [['1981', 'Bez PFC', 'Zdroje odebírají proud ve špičkách.'], ['2001', 'Povinnost v EU', 'Norma vyžaduje omezení harmonických proudů u spotřebičů nad 75 W.'], ['2000s', 'Aktivní PFC', 'Stává se standardem kvalitních zdrojů.']] },
+  spinac: {
+    k: ['Spínací tranzistory zapínají a vypínají vysoké napětí desítky až stovky tisíckrát za sekundu a posílají ho do transformátoru. Díky vysoké frekvenci stačí malý transformátor. Moderní zdroje používají rezonanční zapojení (LLC), které spíná ve chvíli nulového napětí a ztrácí málo energie.'],
+    p: [['Frekvence', '50–150 kHz', 'stovky kHz (GaN)'], ['Tranzistory', 'křemíkové MOSFET', 'nitrid galia (GaN), karbid křemíku (SiC)']],
+    o: [['1981', 'Spínaný zdroj', 'Už IBM PC má spínaný zdroj místo těžkého lineárního.'], ['2010s', 'Rezonanční měniče', 'Zapojení LLC zvyšuje účinnost přes 90 %.'], ['2020s', 'GaN', 'Tranzistory z nitridu galia umožní menší a účinnější zdroje i nabíječky.']] },
+  transformator: {
+    k: ['Transformátor ve zdroji sníží vysoké napětí na nízké a galvanicky oddělí výstup od sítě – mezi síťovou a počítačovou stranou není vodivé spojení. Protože pracuje s vysokou frekvencí, má malé feritové jádro a váží jen desítky gramů.'],
+    p: [['Jádro', 'ferit', '—'], ['Frekvence', 'desítky až stovky kHz', '—']],
+    o: [['1981', 'Feritový transformátor', 'Spínaný zdroj IBM PC už má malý transformátor.']] },
+  kondenzatory: {
+    k: ['Kondenzátory ve zdroji uchovávají energii a vyhlazují napětí. Velký vstupní kondenzátor podrží napětí při krátkém výpadku sítě (desítky milisekund), výstupní kondenzátory vyhlazují napětí 12 V, 5 V a 3,3 V. Kvalitní zdroje používají japonské kondenzátory pro 105 °C nebo polymerové.'],
+    p: [['Typ', 'elektrolytické (105 °C)', 'polymerové'], ['Podržení napětí', 'kolem 16 ms', '—']],
+    o: [['1981', 'Elektrolytické', 'Hliníkové elektrolytické kondenzátory.'], ['1999–2007', 'Nafouklé kondenzátory', 'Vadný elektrolyt způsobil vlnu poruch desek a zdrojů („capacitor plague“).'], ['2010s', 'Polymerové', 'Polymerové kondenzátory s dlouhou životností.']] },
+  'ventilator-zdroje': {
+    k: ['Ventilátor zdroje chladí jeho výkonové součástky. Bývá 120–140 mm velký a pomalý; kvalitní zdroje ho při malé zátěži úplně zastaví (polopasivní režim). V IBM PC byl tento ventilátor jediným chlazením celého počítače.'],
+    p: [['Velikost', '120–140 mm', '—'], ['Režim', 'polopasivní (zastaví se)', 'plně pasivní zdroje bez ventilátoru']],
+    o: [['1981', 'Jediný ventilátor', 'Ventilátor zdroje větrá celou skříň IBM PC.'], ['2010s', 'Polopasivní režim', 'Ventilátor se roztočí až při vyšší zátěži.']] },
+  eps: {
+    k: ['Konektor EPS 12 V (4+4 nebo 8 pinů) přivádí napájení přímo k napájecím obvodům procesoru. Procesor odebírá i přes 200 W, a ty nejdou přenést hlavním konektorem ATX. Výkonné desky mají dva konektory EPS.'],
+    p: [['Konektor', '8 pinů (4+4)', '2 × 8 pinů'], ['Výkon', 'asi 300 W na konektor', '—']],
+    o: [['2000', 'ATX12V 4 piny', 'Pentium 4 dostává samostatné napájení 12 V.'], ['2005', '8 pinů', 'Konektor EPS ze serverů přechází do běžných desek.']] },
+  'gpu-napajeni': {
+    k: ['Přídavné napájení grafické karty přivádí ze zdroje energii, kterou slot PCIe (75 W) nestačí dodat. Používají se 8pinové konektory PCIe (150 W) nebo nový 16pinový konektor 12V-2x6 až pro 600 W.'],
+    p: [['Konektor', '1–2 × 8 pinů (150 W)', '12V-2x6 (600 W)'], ['Ze slotu PCIe', '75 W', '—']],
+    o: [['2004', '6 pinů', 'První přídavné napájení PCIe (75 W).'], ['2007', '8 pinů', 'Konektor 150 W.'], ['2022', '12VHPWR', 'Jeden 16pinový konektor až 600 W; přehřáté konektory při špatném zasunutí.'], ['2023', '12V-2x6', 'Upravený konektor s kratšími signálními piny – karta neběží naplno, pokud není konektor zasunutý celý.']],
+    omyl: 'Konektor 12V-2x6 musí být zasunutý úplně a kabel se nemá ostře ohýbat hned u konektoru. Částečně zasunutý konektor se může přehřát.' },
+  'gpu-vrm': {
+    k: ['Napájecí obvody grafické karty mění 12 V ze zdroje na nízké napětí pro grafický čip (kolem 1 V) a paměti. Výkonné karty mají přes 20 fází, protože grafický čip odebírá stovky ampér.'],
+    p: [['Fáze', '8–12', 'přes 20'], ['Napětí čipu', 'kolem 0,9–1,1 V', '—']],
+    o: [['1990s', 'Jednoduché regulátory', 'Grafické karty mají malou spotřebu.'], ['2010s', 'Vícefázové obvody', 'S příkonem přes 200 W.'], ['2025', 'Stovky ampér', 'Karty s příkonem kolem 575 W.']] },
+  'gpu-chladic': {
+    k: ['Chladič grafické karty odvádí teplo z grafického čipu, pamětí a napájecích obvodů. Má měděnou odpařovací komoru (vapor chamber) nebo tepelné trubice, velký blok žeber a dva až tři ventilátory. Výkonné karty zabírají 3–4 pozice slotů.'],
+    p: [['Šířka', '2–2,5 slotu', '3–4 sloty'], ['Ventilátory', '2–3', '—'], ['Odvod tepla', '150–300 W', 'kolem 600 W']],
+    o: [['1981', 'Bez chladiče', 'Grafické karty IBM PC chladič nepotřebují.'], ['1990s', 'Malý ventilátor', '3D akcelerátory dostávají chladič s ventilátorem.'], ['2006', 'Dvouslotové chladiče', 'Výkonné karty zabírají dva sloty.'], ['2020s', 'Obří chladiče', 'Karty se třemi ventilátory a odpařovací komorou, někdy i s podpěrou proti prohnutí.']] },
+  vystupy: {
+    k: ['Video výstupy grafické karty jsou porty na její záslepce: obvykle tři DisplayPorty a jeden HDMI. Lze připojit až čtyři monitory najednou. Monitor se má připojit do výstupu grafické karty, ne do výstupu na základní desce.'],
+    p: [['Porty', '3 × DisplayPort, 1 × HDMI', '—'], ['Verze', 'DisplayPort 2.1, HDMI 2.1', '—']],
+    o: [['1981', 'Jeden výstup', 'Karta MDA nebo CGA má jeden 9pinový konektor.'], ['1987', 'VGA', 'Analogový 15pinový konektor.'], ['2000s', 'DVI', 'Digitální výstup DVI.'], ['2010s', 'DisplayPort a HDMI', 'Karty s více výstupy pro několik monitorů.'], ['2025', 'DisplayPort 2.1', 'Výstupy až 80 Gb/s.']],
+    omyl: 'Když je v počítači grafická karta, monitor patří do jejího výstupu. Kabel zapojený do portu na základní desce často nedá žádný obraz nebo využije jen slabou integrovanou grafiku.' },
+  'pcie-konektor': {
+    k: ['Konektor PCI Express grafické karty jsou zlacené kontakty na spodní hraně karty. Karta x16 má 164 kontaktů, které vedou 16 linek dat a napájení až 75 W. Západka slotu kartu jistí; těžké karty potřebují i podpěru.'],
+    p: [['Kontakty x16', '164', '—'], ['Napájení ze slotu', '75 W', '—'], ['Rozhraní', 'PCIe 4.0 / 5.0 x16', '—']],
+    o: [['1981', '62 kontaktů', 'Karty IBM PC mají 8bitový konektor se 62 kontakty.'], ['1984', 'ISA', '16bitový konektor ISA.'], ['1992–1997', 'PCI a AGP', 'Nové sloty pro karty a grafiku.'], ['2004', 'PCI Express', 'Konektor PCIe x16 pro grafiku.']] },
+  /* polovodiče */
+  tranzistor: {
+    k: ['Tranzistor je elektricky ovládaný spínač – základní stavební kámen všech čipů. V procesorech se používají tranzistory MOSFET: napětí na hradle (gate) otevře nebo zavře vodivý kanál mezi oblastmi source a drain. Zapnuto znamená 1, vypnuto 0. Z několika tranzistorů vznikne logické hradlo, z hradel sčítačky, registry a celé procesory.',
+        'Nejnovější tranzistory GAA (gate-all-around) mají kanál z několika tenkých křemíkových pásků, které hradlo obepíná ze všech stran, takže je ovládá lépe a tranzistor méně propouští, když je vypnutý.'],
+    p: [['Typ', 'FinFET', 'GAA (nanopásky)'], ['Počet v procesoru', 'jednotky až desítky miliard', 'přes 90 miliard (grafické čipy)'], ['Napětí', '0,7–1,4 V', '—'], ['Rozteč hradel', 'kolem 45–50 nm', '—']],
+    o: [['1947', 'První tranzistor', 'Bardeen, Brattain a Shockley v Bellových laboratořích sestrojí hrotový tranzistor.'], ['1959–1960', 'MOSFET a integrovaný obvod', 'Vznikne tranzistor MOSFET a první integrované obvody.'], ['1971', '4004', 'První mikroprocesor má 2 300 tranzistorů.'], ['1981', '29 000', 'Procesor 8088 v IBM PC.'], ['2007', 'Kovové hradlo', 'Hradla z kovu a izolant s vysokou permitivitou (45 nm).'], ['2011', 'FinFET', 'Prostorový tranzistor s kanálem ve tvaru ploutve.'], ['2022–2026', 'GAA', 'Tranzistory s hradlem kolem dokola (Samsung 2022, Intel a TSMC 2025–2026).']],
+    omyl: 'Tranzistor v procesoru nemá velikost „3 nm“. Toto číslo je jen obchodní název generace výroby; skutečné rozměry jsou desítky nanometrů.' },
+  source: {
+    k: ['Source (S) je oblast tranzistoru, ze které přicházejí nosiče náboje (u tranzistoru NMOS elektrony) do kanálu. Je to silně dopovaný křemík; u tranzistorů PMOS se používá křemík s germaniem, který kanál mechanicky napíná a zrychluje pohyb nosičů.'],
+    p: [['Materiál', 'dopovaný křemík, SiGe (PMOS)', '—']],
+    o: [['1960', 'MOSFET', 'Source a drain jsou dopované oblasti od počátku.'], ['2003', 'Napnutý křemík', 'Intel (90 nm) napíná kanál pomocí SiGe v oblasti source a drain.'], ['2025', 'Napájení zezadu', 'Nejnovější výroba vede napájení ke tranzistorům ze spodní strany čipu.']] },
+  drain: {
+    k: ['Drain (D) je oblast tranzistoru, do které nosiče náboje z kanálu odtékají. Konstrukčně je podobná oblasti source; rozdíl je dán zapojením. Na oblasti source a drain se napojují kontakty a kovové spoje čipu.'],
+    p: [['Materiál', 'dopovaný křemík', '—']],
+    o: [['1960', 'MOSFET', 'Základní stavba tranzistoru.']] },
+  gate: {
+    k: ['Hradlo (gate) ovládá tranzistor: napětí na hradle vytvoří v kanálu pod ním vodivou cestu (tranzistor sepne) nebo ji zruší. Hradlo je od kanálu oddělené tenkým izolantem, takže jím (téměř) neteče proud – tranzistor se řídí napětím. Dnes je hradlo z kovů, dříve z polykrystalického křemíku.'],
+    p: [['Materiál', 'kovy (např. sloučeniny titanu a wolframu)', '—'], ['Délka hradla', 'kolem 10–20 nm', '—']],
+    o: [['1960s', 'Kovové hradlo', 'První MOSFET mají hliníkové hradlo.'], ['1970s–2000s', 'Polykrystalický křemík', 'Hradla z křemíku.'], ['2007', 'Návrat kovu', 'Kovové hradlo s izolantem high-k snižuje únik proudu.'], ['2022–2026', 'Hradlo kolem dokola', 'Hradlo GAA obepíná kanál ze všech stran.']] },
+  kanal: {
+    k: ['Kanál je oblast křemíku mezi source a drain, kterou teče proud, když je tranzistor sepnutý. Historicky byl plochý (planární), od roku 2011 má tvar svislé ploutve (FinFET) a u tranzistorů GAA ho tvoří tři až čtyři vodorovné pásky na sobě, každý tlustý jen několik nanometrů.'],
+    p: [['Tvar', 'ploutev (FinFET)', '3–4 nanopásky (GAA)'], ['Tloušťka pásku', '—', 'kolem 5 nm']],
+    o: [['1960–2011', 'Planární', 'Plochý kanál pod hradlem.'], ['2011', 'FinFET', 'Kanál jako svislá ploutev.'], ['2022–2026', 'Nanopásky', 'Kanál z pásků obklopených hradlem.'], ['2030s', 'CFET', 'Ve vývoji: tranzistory NMOS a PMOS naskládané nad sebou.']] },
+  dielektrikum: {
+    k: ['Izolant hradla odděluje hradlo od kanálu. Musí být co nejtenčí, aby hradlo kanál dobře ovládalo, ale při tloušťce jen několika atomů jím začnou elektrony tunelovat a tranzistor ztrácí energii. Proto se oxid křemičitý v roce 2007 nahradil oxidem hafnia s vyšší permitivitou (high-k), který stejně dobře funguje i v silnější vrstvě.'],
+    p: [['Materiál', 'oxid hafnia (high-k)', '—'], ['Tloušťka', 'kolem 1–2 nm', '—']],
+    o: [['1960', 'Oxid křemičitý', 'Izolantem je přírodní oxid křemíku.'], ['2000s', 'Hranice tunelování', 'Oxid má tloušťku jen několik atomů a únik proudu roste.'], ['2007', 'High-k', 'Intel (45 nm) přechází na oxid hafnia.']] }
+};
