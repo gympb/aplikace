@@ -20,6 +20,15 @@ const ln = (f, pts, c) => ({ f, t: 'line', pts, c });
 const lines = (f, u, v, w, h, n, dir, c) => ({ f, t: 'lines', u, v, w, h, n, dir, c });
 
 const grid = (f, u, v, w, h, nu, nv, c) => ({ f, t: 'grid', u, v, w, h, nu, nv, c });
+const BX = (p, s, t, dc, e) => ({ p, s, t, dc, e });
+const CY = (cx, cy, z, r, h, t, dc, e) => ({ p: [cx - r, cy - r, z], s: [2 * r, 2 * r, h], t, dc, e, cy: true });
+const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+const scr = (f, cu, cv, r) => ({ f, t: 'screw', cu, cv, r });
+const chip = (f, u, v, w, h, pins, side) => ({ f, t: 'chip', u, v, w, h, pins, side });
+const tr = (f, u, v, w, h, n, seed) => ({ f, t: 'traces', u, v, w, h, n, seed });
+const slots = (f, u, v, w, h, n, dir) => ({ f, t: 'slots', u, v, w, h, n, dir });
+const caps = (f, pts, r) => ({ f, t: 'caps', pts, r });
+const lab = (f, u, v, w, h) => ({ f, t: 'label', u, v, w, h });
 /* otvor se stěnami, port (usba, usbc, rj45, hdmi, dp, jack, sma, sata, btn), kolíky/otvory konektoru, slot pro kartu, pole kontaktů */
 const hole = (f, u, v, w, h, d) => ({ f, t: 'hole', u, v, w, h, d });
 const port = (f, u, v, k, c) => ({ f, t: 'port', u, v, k, c });
@@ -354,14 +363,11 @@ const SCENES = {
     ] }
 };
 
-const BX = (p, s, t, dc, e) => ({ p, s, t, dc, e });
 
-const CY = (cx, cy, z, r, h, t, dc, e) => ({ p: [cx - r, cy - r, z], s: [2 * r, 2 * r, h], t, dc, e, cy: true });
 
-const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 
 const BASE = {
-  zdroj: [BX([0, 0, -3], [150, 140, 3], 'metal'), BX([0, 0, 0], [3, 140, 60], 'metal'), BX([3, 0, 0], [147, 3, 60], 'metal'), BX([4, 4, 0], [142, 132, 1.6], 'pcb')],
+  zdroj: [BX([0, 0, -3], [150, 140, 3], 'metal'), BX([0, 0, 0], [3, 140, 60], 'metal', [port('px', 108, 32, 'btn'), lines('px', 10, 10, 80, 44, 12, 'v', 'thin')]), BX([3, 0, 0], [147, 3, 60], 'metal'), BX([4, 4, 0], [142, 132, 1.6], 'pcb')],
   procesor: [], cip: [BX([0, 0, -4], [120, 92, 4], 'metal')],
   'dram-cip': [BX([0, 0, -4], [120, 70, 4], 'metal')], nand: [BX([-4, -4, -6], [108, 68, 6], 'metal')],
   jadro: [BX([0, 0, -3], [100, 70, 3], 'metal')], tranzistor: [BX([0, -5, -12], [130, 50, 12], 'metal')],
@@ -389,13 +395,13 @@ const G = {
   /* --- základní deska (mm) --- */
   /* --- grafická karta (mm) --- */
   /* --- zdroj (mm) --- */
-  filtr: { e: [-90, -40, 70], b: [BX([8, 8, 1.6], [28, 40, 18], 'dark', [ci('top', 14, 12, 8, 'thin'), ci('top', 14, 28, 8, 'thin')])] },
+  filtr: { e: [-90, -40, 70], b: [BX([8, 8, 1.6], [20, 18, 18], 'dark', [ci('top', 10, 9, 7, 'gold'), ci('top', 10, 9, 3, 'dk')]), BX([8, 30, 1.6], [18, 8, 13], 'paper', [rc('py', 3, 3, 12, 7, 'thin')]), BX([30, 30, 1.6], [6, 12, 9], 'dark')] },
   usmernovac: { e: [-10, -90, 100], b: [BX([44, 10, 1.6], [24, 7, 26], 'dark', [lines('py', 2, 4, 20, 18, 4, 'u', 'thin')])] },
-  pfc: { e: [10, -50, 140], b: [CY(90, 28, 1.6, 16, 20, 'dark', [ci('top', 16, 16, 7, 'lt')]), CY(124, 26, 1.6, 12, 46, 'metal', [ln('top', [[12, 4], [12, 20]], 'thin')])] },
+  pfc: { e: [10, -50, 140], b: [CY(90, 28, 1.6, 16, 14, 'gold', [ci('top', 16, 16, 7, 'dk'), ci('top', 16, 16, 12, 'thin')]), CY(124, 26, 1.6, 12, 46, 'metal', [ln('top', [[12, 4], [12, 20]], 'thin')])] },
   spinac: { e: [0, 50, 100], b: [BX([30, 58, 1.6], [80, 5, 40], 'metal', [lines('py', 4, 4, 72, 32, 9, 'v', 'thin')]), ...[36, 56, 76].map(x => BX([x, 63, 1.6], [8, 4, 12], 'dark'))] },
   transformator: { e: [0, 40, 165], b: [BX([40, 82, 1.6], [32, 30, 30], 'dark', [rc('top', 4, 4, 24, 22, 'lt'), lines('px', 3, 4, 24, 22, 5, 'u', 'thin')])] },
-  kondenzatory: { e: [80, 50, 120], b: [CY(96, 90, 1.6, 6, 18, 'metal', [ci('top', 6, 6, 4, 'thin')]), CY(112, 90, 1.6, 6, 18, 'metal', [ci('top', 6, 6, 4, 'thin')]), CY(96, 108, 1.6, 6, 18, 'metal', [ci('top', 6, 6, 4, 'thin')]), CY(112, 108, 1.6, 6, 18, 'metal', [ci('top', 6, 6, 4, 'thin')]), CY(130, 99, 1.6, 7, 24, 'metal', [ci('top', 7, 7, 5, 'thin')])] },
-  'ventilator-zdroje': { e: [0, 0, 220], b: [BX([0, 0, 64], [150, 140, 6], 'metal', [fan('top', 75, 70, 58)])] },
+  kondenzatory: { e: [80, 50, 120], b: [CY(96, 90, 1.6, 6, 18, 'metal', [ln('top', [[3, 6], [9, 6]], 'thin'), ln('top', [[6, 3], [6, 9]], 'thin')]), CY(112, 90, 1.6, 6, 18, 'metal', [ln('top', [[3, 6], [9, 6]], 'thin'), ln('top', [[6, 3], [6, 9]], 'thin')]), CY(96, 108, 1.6, 6, 18, 'metal', [ln('top', [[3, 6], [9, 6]], 'thin'), ln('top', [[6, 3], [6, 9]], 'thin')]), CY(112, 108, 1.6, 6, 18, 'metal', [ln('top', [[3, 6], [9, 6]], 'thin'), ln('top', [[6, 3], [6, 9]], 'thin')]), CY(130, 99, 1.6, 7, 24, 'metal', [ln('top', [[3, 7], [11, 7]], 'thin'), ln('top', [[7, 3], [7, 11]], 'thin')])] },
+  'ventilator-zdroje': { e: [0, 0, 220], b: [BX([0, 0, 64], [150, 140, 6], 'metal', [ci('top', 75, 70, 66, 'dk2'), fan('top', 75, 70, 62), ci('top', 75, 70, 66, 'thin'), ci('top', 75, 70, 50, 'thin'), ci('top', 75, 70, 34, 'thin'), ln('top', [[9, 70], [141, 70]], 'thin'), ln('top', [[75, 4], [75, 136]], 'thin'), scr('top', 10, 10, 3), scr('top', 140, 10, 3), scr('top', 10, 130, 3), scr('top', 140, 130, 3)])] },
   /* --- modul RAM (mm) --- */
   'dram-cip': { e: [0, 0, 22], b: rep(10, i => BX([i < 5 ? 6 + i * 12 : 78 + (i - 5) * 12, 6, 1.2], [10, 13, 1], 'dark', [ci('top', 1.5, 1.5, .6, 'lt')])) },
   spd: { e: [0, 0, 40], b: [BX([67.5, 20, 1.2], [4, 4, .8], 'dark')] },
@@ -421,7 +427,7 @@ const G = {
   tim: { e: [0, 0, 24], b: [BX([6, 8, 1.8], [31, 24, .2], 'gold')] },
   cip: { e: [0, 0, 15], b: [BX([7, 9, 1.2], [9, 10, .6], 'metal'), BX([7, 21, 1.2], [9, 10, .6], 'metal'), BX([21, 10, 1.2], [15, 20, .6], 'metal')] },
   substrat: { e: [0, 0, 0], b: [BX([0, 0, 0], [45, 37.5, 1.2], 'pcb', [ln('top', [[16, 15], [21, 15]], 'thin'), ln('top', [[16, 26], [21, 24]], 'thin')])] },
-  kontakty: { e: [0, 0, -14], b: [BX([1, 1, -.3], [43, 35.5, .3], 'gold', [grid('top', 1, 1, 41, 33.5, 16, 13, 'thin')])] },
+  kontakty: { e: [0, 0, -14], b: [BX([1, 1, -.3], [43, 35.5, .3], 'pcb', [dots('top', 1, 1, 41, 33.5, 40, 33, 'gl', .3), rc('top', 15, 12, 13, 11, 'thin')])] },
   smd: { e: [0, 0, 8], b: [[1, 1], [5, 1], [39, 1], [41, 34.5], [1, 34.5], [42, 16]].map(q => BX([q[0], q[1], 1.2], [2.5, 1.2, .5], 'dark')) },
   /* --- čip procesoru (desetiny mm) --- */
   jadra: { e: [0, 0, 30], b: rep(8, i => BX([4 + i * 14, 4, 0], [12, 24, 3], 'paper', [rc('top', 1, 1, 10, 7, 'thin'), rc('top', 1, 10, 4, 6, 'dk'), rc('top', 6, 10, 5, 12, 'thin')])) },
@@ -466,17 +472,11 @@ const G = {
   'bn-hradlo': { e: [0, 0, 160], b: [BX([20, 20, 30], [60, 60, 20], 'dark', [ci('top', 30, 30, 12, 'lt')])] }
 };
 
-const scr = (f, cu, cv, r) => ({ f, t: 'screw', cu, cv, r });
 
-const chip = (f, u, v, w, h, pins, side) => ({ f, t: 'chip', u, v, w, h, pins, side });
 
-const tr = (f, u, v, w, h, n, seed) => ({ f, t: 'traces', u, v, w, h, n, seed });
 
-const slots = (f, u, v, w, h, n, dir) => ({ f, t: 'slots', u, v, w, h, n, dir });
 
-const caps = (f, pts, r) => ({ f, t: 'caps', pts, r });
 
-const lab = (f, u, v, w, h) => ({ f, t: 'label', u, v, w, h });
 
 const DETAIL = {
   /* pracoviště */
@@ -547,7 +547,7 @@ DETAIL_BASE.deska = [
   rc('top', 4, 228, 20, 3, 'thin'), rc('top', 28, 228, 14, 3, 'thin')
 ];
 Object.assign(G, {
-  socket: { e: [0, 0, 110], b: [
+  socket: { e: [30, 10, 110], b: [
     BX([174, 153, 0], [46, 46, 3.2], 'dark', [dots('top', 3, 3, 40, 40, 24, 24, 'gl', .28), rc('top', 1.2, 1.2, 1.6, 1.6, 'gold')]),
     BX([170, 149, 3.2], [54, 7, 1.4], 'metal', [scr('top', 3.5, 3.5, 2.2), scr('top', 50.5, 3.5, 2.2)]),
     BX([170, 196, 3.2], [54, 7, 1.4], 'metal', [scr('top', 3.5, 3.5, 2.2), scr('top', 50.5, 3.5, 2.2)]),
