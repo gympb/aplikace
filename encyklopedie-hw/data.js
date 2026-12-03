@@ -2885,18 +2885,22 @@ const HESLA = {
       { h: 'Verze a rychlosti', t: [['Verze', 'Rok', 'Rychlost', 'Co přinesla'], [['TOSLINK', '1983', 'do 125 Mb/s', 'stereo PCM, komprimovaný 5.1'], ['S/PDIF koaxiální', '1980s', 'stejný signál po metalickém kabelu', 'konektor cinch']]] }],
     omyl: ['Optický výstup přenese jakýkoli zvuk v plné kvalitě.', 'Nepřenese nekomprimovaný zvuk 7.1 ani formáty jako Dolby Atmos v plné kvalitě – na to je HDMI.'],
     rel: ['audio-jack', 'hdmi'] },
-  napajeni: { n: 'Síťový přívod zdroje', en: 'IEC C14 / C13', port: true,
+  napajeni: { n: 'Síťový přívod zdroje', en: 'IEC C14 / C13', zak: true, port: true,
     k: [
       'Konektor na zdroji počítače, do kterého se zapojuje napájecí kabel ze zásuvky (230 V). Vedle bývá vypínač zdroje (I/O). Stejný kabel se používá u monitorů, tiskáren a dalších zařízení.'],
+    zp: [
+      ['Napětí', '230 V ze zásuvky – nebezpečné'],
+      ['Stejný kabel', 'monitory, tiskárny, UPS'],
+      ['Bezpečnost', 'před otevřením skříně vypnout zdroj a vytáhnout kabel ze zásuvky']],
     o: [
       ['1970s', 'IEC C13/C14', 'do 10 A – počítače, monitory, tiskárny'],
       ['2021', 'USB-C PD', 'až 240 W – notebooky a monitory']],
     s: [
-      { h: 'Kde ho najdeš', p: ['Na zadní straně zdroje počítače, na monitorech a UPS (výstupy UPS jsou zásuvky C13).'] },
-      { h: 'Jak ho poznáš', p: ['Obdélníkový konektor se zkosenými horními rohy a třemi kolíky (fáze, nulový vodič, ochranný vodič). Na kabelu je protikus C13.'] },
+      { h: 'Kde ho najdeš', zak: true, p: ['Na zadní straně zdroje počítače, na monitorech a UPS (výstupy UPS jsou zásuvky C13).'] },
+      { h: 'Jak ho poznáš', zak: true, p: ['Obdélníkový konektor se zkosenými horními rohy a třemi kolíky (fáze, nulový vodič, ochranný vodič). Na kabelu je protikus C13.'] },
       { h: 'Verze a rychlosti', t: [['Verze', 'Rok', 'Rychlost', 'Co přinesla'], [['IEC C13/C14', '1970s', 'do 10 A', 'počítače, monitory, tiskárny'], ['C5/C6 („mickey mouse“)', '', 'do 2,5 A', 'napájecí adaptéry notebooků'], ['C7/C8 („osmička“)', '', 'do 2,5 A', 'malá zařízení bez ochranného vodiče'], ['USB-C PD', '2021', 'až 240 W', 'notebooky a monitory']]] }],
     tip: 'Než otevřeš skříň, přepni vypínač zdroje na 0 a vytáhni kabel ze zásuvky.',
-    rel: ['usb-c'] },
+    rel: ['zdroj', 'ups', 'usb-c'] },
   'pcie-konektor': { n: 'Konektor PCI Express', en: 'PCIe edge connector',
     k: [
       'Konektor PCI Express grafické karty jsou zlacené kontakty na spodní hraně karty. Karta x16 má 164 kontaktů, které vedou 16 linek dat a napájení až 75 W. Západka slotu kartu jistí; těžké karty potřebují i podpěru.'],
