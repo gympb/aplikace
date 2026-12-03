@@ -39,6 +39,22 @@ const dots = (f, u, v, w, h, nu, nv, c, k) => ({ f, t: 'dots', u, v, w, h, nu, n
 /* Zaoblení hran: jen plastové a lisované kryty (poloměr v px). */
 const ROUND = { monitor: 4, mys: 14, klavesnice: 3, 'predni-panel': 3, ventilatory: 6, ups: 4, reproduktory: 4, gpu: 3, 'gpu-chladic': 3, hdd: 2.5, 'hdd-pouzdro': 2.5, 'ram-chladic': 1.5 };
 
+const RGB_SVG = `<svg viewBox="0 0 640 230" class="schema" role="img" aria-label="Pixely na obrazovce: každý pixel má tři subpixely – červený, zelený a modrý. Vpravo skládání barev: červená a zelená dají žlutou, zelená a modrá azurovou, červená a modrá purpurovou, všechny tři bílou.">
+<rect x="10" y="10" width="236" height="194" rx="8" style="fill:#111;stroke:none"/><g>${[0,1,2,3].map(r => [0,1,2,3,4].map(c => `<g transform="translate(${20 + c * 44} ${20 + r * 46})"><rect width="12" height="38" rx="2" style="fill:#E5322D;stroke:none"/><rect x="13" width="12" height="38" rx="2" style="fill:#2FB24C;stroke:none"/><rect x="26" width="12" height="38" rx="2" style="fill:#2F6FE0;stroke:none"/></g>`).join('')).join('')}</g>
+<text x="120" y="216" class="s">obrazovka zblízka: pixely a subpixely R, G, B</text>
+<rect x="360" y="6" width="230" height="200" rx="10" style="fill:#000;stroke:none"/><g style="isolation:isolate"><circle cx="440" cy="80" r="56" style="fill:#FF0000;mix-blend-mode:screen"/><circle cx="510" cy="80" r="56" style="fill:#00FF00;mix-blend-mode:screen"/><circle cx="475" cy="138" r="56" style="fill:#0000FF;mix-blend-mode:screen"/></g>
+<text x="475" y="226" class="s">skládání světla: R + G + B = bílá</text></svg>`;
+const LCDOLED_SVG = `<svg viewBox="0 0 640 250" class="schema" role="img" aria-label="Srovnání vrstev: LCD má vzadu LED podsvícení, které svítí stále, před ním polarizátor, tekuté krystaly, barevné filtry a druhý polarizátor. OLED má jen vrstvu svítících diod, každý subpixel svítí sám.">
+<text x="160" y="22">LCD (s LED podsvícením)</text><text x="480" y="22">OLED</text>
+<g class="sch-b">
+<rect x="40" y="200" width="240" height="26" rx="4" class="nb"/><text x="160" y="218" class="s">LED podsvícení – svítí pořád</text>
+<rect x="40" y="166" width="240" height="24" rx="4"/><text x="160" y="183" class="s">polarizátor</text>
+<rect x="40" y="132" width="240" height="24" rx="4" class="sb"/><text x="160" y="149" class="s">tekuté krystaly – propustí, nebo zastíní</text>
+<rect x="40" y="98" width="240" height="24" rx="4"/><text x="160" y="115" class="s">barevné filtry R G B</text>
+<rect x="40" y="64" width="240" height="24" rx="4"/><text x="160" y="81" class="s">polarizátor a sklo</text>
+<rect x="360" y="132" width="240" height="40" rx="4" class="nb"/><text x="480" y="150" class="s">organické diody</text><text x="480" y="165" class="s">každý subpixel svítí sám</text>
+<rect x="360" y="98" width="240" height="24" rx="4"/><text x="480" y="115" class="s">ochranné sklo</text></g>
+<text x="160" y="48" class="s">černá = světlo zastíněné (trochu prosvítá)</text><text x="480" y="84" class="s">černá = dioda nesvítí vůbec</text></svg>`;
 const SCHEMA_SVG = `<svg viewBox="0 0 640 330" class="schema" role="img" aria-label="Schéma počítače: procesor uprostřed, vlevo paměť RAM, nahoře grafická karta a SSD, dole čipová sada s USB, SATA, sítí a zvukem">
 <defs><marker id="sa" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="sch-ar"/></marker></defs>
 <g class="sch-l"><path d="M230 165H140"/><path d="M320 120V70"/><path d="M380 130L470 70"/><path d="M320 210V250"/><path d="M380 270H470"/><path d="M260 270H170"/><path d="M380 285L470 310"/><path d="M260 285L170 310"/></g>
@@ -2934,8 +2950,8 @@ const HESLA = {
     k: [
       'Monitor převádí obraz, který spočítá grafická karta, na světlo. Obrazovka je mřížka milionů bodů (pixelů); každý má tři subpixely – červený, zelený a modrý – a jejich jas se mění mnohokrát za sekundu.',
       'U monitoru rozhoduje rozlišení (kolik bodů), obnovovací frekvence (kolikrát za sekundu se obraz překreslí), typ panelu (LCD, nebo OLED, kde každý bod svítí sám) a rozhraní, kterým obraz přichází.',
-      'Starší monitory CRT kreslily obraz proudem elektronů, který po řádcích rozsvěcoval světélkující stínítko; barevné měly vše třikrát (pro červenou, zelenou a modrou). Barvy se skládají aditivně z červeného, zeleného a modrého světla (RGB) – stejně jako to vnímá lidské oko třemi druhy čípků.',
-      'LCD panel sám nesvítí: tekuté krystaly jen propouštějí nebo zastiňují světlo podsvícení (dnes LED). Typy panelů se liší: TN (levný, rychlý, horší úhly), VA (vysoký kontrast) a IPS (věrné barvy, dobré pozorovací úhly). OLED podsvícení nepotřebuje, každý bod svítí sám – proto má dokonalou černou a odezvu řádově tisíckrát kratší než LCD.',
+      'Starší monitory CRT kreslily obraz proudem elektronů, který po řádcích rozsvěcoval světélkující stínítko; barevné měly vše třikrát (pro červenou, zelenou a modrou).',
+      'Panely LCD se dělí podle uspořádání krystalů: TN (levný, rychlý, horší pozorovací úhly), VA (vysoký kontrast) a IPS (věrné barvy, dobré pozorovací úhly). U OLED existují varianty WOLED (bílé diody s barevnými filtry) a QD-OLED (modré diody s kvantovými tečkami).',
       'Úhlopříčka se udává v palcích: 1″ = 25,4 mm. Full HD je 1920 × 1080 bodů, 4K (UHD) 3840 × 2160 bodů.'],
     zp: [
       ['Úhlopříčka', '24–27″'],
@@ -2962,6 +2978,9 @@ const HESLA = {
       ['2013–2015', '4K a adaptivní synchronizace', 'Rozlišení 3840 × 2160 vstupuje do běžných monitorů. G-Sync a FreeSync přizpůsobí obnovovací frekvenci grafické kartě, takže obraz se netrhá.'],
       ['2022', 'OLED na stole', 'První rozšířené OLED monitory (QD-OLED): dokonalá černá a odezva v setinách milisekundy.'],
       ['2026', 'Hranice 1 000 Hz', 'Na trh přicházejí první monitory s 1 000 Hz v rozlišení Full HD. OLED panely dosahují 240 Hz ve 4K a přes 500 Hz v rozlišení QHD.']],
+    s: [
+      { h: 'Jak vzniká barevný obraz', zak: true, html: RGB_SVG, p: ['Obrazovka je mřížka bodů – pixelů. Každý pixel se skládá ze tří menších bodů, subpixelů: červeného (R), zeleného (G) a modrého (B). Z běžné vzdálenosti je oko nerozliší a vidí jen jejich součet.', 'Barvy vznikají sčítáním světla (aditivní míchání, RGB): červená a zelená dají žlutou, zelená a modrá azurovou, červená a modrá purpurovou, všechny tři naplno bílou a všechny zhasnuté černou. Každý subpixel má obvykle 256 úrovní jasu, takže pixel zobrazí 256 × 256 × 256, tedy asi 16,7 milionu barev. Princip odpovídá oku, které má tři druhy čípků citlivých na červenou, zelenou a modrou.'] },
+      { h: 'LCD (LED) a OLED', zak: true, html: LCDOLED_SVG, p: ['LCD panel sám nesvítí. Vzadu je podsvícení, které svítí pořád – dnes z LED diod. Tekuté krystaly v každém subpixelu fungují jako clonky: podle napětí světlo propustí, nebo zastíní, a barevný filtr nad nimi určí, jestli je subpixel červený, zelený, nebo modrý. Monitory prodávané jako „LED“ jsou tedy LCD monitory s LED podsvícením.', 'OLED podsvícení nepotřebuje: každý subpixel je malá organická dioda, která svítí sama. Černá znamená, že dioda vůbec nesvítí, proto má OLED dokonalou černou, velký kontrast a velmi rychlou odezvu.'], t: [['Vlastnost', 'LCD (LED)', 'OLED'], [['Zdroj světla', 'podsvícení za panelem', 'každý subpixel svítí sám'], ['Černá', 'trochu prosvítá (šedá)', 'dokonalá'], ['Odezva', 'jednotky milisekund', 'setiny milisekundy'], ['Cena', 'nižší', 'vyšší'], ['Slabina', 'horší kontrast', 'může se „vypálit“ dlouho zobrazený statický obraz']]] }],
     omyl: ['Počítač je to, co stojí na stole – monitor.', 'Monitor jen zobrazuje obraz. Počítač je ve skříni (nebo v notebooku); když monitor vypneš, počítač běží dál.'],
     rel: ['skrin', 'kabely', 'webkamera', 'gpu', 'projektor'] },
   projektor: { n: 'Projektory', en: 'projectors', zak: true,
