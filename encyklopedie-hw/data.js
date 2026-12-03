@@ -244,7 +244,7 @@ const SCENES = {
         b: [
           BX([118, 8, 296], [80, 3, 22], 'pcb', [rc('py', 6, 4, 16, 14, 'dk'), rc('py', 28, 3, 20, 16, 'dk'), rc('py', 52, 3, 20, 16, 'dk'), rc('py', 74, 2, 6, 18, 'gold'), lab('py', 30, 4, 42, 14), ci('py', 2, 11, 1.6, 'gold')])] },
       { id: 'gpu', n: 'Grafická karta (GPU)', en: 'graphics card',
-        d: 'Vytváří obraz pro monitor a zvládá i výpočty, které jdou rozdělit na tisíce malých úloh najednou (3D grafika, umělá inteligence). Je zasunutá do slotu PCI Express.',
+        d: 'Vytváří obraz pro monitor a zvládá i výpočty, které jdou rozdělit na tisíce malých úloh najednou (3D grafika, umělá inteligence). Je zasunutá do slotu PCI Express. Mají ji hlavně herní a pracovní počítače; většině počítačů stačí grafika v procesoru.',
         rel: ['zakladni-deska', 'zdroj', 'procesor'],
         child: 'gpu',
         e: [0, 270, -30],
@@ -1534,11 +1534,12 @@ const HESLA = {
   gpu: { n: 'Grafická karta (GPU)', en: 'graphics card', zak: true,
     syn: ['GPU', 'grafika', 'videokarta', 'VGA karta'],
     k: [
-      'Grafická karta vytváří obraz pro monitor. Její procesor (GPU) má tisíce jednodušších jader, která počítají souběžně barvu milionů pixelů. Díky tomu se hodí i pro jiné hromadné výpočty – například pro umělou inteligenci.',
-      'Karta má vlastní rychlou paměť (VRAM), napájení a chlazení; do základní desky se zasouvá do slotu PCI Express. Počítače bez samostatné karty používají integrovanou grafiku v procesoru.',
-      'Samostatná (dedikovaná) grafická karta se v běžných domácích a kancelářských počítačích používá spíše výjimečně. Většině uživatelů stačí integrovaná grafika v procesoru: nic nestojí navíc, má nízkou spotřebu a zvládne kancelářskou práci, internet i video ve 4K. Samostatná karta je potřeba pro náročné 3D hry, střih videa, 3D modelování a umělou inteligenci.',
+      'Grafická karta je přídavná deska, která vytváří obraz pro monitor. Většina počítačů ji nemá a ani nepotřebuje: notebooky, kancelářské a školní počítače používají grafické jádro v procesoru (integrovanou grafiku), které zvládne kancelářskou práci, internet i video ve 4K. Samostatnou kartu potřebují náročné 3D hry, střih videa, 3D modelování a umělá inteligence. Její procesor (GPU) má tisíce jednodušších jader, která počítají souběžně barvu milionů pixelů; proto se hodí i pro jiné hromadné výpočty.',
+      'Karta má vlastní rychlou paměť (VRAM), napájení a chlazení; do základní desky se zasouvá do slotu PCI Express. Oproti integrované grafice stojí peníze navíc a při zátěži odebírá stovky wattů.',
       'Grafické karty vyrábějí NVIDIA (řada GeForce RTX), AMD (Radeon RX) a od roku 2022 i Intel (Arc). Ve hrách pomáhá upscaling (DLSS, FSR, XeSS): karta vykreslí obraz v nižším rozlišení a umělá inteligence ho dopočítá do vyššího – víc snímků za sekundu při téměř stejné kvalitě.'],
     zp: [
+      ['Potřebují ji', 'hry, 3D grafika, střih videa, umělá inteligence'],
+      ['Ostatním stačí', 'grafika v procesoru'],
       ['Grafická paměť', '8–16 GB'],
       ['Příkon', '150–300 W'],
       ['Výrobci', 'Nvidia, AMD, Intel']],
@@ -1564,7 +1565,7 @@ const HESLA = {
       ['2018', 'Sledování paprsků', 'Karty RTX mají jednotky pro sledování paprsků a pro výpočty umělé inteligence.'],
       ['2025', 'GDDR7', 'Řada GeForce RTX 50 s pamětmi GDDR7 a generováním snímků pomocí AI; AMD odpovídá Radeony RX 9070 (RDNA 4).'],
       ['2026', 'Nedostatek pamětí', 'Kvůli poptávce po pamětech pro AI rostou ceny karet a Nvidia odkládá refresh RTX 50 Super.']],
-    rel: ['zakladni-deska', 'zdroj', 'procesor'] },
+    rel: ['igpu', 'zakladni-deska', 'zdroj', 'procesor'] },
   'gpu-cip': { n: 'Grafický čip', en: 'GPU die',
     k: [
       'Grafický čip (GPU) je procesor grafické karty. Obsahuje tisíce jednodušších výpočetních jader, která souběžně počítají barvy pixelů, geometrii scény a také výpočty pro umělou inteligenci. Má i speciální jednotky pro sledování paprsků (ray tracing) a pro maticové výpočty AI.'],
