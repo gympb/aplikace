@@ -251,7 +251,7 @@ body.quiz #labels{display:none}body.quiz .parts,body.tour .parts{display:none}
 .sug button:hover,.az-list button:hover{background:var(--acc-bg)}
 .sug span,.az-list span{font-size:13.5px;color:var(--ink3)}
 .az-letters{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px}
-.az-letters a{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;border:1px solid var(--line2);border-radius:8px;color:var(--ink);text-decoration:none;font-weight:700}
+.az-letters button{appearance:none;font:inherit;display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;padding:0 8px;border:1px solid var(--line2);border-radius:8px;background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}.az-letters button:hover{background:var(--acc-bg)}.az-letters button[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}.uc-zakl .az-letters button.rzl,.uc-zakl .az-g.rzg{display:none}
 .az-list{list-style:none;margin:0;padding:0;columns:2 300px}
 .def{font-size:18px;font-weight:700;line-height:1.45;max-width:46rem}
 .stubnote{font-size:14px;color:var(--ink3);border:1.5px dashed var(--line2);border-radius:10px;padding:6px 10px;display:inline-block}
@@ -1163,7 +1163,7 @@ document.addEventListener('click', e => {
   if (t.dataset.heslo) { $('#sug').hidden = true; return showHeslo(t.dataset.heslo, true); }
   if (t.dataset.kat) return showKat(t.dataset.kat, true);
   if (t.dataset.chk !== undefined) { CHRON_KAT = t.dataset.chk; return showChronologie(false); }
-  if (t.dataset.azl) { const el = document.getElementById('az-' + t.dataset.azl); if (el) el.scrollIntoView(); return; }
+  if (t.dataset.azl) return azFilter(t.dataset.azl);
   if (t.dataset.nav) { const n = t.dataset.nav; if (n === 'atlas') { history.pushState(null, '', H(st.scene)); view('stage'); setNav('atlas'); return goScene(st.scene, { enter: true }); } return n === 'systematika' ? showSystematika(true) : n === 'az' ? showAZ(true) : n === 'sestav' ? showSestav(true) : showChronologie(true); }
   if ('rejstrik' in t.dataset) return showSystematika(true);
   if (t.dataset.port) return showHeslo(t.dataset.port, true);
@@ -1345,10 +1345,14 @@ function showAZ(push) {
   const ids = ENC_PORADI.slice().sort((a, b) => ENC[a].n.localeCompare(ENC[b].n, 'cs'));
   const groups = {};
   for (const id of ids) { let ch = ENC[id].n[0].toUpperCase(); if (/\d/.test(ch)) ch = '0–9'; if (ch === 'C' && /^ch/i.test(ENC[id].n)) ch = 'Ch'; (groups[ch] = groups[ch] || []).push(id); }
-  const keys = Object.keys(groups);
+  const keys = Object.keys(groups), rzG = k => groups[k].every(id => !ENC[id].zak);
   page(`${crumbs([['Abecední rejstřík']])}<article class="card h-art"><h2>Abecední rejstřík</h2><p class="small rz-leg"><span class="rzdot"></span>Barevně podložená hesla jsou rozšiřující učivo.</p>
-  <nav class="az-letters" aria-label="Písmena">${keys.map(k => `<a href="#az" data-azl="${esc(k)}">${esc(k)}</a>`).join('')}</nav>
-  ${keys.map(k => `<h3 id="az-${esc(k)}">${esc(k)}</h3><ul class="az-list">${groups[k].map(id => `<li${ENC[id].zak ? '' : ' class="rzl"'}><button type="button" data-heslo="${id}"><b>${esc(ENC[id].n)}</b> <span>${esc(ENC[id].kat ? ENC[id].kat.n : '')}</span></button></li>`).join('')}</ul>`).join('')}</article>`, 'Abecední rejstřík', push, 'az');
+  <div class="az-letters" role="group" aria-label="Filtrovat podle písmena"><button type="button" data-azl="*" aria-pressed="true">Vše</button>${keys.map(k => `<button type="button" data-azl="${esc(k)}" aria-pressed="false"${rzG(k) ? ' class="rzl"' : ''}>${esc(k)}</button>`).join('')}</div>
+  ${keys.map(k => `<div class="az-g${rzG(k) ? ' rzg' : ''}" data-azk="${esc(k)}"><h3>${esc(k)}</h3><ul class="az-list">${groups[k].map(id => `<li${ENC[id].zak ? '' : ' class="rzl"'}><button type="button" data-heslo="${id}"><b>${esc(ENC[id].n)}</b> <span>${esc(ENC[id].kat ? ENC[id].kat.n : '')}</span></button></li>`).join('')}</ul></div>`).join('')}</article>`, 'Abecední rejstřík', push, 'az');
+}
+function azFilter(k) {
+  document.querySelectorAll('.az-letters [data-azl]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.azl === k)));
+  document.querySelectorAll('.az-g').forEach(g => { g.hidden = k !== '*' && g.dataset.azk !== k; });
 }
 let CHRON_KAT = '';
 function showChronologie(push) {
