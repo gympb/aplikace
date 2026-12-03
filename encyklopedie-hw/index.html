@@ -229,6 +229,10 @@ body.quiz #labels{display:none}body.quiz .parts,body.tour .parts{display:none}
 .uc-zakl .rz-only{display:none}
 @media print{.h-cap,.chips,.top,.encbar,.ctrl,.ctrl2,.hint,.crumbs,.h-nav,.ladder,.qbar,.parts,.zhint,.cr-btn{display:none!important}body{background:#fff}.card{box-shadow:none;border:0}.rz{-webkit-print-color-adjust:exact;print-color-adjust:exact}.h-art section{break-inside:avoid}a{color:inherit}}
 #svg:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.h-foto{margin:0}.h-fimg{background:radial-gradient(circle at 50% 45%,#FFFFFF 0%,#EEEAE0 100%);border:1px solid var(--line);border-radius:10px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;padding:10px}.h-fimg img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}
+.h-foto figcaption{font-size:13px;line-height:1.35;color:var(--ink3);margin-top:6px}.h-foto figcaption a{color:inherit}
+.fcred{font-size:14px;columns:2 260px;padding-left:18px}.fcred li{break-inside:avoid;margin:2px 0}
+.usym{width:76px;height:33px;color:var(--ink);vertical-align:middle}.usym text{font-family:var(--mono)}
 .panning,.panning *{cursor:grabbing!important}
 .encbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}
 .encnav{display:flex;gap:4px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:3px}
@@ -412,6 +416,7 @@ body.proj .h-art p,body.proj .ptab,body.proj .osa p{font-size:19px}
   <p>Výkresy jsou zjednodušené: díly mají správné pořadí a vzájemnou polohu, rozměry jsou jen přibližné.</p>
   <p><span class="rzdot"></span>Barevně podložené bloky a hesla jsou rozšiřující učivo. Bez podbarvení je základ, který odpovídá běžné všeobecně vzdělávací střední škole (podle amerických standardů CSTA pro všechny žáky).</p>
   <p><b>Zdroje a ověření.</b> Klíčové údaje o současném stavu (rok 2026) byly ověřeny v prosinci 2026 v oficiálních materiálech výrobců (Intel, AMD, Apple, Seagate, Nvidia) a v odborných médiích (Tom’s Hardware, heise, c’t, Phoronix, TechPowerUp). Historické údaje vycházejí ze standardních přehledových prací o vývoji PC. Plánované produkty jsou výslovně označeny jako očekávané. Ceny ani přesné modely se rychle mění, proto encyklopedie uvádí hlavně rozsahy a principy.</p>
+  <div id="fotocred"></div>
   <p>Parametry v heslech odpovídají stavu na konci roku 2026.</p>
   <p>Aplikace nic neukládá ani neodesílá.</p>
   <button type="button" class="btn" data-close>Zavřít</button>
@@ -1181,10 +1186,23 @@ function portGlyph(id) {
   }
   return `<svg viewBox="0 0 120 72" class="pg" role="img" aria-hidden="true"><g filter="url(#pg-shadow)">${g.join('')}</g></svg>`;
 }
+/* Schematické značky portů USB-C (vlastní kresby, ne loga). V tabulce se zapisují jako '@kód'. */
+const USBSYM = (() => {
+  const box = (t, extra = '') => `<svg viewBox="0 0 64 28" class="usym" role="img" aria-label="${t}"><rect x="1.5" y="3" width="61" height="22" rx="6" fill="none" stroke="currentColor" stroke-width="2"/>${extra}<text x="${extra ? 38 : 32}" y="18.5" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${t}</text></svg>`;
+  const bolt = '<path d="M15 5 L8 15 H13 L10 23 L19 12 H14 L17 5 Z" fill="currentColor"/>';
+  return {
+    usb2: box('480M'), g5: box('5G'), g10: box('10G'), g20: box('20G'), g40: box('40G'), g80: box('80G'),
+    tb: box('TB', bolt), tb3: box('TB3', bolt), tb4: box('TB4', bolt), tb5: box('TB5', bolt),
+    dp: `<svg viewBox="0 0 64 28" class="usym" role="img" aria-label="obraz"><rect x="16" y="3" width="32" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M28 21 v3 h8 v-3" fill="none" stroke="currentColor" stroke-width="2"/><text x="32" y="16" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">DP</text></svg>`,
+    nab: `<svg viewBox="0 0 64 28" class="usym" role="img" aria-label="nabíjení"><rect x="14" y="7" width="32" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="46" y="11" width="4" height="6" fill="currentColor"/><path d="M31 9 L25 15 H30 L28 20 L35 13 H30 Z" fill="currentColor"/></svg>`,
+    w240: box('240W'), nic: `<svg viewBox="0 0 64 28" class="usym" role="img" aria-label="bez značky"><rect x="1.5" y="3" width="61" height="22" rx="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/><text x="32" y="18.5" text-anchor="middle" font-size="12" fill="currentColor">?</text></svg>`
+  };
+})();
+const cell = v => typeof v === 'string' && v[0] === '@' && USBSYM[v.slice(1)] ? USBSYM[v.slice(1)] : esc(v);
 function tab(head, rows) {
   const keep = head.map((_, c) => head[c] || rows.some(r => r[c]));
   const H = head.filter((_, c) => keep[c]);
-  return `<table class="ptab"><thead><tr>${H.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.filter((_, c) => keep[c]).map((v, c) => c ? `<td data-l="${esc(H[c])}">${esc(v)}</td>` : `<th scope="row">${esc(v)}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
+  return `<table class="ptab"><thead><tr>${H.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.filter((_, c) => keep[c]).map((v, c) => c ? `<td data-l="${esc(H[c])}">${cell(v)}</td>` : `<th scope="row">${esc(v)}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 /* ================= STRÁNKY ENCYKLOPEDIE ================= */
 function encIlu(E, big) {
@@ -1205,6 +1223,14 @@ function page(html, title, push, hash) {
   setNav(hash.split('/')[0]);
 }
 function setNav(k) { document.querySelectorAll('.encnav [data-nav]').forEach(b => b.setAttribute('aria-current', b.dataset.nav === k || (k === 'kat' && b.dataset.nav === 'systematika') ? 'page' : 'false')); }
+function fotoFig(E) {
+  const F = E.foto;
+  return `<figure class="h-foto"><div class="h-fimg"><img src="${esc(F.f)}" alt="${esc(E.n)} – fotografie" loading="lazy" decoding="async"></div><figcaption>Foto: <a href="${esc(F.u)}" target="_blank" rel="noopener">${esc(F.a)}</a>, ${esc(F.l)}, Wikimedia Commons, upraveno (odstraněno pozadí)</figcaption></figure>`;
+}
+function fotoKredity() {
+  const L = ENC_PORADI.filter(id => ENC[id].foto).map(id => { const F = ENC[id].foto; return `<li>${esc(ENC[id].n)}: <a href="${esc(F.u)}" target="_blank" rel="noopener">${esc(F.a)}</a>, ${esc(F.l)}</li>`; });
+  return L.length ? `<p><b>Fotografie</b> pocházejí z Wikimedia Commons a jsou pod volnými licencemi uvedenými u každé z nich. Všechny jsou upravené: bylo odstraněno pozadí a zmenšena velikost. Upravené fotografie mají stejnou licenci jako originály.</p><ul class="fcred">${L.join('')}</ul>` : '';
+}
 function hesloTelo(E, sek) {
   const k0 = E.k[0] ? E.k[0].slice(E.def.length).trim() : '', rest = E.k.slice(1);
   const omyl = E.omyl ? `<div class="omyl"><b>Pozor</b>${esc(E.omyl)}</div>` : '';
@@ -1228,7 +1254,7 @@ function showHeslo(id, push, zoomed) {
   const ilu = E.vyk.length ? `<button type="button" class="h-mini h-back${zoomed ? ' zin' : ''}" data-go-sel="${E.vyk[0].part}" title="Ukázat na výkresu"><span class="sr">Ukázat na výkresu</span>${miniSVG(E.vyk[0].part)}<span class="h-cap">na výkresu ›</span></button>` : encIlu(E, true);
   page(`${crumbs([['Systematika', 'data-nav="systematika"'], [K ? K.n : 'Ostatní', K ? `data-kat="${K.id}"` : 'data-nav="systematika"'], [E.n]])}
   <article class="card h-art">
-    <header class="h-head"><div><p class="pos">${esc(K ? K.n : '')}${E.sub ? ' · ' + esc(E.sub) : ''}</p><h2>${esc(E.n)}</h2><p class="en">${esc(E.en || '')}${E.syn.length ? ' · ' + esc(E.syn.join(', ')) : ''}</p></div>${ilu}</header>
+    <header class="h-head"><div><p class="pos">${esc(K ? K.n : '')}${E.sub ? ' · ' + esc(E.sub) : ''}</p><h2>${esc(E.n)}</h2><p class="en">${esc(E.en || '')}${E.syn.length ? ' · ' + esc(E.syn.join(', ')) : ''}</p></div>${E.foto ? fotoFig(E) : ilu}</header>
     ${hesloTelo(E, sek)}
     ${E.vyk.some(v => sceneOK(v.scene) && PART[v.part].no) ? `<section><h3>Na výkresech</h3><div class="chips">${E.vyk.filter(v => sceneOK(v.scene) && PART[v.part].no).map(v => `<button type="button" class="chip ext" data-go-sel="${v.part}">Výkres ${esc(SCENES[v.scene].n)}, pozice ${PART[v.part].no} ›</button>`).join('')}</div></section>` : ''}
     ${rel ? `<section><h3>Viz též</h3><div class="chips">${rel}</div></section>` : ''}
@@ -1350,6 +1376,7 @@ $('#q').addEventListener('focus', suggest);
 $('#sform').addEventListener('submit', e => { e.preventDefault(); const q = $('#q').value.trim(); if (q) { $('#sug').hidden = true; showHledat(q, true); } });
 document.addEventListener('click', e => { if (!e.target.closest('.search')) $('#sug').hidden = true; });
 window.addEventListener('popstate', route);
+$('#fotocred').innerHTML = fotoKredity();
 route();
 </script>
 </body>
