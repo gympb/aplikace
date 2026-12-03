@@ -3341,7 +3341,7 @@ const HESLA = {
     o: [
       ['1968', 'Damoklův meč', 'Ivan Sutherland sestrojí první brýle s počítačovou grafikou; jsou tak těžké, že visí ze stropu.'],
       ['1995', 'Virtual Boy', 'Nintendo prodává herní „VR“ konzoli s červeným obrazem; neuspěje.'],
-      ['2012', 'Oculus Rift', 'Sbírka na Kickstarteru oživí zájem o VR; firmu Oculus v roce 2014 koupí Facebook.'],
+      ['2012', 'Oculus Rift', 'Sbírka na Kickstarteru vybere 2,4 milionu dolarů a oživí zájem o VR; v roce 2014 firmu Oculus koupí Facebook asi za 2 miliardy dolarů.'],
       ['2016', 'VR pro domácnosti', 'Oculus Rift a HTC Vive připojené k výkonnému počítači, sledování pomocí čidel v místnosti.'],
       ['2019', 'Samostatné brýle', 'Oculus Quest funguje bez počítače i bez kabelu.'],
       ['2023', 'Smíšená realita', 'Meta Quest 3 ukazuje okolí barevně a vkládá do něj virtuální předměty.'],
