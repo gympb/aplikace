@@ -55,6 +55,42 @@ const LCDOLED_SVG = `<svg viewBox="0 0 640 250" class="schema" role="img" aria-l
 <rect x="360" y="132" width="240" height="40" rx="4" class="nb"/><text x="480" y="150" class="s">organické diody</text><text x="480" y="165" class="s">každý subpixel svítí sám</text>
 <rect x="360" y="98" width="240" height="24" rx="4"/><text x="480" y="115" class="s">ochranné sklo</text></g>
 <text x="160" y="48" class="s">černá = světlo zastíněné (trochu prosvítá)</text><text x="480" y="84" class="s">černá = dioda nesvítí vůbec</text></svg>`;
+const CMYK_SVG = `<svg viewBox="0 0 640 230" class="schema" role="img" aria-label="Skládání barev CMYK: azurová, purpurová a žlutá se na bílém papíře překrývají; kde se překrývají dvě, vznikne modrá, červená nebo zelená, uprostřed tmavá barva. Vedle černá K.">
+<rect x="40" y="6" width="290" height="200" rx="10" style="fill:#fff;stroke:#ccc"/>
+<g style="isolation:isolate"><circle cx="150" cy="80" r="56" style="fill:#00AEEF;mix-blend-mode:multiply;stroke:none"/><circle cx="220" cy="80" r="56" style="fill:#EC008C;mix-blend-mode:multiply;stroke:none"/><circle cx="185" cy="138" r="56" style="fill:#FFF200;mix-blend-mode:multiply;stroke:none"/></g>
+<text x="185" y="226" class="s">C + M + Y na papíře (barvy se odečítají)</text>
+<rect x="390" y="40" width="60" height="60" rx="6" style="fill:#00AEEF;stroke:none"/><text x="420" y="118" class="s">C azurová</text>
+<rect x="470" y="40" width="60" height="60" rx="6" style="fill:#EC008C;stroke:none"/><text x="500" y="118" class="s">M purpurová</text>
+<rect x="390" y="130" width="60" height="60" rx="6" style="fill:#FFF200;stroke:none"/><text x="420" y="208" class="s">Y žlutá</text>
+<rect x="470" y="130" width="60" height="60" rx="6" style="fill:#111;stroke:none"/><text x="500" y="208" class="s">K černá</text></svg>`;
+const LASER_SVG = `<svg viewBox="0 0 640 310" class="schema" role="img" aria-label="Schéma laserové tiskárny: laser a otočné zrcadlo osvítí fotoválec, nabíjecí váleček ho nabije, vyvolávací váleček s tonerem nanese toner, přenosový váleček ho přenese na papír a fixační jednotka ho zapeče.">
+<defs><marker id="lz" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" class="sch-ar"/></marker></defs>
+<g class="sch-b"><rect x="30" y="20" width="120" height="44" rx="6" class="nb"/><text x="90" y="40">Laser</text><text x="90" y="56" class="s">a otočné zrcadlo</text></g>
+<path d="M150 42 L272 111" style="stroke:#E5322D;stroke-width:3;fill:none"/><text x="214" y="64" class="s" style="text-anchor:start">2 osvit</text>
+<circle cx="260" cy="160" r="50" style="fill:#2E7D5B;stroke:var(--ink);stroke-width:1.5"/><text x="260" y="158" style="fill:#fff">fotoválec</text><text x="260" y="176" class="s" style="fill:#e8f5ec">otáčí se</text>
+<circle cx="203" cy="117" r="13" class="cyl"/><text x="186" y="105" class="s" style="text-anchor:end">1 nabíjecí váleček</text>
+<circle cx="322" cy="158" r="13" class="cyl"/>
+<rect x="340" y="120" width="130" height="64" rx="8" style="fill:#3A3D42;stroke:var(--ink)"/><text x="405" y="146" style="fill:#fff">toner</text><text x="405" y="164" class="s" style="fill:#ddd">kazeta s práškem</text>
+<text x="405" y="202" class="s">3 vyvolávací váleček</text>
+<rect x="30" y="217" width="580" height="6" style="fill:#fff;stroke:var(--ink3)"/>
+<path d="M40 238 H130" marker-end="url(#lz)" class="arr"/><text x="40" y="256" class="s" style="text-anchor:start">papír</text>
+<circle cx="260" cy="238" r="14" class="cyl"/><text x="282" y="258" class="s" style="text-anchor:start">4 přenosový váleček</text>
+<circle cx="555" cy="203" r="13" style="fill:#F0A33A;stroke:var(--ink)"/><circle cx="555" cy="237" r="13" style="fill:#ddd;stroke:var(--ink)"/>
+<text x="555" y="172" class="s">5 fixace: zapečení</text><text x="555" y="188" class="s">kolem 200 °C</text>
+<text x="320" y="296" class="s">1 nabití → 2 osvit laserem → 3 nanesení toneru → 4 přenos na papír → 5 zapečení</text></svg>`;
+const INKOUST_SVG = `<svg viewBox="0 0 640 280" class="schema" role="img" aria-label="Schéma inkoustové tiskárny: tisková hlava se zásobníky C, M, Y, K jezdí po vodicí tyči napříč papírem a tryskami stříká kapičky inkoustu; papír se posouvá podávacími válečky.">
+<defs><marker id="ik" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="sch-ar"/></marker></defs>
+<rect x="40" y="40" width="560" height="8" rx="4" style="fill:#B9BEC4;stroke:var(--ink3)"/><text x="600" y="32" class="s" style="text-anchor:end">vodicí tyč</text>
+<g transform="translate(230 30)"><rect width="150" height="80" rx="8" style="fill:var(--card);stroke:var(--ink);stroke-width:1.5"/>
+<rect x="12" y="10" width="28" height="44" rx="3" style="fill:#00AEEF;stroke:none"/><rect x="44" y="10" width="28" height="44" rx="3" style="fill:#EC008C;stroke:none"/><rect x="76" y="10" width="28" height="44" rx="3" style="fill:#FFF200;stroke:none"/><rect x="108" y="10" width="28" height="44" rx="3" style="fill:#111;stroke:none"/>
+<rect x="12" y="62" width="124" height="10" rx="2" style="fill:#3A3D42;stroke:none"/></g>
+<text x="305" y="128" class="s">tisková hlava s tryskami</text>
+<path d="M200 70 H130" marker-end="url(#ik)" class="arr"/><path d="M410 70 H480" marker-end="url(#ik)" class="arr"/><text x="130" y="62" class="s">hlava jezdí sem a tam</text>
+${[0,1,2,3,4,5,6].map(i => `<circle cx="${252 + i * 17}" cy="${150 + (i % 3) * 8}" r="3" style="fill:${['#00AEEF','#EC008C','#FFF200','#111'][i % 4]};stroke:none"/>`).join('')}
+<path d="M80 190 L560 190 L540 250 L60 250 Z" style="fill:#fff;stroke:var(--ink3)"/>
+<rect x="250" y="196" width="140" height="10" rx="2" style="fill:#7FB394;stroke:none"/><rect x="230" y="212" width="170" height="10" rx="2" style="fill:#B9BEC4;stroke:none"/>
+<circle cx="70" cy="200" r="12" class="cyl"/><circle cx="570" cy="200" r="12" class="cyl"/><text x="70" y="232" class="s">podávací válečky</text>
+<path d="M590 260 V210" marker-end="url(#ik)" class="arr"/><text x="600" y="272" class="s" style="text-anchor:end">papír se posouvá po řádcích</text></svg>`;
 const SCHEMA_SVG = `<svg viewBox="0 0 640 330" class="schema" role="img" aria-label="Schéma počítače: procesor uprostřed, vlevo paměť RAM, nahoře grafická karta a SSD, dole čipová sada s USB, SATA, sítí a zvukem">
 <defs><marker id="sa" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="sch-ar"/></marker></defs>
 <g class="sch-l"><path d="M230 165H140"/><path d="M320 120V70"/><path d="M380 130L470 70"/><path d="M320 210V250"/><path d="M380 270H470"/><path d="M260 270H170"/><path d="M380 285L470 310"/><path d="M260 285L170 310"/></g>
@@ -3027,6 +3063,9 @@ const HESLA = {
       ['2010s', 'Nádržky a 3D tisk', 'Inkoustové tiskárny s doplňovacími nádržkami zlevňují tisk; 3D tiskárny pronikají do škol.'],
       ['2026', 'Tisk na vyžádání', 'Školní tiskárny tisknou až po přihlášení u zařízení; tiskne se z mobilu i cloudu.']],
     s: [
+      { h: 'Barvy CMYK', zak: true, html: CMYK_SVG, ul: ['Tiskárna míchá barvy ze čtyř inkoustů nebo tonerů: C azurová (cyan), M purpurová (magenta), Y žlutá (yellow) a K černá (key).', 'Barvy na papíře se odečítají (subtraktivní míchání): každá barva pohltí část světla, které na papír dopadá. Čím víc barvy, tím tmavší výsledek.', 'Azurová + purpurová = modrá, purpurová + žlutá = červená, azurová + žlutá = zelená.', 'Všechny tři dohromady dají jen tmavě hnědou, proto má tiskárna i černou (K): je levnější a text je ostřejší.', 'Monitor míchá světlo (RGB, barvy se sčítají), tiskárna barvivo (CMYK, barvy se odečítají). Proto vytištěná fotka vypadá trochu jinak než na obrazovce.'] },
+      { h: 'Jak tiskne laserová tiskárna', zak: true, html: LASER_SVG, ul: ['1. Nabití: válec citlivý na světlo (fotoválec) se celý nabije elektrickým nábojem.', '2. Osvit: laser přes otočné zrcadlo „kreslí“ na válec obraz stránky; osvícená místa ztratí náboj.', '3. Vyvolání: jemný prášek – toner – přilne jen na místa, kde má být tisk.', '4. Přenos: válec se otáčí a toner se přenese na papír.', '5. Fixace: papír projde mezi horkými válci (kolem 200 °C), toner se roztaví a zapeče do papíru – proto jsou vytištěné stránky teplé.', 'Barevná laserová tiskárna má čtyři válce a čtyři tonery CMYK.'] },
+      { h: 'Jak tiskne inkoustová tiskárna', zak: true, html: INKOUST_SVG, ul: ['Tisková hlava má stovky až tisíce drobných trysek a nad nimi zásobníky inkoustu CMYK (cartridge nebo nádržky).', 'Hlava jezdí po vodicí tyči napříč papírem a trysky na správných místech vystřelují kapičky inkoustu (pikolitry).', 'Kapku vystřelí buď ohřátí inkoustu (vznikne bublina – tepelný tisk), nebo prohnutí piezoelektrického krystalu.', 'Po každém řádku válečky posunou papír o kousek dál.', 'Když se tiskárna dlouho nepoužívá, inkoust v tryskách zaschne – pomůže čištění hlavy.'] },
       { h: 'Druhy tiskáren', t: [['Druh', 'Princip', 'Použití'], [['Jehličková', 'jehličky tlačí přes barvicí pásku', 'historie; dnes pokladní a průpisy'], ['Termální', 'teplo zčerná termopapír', 'účtenky, štítky'], ['Inkoustová', 'kapičky inkoustu (tepelný bubble jet nebo piezoelektrický tisk)', 'domácnosti, fotografie'], ['Laserová', 'laser nabije válec, toner se zapeče do papíru', 'kanceláře, školy'], ['Velkoformátová', 'inkoust z role papíru', 'plakáty, výkresy (dříve plotry s perem)'], ['3D tiskárna', 'nanáší materiál po vrstvách', 'plast, kov, beton, biomateriály']]] }],
     rel: ['skenery', 'kabely'],
     b: [
