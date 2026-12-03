@@ -2900,7 +2900,7 @@ const HESLA = {
       { h: 'Jak ho poznáš', zak: true, p: ['Obdélníkový konektor se zkosenými horními rohy a třemi kolíky (fáze, nulový vodič, ochranný vodič). Na kabelu je protikus C13.'] },
       { h: 'Verze a rychlosti', t: [['Verze', 'Rok', 'Rychlost', 'Co přinesla'], [['IEC C13/C14', '1970s', 'do 10 A', 'počítače, monitory, tiskárny'], ['C5/C6 („mickey mouse“)', '', 'do 2,5 A', 'napájecí adaptéry notebooků'], ['C7/C8 („osmička“)', '', 'do 2,5 A', 'malá zařízení bez ochranného vodiče'], ['USB-C PD', '2021', 'až 240 W', 'notebooky a monitory']]] }],
     tip: 'Než otevřeš skříň, přepni vypínač zdroje na 0 a vytáhni kabel ze zásuvky.',
-    rel: ['zdroj', 'ups', 'usb-c'] },
+    rel: ['zdroj', 'skrin', 'ups', 'usb-c'] },
   'pcie-konektor': { n: 'Konektor PCI Express', en: 'PCIe edge connector',
     k: [
       'Konektor PCI Express grafické karty jsou zlacené kontakty na spodní hraně karty. Karta x16 má 164 kontaktů, které vedou 16 linek dat a napájení až 75 W. Západka slotu kartu jistí; těžké karty potřebují i podpěru.'],
@@ -3488,6 +3488,15 @@ const HESLA = {
       ['2010s', 'Moderní uspořádání', 'Zdroj se stěhuje dolů, kabely se schovávají za desku, mizí pozice pro 5,25″ mechaniky. Od roku 2017 se rozšiřují skleněné bočnice.'],
       ['2020s', 'Akvária a skryté kabely', 'Dvoukomorové skříně se sklem ze dvou stran; desky s konektory na zadní straně schovávají kabely úplně.'],
       ['2026', 'Prostor pro velké karty', 'Skříně počítají s grafickými kartami dlouhými přes 35 cm a s radiátory vodního chlazení; formát ATX platí už 30 let.']],
+    s: [
+      { h: 'Smí do skříně i amatér?', zak: true, ul: [
+        ['Ano – výměna dílů je běžná uživatelská práce.', 'Přidat paměť, vyměnit disk nebo grafickou kartu, vyčistit prach nebo vyměnit ventilátor zvládne i laik. Uvnitř skříně (mimo zdroj) je jen bezpečné malé napětí 12 V a méně.'],
+        ['Zdroj nikdy neotvírej.', 'Uvnitř je 230 V a kondenzátory, které drží nebezpečný náboj i dlouho po vytažení ze zásuvky. Vadný zdroj se vyměňuje celý. Opravy síťových částí patří odborníkovi s elektrotechnickou kvalifikací.'],
+        ['Před otevřením:', 'vypni počítač, přepni vypínač zdroje na 0, vytáhni kabel ze zásuvky a stiskni tlačítko zapnutí, aby se vybila zbytková energie.'],
+        ['Statická elektřina:', 'výboj z ruky, který ani necítíš, může zničit čip. Dotkni se kovové části skříně, nepracuj na koberci a díly drž za okraje, ne za kontakty. Nejlepší je antistatický náramek připnutý ke skříni.'],
+        ['Záruka:', 'otevřením skříně se záruka obvykle neztrácí, pokud nic nepoškodíš. Některé značkové počítače a notebooky ale mají plombu nebo podmínky výrobce – zkontroluj je předem.'],
+        ['Cizí počítač:', 'školní nebo firemní počítač otvírej jen se svolením správce – patří organizaci a může být součástí sítě nebo pod servisní smlouvou.'],
+        ['Kdy raději k odborníkovi:', 'když počítač čpí spáleninou, jiskří, byl politý nebo spadl, a u notebooků s napuchlou baterií.']] }],
     omyl: ['Na skříni nezáleží, je to jen obal.', 'Ve skříni se špatným prouděním vzduchu se součástky přehřívají. Procesor a grafická karta pak samy sníží frekvenci a počítač je pomalejší.'],
     rel: ['monitor', 'klavesnice', 'mys', 'reproduktory', 'ups', 'kabely', 'zakladni-deska', 'zdroj', 'hdd', 'ventilatory'] },
   tranzistor: { n: 'Tranzistor', en: 'transistor',
