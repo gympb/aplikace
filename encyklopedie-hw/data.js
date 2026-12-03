@@ -1298,7 +1298,14 @@ const HESLA = {
       ['2026', 'Dnešek', 'V prodeji jsou AMD Ryzen 9000 (až 16 jader) a Intel Core Ultra 200S Plus (až 24 jader). Další generace (AMD Zen 6, Intel Nova Lake) se odkládají na rok 2027.']],
     s: [
       { h: 'Výrobci a řady procesorů', t: [['Výrobce', 'Řady pro běžné počítače', 'Výkonné stanice a servery'], [['Intel', 'Core 3/5/7, Core Ultra 5/7/9 (od roku 2023; dříve Core i3, i5, i7, i9)', 'Xeon'], ['AMD', 'Ryzen 3, 5, 7, 9', 'Threadripper, EPYC'], ['Apple', 'čipy M (M1 v roce 2020 až M6 v roce 2026), architektura ARM', 'varianty Pro, Max, Ultra']]] },
-      { h: 'Šířka procesorů Intel', t: [['Rok', 'Procesor', 'Šířka'], [['1971', '4004', '4 bity'], ['1972', '8008', '8 bitů'], ['1974', '8080', '8 bitů'], ['1978', '8086', '16 bitů'], ['1979', '8088 (IBM PC, 1981)', '16 bitů uvnitř, 8bitová datová sběrnice'], ['1985', '80386', '32 bitů'], ['2003–2004', 'AMD64 / Intel 64', '64 bitů']]] }],
+      { h: 'Šířka procesorů Intel', t: [['Rok', 'Procesor', 'Šířka'], [['1971', '4004', '4 bity'], ['1972', '8008', '8 bitů'], ['1974', '8080', '8 bitů'], ['1978', '8086', '16 bitů'], ['1979', '8088 (IBM PC, 1981)', '16 bitů uvnitř, 8bitová datová sběrnice'], ['1985', '80386', '32 bitů'], ['2003–2004', 'AMD64 / Intel 64', '64 bitů']]] },
+      { h: 'Datová a adresní sběrnice', ul: [
+        'Sběrnice je skupina vodičů, po kterých procesor komunikuje s pamětí a dalšími částmi počítače. Klasický procesor má tři: datovou, adresní a řídicí.',
+        'Datová sběrnice přenáší samotná data a instrukce, oběma směry. Její šířka říká, kolik bitů projde najednou: procesor 8088 v IBM PC měl 8 datových vodičů, takže 16bitové číslo musel přenést nadvakrát.',
+        'Adresní sběrnice určuje, se kterým místem v paměti procesor pracuje: procesor na ni pošle číslo (adresu) paměťové buňky. Vede jen jedním směrem – od procesoru k paměti.',
+        'Šířka adresní sběrnice určuje, kolik paměti procesor může použít: n vodičů dá 2ⁿ adres. Procesor 8088 měl 20 adresních vodičů, tedy 2²⁰ = 1 MB paměti; 32bitová adresa stačí na 4 GB (proto 32bitová Windows viděla nejvýše 4 GB); dnešní 64bitové procesory používají adresy o 48 až 57 bitech.',
+        'Řídicí sběrnice nese povely a signály: zda se čte, nebo zapisuje, a kdy jsou data na sběrnici platná.',
+        'Dnes vede řadič paměti v procesoru adresy a data k modulům DDR po oddělených vodičích; ostatní zařízení místo společné sběrnice připojují sériové linky PCI Express.'] }],
     omyl: ['Procesor s vyšší frekvencí (GHz) je vždy rychlejší.', 'Záleží také na počtu jader, na tom, kolik práce jádro udělá za jeden takt, a na velikosti cache.'],
     rel: ['zakladni-deska', 'chladic', 'ram', 'ssd-m2'] },
   cip: { n: 'Čip (die)', en: 'die',
