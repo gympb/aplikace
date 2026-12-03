@@ -300,6 +300,7 @@ const POJMY = {
   'MIDI': { h: 'paralelni', v: 'Rozhraní pro hudební nástroje a syntezátory (1983).', w: 'MIDI' },
   'PS/2': { r: 'PS/2', h: 'ps2' },
   'FireWire': { h: 'firewire' },
+  'VR': { h: 'vr-bryle', v: 'Virtuální realita – počítačem vytvořený prostorový svět, který člověk vidí v brýlích na hlavě.' },
   'NFC': { h: 'interaktivni-panel', v: 'Near Field Communication – bezdrátový přenos na pár centimetrů (platby kartou, přihlášení čipem).', w: 'Near Field Communication' },
   'GPS': { v: 'Globální družicový polohový systém.', w: 'Global Positioning System' },
   'Bluetooth': { v: 'Bezdrátové rozhraní na krátkou vzdálenost pro sluchátka, myši a klávesnice.', w: 'Bluetooth' },
