@@ -236,7 +236,7 @@ body.quiz #labels{display:none}body.quiz .parts,body.tour .parts{display:none}
 .encnav button:hover{background:var(--acc-bg)}
 .ucsw button[aria-pressed="true"]{background:var(--ink);color:var(--card)}.ucsw button[data-uc="rozs"][aria-pressed="true"]{background:var(--rz-line);color:#fff}
 .uc-zakl .h-art .rz,.uc-zakl .rej li.rzl,.uc-zakl .az-list li.rzl,.uc-zakl .chron,.uc-zakl .chfilter,.uc-zakl .chron-h,.uc-zakl .rz-leg{display:none}
-.uc-zakl #detail .rz{display:none}.uc-zakl #plist li.rzl{opacity:.45}
+.uc-zakl #detail .rz{display:none}
 .rz-note{display:none}.uc-zakl .rz-note{display:block;background:var(--rz-bg);border-left:4px solid var(--rz-line);border-radius:10px;padding:12px 16px;margin:16px 0}
 .rz-note button{appearance:none;font:inherit;font-weight:700;min-height:42px;margin-top:8px;padding:6px 14px;border:1.5px solid var(--rz-line);border-radius:9px;background:var(--card);color:var(--ink);cursor:pointer}
 .encnav button[aria-current="page"]{background:var(--ink);color:var(--bg)}
@@ -423,49 +423,34 @@ body.proj .h-art p,body.proj .ptab,body.proj .osa p{font-size:19px}
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-/* ================= DATA =================
-   Scéna = jeden výkres. Díl: id, n (název), en, d (popis), rel (související díly), child (scéna, do které se díl rozkládá),
-   plus, omyl, odhad {q, a}, e (vektor rozložení v mm), b (kvádry), cab (kabely).
-   Kvádr: p [x,y,z] (mm), s [šířka x, hloubka y, výška z], t (materiál), e (vlastní vektor rozložení), dc (kresby na stěnách).
-   Stěny: top (u=x, v=y), px (u=y, v=z), py (u=x, v=z). */
-
-
-
-/* ================= VÝKRESY ÚROVNÍ 2–4 =================
-   Geometrie je oddělená od textů: G[id dílu] = { e, b, under }, BASE[scéna] = podklad, INTRO[scéna] = úvodní text.
-   CY = válec vepsaný do kvádru (svislá osa). under = díl uvnitř jiného (kreslí se dřív). */
-for (const [sid, base] of Object.entries(BASE)) if (SCENES[sid]) SCENES[sid].base = base;
-for (const [sid, t] of Object.entries(INTRO)) if (SCENES[sid]) SCENES[sid].intro = t;
-for (const sc of Object.values(SCENES)) for (const p of sc.parts) if (G[p.id]) Object.assign(p, G[p.id]);
-
-/* ================= DETAILY VÝKRESŮ =================
-   Doplňkové kresby na stěny dílů: DETAIL[id dílu] = [[index kvádru, [kresby]], …], DETAIL_BASE[scéna] = kresby na podkladu. */
-for (const sc of Object.values(SCENES)) for (const p of sc.parts) for (const [i, dcs] of DETAIL[p.id] || []) if (p.b && p.b[i]) p.b[i].dc = (p.b[i].dc || []).concat(dcs);
-for (const [sid, dcs] of Object.entries(DETAIL_BASE)) if (SCENES[sid] && SCENES[sid].base) SCENES[sid].base[0].dc = (SCENES[sid].base[0].dc || []).concat(dcs);
-
-/* ===== úpravy výkresů po analýze členění (3. 12. 2026) ===== */
-const ODEB = {};
-SCENES.pracoviste.parts = SCENES.pracoviste.parts.filter(p => { if (['webkamera', 'reproduktory', 'ups', 'kabely'].includes(p.id)) { ODEB[p.id] = p; return false; } return true; });
-SCENES.pracoviste.intro = 'Minimální sestava osobního počítače: vlastní počítač ve skříni a tři základní periferie – monitor, klávesnice a myš. Další periferie (tiskárny, reproduktory, webkamery…) najdeš v rejstříku hesel. Klepnutím na skříň se podíváš dovnitř.';
-(() => {
-  const sc = SCENES.skrin, get = id => sc.parts.find(p => p.id === id);
-  const sa = get('sasi'), bo = get('bocnice'), pp = get('predni-panel');
-  sa.b = sa.b.concat(bo.b.map(x => Object.assign({}, x, { e: x.e || bo.e })), pp.b.map(x => Object.assign({}, x, { e: x.e || pp.e })));
-  sa.n = 'Skříň (šasi, bočnice, přední panel)'; sa.en = 'case: chassis, side panel, front panel';
-  sa.d = 'Kovová kostra (šasi), ke které se šroubuje základní deska, zdroj, disky i ventilátory. Odnímatelná bočnice (často skleněná) chrání součástky a usměrňuje proudění vzduchu. Přední panel nese tlačítko zapnutí, porty USB a zvukové konektory, které kabely vedou do konektorů na základní desce.';
-  sa.rel = ['zakladni-deska', 'zdroj', 'hdd', 'ventilatory'];
-  sc.parts = sc.parts.filter(p => p !== bo && p !== pp && p !== sa).concat([sa]);
-})();
-/* ===== odvozené indexy ===== */
+/* ================= DATA → INDEXY =================
+   Všechna data jsou v data.js v hotové podobě: SCENES (výkresy), HESLA (heslář), KATEGORIE (systematika), TOURS, BUILD_OPT.
+   Tady se z nich jen odvodí rejstříky: PART (díly podle id), PARENT (o úroveň výš), ENC (heslo + výskyty na výkresech). */
 const PART = {}, PARENT = {};
 for (const [sid, sc] of Object.entries(SCENES)) {
   sc.id = sid;
   sc.parts.forEach((p, i) => { p.no = i + 1; p.scene = sid; PART[p.id] = p; if (p.child) PARENT[p.child] = { scene: sid, part: p.id }; });
 }
-for (const [id, p] of Object.entries(ODEB)) Object.assign(p, { virt: true, sk: 'Periferie', scene: null, no: '' }) && (PART[id] = p);
-for (const p of Object.values(PART)) if (p.rel) p.rel = p.rel.filter(r => PART[r]);
+for (const [id, H] of Object.entries(HESLA)) if ((H.b || H.cab) && !PART[id]) PART[id] = { id, n: H.n, en: H.en, virt: true, b: H.b, cab: H.cab, e: H.e, rel: H.rel || [], scene: null, no: '' };
+const eid = id => (PART[id] && PART[id].heslo) || id;
+const hid = eid;
+const rokKey = r => { const m = String(r).match(/(\d{4})/); if (m) return +m[1] + (/s$/.test(r) ? 5 : 0); const d = String(r).match(/(\d{2})\./); if (d) return 1900 + +d[1] + (/koncem/.test(r) ? 8 : 4); return 0; };
+const ENC = {}, ENC_PORADI = [];
+for (const [id, H] of Object.entries(HESLA)) ENC[id] = Object.assign({ syn: [], k: [], zp: [], p: [], o: [], s: [], rel: [] }, H, { id, zak: !!H.zak, vyk: [] });
+for (const [sid, sc] of Object.entries(SCENES)) for (const p of sc.parts) if (ENC[eid(p.id)]) ENC[eid(p.id)].vyk.push({ scene: sid, no: p.no, part: p.id });
+for (const K of KATEGORIE) for (const [sn, ids] of K.sub) for (const id of ids) if (ENC[id]) { ENC[id].kat = K; ENC[id].sub = sn; ENC_PORADI.push(id); }
+for (const E of Object.values(ENC)) {
+  E.ilu = E.port ? { port: E.id } : PART[E.id] ? { part: E.id } : E.vyk[0] ? { part: E.vyk[0].part } : null;
+  E.rel = E.rel.filter(r => ENC[r] && r !== E.id);
+  E.def = (String(E.k[0] || '').match(/^.*?[.!?](?=\s|$)/) || [E.k[0] || ''])[0];
+}
 const jeRozsir = p => { const E = ENC[eid(p.id)]; return E ? !E.zak : true; };
-const hasDrawing = sc => sc.parts.some(p => p.b || p.cab);
+const hasDrawing = sc => vis(sc).some(p => p.b || p.cab);
+/* Základní učivo: rozšiřující díly z výkresů úplně zmizí, čísla se přečíslují, výkresy jen s rozšiřujícími díly nejdou otevřít. */
+const vis = sc => (sc.id && zaklMode()) ? sc.parts.filter(p => !jeRozsir(p)) : sc.parts;
+const canExpand = p => !!(p && p.child && SCENES[p.child] && (!zaklMode() || (!jeRozsir(p) && vis(SCENES[p.child]).length >= 2)));
+function sceneOK(sid) { if (!zaklMode() || sid === 'pracoviste') return true; const up = PARENT[sid]; return !!up && canExpand(PART[up.part]) && sceneOK(up.scene); }
+function renumber() { for (const sc of Object.values(SCENES)) { sc.parts.forEach(p => { p.no = ''; }); vis(sc).forEach((p, i) => { p.no = i + 1; }); } }
 
 /* ================= ISOMETRIE ================= */
 const C30 = Math.cos(Math.PI / 6);
@@ -637,7 +622,7 @@ let VB = [0, 0, 100, 100];
 function boxesAt(sc, t) {
   const k = ease(t), items = [];
   (sc.base || []).forEach(b => items.push({ kind: 'box', id: null, b, X: b.p[0], Y: b.p[1], Z: b.p[2], W: b.s[0], D: b.s[1], H: b.s[2], base: true }));
-  for (const p of sc.parts) {
+  for (const p of vis(sc)) {
     for (const b of p.b || []) {
       const e = b.e || p.e || [0, 0, 0];
       items.push({ kind: 'box', id: p.id, under: p.under || 0, b, X: b.p[0] + e[0] * k, Y: b.p[1] + e[1] * k, Z: b.p[2] + e[2] * k, W: b.s[0], D: b.s[1], H: b.s[2] });
@@ -767,7 +752,7 @@ function layoutLabels(sc, items, k) {
   for (const it of items) if (!it.base) { const b = sbbox(it); x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]); }
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, m = 34 * k, rx = (x1 - x0) / 2 + m, ry = (y1 - y0) / 2 + m, R = 13 * k;
   const L = [];
-  for (const p of sc.parts) {
+  for (const p of vis(sc)) {
     if (!p.b && !p.cab) continue;
     const a = partAnchor(p, items);
     let ax = a[0], ay = a[1];
@@ -808,7 +793,7 @@ function render() {
   const R = 13 * k, lab = layoutLabels(sc, items, k);
   for (const L of lab) {
     const p = L.p;
-    s += `<g class="cl part${p.child ? ' has-child' : ''}" data-id="${p.id}"><line x1="${L.ax.toFixed(1)}" y1="${L.ay.toFixed(1)}" x2="${L.x.toFixed(1)}" y2="${L.y.toFixed(1)}"/><circle class="dot" cx="${L.ax.toFixed(1)}" cy="${L.ay.toFixed(1)}" r="${(2.2 * k).toFixed(2)}"/><circle class="c" cx="${L.x.toFixed(1)}" cy="${L.y.toFixed(1)}" r="${R.toFixed(1)}"/><text x="${L.x.toFixed(1)}" y="${L.y.toFixed(1)}" font-size="${(13 * k).toFixed(1)}">${p.no}</text>${HESLA[hid(p.id)] ? `<circle class="hm" cx="${(L.x + R * .78).toFixed(1)}" cy="${(L.y - R * .78).toFixed(1)}" r="${(4.6 * k).toFixed(1)}"/>` : ''}<title>${esc(p.n)}${HESLA[hid(p.id)] ? ' – má heslo' : ''}</title></g>`;
+    s += `<g class="cl part${canExpand(p) ? ' has-child' : ''}" data-id="${p.id}"><line x1="${L.ax.toFixed(1)}" y1="${L.ay.toFixed(1)}" x2="${L.x.toFixed(1)}" y2="${L.y.toFixed(1)}"/><circle class="dot" cx="${L.ax.toFixed(1)}" cy="${L.ay.toFixed(1)}" r="${(2.2 * k).toFixed(2)}"/><circle class="c" cx="${L.x.toFixed(1)}" cy="${L.y.toFixed(1)}" r="${R.toFixed(1)}"/><text x="${L.x.toFixed(1)}" y="${L.y.toFixed(1)}" font-size="${(13 * k).toFixed(1)}">${p.no}</text>${ENC[eid(p.id)] ? `<circle class="hm" cx="${(L.x + R * .78).toFixed(1)}" cy="${(L.y - R * .78).toFixed(1)}" r="${(4.6 * k).toFixed(1)}"/>` : ''}<title>${esc(p.n)}${ENC[eid(p.id)] ? ' – má heslo' : ''}</title></g>`;
   }
   s += '</g>';
   svg.innerHTML = s;
@@ -848,9 +833,9 @@ function renderChrome() {
   $('#ex').disabled = !drawn; $('#play').disabled = !drawn;
   $('#ex').value = Math.round(st.t * 100);
   $('#play').textContent = st.t > .5 ? 'Složit' : 'Rozebrat';
-  $('#pcount').textContent = sc.parts.length + ' dílů';
-  $('#plist').innerHTML = sc.parts.map(p => `<li${jeRozsir(p) ? ' class="rzl"' : ''}><button type="button" data-id="${p.id}"><span class="n">${p.no}</span><span>${esc(p.n)}</span><span class="more">${p.child ? 'dá se rozložit' : ''}</span></button></li>`).join('');
-  $('#legend').innerHTML = sc.parts.some(jeRozsir) ? '<span class="rzdot"></span>rozšiřující učivo' : '';
+  $('#pcount').textContent = vis(sc).length + ' dílů';
+  $('#plist').innerHTML = vis(sc).map(p => `<li${jeRozsir(p) ? ' class="rzl"' : ''}><button type="button" data-id="${p.id}"><span class="n">${p.no}</span><span>${esc(p.n)}</span><span class="more">${canExpand(p) ? 'dá se rozložit' : ''}</span></button></li>`).join('');
+  $('#legend').innerHTML = vis(sc).some(jeRozsir) ? '<span class="rzdot"></span>rozšiřující učivo' : '';
   renderDetail();
 }
 function renderDetail() {
@@ -869,7 +854,7 @@ function renderDetail() {
     + (p.omyl ? `<div class="omyl"><b>Častý omyl</b>${esc(p.omyl)}</div>` : '')
     + od
     + (rel ? `<p class="sub">Souvisí s</p><div class="chips">${rel}</div>` : '')
-    + `<div style="display:flex;gap:8px;flex-wrap:wrap">${HESLA[hid(p.id)] ? `<button type="button" class="btn" data-heslo-zoom="${p.id}">Celé heslo ›</button>` : ''}${p.child ? `<button type="button" class="btn primary" data-zoom="${p.id}">Rozložit dál ›</button>` : ''}<button type="button" class="btn quiet" data-desel>Zavřít</button></div>`;
+    + `<div style="display:flex;gap:8px;flex-wrap:wrap">${ENC[eid(p.id)] ? `<button type="button" class="btn" data-heslo-zoom="${p.id}">Celé heslo ›</button>` : ''}${canExpand(p) ? `<button type="button" class="btn primary" data-zoom="${p.id}">Rozložit dál ›</button>` : ''}<button type="button" class="btn quiet" data-desel>Zavřít</button></div>`;
 }
 
 /* ================= NAVIGACE ================= */
@@ -884,6 +869,8 @@ function goScene(sid, opts = {}) {
   resetUZ();
   if (!opts.keepMode && MODE.k) endMode(true);
   if (!SCENES[sid]) sid = 'pracoviste';
+  while (!sceneOK(sid) && PARENT[sid]) { opts.sel = PARENT[sid].part; sid = PARENT[sid].scene; }
+  if (opts.sel && PART[opts.sel] && !PART[opts.sel].no) opts.sel = null;
   stopAnim();
   view('stage'); document.title = 'Encyklopedie HW';
   st.scene = sid; st.sel = opts.sel || null; st.hov = null; st.t = 0;
@@ -897,7 +884,7 @@ function goScene(sid, opts = {}) {
   if (opts.autoExplode && hasDrawing(sc) && !reduced()) setTimeout(() => { if (st.scene === sid && st.t === 0) animateT(1, 1400); }, 450);
 }
 function zoomInto(pid) {
-  const p = PART[pid]; if (!p || !p.child) return;
+  const p = PART[pid]; if (!canExpand(p)) return;
   zoomTo(pid, () => goScene(p.child, { enter: true, autoExplode: true }));
 }
 /* přiblížení výkresu k dílu, potom akce (další úroveň nebo stránka hesla) */
@@ -942,16 +929,22 @@ let MODE = { k: null };
 function hashBase() { return decodeURIComponent(location.hash.slice(1)).split('?')[0]; }
 function H(x) { return '#' + x + (zaklMode() ? '?zaklad' : ''); }
 function setUC(z, fromRoute) {
+  const was = zaklMode();
   document.documentElement.classList.toggle('uc-zakl', z);
   document.querySelectorAll('.ucsw button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.uc === 'zakl') === z)));
-  if (!fromRoute) history.replaceState(null, '', H(hashBase() || st.scene));
+  renumber();
+  if (fromRoute) return;
+  history.replaceState(null, '', H(hashBase() || st.scene));
+  if (was === z) return;
+  if (!$('.stage').hidden) { const sel = st.sel && PART[st.sel] && PART[st.sel].no ? st.sel : null; if (MODE.k) endMode(true); goScene(st.scene, { sel }); }
+  else route();
 }
 const zaklMode = () => document.documentElement.classList.contains('uc-zakl');
 function endMode(silent) { MODE = { k: null }; document.body.classList.remove('quiz', 'tour'); st.sel = null; if (!silent) { render(); renderDetail(); applyStates(); } }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function quizStart(ids) {
   const sc = SCENES[st.scene];
-  const all = sc.parts.filter(p => (p.b || p.cab) && !p.virt && (!zaklMode() || !jeRozsir(p))).map(p => p.id);
+  const all = vis(sc).filter(p => (p.b || p.cab) && !p.virt).map(p => p.id);
   MODE = { k: 'quiz', list: shuffle(ids || all), i: 0, ok: 0, tries: 0, miss: [], state: 'ask', empty: !all.length };
   document.body.classList.remove('tour'); document.body.classList.add('quiz'); st.sel = null; render(); renderDetail(); applyStates();
 }
@@ -984,8 +977,9 @@ function quizPanel() {
 function tourMenu() {
   MODE = { k: 'tour', menu: true }; document.body.classList.remove('quiz'); document.body.classList.add('tour'); st.sel = null; renderDetail(); applyStates();
 }
+const tSteps = T => T.steps.filter(S => !zaklMode() || (sceneOK(S.s) && S.hi.some(h => PART[h] && !jeRozsir(PART[h]))));
 function tourGo(id, i) {
-  const T = TOURS.find(t => t.id === id), S = T.steps[i];
+  const T = TOURS.find(t => t.id === id), S = tSteps(T)[i];
   MODE = { k: 'tour', tour: T, i, hi: S.hi };
   document.body.classList.add('tour');
   if (st.scene !== S.s) goScene(S.s, { keepMode: true, enter: true });
@@ -994,11 +988,11 @@ function tourGo(id, i) {
 function tourPanel() {
   const el = $('#detail');
   if (MODE.menu) {
-    el.innerHTML = `<div class="qbox"><p class="pos">Prohlídky</p><h2>Prohlídky po výkresech</h2><p>Krokovaný výklad: výkres se sám přepíná a zvýrazňuje díly, o kterých je řeč.</p><ul class="tlist">${TOURS.map(T => `<li${T.zak ? '' : ' class="rzl"'}><button type="button" data-tour="${T.id}"><b>${esc(T.n)}</b><br><span class="small muted">${T.steps.length} kroků${T.zak ? '' : ' · rozšiřující učivo'}</span></button></li>`).join('')}</ul><div class="qbar"><button type="button" class="btn quiet" data-qa="quit">Zavřít</button></div></div>`;
+    el.innerHTML = `<div class="qbox"><p class="pos">Prohlídky</p><h2>Prohlídky po výkresech</h2><p>Krokovaný výklad: výkres se sám přepíná a zvýrazňuje díly, o kterých je řeč.</p><ul class="tlist">${TOURS.map(T => `<li${T.zak ? '' : ' class="rzl"'}><button type="button" data-tour="${T.id}"><b>${esc(T.n)}</b><br><span class="small muted">${tSteps(T).length} kroků${T.zak ? '' : ' · rozšiřující učivo'}</span></button></li>`).join('')}</ul><div class="qbar"><button type="button" class="btn quiet" data-qa="quit">Zavřít</button></div></div>`;
     return;
   }
-  const T = MODE.tour, S = T.steps[MODE.i], n = T.steps.length;
-  el.innerHTML = `<div class="qbox${T.zak ? '' : ' rz'}"><p class="pos">Prohlídka · krok ${MODE.i + 1} z ${n}${T.zak ? '' : ' · rozšiřující učivo'}</p><div class="tsteps">${T.steps.map((x, j) => `<span${j <= MODE.i ? ' class="on"' : ''}></span>`).join('')}</div><h2>${esc(S.h)}</h2><p>${esc(S.p)}</p><p class="small muted">Zvýrazněno: ${S.hi.map(h => esc(PART[h] ? PART[h].n : h)).join(', ')}</p><div class="qbar">${MODE.i ? `<button type="button" class="btn" data-tstep="${MODE.i - 1}">‹ Zpět</button>` : ''}${MODE.i + 1 < n ? `<button type="button" class="btn primary" data-tstep="${MODE.i + 1}">Další ›</button>` : '<button type="button" class="btn primary" data-qa="tours">Jiná prohlídka</button>'}<button type="button" class="btn quiet" data-qa="quit">Ukončit</button></div></div>`;
+  const T = MODE.tour, ST = tSteps(T), S = ST[MODE.i], n = ST.length;
+  el.innerHTML = `<div class="qbox${T.zak ? '' : ' rz'}"><p class="pos">Prohlídka · krok ${MODE.i + 1} z ${n}${T.zak ? '' : ' · rozšiřující učivo'}</p><div class="tsteps">${ST.map((x, j) => `<span${j <= MODE.i ? ' class="on"' : ''}></span>`).join('')}</div><h2>${esc(S.h)}</h2><p>${esc(S.p)}</p><p class="small muted">Zvýrazněno: ${S.hi.map(h => esc(PART[h] ? PART[h].n : h)).join(', ')}</p><div class="qbar">${MODE.i ? `<button type="button" class="btn" data-tstep="${MODE.i - 1}">‹ Zpět</button>` : ''}${MODE.i + 1 < n ? `<button type="button" class="btn primary" data-tstep="${MODE.i + 1}">Další ›</button>` : '<button type="button" class="btn primary" data-qa="tours">Jiná prohlídka</button>'}<button type="button" class="btn quiet" data-qa="quit">Ukončit</button></div></div>`;
 }
 $('#quizbtn').addEventListener('click', () => quizStart());
 $('#tourbtn').addEventListener('click', () => tourMenu());
@@ -1057,7 +1051,7 @@ window.addEventListener('pointermove', e => {
 window.addEventListener('pointerup', () => { if (drag) { drag = null; svg.classList.remove('panning'); setTimeout(() => { dragged = false; }, 0); } });
 svg.addEventListener('dblclick', e => {
   const g = e.target.closest('[data-id]'), p = g && PART[g.getAttribute('data-id')];
-  if (p && p.child) { e.preventDefault(); resetUZ(); zoomInto(p.id); }
+  if (p && canExpand(p)) { e.preventDefault(); resetUZ(); zoomInto(p.id); }
   else if (!g && st.uz > 1) { resetUZ(); render(); }
 });
 $('#ex').addEventListener('input', e => { stopAnim(); st.t = e.target.value / 100; render(); $('#play').textContent = st.t > .5 ? 'Složit' : 'Rozebrat'; });
@@ -1100,7 +1094,7 @@ document.addEventListener('click', e => {
 $('#plist').addEventListener('pointerover', e => { const b = e.target.closest('button[data-id]'); if (b && e.pointerType === 'mouse') { st.hov = b.dataset.id; applyStates(); } });
 $('#plist').addEventListener('pointerleave', () => { st.hov = null; applyStates(); });
 svg.addEventListener('keydown', e => {
-  const sc = SCENES[st.scene], ids = sc.parts.filter(p => p.b || p.cab).map(p => p.id); if (!ids.length) return;
+  const sc = SCENES[st.scene], ids = vis(sc).filter(p => p.b || p.cab).map(p => p.id); if (!ids.length) return;
   if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)) {
     e.preventDefault(); const i = ids.indexOf(st.sel), d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
     const id = ids[(i < 0 ? (d > 0 ? -1 : 0) : i) + d < 0 ? ids.length - 1 : ((i < 0 ? (d > 0 ? -1 : 0) : i) + d) % ids.length];
@@ -1108,7 +1102,7 @@ svg.addEventListener('keydown', e => {
   } else if (e.key === 'Enter' || e.key === ' ') {
     e.preventDefault();
     if (MODE.k === 'quiz') { if (st.hov) quizAnswer(st.hov); return; }
-    const p = PART[st.sel]; if (!p) return; if (p.child) zoomInto(p.id); else if (ENC[eid(p.id)]) showHeslo(eid(p.id), true);
+    const p = PART[st.sel]; if (!p) return; if (canExpand(p)) zoomInto(p.id); else if (ENC[eid(p.id)]) showHeslo(eid(p.id), true);
   }
 });
 document.addEventListener('keydown', e => {
@@ -1124,82 +1118,9 @@ window.addEventListener('hashchange', route);
 let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(refit, 80); });
 function refit() { const sc = SCENES[st.scene]; if (hasDrawing(sc)) { st.vb0 = fitAspect(sceneVB(sc, [0])); st.vb1 = fitAspect(sceneVB(sc, [0, 1])); } render(); }
 
-/* ================= HESLA =================
-   Samostatné stránky komponent (#heslo/id): k (k čemu slouží), p (parametry 2026: [parametr, běžný počítač, špička]),
-   o (časová osa: [rok, nadpis, text]). Parametry odpovídají stavu ke konci roku 2026. */
-const HESLA_PORADI = ['skrin', 'monitor', 'klavesnice', 'mys', 'reproduktory', 'webkamera', 'ups', 'kabely',
-  'zakladni-deska', 'procesor', 'chladic', 'ram', 'gpu', 'ssd-m2', 'hdd', 'zdroj', 'ventilatory',
-  'socket', 'chipset', 'vrm', 'pcie', 'm2', 'sata', 'uefi', 'cmos', 'io', 'atx24'];
-
-
-/* ================= DOPLŇKY HESEL (z výukových materiálů GymPB, prosinec 2026) =================
-   DOPL[id] = { k: [odstavce navíc], p: [řádky parametrů navíc], o: [body časové osy navíc], s: [sekce], omyl } – připojí se k existujícímu heslu.
-   VIRT = doplňková hesla bez dílu na výkresu (vlastní malý výkres v b). */
-for (const [id, d] of Object.entries(DOPL)) {
-  if (!d || !HESLA[id]) continue;
-  const H = HESLA[id];
-  if (d.k) H.k = H.k.concat(d.k);
-  if (d.p) H.p = H.p.concat(d.p);
-  if (d.s) H.s = (H.s || []).concat(d.s);
-  if (d.o) H.o = H.o.concat(d.o);
-  if (d.omyl) H.omyl = d.omyl;
-}
-const rokKey = r => { const m = String(r).match(/(\d{4})/); if (m) return +m[1] + (/s$/.test(r) ? 5 : 0); const d = String(r).match(/(\d{2})\./); if (d) return 1900 + +d[1] + (/koncem/.test(r) ? 8 : 4); return 0; };
-for (const H of Object.values(HESLA)) H.o.sort((a, b) => rokKey(a[0]) - rokKey(b[0]));
-for (const [id, v] of Object.entries(VIRT)) {
-  HESLA[id] = { k: v.k, p: v.p, s: v.s, o: v.o || [], omyl: v.omyl };
-  PART[id] = { id, n: v.n, en: v.en, virt: true, sk: v.sk, b: v.b, rel: (v.rel || []).slice(), scene: null };
-  HESLA_PORADI.push(id);
-}
-VIRT.raid.rel = ['hdd', 'ssd-m2', 'server']; PART.raid.rel = ['hdd', 'ssd-m2', 'server'];
-PART.opticke.rel = ['hdd', 'ssd-m2', 'sata']; PART.karty.rel = ['gpu', 'pcie', 'zakladni-deska']; PART.server.rel = ['raid', 'ram', 'procesor'];
-PART.tiskarny.rel = ['skenery', 'kabely']; PART.skenery.rel = ['tiskarny']; PART.projektor.rel = ['monitor', 'kabely'];
-for (const id of ['hdd', 'ssd-m2']) (PART[id].rel = PART[id].rel || []).push('raid');
-PART.pcie.rel.push('karty'); PART.monitor.rel.push('projektor');
-
-/* ================= NOVÁ HESLA ZE ŠVP A TEMATICKÝ REJSTŘÍK ================= */
-for (const [id, v] of Object.entries(NOVA)) {
-  HESLA[id] = { k: v.k, p: v.p, s: v.s, o: v.o, omyl: v.omyl, tip: v.tip };
-  PART[id] = { id, n: v.n, en: v.en, virt: true, sk: v.sk, b: v.b, rel: [], scene: null };
-}
-PART.typy.rel = ['skrin', 'server', 'procesor']; PART.schema.rel = ['procesor', 'ram', 'zakladni-deska', 'chipset', 'pcie']; PART.ergonomie.rel = ['monitor', 'klavesnice', 'mys'];
-
-/* ================= HESLÁŘ: jednotná vrstva encyklopedie =================
-   ENC[id] = { id, n, en, syn, kat, sub, k, p, o, s, omyl, tip, td, rel, ilu, vyk: [{scene, no, part}], stub, plus } */
-const PART2ENC = { sasi: 'skrin', 'tranzistor-odkaz': 'tranzistor', jadra: 'jadro', 'bunka-dram-odkaz': 'bunka-dram', 'bunka-nand-odkaz': 'bunka-nand' };
-const ENC_N = { jadro: 'Jádro procesoru' };
-const eid = id => PART2ENC[id] || id;
-const ENC = {};
-for (const [id, H] of Object.entries(HESLA)) {
-  const p = PART[id] || {};
-  ENC[id] = { id, n: H.t || p.n, en: p.en, k: H.k, p: H.p || [], o: H.o || [], s: H.s || [], omyl: H.omyl || p.omyl, rel: (p.rel || []).slice(), ilu: { part: id }, vyk: [] };
-}
-for (const [id, P0] of Object.entries(PORTY)) {
-  const s = [{ h: 'Kde ho najdeš', p: [P0.kde] }, { h: 'Jak ho poznáš', p: [P0.poznej] }];
-  if (P0.v) s.push({ h: P0.vh ? 'Barvy a zapojení' : 'Verze a rychlosti', t: [P0.vh || ['Verze', 'Rok', 'Rychlost', 'Co přinesla'], P0.v] });
-  const o = P0.vh ? [] : (P0.v || []).filter(r => /\d{4}/.test(r[1])).map(r => [r[1], r[0], [r[2], r[3]].filter(Boolean).join(' – ')]);
-  ENC[id] = { id, n: P0.n, en: P0.alt, k: P0.k, p: [], o, s: s.concat(P0.sekce || []), omyl: P0.omyl, tip: P0.tip, rel: (P0.rel || []).slice(), ilu: { port: id }, vyk: [] };
-}
-for (const [sid, sc] of Object.entries(SCENES)) for (const p of sc.parts) {
-  const e = eid(p.id);
-  if (!ENC[e]) ENC[e] = { id: e, n: ENC_N[e] || p.n, en: p.en, k: [p.d], p: [], o: [], s: [], omyl: p.omyl, rel: (p.rel || []).slice(), ilu: { part: p.id }, vyk: [], stub: true, plus: !!(p.plus || sc.plus) };
-  ENC[e].vyk.push({ scene: sid, no: p.no, part: p.id });
-  for (const r of p.rel || []) if (!ENC[e].rel.includes(r)) ENC[e].rel.push(r);
-}
-for (const [id, p] of Object.entries(PART)) if (p.virt && ENC[id] && !ENC[id].vyk.length) ENC[id].ilu = { part: id };
-for (const E of Object.values(ENC)) E.zak = ZAKLAD.includes(E.id);
-for (const [id, X] of Object.entries(ENTRIES)) if (ENC[id]) Object.assign(ENC[id], { k: X.k, p: X.p || [], o: (X.o || []).slice().sort((a, b) => rokKey(a[0]) - rokKey(b[0])), s: X.s || ENC[id].s, omyl: X.omyl || ENC[id].omyl, stub: false });
-const ENC_PORADI = [];
-for (const K of KATEGORIE) for (const [sn, ids] of K.sub) for (const id of ids) if (ENC[id]) { ENC[id].kat = K; ENC[id].sub = sn; ENC_PORADI.push(id); if (K.plus) ENC[id].plus = true; }
-for (const E of Object.values(ENC)) {
-  E.syn = SYN[E.id] || [];
-  E.rel = [...new Set(E.rel.map(eid))].filter(r => ENC[r] && r !== E.id);
-  E.def = (String(E.k[0] || '').match(/^.*?[.!?](?=\s|$)/) || [E.k[0] || ''])[0];
-}
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const encName = id => ENC[id] ? ENC[id].n : id;
 
-const hid = id => eid(id);
 /* ================= STRÁNKY HESEL ================= */
 let MINI = 0;
 function miniSVG(pid) {
@@ -1282,7 +1203,7 @@ function hesloTelo(E, sek) {
   const tip = E.tip ? `<div class="tipbox"><b>Tip</b>${esc(E.tip)}</div>` : '';
   const P = t => `<p>${esc(t)}</p>`;
   if (!E.zak) return `<div class="rz-note"><p style="margin:0">Toto heslo patří k rozšiřujícímu učivu.</p><button type="button" data-uc="rozs">Zobrazit rozšiřující učivo</button></div><div class="rz"><p class="rz-h">Rozšiřující heslo</p><section><p class="def">${esc(E.def)}</p>${k0 ? P(k0) : ''}${rest.map(P).join('')}${stub}${omyl}</section>${E.s.map(sek).join('')}${par}${his}${tip}</div>`;
-  const bez = ZP[E.id] || [];
+  const bez = E.zp || [];
   const zakl = bez.length ? `<p class="small muted" style="margin:14px 0 0">Základní údaje (2026):</p><ul class="zakl">${bez.map(r => `<li>${esc(r[0])}: <b>${esc(r[1])}</b></li>`).join('')}</ul>` : '';
   const ext = rest.map(P).join('') + E.s.map(sek).join('') + par + his + tip;
   return `<section><p class="def">${esc(E.def)}</p>${k0 ? P(k0) : ''}${stub}${omyl}${zakl}</section>${ext ? `<div class="rz"><p class="rz-h">Rozšiřující učivo</p>${rest.length ? `<section>${rest.map(P).join('')}</section>` : ''}${E.s.map(sek).join('')}${par}${his}${tip}</div>` : ''}`;
@@ -1298,7 +1219,7 @@ function showHeslo(id, push, zoomed) {
   <article class="card h-art">
     <header class="h-head"><div><p class="pos">${esc(K ? K.n : '')}${E.sub ? ' · ' + esc(E.sub) : ''}</p><h2>${esc(E.n)}</h2><p class="en">${esc(E.en || '')}${E.syn.length ? ' · ' + esc(E.syn.join(', ')) : ''}</p></div>${ilu}</header>
     ${hesloTelo(E, sek)}
-    ${E.vyk.length ? `<section><h3>Na výkresech</h3><div class="chips">${E.vyk.map(v => `<button type="button" class="chip ext" data-go-sel="${v.part}">Výkres ${esc(SCENES[v.scene].n)}, pozice ${v.no} ›</button>`).join('')}</div></section>` : ''}
+    ${E.vyk.some(v => sceneOK(v.scene) && PART[v.part].no) ? `<section><h3>Na výkresech</h3><div class="chips">${E.vyk.filter(v => sceneOK(v.scene) && PART[v.part].no).map(v => `<button type="button" class="chip ext" data-go-sel="${v.part}">Výkres ${esc(SCENES[v.scene].n)}, pozice ${PART[v.part].no} ›</button>`).join('')}</div></section>` : ''}
     ${rel ? `<section><h3>Viz též</h3><div class="chips">${rel}</div></section>` : ''}
     <div class="h-nav"><button type="button" class="btn quiet" ${K ? `data-kat="${K.id}"` : 'data-nav="systematika"'}>‹ ${esc(K ? K.n : 'Systematika')}</button>${prev ? `<button type="button" class="btn quiet" data-heslo="${prev}">‹ ${esc(encName(prev))}</button>` : ''}${next ? `<button type="button" class="btn quiet" data-heslo="${next}">${esc(encName(next))} ›</button>` : ''}</div>
   </article>`, E.n, push, 'heslo/' + id);
