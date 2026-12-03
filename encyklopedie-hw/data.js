@@ -1800,3 +1800,38 @@ KATEGORIE.splice(1, 0, { id: 'pojmy', n: 'Pojmy a jednotky', popis: 'Jednotky a 
   sub: [['Jednotky', ['bit-bajt', 'frekvence', 'propustnost', 'rozliseni', 'prikon']], ['Pro pokročilé', ['latence', 'vyrobni-proces']]] });
 const POJ_REL = { 'bit-bajt': ['ram', 'ssd-m2', 'propustnost'], frekvence: ['procesor', 'monitor', 'jadro'], propustnost: ['bit-bajt', 'usb-c', 'rj45', 'ssd-m2'], rozliseni: ['monitor', 'tiskarny', 'skenery'], prikon: ['zdroj', 'chladic', 'gpu'], latence: ['ram', 'l1', 'ssd-m2'], 'vyrobni-proces': ['cip', 'tranzistor'] };
 for (const [id, r] of Object.entries(POJ_REL)) NOVA[id].rel = r;
+ZAKLAD.push('dimm', 'pcie', 'm2');
+Object.assign(ZP, {
+  dimm: [['Počet slotů', '2–4'], ['Typ', 'DDR5 (zářez brání záměně)'], ['Pravidlo', 'dva moduly do slotů podle manuálu desky']],
+  pcie: [['Hlavní slot', 'PCIe x16 pro grafickou kartu'], ['Verze', 'PCIe 4.0 a 5.0']],
+  m2: [['K čemu', 'připojení SSD disku M.2'], ['Počet', '2–4 sloty na desce']]
+});
+
+/* ================= PROHLÍDKY =================
+   Krokovaný výklad po výkresech. zak: true = základní učivo. Krok: scéna, zvýrazněné díly, rozložení (0–1), text. */
+const TOURS = [
+  { id: 'zapnuti', n: 'Co se děje po zapnutí počítače', zak: true, steps: [
+    { s: 'pracoviste', hi: ['skrin'], t: 0, h: 'Stisk tlačítka', p: 'Tlačítko na skříni nezapíná proud přímo. Pošle jen signál základní desce, která pak „probudí“ zdroj.' },
+    { s: 'skrin', hi: ['zdroj', 'zakladni-deska'], t: 0, h: 'Zdroj dodá napětí', p: 'Zdroj přemění 230 V ze zásuvky na nízká napětí (12, 5 a 3,3 V) a pošle je do desky, procesoru a grafické karty.' },
+    { s: 'deska', hi: ['uefi', 'socket'], t: .3, h: 'Spustí se firmware', p: 'Procesor začne vykonávat program z čipu firmwaru (UEFI). Ten otestuje a nastaví hardware: paměti, disky, grafiku.' },
+    { s: 'skrin', hi: ['ram', 'procesor'], t: .4, h: 'Kontrola paměti', p: 'Firmware najde operační paměť a ověří ji. Bez funkční RAM počítač dál nepokračuje a jen pípá nebo bliká kontrolkou.' },
+    { s: 'skrin', hi: ['ssd-m2', 'ram'], t: .4, h: 'Načtení systému', p: 'Firmware najde na SSD zavaděč operačního systému. Systém se postupně načítá z disku do operační paměti.' },
+    { s: 'skrin', hi: ['gpu'], t: .4, h: 'Obraz', p: 'Grafická karta (nebo grafické jádro procesoru) vykreslí přihlašovací obrazovku a pošle ji kabelem do monitoru.' },
+    { s: 'pracoviste', hi: ['monitor', 'klavesnice', 'mys'], t: 0, h: 'Počítač je připraven', p: 'Systém běží z operační paměti, klávesnice a myš posílají vstupy, monitor zobrazuje výstup. Celé spuštění trvá řádově sekundy.' }] },
+  { id: 'data', n: 'Cesta dat při spuštění programu', zak: true, steps: [
+    { s: 'skrin', hi: ['ssd-m2'], t: .4, h: 'Program leží na disku', p: 'Soubory programu jsou uložené na SSD. Disk je uchová i bez napájení, ale procesor z něj přímo nepracuje – je na to příliš pomalý.' },
+    { s: 'skrin', hi: ['ram', 'ssd-m2'], t: .4, h: 'Načtení do paměti', p: 'Systém zkopíruje program z disku do operační paměti. RAM je mnohem rychlejší, ale po vypnutí se smaže.' },
+    { s: 'skrin', hi: ['procesor', 'ram'], t: .4, h: 'Procesor vykonává instrukce', p: 'Procesor si z paměti bere instrukce a data, počítá a výsledky ukládá zpět. Nejčastěji používaná data drží ve své rychlé vyrovnávací paměti (cache).' },
+    { s: 'skrin', hi: ['gpu', 'procesor'], t: .4, h: 'Obraz počítá grafika', p: 'Co se má zobrazit, předá procesor grafické kartě. Ta spočítá barvu každého bodu obrazovky, i stokrát za sekundu.' },
+    { s: 'pracoviste', hi: ['monitor'], t: 0, h: 'Výsledek na monitoru', p: 'Hotový obraz putuje kabelem HDMI nebo DisplayPort do monitoru. Když program uložíš, data jdou opačnou cestou: z paměti zpět na disk.' }] },
+  { id: 'teplo', n: 'Odkud se bere teplo a kam odchází', zak: true, steps: [
+    { s: 'skrin', hi: ['procesor', 'gpu'], t: .3, h: 'Zdroje tepla', p: 'Skoro všechna elektrická energie se v počítači změní v teplo. Nejvíc hřejí procesor a grafická karta – dohromady i stovky wattů.' },
+    { s: 'skrin', hi: ['chladic', 'procesor'], t: .3, h: 'Chladič procesoru', p: 'Teplo z procesoru převezme kovový chladič s tepelnými trubicemi a ventilátor ho rozfouká mezi žebry.' },
+    { s: 'skrin', hi: ['ventilatory'], t: .3, h: 'Proudění ve skříni', p: 'Přední ventilátory nasávají studený vzduch, zadní a horní vyfukují teplý ven. Prach v nasávání zhoršuje chlazení.' },
+    { s: 'zdroj', hi: ['ventilator-zdroje'], t: 0, h: 'Vlastní chlazení zdroje', p: 'I zdroj má ztráty a vlastní ventilátor. Kvalitní zdroj s účinností kolem 90 % hřeje méně a bývá tišší.' }] },
+  { id: 'mikro', n: 'Od procesoru až k tranzistoru', zak: false, steps: [
+    { s: 'procesor', hi: ['ihs', 'cip'], t: .6, h: 'Pod víčkem', p: 'Kovové víčko chrání křemíkový čip a rozvádí z něj teplo. Pod ním je čip (nebo několik čipletů) na substrátu.' },
+    { s: 'cip', hi: ['jadra', 'l3'], t: .3, h: 'Čip shora', p: 'Na čipu zabírají nejvíc plochy jádra a sdílená cache L3. Mezi nimi vede vnitřní propojení.' },
+    { s: 'jadro', hi: ['alu', 'fpu', 'dekoder'], t: .3, h: 'Uvnitř jádra', p: 'Dekodér rozloží instrukce na kroky, výpočetní jednotky (ALU a vektorová jednotka) je provedou, registry a cache drží data.' },
+    { s: 'tranzistor', hi: ['gate', 'kanal'], t: .6, h: 'Tranzistor', p: 'Vše je postavené z miliard tranzistorů. Napětí na hradle otevře nebo zavře kanál mezi oblastmi source a drain – vypínač pro jedničky a nuly.' }] }
+];
