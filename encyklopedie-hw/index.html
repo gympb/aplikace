@@ -345,6 +345,17 @@ body.quiz #labels{display:none}body.quiz .parts,body.tour .parts{display:none}
 .tkids{margin:8px 0 4px 22px;padding-left:16px;border-left:2px solid var(--line2)}
 .pos.nad{margin-top:-2px}
 button.lnk{appearance:none;font:inherit;background:none;border:0;padding:0 2px;min-height:40px;color:var(--blue);text-decoration:underline;cursor:pointer}
+.kq{margin:14px 0 6px;padding:16px;border:1px solid var(--line2);border-radius:12px;background:var(--acc-bg)}
+.h-art .kq h3{margin:0 0 6px;padding-top:0;border-top:0}
+.kq-q{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.kq-opts{display:grid;grid-template-columns:repeat(2,minmax(150px,1fr));gap:8px;flex:1;min-width:260px}
+.kq-o{appearance:none;font:inherit;font-weight:700;min-height:48px;padding:8px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;text-align:left}
+.kq-o:hover:not([disabled]){border-color:var(--ink)}
+.kq-o.ok{border-color:#2E7D5B;box-shadow:inset 0 0 0 2px #2E7D5B}
+.kq-o.no{border-color:#C0392B;box-shadow:inset 0 0 0 2px #C0392B}
+.kq-o[disabled]{cursor:default}
+.kq-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media (max-width:520px){.kq-opts{grid-template-columns:1fr;min-width:0}}
 .tk-h{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em}
 .rej button{appearance:none;font:inherit;width:100%;height:100%;display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:6px 10px 6px 6px;color:var(--ink);cursor:pointer;min-height:60px}
 .rej button:hover{border-color:var(--ink);background:var(--acc-bg)}
@@ -1454,10 +1465,45 @@ function showSystematika(push) {
   page(`${crumbs([['Kapitoly']])}<article class="card h-art"><h2>Kapitoly</h2><p class="muted">Encyklopedie třídí hesla podle povahy věcí do ${KATEGORIE.filter(K => K.sub.some(s => s[1].some(okH))).length} kapitol. Celkem ${pocetHesel(ENC_PORADI.filter(okH).length)}.</p>
   <ul class="rej kat">${KATEGORIE.filter(K => K.sub.some(s => s[1].some(okH))).map(K => `<li><button type="button" data-kat="${K.id}">${katIcon(K)}<span><b>${esc(K.n)}</b><small>${esc(K.popis)} · ${pocetHesel(K.sub.reduce((a, s) => a + s[1].filter(okH).length, 0))}</small></span></button></li>`).join('')}</ul></article>`, 'Kapitoly', push, 'systematika');
 }
+/* ---- test: poznej konektor (na stránce kapitoly Rozhraní a konektory) ---- */
+const KQ = { list: [], i: 0, ok: 0, miss: [], state: 'start', pick: null, opts: [] };
+const kqPool = () => ENC_PORADI.filter(id => ENC[id].port && okH(id));
+const kqShuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function kqBox() { if (KQ.lvl !== zaklMode()) { KQ.lvl = zaklMode(); KQ.state = 'start'; } return `<div class="kq" id="kq" aria-live="polite">${kqHTML()}</div>`; }
+function kqHow(id) { const sec = ENC[id].s.find(x => x.h === 'Jak ho poznáš'); return sec && sec.p ? sec.p[0] : ''; }
+function kqHTML() {
+  const pool = kqPool(), lvl = zaklMode() ? 'základní učivo' : 'základní i rozšiřující učivo';
+  if (KQ.state === 'start') return `<h3>Poznej konektor</h3><p>Uvidíš obrázek konektoru a vybereš jeho název. Po každé odpovědi se dozvíš, podle čeho se konektor pozná. Konektory, které nepoznáš napoprvé, se na konci zopakují.</p><p class="small muted">Rozsah: ${lvl} – ${pool.length} konektorů. Rozsah změníš přepínačem učiva nahoře.</p><button type="button" class="btn primary" data-kq="start">Začít test</button>`;
+  if (KQ.state === 'end') {
+    const n = KQ.total, miss = [...new Set(KQ.miss)];
+    return `<h3>Hotovo: ${KQ.ok} z ${n} napoprvé</h3>${miss.length ? `<p>Tyto konektory si zopakuj:</p><div class="chips">${miss.map(id => `<button type="button" class="chip" data-heslo="${id}">${esc(ENC[id].n)}</button>`).join('')}</div>` : '<p>Všechny konektory jsi poznal napoprvé.</p>'}<div class="kq-bar"><button type="button" class="btn primary" data-kq="start">Znovu</button><button type="button" class="btn quiet" data-kq="close">Zavřít</button></div>`;
+  }
+  const id = KQ.list[KQ.i], answered = KQ.state !== 'ask';
+  const opts = KQ.opts.map(o => { const cls = !answered ? '' : o === id ? ' ok' : o === KQ.pick ? ' no' : ''; return `<button type="button" class="kq-o${cls}" data-kq-a="${o}"${answered ? ' disabled' : ''}>${esc(ENC[o].n)}</button>`; }).join('');
+  const fb = !answered ? '' : `<div class="qfb ${KQ.pick === id ? 'ok' : 'no'}"><b>${KQ.pick === id ? 'Správně.' : `Ne, je to ${esc(ENC[id].n)}.`}</b> ${esc(kqHow(id) || ENC[id].def)}${KQ.pick !== id && KQ.pick ? ` <span class="small">(${esc(ENC[KQ.pick].n)} vypadá jinak – podívej se do jeho hesla.)</span>` : ''}</div>`;
+  return `<h3>Poznej konektor</h3><p class="qmeta">${KQ.i + 1} / ${KQ.list.length} · napoprvé ${KQ.ok}</p><div class="kq-q"><div class="pg-box big" role="img" aria-label="Konektor k poznání">${portGlyph(id)}</div><div class="kq-opts">${opts}</div></div>${fb}<div class="kq-bar">${answered ? `<button type="button" class="btn primary" data-kq="next">${KQ.i + 1 < KQ.list.length ? 'Další' : 'Výsledek'}</button>${okH(id) ? `<button type="button" class="btn quiet" data-heslo="${id}">Heslo ›</button>` : ''}` : ''}<button type="button" class="btn quiet" data-kq="close">Ukončit</button></div>`;
+}
+function kqOpts(id) { const pool = kqPool().filter(x => x !== id); return kqShuffle([id, ...kqShuffle(pool).slice(0, Math.min(3, pool.length))]); }
+function kqRender() { const el = $('#kq'); if (el) el.innerHTML = kqHTML(); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-kq],[data-kq-a]'); if (!b || !b.closest('#kq')) return;
+  if (b.dataset.kq === 'start') { KQ.list = kqShuffle(kqPool()); KQ.total = KQ.list.length; KQ.i = 0; KQ.ok = 0; KQ.miss = []; KQ.first = new Set(); KQ.state = 'ask'; KQ.pick = null; KQ.opts = kqOpts(KQ.list[0]); }
+  else if (b.dataset.kq === 'close') KQ.state = 'start';
+  else if (b.dataset.kq === 'next') {
+    KQ.i++;
+    if (KQ.i >= KQ.list.length) KQ.state = 'end'; else { KQ.state = 'ask'; KQ.pick = null; KQ.opts = kqOpts(KQ.list[KQ.i]); }
+  } else if (b.dataset.kqA && KQ.state === 'ask') {
+    const id = KQ.list[KQ.i], first = !KQ.first.has(id); KQ.first.add(id);
+    KQ.pick = b.dataset.kqA; KQ.state = 'shown';
+    if (KQ.pick === id) { if (first) KQ.ok++; } else { KQ.miss.push(id); if (first) KQ.list.push(id); }
+  }
+  kqRender();
+  const f = $('#kq [data-kq="next"]') || $('#kq .kq-o') || $('#kq [data-kq="start"]'); if (f) f.focus({ preventScroll: true });
+});
 function showKat(id, push) {
   const K = KATEGORIE.find(k => k.id === id); if (!K) return showSystematika(push);
   page(`${crumbs([['Kapitoly', 'data-nav="systematika"'], [K.n]])}<article class="card h-art"><h2>${esc(K.n)}</h2><p class="muted">${esc(K.popis)}</p><p class="small rz-leg"><span class="rzdot"></span>Barevně podložená hesla jsou rozšiřující učivo.</p>
-  ${K.sub.filter(([, ids]) => ids.some(okH)).map(([sn, ids]) => `<h3>${esc(sn)}</h3>${encStrom(ids.filter(okH))}`).join('')}</article>`, K.n, push, 'kat/' + id);
+  ${K.id === 'rozhrani' ? kqBox() : ''}${K.sub.filter(([, ids]) => ids.some(okH)).map(([sn, ids]) => `<h3>${esc(sn)}</h3>${encStrom(ids.filter(okH))}`).join('')}</article>`, K.n, push, 'kat/' + id);
 }
 function showAZ(push) {
   const ids = ENC_PORADI.slice().sort((a, b) => ENC[a].n.localeCompare(ENC[b].n, 'cs'));
