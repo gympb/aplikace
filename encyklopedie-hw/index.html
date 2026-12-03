@@ -170,7 +170,7 @@ dialog.cr p{margin:0 0 12px;font-size:15px;color:var(--ink2)}
 .odhad{border:1.5px dashed var(--line2);border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:15.5px}
 .odhad b{display:block;font-size:13.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink3);margin:0 0 2px}
 .odhad .ans{margin:6px 0 0;color:var(--ink)}
-.plus{display:inline-block;font-family:var(--mono);font-size:12.5px;font-weight:500;color:#fff;background:var(--plus);border-radius:5px;padding:1px 6px;vertical-align:middle;letter-spacing:.03em}
+.plus{display:inline-block;font-family:var(--mono);font-size:13px;font-weight:500;color:#fff;background:var(--plus);border-radius:5px;padding:1px 6px;vertical-align:middle;letter-spacing:.03em}
 :root[data-theme="dark"] .plus{color:#0E1630}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .plus{color:#0E1630}}
 .parts h3{font-size:16px;margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -453,7 +453,7 @@ const SCENES = {
   },
 
   deska: { n: 'Základní deska', lvl: 2,
-    intro: 'Základní deska zblízka. Výkres této úrovně doplníme v další fázi, díly a jejich vztahy si už můžeš projít v kusovníku.',
+    intro: 'Základní deska zblízka. ',
     parts: [
       { id: 'socket', n: 'Patice procesoru (socket)', en: 'CPU socket', d: 'Patice s více než tisícem kontaktů, do které se vkládá procesor. Typ patice určuje, které procesory lze na desku osadit.', rel: ['vrm', 'dimm', 'chipset', 'procesor'] },
       { id: 'vrm', n: 'Napájecí obvody procesoru (VRM)', en: 'voltage regulator module', d: 'Mění 12 V ze zdroje na napětí kolem 1 V, které procesor potřebuje, a dodávají proud přes 100 A. Bývají pod hliníkovým chladičem.', rel: ['socket', 'eps', 'zdroj'] },
@@ -607,6 +607,141 @@ const SCENES = {
     ] }
 };
 
+/* ================= VÝKRESY ÚROVNÍ 2–4 =================
+   Geometrie je oddělená od textů: G[id dílu] = { e, b, under }, BASE[scéna] = podklad, INTRO[scéna] = úvodní text.
+   CY = válec vepsaný do kvádru (svislá osa). under = díl uvnitř jiného (kreslí se dřív). */
+const BX = (p, s, t, dc, e) => ({ p, s, t, dc, e });
+const CY = (cx, cy, z, r, h, t, dc, e) => ({ p: [cx - r, cy - r, z], s: [2 * r, 2 * r, h], t, dc, e, cy: true });
+const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+const BASE = {
+  deska: [BX([0, 0, -2], [305, 244, 2], 'pcb', [ln('top', [[24, 60], [80, 60]], 'thin'), ln('top', [[135, 70], [165, 70]], 'thin'), ln('top', [[140, 100], [140, 118]], 'thin'), ln('top', [[210, 190], [222, 190]], 'thin'), ln('top', [[264, 190], [284, 180]], 'thin'), ci('top', 8, 8, 3, 'lt'), ci('top', 297, 8, 3, 'lt'), ci('top', 8, 236, 3, 'lt'), ci('top', 297, 236, 3, 'lt')])],
+  gpu: [BX([0, 0, -2], [280, 112, 2], 'pcb', [ln('top', [[152, 55], [196, 55]], 'thin'), ln('top', [[135, 72], [135, 112]], 'thin')])],
+  zdroj: [BX([0, 0, -3], [150, 140, 3], 'metal'), BX([0, 0, 0], [3, 140, 60], 'metal'), BX([3, 0, 0], [147, 3, 60], 'metal'), BX([4, 4, 0], [142, 132, 1.6], 'pcb')],
+  procesor: [], cip: [BX([0, 0, -4], [120, 92, 4], 'metal')],
+  'dram-cip': [BX([0, 0, -4], [120, 70, 4], 'metal')], nand: [BX([-4, -4, -6], [108, 68, 6], 'metal')],
+  jadro: [BX([0, 0, -3], [100, 70, 3], 'metal')], tranzistor: [BX([0, -5, -12], [130, 50, 12], 'metal')],
+  'bunka-dram': [BX([0, 0, -10], [100, 60, 10], 'metal')], 'bunka-nand': [BX([10, 10, -8], [80, 80, 8], 'metal')]
+};
+const INTRO = {
+  deska: 'Základní deska ležící naplocho. Posuvníkem z ní „vytáhneš“ patice, sloty a konektory a uvidíš, co kam patří.',
+  gpu: 'Grafická karta je samostatný malý počítač: má vlastní procesor, paměť, napájení i chlazení. Rozebráním sundáš chladič a uvidíš grafický čip obklopený pamětmi.',
+  zdroj: 'Zdroj s odejmutým víkem. Proud prochází zleva doprava: filtr, usměrňovač, PFC, spínací tranzistory, transformátor a výstupní kondenzátory.',
+  ram: 'Modul operační paměti DDR5 (asi 13 × 3 cm). Pod pasivním chladičem jsou paměťové čipy, uprostřed řídicí obvody.',
+  ssd: 'Polovodičový disk ve tvaru destičky 22 × 80 mm: řadič, mezipaměť a paměťové čipy NAND.',
+  hdd: 'Pevný disk s odejmutým víkem: plotny na vřetenu, raménko s hlavami a elektronika na spodní straně.',
+  procesor: 'Procesor sundaný z patice, rozložený do vrstev: víčko, teplovodivá vrstva, čipy, substrát a kontaktní plošky.',
+  cip: 'Křemíkový čip procesoru shora. Bloky obvodů mají každý jinou úlohu; nejvíc plochy zabírají jádra a cache.',
+  'dram-cip': 'Uvnitř paměťového čipu jsou pravidelná pole buněk (banky), mezi nimi dekodéry adres a snímací zesilovače.',
+  nand: 'Čip 3D NAND v řezu: vrstvy naskládané nad sebou, provrtané svislými sloupky. Každé křížení sloupku s vrstvou je jedna buňka.',
+  jadro: 'Jedno jádro procesoru a jeho funkční bloky. Vlastní výpočty dělají ALU a vektorová jednotka, ostatní bloky je zásobují daty a instrukcemi.',
+  tranzistor: 'Tranzistor GAA (gate-all-around), jaký se používá v nejnovějších čipech. Rozměry jsou v nanometrech.',
+  'bunka-dram': 'Jeden bit operační paměti: přístupový tranzistor a kondenzátor, připojené na slovní a bitovou linku.',
+  'bunka-nand': 'Jedna buňka 3D NAND: soustředné vrstvy kolem svislého křemíkového kanálu. Rozebráním je vytáhneš nad sebe.'
+};
+const G = {
+  /* --- základní deska (mm) --- */
+  socket: { e: [0, 0, 110], b: [BX([80, 40, 0], [55, 55, 6], 'metal', [rc('top', 5, 5, 45, 45, 'lt'), grid('top', 8, 8, 39, 39, 8, 8, 'thin'), ln('top', [[52, 4], [52, 50]])])] },
+  vrm: { e: [0, 0, 70], b: [BX([30, 10, 0], [16, 95, 24], 'dark', [lines('top', 2, 3, 12, 89, 7, 'u', 'thin')]), BX([50, 8, 0], [88, 16, 24], 'dark', [lines('top', 3, 2, 82, 12, 9, 'v', 'thin')])] },
+  chipset: { e: [0, 0, 70], b: [BX([222, 168, 0], [42, 42, 10], 'metal', [lines('top', 4, 4, 34, 34, 7, 'u', 'thin')])] },
+  dimm: { e: [0, 0, 55], b: rep(4, i => BX([165 + i * 12, 22, 0], [7, 138, 8], 'dark', [rc('top', 2, 56, 3, 3, 'lt')])) },
+  pcie: { e: [0, 60, 35], b: [BX([20, 150, 0], [190, 9, 11], 'dark', [rc('top', 4, 3, 182, 3, 'thin')]), BX([20, 182, 0], [50, 9, 11], 'dark', [rc('top', 4, 3, 42, 3, 'thin')]), BX([20, 214, 0], [190, 9, 11], 'dark', [rc('top', 4, 3, 182, 3, 'thin')])] },
+  m2: { e: [0, 0, 85], b: [BX([60, 118, 0], [95, 24, 3], 'metal', [lines('top', 4, 4, 87, 16, 10, 'v', 'thin')]), BX([157, 121, 0], [7, 18, 5], 'dark')] },
+  sata: { e: [60, 0, 25], b: [BX([284, 150, 0], [12, 64, 10], 'dark', [rc('top', 2, 4, 8, 12, 'lt'), rc('top', 2, 20, 8, 12, 'lt'), rc('top', 2, 36, 8, 12, 'lt'), rc('top', 2, 52, 8, 8, 'lt')])] },
+  uefi: { e: [0, 0, 60], b: [BX([240, 125, 0], [10, 10, 2], 'dark', [ci('top', 2, 2, 1, 'lt')])] },
+  cmos: { e: [0, 0, 45], b: [CY(250, 226, 0, 10, 3, 'metal', [ci('top', 10, 10, 6, 'thin')])] },
+  io: { e: [-80, 0, 30], b: [BX([0, 8, 0], [24, 100, 38], 'metal', [rc('top', 4, 6, 16, 10, 'dk'), rc('top', 4, 20, 16, 10, 'dk'), rc('top', 4, 36, 16, 14, 'dk'), ci('top', 12, 62, 5, 'dk'), ci('top', 12, 76, 5, 'dk'), ci('top', 12, 90, 5, 'dk')])] },
+  atx24: { e: [70, 0, 30], b: [BX([284, 60, 0], [14, 52, 16], 'dark', [grid('top', 2, 2, 10, 48, 2, 12, 'thin')])] },
+  eps: { e: [0, -50, 40], b: [BX([150, 6, 0], [22, 11, 14], 'dark', [grid('top', 1, 1, 20, 9, 4, 2, 'thin')])] },
+  headery: { e: [0, 70, 15], b: [BX([60, 236, 0], [60, 6, 8], 'dark', [grid('top', 1, 1, 58, 4, 10, 2, 'thin')]), BX([140, 236, 0], [30, 6, 8], 'dark'), BX([190, 236, 0], [30, 6, 8], 'dark')] },
+  /* --- grafická karta (mm) --- */
+  'gpu-cip': { e: [0, 0, 100], b: [BX([118, 38, 0], [34, 34, 2], 'pcb'), BX([124, 44, 2], [22, 22, 1], 'metal')] },
+  vram: { e: [0, 0, 70], b: [[100, 36], [100, 60], [156, 36], [156, 60], [122, 18], [138, 18], [122, 78], [138, 78]].map(q => BX([q[0], q[1], 0], [14, 12, 2], 'dark')) },
+  'gpu-vrm': { e: [0, 0, 60], b: rep(6, i => BX([196, 12 + i * 15, 0], [11, 11, 8], 'dark', [rc('top', 2, 2, 7, 7, 'thin')])) },
+  'gpu-chladic': { e: [0, 0, 190], b: [BX([0, 0, 12], [280, 112, 34], 'dark', [fan('top', 48, 56, 44), fan('top', 140, 56, 44), fan('top', 232, 56, 44)])] },
+  'pcie-konektor': { e: [0, 40, -30], b: [BX([40, 112, -2], [110, 8, 1.6], 'gold', [lines('top', 2, 1, 106, 6, 30, 'v', 'thin')])] },
+  'gpu-napajeni': { e: [0, -40, 25], b: [BX([228, 2, 0], [26, 12, 12], 'dark', [grid('top', 1, 1, 24, 10, 6, 2, 'thin')])] },
+  vystupy: { e: [-80, 0, 0], b: [BX([-6, 0, -4], [3, 112, 40], 'metal'), BX([-3, 14, 0], [10, 80, 14], 'dark', [rc('top', 1, 4, 8, 14, 'lt'), rc('top', 1, 24, 8, 14, 'lt'), rc('top', 1, 44, 8, 14, 'lt'), rc('top', 1, 64, 8, 12, 'lt')])] },
+  /* --- zdroj (mm) --- */
+  filtr: { e: [-90, -40, 70], b: [BX([8, 8, 1.6], [28, 40, 18], 'dark', [ci('top', 14, 12, 8, 'thin'), ci('top', 14, 28, 8, 'thin')])] },
+  usmernovac: { e: [-10, -90, 100], b: [BX([44, 10, 1.6], [24, 7, 26], 'dark', [lines('py', 2, 4, 20, 18, 4, 'u', 'thin')])] },
+  pfc: { e: [10, -50, 140], b: [CY(90, 28, 1.6, 16, 20, 'dark', [ci('top', 16, 16, 7, 'lt')]), CY(124, 26, 1.6, 12, 46, 'metal', [ln('top', [[12, 4], [12, 20]], 'thin')])] },
+  spinac: { e: [0, 50, 100], b: [BX([30, 58, 1.6], [80, 5, 40], 'metal', [lines('py', 4, 4, 72, 32, 9, 'v', 'thin')]), ...[36, 56, 76].map(x => BX([x, 63, 1.6], [8, 4, 12], 'dark'))] },
+  transformator: { e: [0, 40, 165], b: [BX([40, 82, 1.6], [32, 30, 30], 'dark', [rc('top', 4, 4, 24, 22, 'lt'), lines('px', 3, 4, 24, 22, 5, 'u', 'thin')])] },
+  kondenzatory: { e: [80, 50, 120], b: [CY(96, 90, 1.6, 6, 18, 'metal', [ci('top', 6, 6, 4, 'thin')]), CY(112, 90, 1.6, 6, 18, 'metal', [ci('top', 6, 6, 4, 'thin')]), CY(96, 108, 1.6, 6, 18, 'metal', [ci('top', 6, 6, 4, 'thin')]), CY(112, 108, 1.6, 6, 18, 'metal', [ci('top', 6, 6, 4, 'thin')]), CY(130, 99, 1.6, 7, 24, 'metal', [ci('top', 7, 7, 5, 'thin')])] },
+  'ventilator-zdroje': { e: [0, 0, 220], b: [BX([0, 0, 64], [150, 140, 6], 'metal', [fan('top', 75, 70, 58)])] },
+  /* --- modul RAM (mm) --- */
+  'dram-cip': { e: [0, 0, 22], b: rep(10, i => BX([i < 5 ? 6 + i * 12 : 78 + (i - 5) * 12, 6, 1.2], [10, 13, 1], 'dark', [ci('top', 1.5, 1.5, .6, 'lt')])) },
+  spd: { e: [0, 0, 40], b: [BX([67.5, 20, 1.2], [4, 4, .8], 'dark')] },
+  pmic: { e: [0, 0, 32], b: [BX([66.5, 8, 1.2], [9, 9, 1.2], 'dark')] },
+  'ram-pcb': { e: [0, 0, 0], b: [BX([0, 0, 0], [133, 31, 1.2], 'pcb', [ln('top', [[20, 22], [60, 22]], 'thin'), ln('top', [[80, 22], [120, 22]], 'thin')])] },
+  'ram-kontakty': { e: [0, 25, -8], b: [BX([2, 31, 0], [60, 4, 1.2], 'gold', [lines('top', 1, 0, 58, 4, 24, 'v', 'thin')]), BX([66, 31, 0], [65, 4, 1.2], 'gold', [lines('top', 1, 0, 63, 4, 26, 'v', 'thin')])] },
+  'ram-chladic': { e: [0, 0, 55], b: [BX([-1, -1, 2.6], [135, 28, 1.2], 'metal', [rc('top', 10, 6, 40, 12, 'thin')])] },
+  /* --- SSD M.2 (mm) --- */
+  radic: { e: [0, 0, 16], b: [BX([5, 5, .8], [12, 12, 1.2], 'dark', [ci('top', 2, 2, .8, 'lt')])] },
+  nand: { e: [0, 0, 30], b: [BX([32, 3, .8], [18, 16, 1.4], 'dark'), BX([54, 3, .8], [18, 16, 1.4], 'dark')] },
+  'dram-cache': { e: [0, 0, 22], b: [BX([20, 6, .8], [8, 10, 1], 'dark')] },
+  'm2-konektor': { e: [25, 0, -6], b: [BX([80, 1, 0], [4, 13, .8], 'gold'), BX([80, 15.5, 0], [4, 5.5, .8], 'gold')] },
+  'ssd-pcb': { e: [0, 0, 0], b: [BX([0, 0, 0], [80, 22, .8], 'pcb', [ci('top', 2, 11, 1.6, 'lt'), ln('top', [[17, 11], [20, 11]], 'thin'), ln('top', [[28, 11], [32, 11]], 'thin')])] },
+  /* --- pevný disk (mm) --- */
+  'hdd-pouzdro': { e: [0, 0, 0], b: [BX([0, 0, 0], [147, 102, 4], 'metal'), BX([0, 0, 4], [147, 3, 18], 'metal'), BX([0, 3, 4], [3, 99, 18], 'metal'), BX([0, 0, 22], [147, 102, 2], 'metal', [rc('top', 20, 15, 60, 40, 'lt'), ci('top', 55, 51, 4, 'thin')], [0, 0, 150])] },
+  vreteno: { under: 1, e: [0, 0, 25], b: [CY(55, 51, 4, 11, 16, 'metal', [ci('top', 11, 11, 4, 'thin')])] },
+  plotny: { b: [CY(55, 51, 8, 47, 1.3, 'metal', [ci('top', 47, 47, 32, 'thin'), ci('top', 47, 47, 12, 'lt')], [0, 0, 60]), CY(55, 51, 13, 47, 1.3, 'metal', [ci('top', 47, 47, 32, 'thin'), ci('top', 47, 47, 12, 'lt')], [0, 0, 95])] },
+  ramenko: { e: [50, 20, 40], b: [CY(125, 82, 4, 9, 16, 'metal'), BX([70, 78, 16], [55, 8, 2], 'metal'), BX([116, 62, 4], [26, 12, 8], 'dark')] },
+  hlava: { e: [50, 20, 72], b: [BX([62, 78.5, 15], [8, 7, 1.5], 'dark')] },
+  'hdd-elektronika': { e: [0, 0, -60], b: [BX([4, 4, -3], [139, 94, 1.6], 'pcb', [rc('top', 20, 20, 18, 18, 'dk'), rc('top', 50, 22, 14, 14, 'dk'), rc('top', 80, 60, 12, 10, 'dk'), rc('top', 120, 40, 14, 8, 'dk')])] },
+  /* --- procesor (mm) --- */
+  ihs: { e: [0, 0, 34], b: [BX([2, 2, 2], [41, 33.5, 2.8], 'metal', [rc('top', 3, 3, 35, 27.5, 'thin')])] },
+  tim: { e: [0, 0, 24], b: [BX([6, 8, 1.8], [31, 24, .2], 'gold')] },
+  cip: { e: [0, 0, 15], b: [BX([7, 9, 1.2], [9, 10, .6], 'metal'), BX([7, 21, 1.2], [9, 10, .6], 'metal'), BX([21, 10, 1.2], [15, 20, .6], 'metal')] },
+  substrat: { e: [0, 0, 0], b: [BX([0, 0, 0], [45, 37.5, 1.2], 'pcb', [ln('top', [[16, 15], [21, 15]], 'thin'), ln('top', [[16, 26], [21, 24]], 'thin')])] },
+  kontakty: { e: [0, 0, -14], b: [BX([1, 1, -.3], [43, 35.5, .3], 'gold', [grid('top', 1, 1, 41, 33.5, 16, 13, 'thin')])] },
+  smd: { e: [0, 0, 8], b: [[1, 1], [5, 1], [39, 1], [41, 34.5], [1, 34.5], [42, 16]].map(q => BX([q[0], q[1], 1.2], [2.5, 1.2, .5], 'dark')) },
+  /* --- čip procesoru (desetiny mm) --- */
+  jadra: { e: [0, 0, 30], b: rep(8, i => BX([4 + i * 14, 4, 0], [12, 24, 3], 'paper', [rc('top', 1, 1, 10, 7, 'thin'), rc('top', 1, 10, 4, 6, 'dk'), rc('top', 6, 10, 5, 12, 'thin')])) },
+  l3: { e: [0, 0, 18], b: [BX([4, 31, 0], [110, 20, 3], 'gold', [grid('top', 2, 2, 106, 16, 12, 2, 'thin')])] },
+  'radic-pameti': { e: [-20, 20, 22], b: [BX([4, 55, 0], [28, 33, 3], 'dark', [lines('top', 3, 3, 22, 27, 5, 'u', 'thin')])] },
+  igpu: { e: [0, 20, 40], b: [BX([36, 55, 0], [40, 33, 3], 'pcb', [grid('top', 2, 2, 36, 29, 6, 4, 'thin')])] },
+  propojeni: { e: [0, 0, 8], b: [BX([2, 29, 3], [114, 1.5, .6], 'gold'), BX([2, 52, 3], [114, 1.5, .6], 'gold')] },
+  'io-cast': { e: [20, 20, 26], b: [BX([80, 55, 0], [36, 33, 3], 'dark', [lines('top', 3, 3, 30, 27, 6, 'u', 'thin')])] },
+  /* --- čip DRAM --- */
+  banky: { e: [0, 0, 25], b: [0, 1].flatMap(r => rep(4, i => BX([4 + i * 29, r ? 40 : 4, 0], [24, 26, 2], 'paper', [grid('top', 1, 1, 22, 24, 8, 8, 'thin')]))) },
+  dekodery: { e: [0, 0, 12], b: rep(3, i => BX([28.5 + i * 29, 4, 0], [4, 62, 2], 'dark')) },
+  zesilovace: { e: [0, 0, 40], b: [BX([4, 31, 0], [112, 8, 2], 'gold', [lines('top', 2, 1, 108, 6, 24, 'v', 'thin')])] },
+  'bunka-dram-odkaz': { e: [0, 0, 70], b: [BX([5, 5, 2], [3, 3, 2], 'dark')] },
+  /* --- čip 3D NAND --- */
+  vrstvy: { b: rep(8, i => BX([0, 0, i * 5], [100, 60, 4], i % 2 ? 'metal' : 'paper', null, [0, 0, i * 6])) },
+  bloky: { e: [0, 0, 60], b: rep(3, j => BX([j * 34, 0, 40], [32, 60, 4], 'dark', [ci('top', 10, 18, 4, 'lt'), ci('top', 22, 18, 4, 'lt'), ci('top', 10, 42, 4, 'lt'), ci('top', 22, 42, 4, 'lt')])) },
+  'bunka-nand-odkaz': { under: 1, e: [0, 0, 150], b: [0, 1, 2].flatMap(j => [[10, 18], [22, 18], [10, 42], [22, 42]].map(q => CY(j * 34 + q[0], q[1], 0, 3.6, 44, 'pcb', [ci('top', 3.6, 3.6, 1.6, 'dk')]))) },
+  /* --- jádro --- */
+  dekoder: { e: [0, 0, 30], b: [BX([4, 4, 0], [30, 18, 3], 'paper', [lines('top', 2, 2, 26, 14, 5, 'u', 'thin')])] },
+  prediktor: { e: [0, 0, 45], b: [BX([4, 25, 0], [30, 14, 3], 'dark')] },
+  l1: { e: [0, 0, 20], b: [BX([38, 4, 0], [26, 30, 3], 'gold', [grid('top', 1, 1, 24, 28, 6, 6, 'thin')])] },
+  alu: { e: [0, 0, 38], b: [BX([4, 43, 0], [24, 22, 3], 'pcb', [grid('top', 2, 2, 20, 18, 4, 3, 'thin')])] },
+  fpu: { e: [0, 0, 52], b: [BX([31, 45, 0], [33, 20, 3], 'pcb', [lines('top', 2, 2, 29, 16, 6, 'v', 'thin')])] },
+  registry: { e: [0, 0, 64], b: [BX([31, 37, 0], [33, 5, 3], 'dark', [lines('top', 1, 1, 31, 3, 10, 'v', 'thin')])] },
+  l2: { e: [0, 0, 15], b: [BX([68, 4, 0], [28, 62, 3], 'gold', [grid('top', 1, 1, 26, 60, 6, 12, 'thin')])] },
+  'tranzistor-odkaz': { e: [0, 0, 90], b: [BX([12, 52, 3], [2.5, 2.5, 2], 'dark')] },
+  /* --- tranzistor GAA (nm) --- */
+  source: { e: [-40, 0, 0], b: [BX([0, 0, 0], [35, 40, 42], 'pcb', [rc('top', 8, 10, 18, 20, 'lt')])] },
+  drain: { e: [40, 0, 0], b: [BX([95, 0, 0], [35, 40, 42], 'pcb', [rc('top', 8, 10, 18, 20, 'lt')])] },
+  kanal: { under: 2, e: [0, 0, 0], b: rep(3, i => BX([35, 8, 6 + i * 12], [60, 24, 5], 'metal')) },
+  dielektrikum: { under: 1, e: [0, 0, 55], b: [BX([45, 5, 2], [40, 30, 38], 'glass')] },
+  gate: { e: [0, 0, 110], b: [BX([48, 0, 0], [34, 40, 46], 'dark', [rc('top', 6, 8, 22, 24, 'thin')])] },
+  /* --- buňka DRAM (nm) --- */
+  'bd-tranzistor': { e: [0, 0, 0], b: [BX([30, 18, 0], [40, 24, 12], 'pcb', [rc('top', 15, 0, 10, 24, 'thin')])] },
+  slovni: { e: [0, 60, 20], b: [BX([45, 0, 12], [10, 60, 6], 'dark')] },
+  bitova: { e: [0, -50, 40], b: [BX([0, 6, 22], [100, 8, 5], 'metal'), BX([34, 12, 12], [6, 6, 10], 'gold')] },
+  'bd-kondenzator': { e: [0, 0, 70], b: [CY(60, 30, 18, 8, 72, 'metal', [ci('top', 8, 8, 4, 'thin')])] },
+  /* --- buňka NAND (nm) --- */
+  'bn-kanal': { under: 3, e: [0, 0, 0], b: [CY(50, 50, 0, 6, 80, 'pcb', [ci('top', 6, 6, 3, 'dk')])] },
+  'bn-tunel': { under: 2, e: [0, 0, 60], b: [CY(50, 50, 30, 9, 20, 'paper', [ci('top', 9, 9, 6, 'dk')])] },
+  'bn-past': { under: 1, e: [0, 0, 110], b: [CY(50, 50, 30, 12, 20, 'gold', [ci('top', 12, 12, 9, 'dk')])] },
+  'bn-hradlo': { e: [0, 0, 160], b: [BX([20, 20, 30], [60, 60, 20], 'dark', [ci('top', 30, 30, 12, 'lt')])] }
+};
+for (const [sid, base] of Object.entries(BASE)) if (SCENES[sid]) SCENES[sid].base = base;
+for (const [sid, t] of Object.entries(INTRO)) if (SCENES[sid]) SCENES[sid].intro = t;
+for (const sc of Object.values(SCENES)) for (const p of sc.parts) if (G[p.id]) Object.assign(p, G[p.id]);
+
 /* ===== odvozené indexy ===== */
 const PART = {}, PARENT = {};
 for (const [sid, sc] of Object.entries(SCENES)) {
@@ -677,7 +812,7 @@ function boxesAt(sc, t) {
   for (const p of sc.parts) {
     for (const b of p.b || []) {
       const e = b.e || p.e || [0, 0, 0];
-      items.push({ kind: 'box', id: p.id, b, X: b.p[0] + e[0] * k, Y: b.p[1] + e[1] * k, Z: b.p[2] + e[2] * k, W: b.s[0], D: b.s[1], H: b.s[2] });
+      items.push({ kind: 'box', id: p.id, under: p.under || 0, b, X: b.p[0] + e[0] * k, Y: b.p[1] + e[1] * k, Z: b.p[2] + e[2] * k, W: b.s[0], D: b.s[1], H: b.s[2] });
     }
     for (const c of p.cab || []) {
       const e = p.e || [0, 0, 0];
@@ -695,12 +830,18 @@ function sbbox(it) {
 }
 /* pořadí kreslení: kvádr A je za B, když je od B oddělený rovinou na straně dál od pozorovatele */
 function order(items) {
-  const base = items.filter(i => i.base), cabs = items.filter(i => i.kind === 'cab'), boxes = items.filter(i => i.kind === 'box' && !i.base);
+  const base = items.filter(i => i.base), cabs = items.filter(i => i.kind === 'cab'), all = items.filter(i => i.kind === 'box' && !i.base);
+  /* díly uvnitř jiných (under) se kreslí jako první, dokud se s nimi prostorově překrývají */
+  const E3 = .01, ov = (a, b) => a.X < b.X + b.W - E3 && b.X < a.X + a.W - E3 && a.Y < b.Y + b.D - E3 && b.Y < a.Y + a.D - E3 && a.Z < b.Z + b.H - E3 && b.Z < a.Z + a.H - E3;
+  const hidden = all.filter(a => a.under && all.some(b => (b.under || 0) < a.under && ov(a, b))).sort((a, b) => b.under - a.under || (a.X + a.Y + a.Z) - (b.X + b.Y + b.Z));
+  const boxes = all.filter(a => !hidden.includes(a));
   const n = boxes.length, bb = boxes.map(sbbox), before = Array.from({ length: n }, () => []), indeg = Array(n).fill(0), E = .01;
   const behind = (a, b) => {
+    const ua = a.under || 0, ub = b.under || 0;
     if (a.X + a.W <= b.X + E) return true; if (b.X + b.W <= a.X + E) return false;
     if (a.Y + a.D <= b.Y + E) return true; if (b.Y + b.D <= a.Y + E) return false;
     if (a.Z + a.H <= b.Z + E) return true; if (b.Z + b.H <= a.Z + E) return false;
+    if (ua !== ub) return ua > ub;
     return (a.X + a.W / 2 + a.Y + a.D / 2 + a.Z + a.H / 2) < (b.X + b.W / 2 + b.Y + b.D / 2 + b.Z + b.H / 2);
   };
   for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
@@ -719,10 +860,26 @@ function order(items) {
     const i = ready.shift(); if (done[i]) continue; done[i] = true; out.push(boxes[i]);
     for (const j of before[i]) if (--indeg[j] === 0 && !done[j]) ready.push(j);
   }
-  return [...base, ...cabs, ...out];
+  return [...base, ...cabs, ...hidden, ...out];
 }
 
+function hull(pts) {
+  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const q of p) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of p.reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+function drawCyl(it) {
+  const { X, Y, Z, W, D, H } = it, b = it.b, r = W / 2, cx = X + r, cy = Y + D / 2, N = 36;
+  const ring = z => Array.from({ length: N }, (_, i) => { const a = i / N * 2 * Math.PI; return P(cx + r * Math.cos(a), cy + r * Math.sin(a), z); });
+  const bot = ring(Z), top = ring(Z + H);
+  const dcs = (b.dc || []).map(d => decal(d, X, Y, Z, W, D, H)).join('');
+  const attr = it.id ? ` data-id="${it.id}"` : '';
+  return `<g class="bx t-${b.t || 'paper'}${it.id ? ' part' : ''}"${attr}><path class="fl" d="${pstr(hull(bot.concat(top)))}"/><path class="ft" d="${pstr(top)}"/>${dcs}</g>`;
+}
 function drawBox(it) {
+  if (it.b.cy) return drawCyl(it);
   const { X, Y, Z, W, D, H } = it, b = it.b;
   const py = [P(X, Y + D, Z), P(X + W, Y + D, Z), P(X + W, Y + D, Z + H), P(X, Y + D, Z + H)];
   const px = [P(X + W, Y, Z), P(X + W, Y + D, Z), P(X + W, Y + D, Z + H), P(X + W, Y, Z + H)];
@@ -768,12 +925,14 @@ function layoutLabels(sc, items, k) {
     L.push({ p, ax, ay, ang });
   }
   const pos = l => { l.x = cx + rx * Math.cos(l.ang); l.y = cy + ry * Math.sin(l.ang); };
-  L.sort((a, b) => a.ang - b.ang);
+  L.sort((a, b) => a.ang - b.ang || a.p.no - b.p.no);
+  L.forEach((l, i) => { l.ang += i * .004; });
   const need = 2 * R + 8 * k;
   for (let it = 0; it < 300; it++) {
     let moved = false; L.forEach(pos);
     for (let i = 0; i < L.length; i++) {
       const A = L[i], B = L[(i + 1) % L.length]; if (A === B) break;
+      if (i === L.length - 1 && B.ang + 2 * Math.PI - A.ang > 1) continue;
       if (Math.hypot(A.x - B.x, A.y - B.y) < need) { A.ang -= .012; B.ang += .012; moved = true; }
     }
     if (!moved) break;
