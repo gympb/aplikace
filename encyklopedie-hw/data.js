@@ -1120,7 +1120,7 @@ const HESLA = {
       ['2019', 'Čiplety', 'Propojení vede mezi samostatnými čipy v jednom pouzdře.'],
       ['2023–2024', 'Dlaždice na podložce', 'Intel skládá procesor z dlaždic na křemíkové podložce (Foveros); propojení vede skrz ni.']],
     rel: ['jadro', 'l3', 'io-cast'] },
-  'bit-bajt': { n: 'Bit a bajt', en: 'bit, byte', zak: true,
+  'bit-bajt': { n: 'Bit a bajt', en: 'bit, byte', zak: true, vse: true,
     k: [
       'Bit je nejmenší jednotka informace: může mít hodnotu 0 nebo 1. Osm bitů tvoří bajt (B), který stačí na jeden znak textu nebo jedno číslo od 0 do 255.',
       'Velikost souborů, paměti a disků se udává v bajtech s předponami: kilobajt (kB), megabajt (MB), gigabajt (GB) a terabajt (TB). Výrobci disků počítají v desítkové soustavě (1 GB = 1 000 000 000 B), operační systém často ve dvojkové (1 GiB = 1 073 741 824 B) – proto se „1 TB“ disk ve Windows ukáže jako asi 931 GB.'],
@@ -1179,6 +1179,7 @@ const HESLA = {
     zp: [
       ['Full HD', '1920 × 1080 bodů'],
       ['4K', '3840 × 2160 bodů'],
+      ['PPI', 'pixely na palec (displej, obrázek)'],
       ['DPI', 'body na palec (tisk, sken, myš)']],
     o: [
       ['1981', '640 × 200', 'Karta CGA zvládne 640 × 200 bodů ve dvou barvách nebo 320 × 200 ve čtyřech.'],
@@ -1186,7 +1187,32 @@ const HESLA = {
       ['2006', 'Full HD', 'Monitory a televize s rozlišením 1920 × 1080.'],
       ['2026', '4K a víc', 'Běžné monitory mají Full HD až QHD, lepší 4K.']],
     s: [
+      { h: 'Hustota bodů: PPI a DPI', zak: true,
+        ul: [
+          'Rozlišení samo neříká, jak jemný obraz je. Full HD na telefonu vypadá ostře, stejný počet bodů na 65" televizi je hrubý. O jemnosti rozhoduje hustota – kolik bodů připadá na jeden palec (2,54 cm).',
+          'PPI (pixels per inch, pixely na palec) – hustota pixelů displeje nebo digitálního obrázku.',
+          'DPI (dots per inch, body na palec) – hustota bodů při tisku a skenování. U myši se tak udává citlivost: kolik kroků ohlásí při posunu o 2,54 cm.',
+          'Výpočet PPI: úhlopříčka v pixelech (Pythagorova věta) dělená úhlopříčkou v palcích. 24" Full HD: √(1920² + 1080²) ≈ 2203 px, 2203 : 24 ≈ 92 PPI.',
+          'Kolik PPI stačí, závisí na vzdálenosti oka. Telefon držíme ve 30 cm, takže potřebuje 400 PPI i víc; monitor je asi 60 cm daleko, stačí 90–160 PPI; televizi sledujeme ze 2–3 m, a i 4K na 65" (asi 68 PPI) proto vypadá ostře.',
+          'Tisk potřebuje víc bodů než displej: tiskárna skládá každou barvu z drobných kapek nebo bodů toneru. Fotografie se tiskne ze souboru se 300 PPI, aby nebyly vidět pixely.',
+          'Převod pro tisk: rozměr v pixelech : PPI = rozměr v palcích. Fotka 3000 × 2000 px při 300 PPI vyjde 10 × 6,7 palce, tedy asi 25 × 17 cm.'] },
+      { h: 'Příklady hustoty', zak: true, t: [['Zařízení nebo použití', 'Rozlišení', 'Hustota'], [
+        ['Monitor 24" Full HD', '1920 × 1080', 'asi 92 PPI'],
+        ['Monitor 27" QHD', '2560 × 1440', 'asi 109 PPI'],
+        ['Monitor 27" 4K', '3840 × 2160', 'asi 163 PPI'],
+        ['Notebook 15,6" Full HD', '1920 × 1080', 'asi 141 PPI'],
+        ['Telefon 6,1"', '2556 × 1179', 'asi 460 PPI'],
+        ['Televize 65" 4K', '3840 × 2160', 'asi 68 PPI'],
+        ['Obrázek pro web', 'podle velikosti v px', 'PPI v souboru nehraje roli'],
+        ['Tisk fotografie', '–', '300 PPI v souboru'],
+        ['Plakát čtený z dálky', '–', '100–150 PPI stačí'],
+        ['Laserová tiskárna', '–', '600–1 200 DPI'],
+        ['Skenování dokumentu', '–', '300 DPI (text pro rozpoznání 300–400 DPI)'],
+        ['Skenování fotky ke zvětšení', '–', '600–1 200 DPI'],
+        ['Kancelářská myš', '–', '800–1 600 DPI']]],
+        po: ['Hodnoty PPI jsou zaokrouhlené výpočty z rozlišení a úhlopříčky.'] },
       { h: 'Běžná rozlišení', t: [['Název', 'Pixely', 'Poznámka'], [['HD', '1280 × 720', '921 600 bodů'], ['Full HD', '1920 × 1080', 'asi 2 miliony bodů'], ['QHD (1440p)', '2560 × 1440', 'herní monitory'], ['4K UHD', '3840 × 2160', 'čtyřikrát víc bodů než Full HD'], ['8K', '7680 × 4320', 'televize']]] }],
+    omyl: ['Když obrázku nastavím 300 DPI místo 72, bude na monitoru ostřejší.', 'Na obrazovce rozhoduje jen počet pixelů. Údaj DPI/PPI v souboru určuje pouze, jak velký se obrázek vytiskne.'],
     b: [
       BX([0, 0, 0], [70, 46, 5], 'paper', [rc('top', 6, 6, 58, 34, 'screen'), ln('top', [[12, 16], [52, 16]], 'thin'), ln('top', [[12, 24], [44, 24]], 'thin'), ln('top', [[12, 32], [48, 32]], 'thin')])] },
   prikon: { n: 'Příkon a výkon', en: 'power, wattage', zak: true,
