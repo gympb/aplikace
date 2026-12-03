@@ -212,6 +212,7 @@ body.proj .plist button{font-size:17.5px}
 
 
 /* encyklopedie */
+.zhint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(20,22,26,.82);color:#fff;font-size:16px;font-weight:600;padding:10px 16px;border-radius:10px;pointer-events:none;opacity:0;transition:opacity .25s}.zhint.on{opacity:1}.zhint kbd{font-family:var(--mono);font-size:14px;border:1px solid rgba(255,255,255,.5);border-radius:5px;padding:1px 6px}
 .panning,.panning *{cursor:grabbing!important}
 .encbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}
 .encnav{display:flex;gap:4px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:3px}
@@ -362,6 +363,7 @@ body.proj .h-art p,body.proj .ptab,body.proj .osa p{font-size:19px}
       <div class="draw" id="draw">
         <svg id="svg" role="img" aria-label="Rozložený výkres" xmlns="http://www.w3.org/2000/svg"></svg>
         <div class="titleblock" id="tblock" aria-hidden="true"></div>
+        <div class="zhint" id="zhint" aria-hidden="true">Přiblížení: <kbd>Ctrl</kbd> + kolečko myši</div>
       </div>
       <div class="ctrl">
         <label for="ex">Rozebrat</label>
@@ -371,7 +373,7 @@ body.proj .h-art p,body.proj .ptab,body.proj .osa p{font-size:19px}
         <button type="button" class="btn quiet" id="play">Rozebrat</button>
         <button type="button" class="btn quiet" id="projbtn" aria-pressed="false">Projekce</button>
       </div>
-      <p class="hint">Klepni na díl nebo na jeho číslo. Díl s tučným kroužkem se dá rozložit dál (také dvojklikem), oranžová tečka u čísla znamená, že díl má v encyklopedii heslo. Zpět o úroveň: klávesa Esc nebo odkaz nahoře. Kolečkem myši výkres přiblížíš, tažením posuneš, dvojklik do prázdna vrátí celý pohled.</p>
+      <p class="hint">Klepni na díl nebo na jeho číslo. Díl s tučným kroužkem se dá rozložit dál (také dvojklikem), oranžová tečka u čísla znamená, že díl má v encyklopedii heslo. Zpět o úroveň: klávesa Esc nebo odkaz nahoře. Ctrl + kolečkem myši (na touchpadu roztažením dvou prstů) výkres přiblížíš, tažením posuneš, dvojklik do prázdna vrátí celý pohled.</p>
     </section>
     <aside class="side">
       <section class="card detail" id="detail" aria-live="polite"></section>
@@ -918,8 +920,9 @@ function select(id) {
 
 /* ================= UDÁLOSTI ================= */
 svg.addEventListener('wheel', e => {
-  if (!st.vb0 || st.anim) return;
-  e.preventDefault();
+  if (!st.vb0) return;
+  if (!e.ctrlKey && !e.metaKey) { zoomHint(); return; }
+  e.preventDefault(); if (st.anim) return;
   const r = svg.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
   const v0 = userVB(baseVB()), px = v0[0] + fx * v0[2], py = v0[1] + fy * v0[3];
   const dz = Math.exp(-Math.max(-60, Math.min(60, e.deltaMode ? e.deltaY * 16 : e.deltaY)) * .0025);
@@ -928,6 +931,8 @@ svg.addEventListener('wheel', e => {
   if (nz <= 1) resetUZ(); else { const b = baseVB(), w = b[2] / nz, h = b[3] / nz; st.ux = px - fx * w + w / 2 - (b[0] + b[2] / 2); st.uy = py - fy * h + h / 2 - (b[1] + b[3] / 2); clampPan(); }
   render();
 }, { passive: false });
+let hintT = null;
+function zoomHint() { const h = $('#zhint'); if (!h) return; h.hidden = false; h.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => { h.classList.remove('on'); }, 1400); }
 let drag = null, dragged = false;
 svg.addEventListener('pointerdown', e => { if (e.button !== 0 || st.uz <= 1 || e.pointerType === 'touch') return; drag = { x: e.clientX, y: e.clientY, ux: st.ux, uy: st.uy }; dragged = false; });
 window.addEventListener('pointermove', e => {
