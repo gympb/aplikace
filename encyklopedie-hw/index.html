@@ -194,6 +194,22 @@ body.proj .draw{height:clamp(420px,74vh,1100px)}
 body.proj .detail p,body.proj .intro p{font-size:19px}
 body.proj .plist button{font-size:17.5px}
 
+/* propojení výkresu a hesel */
+.cl circle.hm{fill:var(--acc);stroke:var(--card);stroke-width:1.5px;vector-effect:non-scaling-stroke}
+.cl.hi circle.hm{fill:var(--ink)}
+.plist .hb{display:inline-block;font-size:13px;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:0 6px;margin-right:6px;line-height:1.5}
+.td{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--line2);border-radius:10px;overflow:hidden;margin:0 0 12px;font-size:15px;line-height:1.35}
+.td div{padding:8px 10px}
+.td div+div{border-left:1.5px solid var(--line2);background:var(--acc-bg)}
+.td span{display:block;font-family:var(--mono);font-size:13.5px;color:var(--ink3);margin-bottom:2px}
+.h-back{appearance:none;font:inherit;color:inherit;cursor:pointer;position:relative;flex-direction:column}
+.h-back:hover{border-color:var(--ink)}
+.h-back svg{flex:1;min-height:0}
+.h-cap{font-size:13.5px;color:var(--blue);text-align:right;text-decoration:underline}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.zin svg{animation:zin .5s ease both}
+@keyframes zin{from{transform:scale(1.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.zin svg{animation:none}}
 /* stránky hesel */
 .rejbtn{margin-left:auto}
 .heslo .crumbs{margin:4px 0 8px}
@@ -281,7 +297,7 @@ body.proj .h-art p,body.proj .ptab,body.proj .osa p{font-size:19px}
         <button type="button" class="btn quiet" id="play">Rozebrat</button>
         <button type="button" class="btn quiet" id="projbtn" aria-pressed="false">Projekce</button>
       </div>
-      <p class="hint">Klepni na díl nebo na jeho číslo. Díl s tučným kroužkem se dá rozložit dál. Zpět o úroveň: klávesa Esc nebo odkaz nahoře.</p>
+      <p class="hint">Klepni na díl nebo na jeho číslo. Díl s tučným kroužkem se dá rozložit dál, oranžová tečka u čísla znamená, že díl má v encyklopedii heslo. Zpět o úroveň: klávesa Esc nebo odkaz nahoře.</p>
     </section>
     <aside class="side">
       <section class="card detail" id="detail" aria-live="polite"></section>
@@ -437,7 +453,7 @@ const SCENES = {
           { p: [6, 60, 322], s: [25, 124, 124], t: 'dark', e: [-130, 0, 0], dc: [fan('px', 62, 62, 56)] }
         ] },
       { id: 'zakladni-deska', n: 'Základní deska', en: 'motherboard',
-        d: 'Velký plošný spoj, který propojuje všechny díly. Má patici pro procesor, sloty pro paměti a rozšiřující karty, konektory pro disky i porty na zadním panelu.',
+        d: 'Velký plošný spoj, který propojuje všechny díly. Má patici pro procesor, sloty pro paměti a rozšiřující karty, konektory pro disky i porty na zadním panelu. Integrovaná je síťová karta (LAN) a zvuková karta se zvukovými výstupy, některé desky mají i Wi-Fi a Bluetooth.',
         rel: ['procesor', 'ram', 'gpu', 'ssd-m2', 'hdd', 'zdroj', 'predni-panel', 'ventilatory', 'sasi'], child: 'deska',
         odhad: { q: 'Kolik vrstev měděných spojů má plošný spoj základní desky?', a: 'Obvykle 6 až 10, u dražších desek i víc. Vodivé cesty vedou i uvnitř desky, nejen po jejím povrchu.' },
         e: [0, 50, 0],
@@ -452,7 +468,7 @@ const SCENES = {
           rc('py', 238, 28, 40, 40, 'dk'), ci('py', 120, 30, 11, 'lt'), rc('py', 288, 12, 12, 34, 'dk'),
           ln('py', [[200, 172], [215, 172], [215, 120]], 'thin'), ln('py', [[60, 100], [120, 100], [140, 120]], 'thin')] }] },
       { id: 'procesor', n: 'Procesor (CPU)', en: 'central processing unit',
-        d: 'Vykonává instrukce programů: počítá, porovnává a řídí tok dat. Je vložený v patici (socketu) základní desky a shora ho chladí chladič.',
+        d: 'Vykonává instrukce programů: počítá, porovnává a řídí tok dat. Většina procesorů má v sobě i integrovanou grafickou kartu, takže počítač zobrazí obraz i bez samostatné grafiky. Je vložený v patici (socketu) základní desky a shora ho chladí chladič.',
         rel: ['zakladni-deska', 'chladic', 'ram', 'ssd-m2'], child: 'procesor',
         omyl: 'Vyšší frekvence (GHz) automaticky neznamená rychlejší procesor. Záleží také na počtu jader, na tom, kolik práce jádro udělá za jeden takt, a na velikosti cache.',
         odhad: { q: 'Kolik tranzistorů obsahuje dnešní procesor?', a: 'Řádově desítky miliard. Jeden tranzistor má rozměry v desítkách nanometrů.' },
@@ -1011,7 +1027,7 @@ function render() {
   const R = 13 * k, lab = layoutLabels(sc, items, k);
   for (const L of lab) {
     const p = L.p;
-    s += `<g class="cl part${p.child ? ' has-child' : ''}" data-id="${p.id}"><line x1="${L.ax.toFixed(1)}" y1="${L.ay.toFixed(1)}" x2="${L.x.toFixed(1)}" y2="${L.y.toFixed(1)}"/><circle class="dot" cx="${L.ax.toFixed(1)}" cy="${L.ay.toFixed(1)}" r="${(2.2 * k).toFixed(2)}"/><circle class="c" cx="${L.x.toFixed(1)}" cy="${L.y.toFixed(1)}" r="${R.toFixed(1)}"/><text x="${L.x.toFixed(1)}" y="${L.y.toFixed(1)}" font-size="${(13 * k).toFixed(1)}">${p.no}</text><title>${esc(p.n)}</title></g>`;
+    s += `<g class="cl part${p.child ? ' has-child' : ''}" data-id="${p.id}"><line x1="${L.ax.toFixed(1)}" y1="${L.ay.toFixed(1)}" x2="${L.x.toFixed(1)}" y2="${L.y.toFixed(1)}"/><circle class="dot" cx="${L.ax.toFixed(1)}" cy="${L.ay.toFixed(1)}" r="${(2.2 * k).toFixed(2)}"/><circle class="c" cx="${L.x.toFixed(1)}" cy="${L.y.toFixed(1)}" r="${R.toFixed(1)}"/><text x="${L.x.toFixed(1)}" y="${L.y.toFixed(1)}" font-size="${(13 * k).toFixed(1)}">${p.no}</text>${HESLA[p.id] ? `<circle class="hm" cx="${(L.x + R * .78).toFixed(1)}" cy="${(L.y - R * .78).toFixed(1)}" r="${(4.6 * k).toFixed(1)}"/>` : ''}<title>${esc(p.n)}${HESLA[p.id] ? ' – má heslo' : ''}</title></g>`;
   }
   s += '</g>';
   svg.innerHTML = s;
@@ -1051,7 +1067,7 @@ function renderChrome() {
   $('#ex').value = Math.round(st.t * 100);
   $('#play').textContent = st.t > .5 ? 'Složit' : 'Rozebrat';
   $('#pcount').textContent = sc.parts.length + ' dílů';
-  $('#plist').innerHTML = sc.parts.map(p => `<li><button type="button" data-id="${p.id}"><span class="n">${p.no}</span><span>${esc(p.n)}${isPlus(p) ? ' <span class="plus">PLUS</span>' : ''}</span><span class="more">${p.child ? 'rozložit ›' : ''}</span></button></li>`).join('');
+  $('#plist').innerHTML = sc.parts.map(p => `<li><button type="button" data-id="${p.id}"><span class="n">${p.no}</span><span>${esc(p.n)}${isPlus(p) ? ' <span class="plus">PLUS</span>' : ''}</span><span class="more">${HESLA[p.id] ? '<span class="hb">heslo</span>' : ''}${p.child ? 'rozložit ›' : ''}</span></button></li>`).join('');
   $('#legend').innerHTML = sc.parts.some(isPlus) ? '<span class="plus">PLUS</span> nad rámec učiva gymnázia, pro zvědavé.' : '';
   renderDetail();
 }
@@ -1068,8 +1084,9 @@ function renderDetail() {
   el.innerHTML = `<p class="pos">Pozice ${p.no} · ${esc(sc.n)}</p><h2>${esc(p.n)} ${isPlus(p) ? '<span class="plus">PLUS</span>' : ''}</h2><p class="en">${esc(p.en)}</p><p>${esc(p.d)}</p>`
     + (p.omyl ? `<div class="omyl"><b>Častý omyl</b>${esc(p.omyl)}</div>` : '')
     + od
+    + (HESLA[p.id] && HESLA[p.id].td ? `<div class="td" role="group" aria-label="Tehdy a dnes"><div><span>1981</span>${esc(HESLA[p.id].td[0])}</div><div><span>2026</span>${esc(HESLA[p.id].td[1])}</div></div>` : '')
     + (rel ? `<p class="sub">Souvisí s</p><div class="chips">${rel}</div>` : '')
-    + `<div style="display:flex;gap:8px;flex-wrap:wrap">${HESLA[p.id] ? `<button type="button" class="btn" data-heslo="${p.id}">Celé heslo ›</button>` : ''}${p.child ? `<button type="button" class="btn primary" data-zoom="${p.id}">Rozložit dál ›</button>` : ''}<button type="button" class="btn quiet" data-desel>Zavřít</button></div>`;
+    + `<div style="display:flex;gap:8px;flex-wrap:wrap">${HESLA[p.id] ? `<button type="button" class="btn" data-heslo-zoom="${p.id}">Celé heslo ›</button>` : ''}${p.child ? `<button type="button" class="btn primary" data-zoom="${p.id}">Rozložit dál ›</button>` : ''}<button type="button" class="btn quiet" data-desel>Zavřít</button></div>`;
 }
 
 /* ================= NAVIGACE ================= */
@@ -1091,8 +1108,12 @@ function goScene(sid, opts = {}) {
 }
 function zoomInto(pid) {
   const p = PART[pid]; if (!p || !p.child) return;
-  const sc = SCENES[st.scene];
-  if (!hasDrawing(sc) || reduced() || (!p.b && !p.cab)) { goScene(p.child, { enter: true, autoExplode: true }); return; }
+  zoomTo(pid, () => goScene(p.child, { enter: true, autoExplode: true }));
+}
+/* přiblížení výkresu k dílu, potom akce (další úroveň nebo stránka hesla) */
+function zoomTo(pid, done) {
+  const p = PART[pid], sc = SCENES[st.scene];
+  if ($('.stage').hidden || p.scene !== st.scene || !hasDrawing(sc) || reduced() || (!p.b && !p.cab)) { done(); return; }
   stopAnim(); st.sel = pid; st.hov = null; applyStates();
   const a = partAnchor(p, boxesAt(sc, st.t)), w = Math.max(a[4] - a[2], 40), h = Math.max(a[5] - a[3], 40);
   const r = svg.getBoundingClientRect(), asp = r.width / r.height;
@@ -1102,7 +1123,7 @@ function zoomInto(pid) {
   const step = now => {
     const q = Math.min(1, (now - t0) / dur), e = ease(q);
     setVB(from.map((v, i) => v + (to[i] - v) * e));
-    if (q < 1) st.anim = requestAnimationFrame(step); else { st.anim = null; goScene(p.child, { enter: true, autoExplode: true }); }
+    if (q < 1) st.anim = requestAnimationFrame(step); else { st.anim = null; done(); }
   };
   st.anim = requestAnimationFrame(step);
 }
@@ -1138,11 +1159,12 @@ svg.addEventListener('pointerover', e => {
 });
 svg.addEventListener('pointerleave', () => { if (st.hov) { st.hov = null; applyStates(); } });
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-go],[data-zoom],[data-rel],[data-odhad],[data-desel],[data-heslo],[data-rejstrik],[data-go-sel],#plist button[data-id]');
+  const t = e.target.closest('[data-go],[data-zoom],[data-rel],[data-odhad],[data-desel],[data-heslo],[data-heslo-zoom],[data-rejstrik],[data-go-sel],#plist button[data-id]');
   if (!t) return;
+  if (t.dataset.hesloZoom) { const id = t.dataset.hesloZoom; return zoomTo(id, () => showHeslo(id, true, true)); }
   if (t.dataset.heslo) return showHeslo(t.dataset.heslo, true);
   if ('rejstrik' in t.dataset) return showRejstrik(true);
-  if (t.dataset.goSel) { const p = PART[t.dataset.goSel]; history.pushState(null, '', '#' + p.scene); goScene(p.scene, { enter: true, sel: p.id }); window.scrollTo(0, 0); return; }
+  if (t.dataset.goSel) { const p = PART[t.dataset.goSel]; history.pushState(null, '', '#' + p.scene); goScene(p.scene, { enter: true, sel: p.id, autoExplode: true }); window.scrollTo(0, 0); return; }
   if (t.dataset.go && !$('#heslo').hidden) { history.pushState(null, '', '#' + t.dataset.go); goScene(t.dataset.go, { enter: true }); window.scrollTo(0, 0); return; }
   if (t.dataset.go) goScene(t.dataset.go, { enter: true });
   else if (t.dataset.zoom) zoomInto(t.dataset.zoom);
@@ -1274,22 +1296,25 @@ const HESLA = {
         ['2026', 'Jeden kabel pro vše', 'Monitor připojený jedním kabelem USB-C nabíjí notebook, zobrazuje obraz a slouží jako rozbočovač USB. Nové specifikace HDMI 2.2 a DisplayPort 2.1 počítají s 8K obrazem.']]
   },
   'zakladni-deska': {
-    k: ['Základní deska propojuje všechny součásti počítače. Je to vícevrstvý plošný spoj, na kterém je patice procesoru, sloty pro paměti a rozšiřující karty, konektory pro disky, napájecí obvody, čipová sada a porty. Typ desky určuje, jaký procesor a paměti lze použít.'],
-    p: [['Formát', 'ATX (305 × 244 mm), micro-ATX', 'E-ATX, Mini-ITX (170 × 170 mm)'], ['Patice', 'AMD AM5, Intel LGA 1851', '—'], ['Paměti', '2–4 sloty DDR5', 'až 256 GB ve dvou modulech'], ['Rozšíření', '1× PCIe 5.0 x16, 2–4 sloty M.2', 'až 5 slotů M.2 PCIe 5.0'], ['Integrováno', 'Ethernet 2,5 Gb/s, Wi-Fi 6E/7, zvuk', 'Ethernet 10 Gb/s, USB4'], ['Plošný spoj', '6–8 vrstev', '10–12 vrstev']],
+    k: ['Základní deska propojuje všechny součásti počítače. Je to vícevrstvý plošný spoj, na kterém je patice procesoru, sloty pro paměti a rozšiřující karty, konektory pro disky, napájecí obvody, čipová sada a porty. Typ desky určuje, jaký procesor a paměti lze použít.',
+        'Na desce jsou i zařízení, pro která se dřív kupovaly samostatné karty. Integrovaná síťová karta (LAN) má konektor RJ-45 na zadním panelu a připojí počítač kabelem k síti. Integrovaná zvuková karta (zvukový kodek) obsluhuje zvukové výstupy a vstupy – jacky pro reproduktory, sluchátka a mikrofon, u lepších desek i optický výstup. Mnohé desky (často s „WiFi“ v názvu) mají navíc modul Wi-Fi a Bluetooth zasunutý v malém slotu M.2; antény se šroubují na zadní panel.'],
+    p: [['Formát', 'ATX (305 × 244 mm), micro-ATX', 'E-ATX, Mini-ITX (170 × 170 mm)'], ['Patice', 'AMD AM5, Intel LGA 1851', '—'], ['Paměti', '2–4 sloty DDR5', 'až 256 GB ve dvou modulech'], ['Rozšíření', '1× PCIe 5.0 x16, 2–4 sloty M.2', 'až 5 slotů M.2 PCIe 5.0'], ['Síťová karta (LAN)', 'Ethernet 1–2,5 Gb/s', 'Ethernet 5–10 Gb/s, někdy dva porty'], ['Zvuková karta', 'kodek HD Audio, 3–6 jacků', 'kvalitní kodek, optický výstup S/PDIF, zesilovač sluchátek'], ['Wi-Fi a Bluetooth', 'jen u modelů „WiFi“: Wi-Fi 6E, Bluetooth 5', 'Wi-Fi 7, Bluetooth 5.4'], ['Plošný spoj', '6–8 vrstev', '10–12 vrstev']],
     o: [['1981', 'Systémová deska IBM PC', 'Deska nese procesor 8088, patici pro matematický koprocesor 8087, až 64 KB paměti v čipech DIP a 5 slotů. Porty jsou na rozšiřujících kartách.'],
         ['1984', 'Formát AT', 'Deska IBM PC/AT s 16bitovými sloty ISA se stává vzorem pro klony.'],
         ['1985', 'Čipové sady', 'Desítky logických obvodů nahradí několik čipů čipové sady – desky jsou menší a levnější.'],
         ['1995', 'ATX', 'Intel zavádí formát ATX: porty přímo na desce, zdroj zapínaný deskou. Platí dodnes.'],
         ['90. léta', 'Severní a jižní můstek', 'Severní můstek obsluhuje procesor, paměť a grafiku, jižní pomalá zařízení (disky, USB, zvuk).'],
+        ['1997–2003', 'Zvuk a síť na desce', 'Zvukový kodek (AC\u201997, od roku 2004 HD Audio) a síťová karta se stěhují ze samostatných karet přímo na desku. Samostatnou zvukovou a síťovou kartu už běžný počítač nepotřebuje.'],
         ['2003–2011', 'Můstky mizí', 'Řadič paměti a později i grafika se stěhují do procesoru; na desce zůstane jediný čip (PCH).'],
         ['2011', 'UEFI', 'Grafické nastavení desky ovládané myší nahrazuje textový BIOS.'],
-        ['2010s', 'M.2 a integrace', 'Desky dostávají sloty M.2, Wi-Fi a Bluetooth přímo na desce, rychlé USB.'],
+        ['2010s', 'M.2, Wi-Fi a Bluetooth', 'Desky dostávají sloty M.2 pro disky; dražší modely mají i modul Wi-Fi a Bluetooth. Gigabitový Ethernet je samozřejmost.'],
         ['2022', 'PCIe 5.0 a DDR5', 'Platformy AM5 a LGA 1700 přinášejí PCIe 5.0 a paměti DDR5.'],
         ['2026', 'Desky pro tři roky upgradů', 'AM5 slibuje podporu i další generace procesorů; Intel zakončuje patici LGA 1851 generací Core Ultra 200S Plus.']]
   },
   procesor: {
-    k: ['Procesor (CPU) vykonává instrukce programů: počítá, porovnává, přesouvá data a řídí ostatní části počítače. Dnešní procesor má několik jader, z nichž každé umí běžet samostatný program, a rychlou vyrovnávací paměť (cache), aby nemusel čekat na operační paměť.'],
-    p: [['Počet jader', '6–8', '16 (AMD Ryzen 9), 24 (Intel Core Ultra 9)'], ['Frekvence (boost)', '4,5–5,2 GHz', '5,7 GHz'], ['Cache L3', '16–32 MB', '128 MB (3D V-Cache)'], ['Příkon', '65–125 W', '170–250 W'], ['Výrobní proces', '4–3 nm třídy', '—'], ['Tranzistory', 'miliardy', 'desítky miliard']],
+    k: ['Procesor (CPU) vykonává instrukce programů: počítá, porovnává, přesouvá data a řídí ostatní části počítače. Dnešní procesor má několik jader, z nichž každé umí běžet samostatný program, a rychlou vyrovnávací paměť (cache), aby nemusel čekat na operační paměť.',
+        'Většina dnešních procesorů má i integrovanou grafickou kartu (iGPU): grafické jádro přímo v procesoru, které sdílí operační paměť a posílá obraz do video výstupů na zadním panelu desky. Na kancelářskou práci, výuku a video stačí, takže samostatná grafická karta není nutná. Pro náročné hry a výpočty se přidává výkonnější samostatná karta. Procesory bez grafiky mají v označení písmeno F (Intel).'],
+    p: [['Počet jader', '6–8', '16 (AMD Ryzen 9), 24 (Intel Core Ultra 9)'], ['Frekvence (boost)', '4,5–5,2 GHz', '5,7 GHz'], ['Cache L3', '16–32 MB', '128 MB (3D V-Cache)'], ['Integrovaná grafika', 'základní grafické jádro (AMD Radeon 2 CU, Intel Xe 4 jádra)', 'APU s grafikou na úrovni levných herních karet (Radeon 780M)'], ['Příkon', '65–125 W', '170–250 W'], ['Výrobní proces', '4–3 nm třídy', '—'], ['Tranzistory', 'miliardy', 'desítky miliard']],
     o: [['1981', 'Intel 8088', 'IBM PC pohání 16bitový procesor 8088 na 4,77 MHz s asi 29 000 tranzistory, vyrobený 3µm technologií. Na desku jde přidat koprocesor 8087 pro desetinná čísla.'],
         ['1984', '80286', 'IBM PC/AT s procesorem 286 přináší chráněný režim a adresování 16 MB paměti.'],
         ['1985', '80386', 'První 32bitový procesor pro PC, základ architektury x86 na další desetiletí.'],
@@ -1298,7 +1323,7 @@ const HESLA = {
         ['2000', '1 GHz', 'AMD Athlon a Intel Pentium III překonávají 1 GHz; začíná závod frekvencí.'],
         ['2003', '64 bitů', 'AMD Athlon 64 rozšiřuje x86 na 64 bitů a přesouvá řadič paměti do procesoru.'],
         ['2005', 'Vícejádra', 'Frekvence naráží na teplotní limity, výrobci proto dávají do procesoru dvě jádra.'],
-        ['2011', 'Grafika v procesoru', 'Intel Sandy Bridge má grafické jádro na stejném čipu.'],
+        ['2010–2011', 'Grafika v procesoru', 'Intel přidává grafické jádro do pouzdra procesoru, se Sandy Bridge (2011) už na stejný čip. AMD nabízí procesory s grafikou pod názvem APU. Integrovaná grafika postupně nahradí grafiku v čipové sadě.'],
         ['2017', 'Ryzen', 'AMD Ryzen přináší 8 jader do běžných počítačů; konkurence se obnovuje.'],
         ['2019', 'Čiplety', 'Procesor se skládá z více čipů v jednom pouzdře: zvlášť jádra, zvlášť vstupy a výstupy.'],
         ['2021', 'Hybridní jádra', 'Intel kombinuje výkonná (P) a úsporná (E) jádra.'],
@@ -1334,7 +1359,7 @@ const HESLA = {
   },
   gpu: {
     k: ['Grafická karta vytváří obraz pro monitor. Její procesor (GPU) má tisíce jednodušších jader, která počítají souběžně barvu milionů pixelů. Díky tomu se hodí i pro jiné hromadné výpočty – například pro umělou inteligenci.',
-        'Karta má vlastní rychlou paměť (VRAM), napájení a chlazení; do základní desky se zasouvá do slotu PCI Express.'],
+        'Karta má vlastní rychlou paměť (VRAM), napájení a chlazení; do základní desky se zasouvá do slotu PCI Express. Počítače bez samostatné karty používají integrovanou grafiku v procesoru.'],
     p: [['Grafická paměť', '8–16 GB GDDR6/GDDR7', '32 GB GDDR7'], ['Výpočetní jednotky', 'tisíce jader', 'přes 20 000 jader (RTX 5090)'], ['Příkon', '150–300 W', 'kolem 575 W'], ['Rozhraní', 'PCIe 4.0/5.0 x16', '—'], ['Napájení', '8pinový konektor', '16pinový 12V-2x6 (až 600 W)'], ['Funkce', 'sledování paprsků, upscaling AI', 'generování snímků umělou inteligencí']],
     o: [['1981', 'MDA a CGA', 'IBM PC má grafickou kartu MDA (jen text) nebo CGA (320 × 200, 4 barvy). Karta jen zobrazuje obsah paměti, nic nepočítá.'],
         ['1982–1987', 'Hercules, EGA, VGA', 'Karty přidávají rozlišení a barvy; VGA (1987) má 256 barev.'],
@@ -1410,7 +1435,7 @@ const HESLA = {
         ['1997–1999', 'Sloty', 'Pentium II a Athlon se krátce zasouvají jako karta do slotu (Slot 1, Slot A), aby měly cache vedle sebe.'],
         ['2004', 'LGA 775', 'Intel přesouvá kolíky z procesoru do patice; ohnutý kolík už neznamená zničený procesor.'],
         ['2017', 'AM4', 'Patice AMD vydrží pět let a čtyři generace procesorů Ryzen.'],
-        ['2022', 'AM5', 'I AMD přechází na LGA; patice AM5 podporuje DDR5 a PCIe 5.0.'],
+        ['2022', 'AM5', 'I AMD přechází na LGA; patice AM5 podporuje DDR5 a PCIe 5.0 a všechny procesory Ryzen 7000 mají základní integrovanou grafiku.'],
         ['2026', 'Konec LGA 1851', 'Core Ultra 200S Plus jsou poslední procesory pro LGA 1851; Intel chystá LGA 1954.']]
   },
   chipset: {
@@ -1518,6 +1543,7 @@ const HESLA = {
         ['2026', 'Ověřené konektory', 'Deska má stále 24pinový konektor a jeden až dva 8pinové konektory pro procesor.']]
   }
 };
+for (const [id, v] of Object.entries({"monitor": ["monochromatický, 80 × 25 znaků", "4K OLED, přes 500 Hz"], "webkamera": ["neexistovala", "4K, sledování obličeje"], "reproduktory": ["vnitřní pípák", "prostorový zvuk, Bluetooth LE Audio"], "klavesnice": ["Model F, 83 kláves", "magnetické spínače, 8 000 Hz"], "mys": ["k PC se nedodávala", "přes 30 000 DPI, pod 50 g"], "skrin": ["vodorovná ocelová krabice, 5 slotů", "věž ATX se sklem, karty přes 35 cm"], "ups": ["pro PC neexistovala", "lithiové akumulátory, čistá sinusovka"], "kabely": ["sériový a paralelní port", "USB4 a Thunderbolt 5, 80 Gb/s"], "zakladni-deska": ["8088, až 64 KB paměti, 5 slotů", "PCIe 5.0, DDR5, Wi-Fi 7"], "procesor": ["8088: 4,77 MHz, 29 000 tranzistorů", "až 24 jader, 5,7 GHz, integrovaná grafika"], "chladic": ["nebyl potřeba (asi 2 W)", "uchladí 250–300 W"], "ram": ["16 KB", "16–32 GB DDR5"], "gpu": ["karta MDA: jen text", "32 GB GDDR7, přes 20 000 jader"], "ssd-m2": ["disketa 160 KB", "až 8 TB, 14,9 GB/s"], "hdd": ["v PC chyběl", "44 TB, zápis s laserem"], "zdroj": ["63,5 W", "1 000 W a víc"], "ventilatory": ["jediný, ve zdroji", "120/140 mm, řízené PWM"], "socket": ["patice DIP, 40 vývodů", "LGA, přes 1 700 kontaktů"], "chipset": ["desítky samostatných čipů", "jeden čip pro USB, SATA a M.2"], "vrm": ["5 V přímo ze zdroje", "přes 300 A při napětí kolem 1 V"], "pcie": ["8bitová sběrnice, kolem 1 MB/s", "PCIe 5.0 x16, kolem 64 GB/s"], "m2": ["neexistoval", "3–5 slotů, PCIe 5.0"], "sata": ["jen řadič disket", "SATA III, 6 Gb/s, dosluhuje"], "uefi": ["BIOS v 8 KB ROM", "UEFI v 32 MB flash, Secure Boot"], "cmos": ["čas se zadával ručně", "CR2032 drží hodiny 3–10 let"], "io": ["klávesnice a magnetofon", "USB4, Wi-Fi 7, síť až 10 Gb/s"], "atx24": ["dva konektory P8 a P9", "24 pinů + 8pinové EPS"]})) if (HESLA[id]) HESLA[id].td = v;
 const HESLA_PORADI = ['skrin', 'monitor', 'klavesnice', 'mys', 'reproduktory', 'webkamera', 'ups', 'kabely',
   'zakladni-deska', 'procesor', 'chladic', 'ram', 'gpu', 'ssd-m2', 'hdd', 'zdroj', 'ventilatory',
   'socket', 'chipset', 'vrm', 'pcie', 'm2', 'sata', 'uefi', 'cmos', 'io', 'atx24'];
@@ -1534,7 +1560,7 @@ function miniSVG(pid) {
   return `<svg viewBox="${(x0 - pad).toFixed(1)} ${(y0 - pad).toFixed(1)} ${(w + 2 * pad).toFixed(1)} ${(h + 2 * pad).toFixed(1)}" role="img" aria-label="${esc(p.n)}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 }
 const view = (name) => { $('.stage').hidden = name !== 'stage'; $('#heslo').hidden = name === 'stage'; $('.goal').hidden = name !== 'stage'; };
-function showHeslo(id, push) {
+function showHeslo(id, push, zoomed) {
   const H = HESLA[id], p = PART[id]; if (!H || !p) return;
   stopAnim();
   if (push) history.pushState(null, '', '#heslo/' + id);
@@ -1542,7 +1568,7 @@ function showHeslo(id, push) {
   const rel = (p.rel || []).filter(r => HESLA[r] && r !== id).map(r => `<button type="button" class="chip" data-heslo="${r}">${esc(PART[r].n)}</button>`).join('');
   $('#heslo').innerHTML = `<nav class="crumbs" aria-label="Kde jsem"><button type="button" data-go="${p.scene}">Výkres ${esc(sc.n)}</button><span class="sep" aria-hidden="true">›</span><button type="button" data-rejstrik>Rejstřík hesel</button><span class="sep" aria-hidden="true">›</span><span class="cur" aria-current="page">${esc(p.n)}</span></nav>
   <article class="card h-art">
-    <header class="h-head"><div><p class="pos">Heslo ${i + 1} z ${HESLA_PORADI.length} · úroveň ${sc.lvl} · výkres ${esc(sc.n)}, pozice ${p.no}</p><h2>${esc(p.n)}</h2><p class="en">${esc(p.en)}</p></div><div class="h-mini" aria-hidden="true">${miniSVG(id)}</div></header>
+    <header class="h-head"><div><p class="pos">Heslo ${i + 1} z ${HESLA_PORADI.length} · úroveň ${sc.lvl} · výkres ${esc(sc.n)}, pozice ${p.no}</p><h2>${esc(p.n)}</h2><p class="en">${esc(p.en)}</p></div><button type="button" class="h-mini h-back${zoomed ? ' zin' : ''}" data-go-sel="${id}" title="Ukázat díl na výkresu ${esc(sc.n)}"><span class="sr">Ukázat na výkresu</span>${miniSVG(id)}<span class="h-cap">na výkresu ›</span></button></header>
     <section><h3>K čemu slouží</h3>${H.k.map(t => `<p>${esc(t)}</p>`).join('')}${p.omyl ? `<div class="omyl"><b>Častý omyl</b>${esc(p.omyl)}</div>` : ''}</section>
     <section><h3>Hlavní parametry v roce 2026</h3>
       <table class="ptab"><thead><tr><th scope="col">Parametr</th><th scope="col">Běžný počítač</th><th scope="col">Špička</th></tr></thead><tbody>${H.p.map(r => `<tr><th scope="row">${esc(r[0])}</th><td data-l="Běžný počítač">${esc(r[1])}</td><td data-l="Špička">${esc(r[2])}</td></tr>`).join('')}</tbody></table>
