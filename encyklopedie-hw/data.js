@@ -1700,3 +1700,12 @@ Object.assign(G, {
     BX([266, 6, 0], [14, 86, 7], 'metal'),
     BX([280, -4, -6], [2, 120, 44], 'metal', [port('px', 9, 7.5, 'dp'), port('px', 30, 7.5, 'dp'), port('px', 51, 7.5, 'dp'), port('px', 73, 7.2, 'hdmi'), slots('px', 8, 20, 104, 18, 9, 'v'), scr('px', 116, 40, 2)])] }
 });
+
+/* ================= ZÁKLADNÍ UČIVO =================
+   Hesla, která patří do základu: odpovídá tomu, co zná absolvent běžné (nespecializované) střední školy v USA
+   podle standardů CSTA (úroveň 3A) – hlavní díly, jejich funkce a spolupráce, běžné parametry a porty, periferie.
+   U základních hesel je základem úvodní odstavec, upozornění a běžné parametry; podrobnosti, tabulka parametrů,
+   historie a další oddíly jsou rozšiřující učivo. Ostatní hesla jsou celá rozšiřující. */
+const ZAKLAD = ['typy', 'schema', 'procesor', 'jadro', 'igpu', 'gpu', 'ram', 'hdd', 'ssd-m2', 'zakladni-deska', 'socket', 'io', 'uefi', 'karty', 'vystupy',
+  'zdroj', 'chladic', 'ventilatory', 'skrin', 'usb-a', 'usb-c', 'hdmi', 'displayport', 'rj45', 'audio-jack', 'kabely',
+  'klavesnice', 'mys', 'monitor', 'webkamera', 'reproduktory', 'tiskarny', 'skenery', 'projektor', 'ergonomie'];
