@@ -171,7 +171,9 @@ dialog.cr p{margin:0 0 12px;font-size:15px;color:var(--ink2)}
 .bx.rel .ft{fill:var(--rel-t)!important}.bx.rel .fl{fill:var(--rel-l)!important}.bx.rel .fr{fill:var(--rel-r)!important}
 .bx.hi.t-glass path.ft,.bx.hi.t-glass path.fl,.bx.hi.t-glass path.fr{fill-opacity:.55}
 .bx.rel.t-glass path.ft,.bx.rel.t-glass path.fl,.bx.rel.t-glass path.fr{fill-opacity:.4}
-.dim{opacity:.38}
+.dim{opacity:.4}
+#geo .dim{filter:grayscale(1)}
+.bx.mesh.hi{filter:sepia(1) saturate(5) hue-rotate(-12deg) brightness(1.05)}
 .bx,.cabg,.cl{transition:opacity .15s}
 .cl line{vector-effect:non-scaling-stroke;stroke:var(--stroke);stroke-width:1px}
 .cl circle.dot{fill:var(--stroke)}
@@ -846,7 +848,7 @@ function drawMouse(it) {
   const attr = it.id ? ` data-id="${it.id}"` : '';
   const shd = `<path class="shd" d="${pstr(shift(sil, 1.6 * KU, 3 * KU))}"/>`;
   const fz = Math.max(.35, Math.min(1, W / KU / 110)), sw = v => `stroke-width:${(v * fz).toFixed(2)}px`;
-  return `<g class="bx t-${t}${it.id ? ' part' : ''}"${attr}>${shd}<path class="fl" d="${pstr(sil)}"/>${skirt.join('')}${qs}`
+  return `<g class="bx mesh t-${t}${it.id ? ' part' : ''}"${attr}>${shd}<path class="fl" d="${pstr(sil)}"/>${skirt.join('')}${qs}`
     + `<path d="${glide}" fill="none" style="stroke:rgba(0,0,0,.55);${sw(1.2)}"/>`
     + `<path d="${curve(s => onS(0, s), .004, SB - .002)}" fill="none" style="stroke:#08090b;${sw(1.6)}"/>`
     + `<path d="${curve(u => onS(u, seamS(u)), -aB, aB)}" fill="none" style="stroke:#08090b;${sw(1.5)}"/>`
@@ -905,7 +907,7 @@ function drawVR(it) {
   const sil = hull(S.flat().map(q => P(q[0], q[1], Z)));
   const attr = it.id ? ` data-id="${it.id}"` : '';
   const vsil = hull(S.flat().map(q => P(...q)));
-  return `<g class="bx t-${t}${it.id ? ' part' : ''}"${attr}><path class="shd" d="${pstr(shift(sil, 1.6 * KU, 3 * KU))}"/>${qs}${front}<path class="ol" d="${pstr(vsil)}"/></g>`;
+  return `<g class="bx mesh t-${t}${it.id ? ' part' : ''}"${attr}><path class="shd" d="${pstr(shift(sil, 1.6 * KU, 3 * KU))}"/>${qs}${front}<path class="ol" d="${pstr(vsil)}"/></g>`;
 }
 function drawBox(it) {
   if (it.b.cy) return drawCyl(it);
@@ -1015,7 +1017,7 @@ function render() {
 function focusSet() {
   if (MODE.k === 'tour' && MODE.hi && !st.hov) return { f: MODE.hi[0], rel: new Set(MODE.hi) };
   const f = st.hov || st.sel; if (!f) return null;
-  const p = PART[f]; return { f, rel: new Set(p ? p.rel || [] : []) };
+  return { f, rel: new Set() };
 }
 function applyStates() {
   const fs = focusSet();
@@ -1028,7 +1030,7 @@ function applyStates() {
   document.querySelectorAll('#plist button').forEach(b => {
     const id = b.dataset.id;
     b.classList.toggle('sel', id === st.sel);
-    b.classList.toggle('rel', !!st.sel && id !== st.sel && PART[st.sel] && (PART[st.sel].rel || []).includes(id));
+    b.classList.toggle('rel', false);
   });
 }
 
