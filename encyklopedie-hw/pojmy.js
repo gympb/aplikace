@@ -34,8 +34,8 @@ const POJMY = {
   'TSMC': { v: 'Tchajwanská firma, největší smluvní výrobce čipů na světě; vyrábí čipy pro AMD, Apple, Nvidia i Intel.', w: 'TSMC' },
   'Ryzen': { r: 'Ryzen(?:u|y)?', v: 'Řada procesorů firmy AMD pro osobní počítače (od roku 2017).', w: 'Ryzen' },
   'Athlon': { v: 'Starší řada procesorů AMD; v roce 2000 jako první překonala 1 GHz.', w: 'Athlon' },
-  'EPYC': { h: 'server', v: 'Serverové procesory AMD s až stovkami jader.', w: 'Epyc' },
-  'Xeon': { h: 'server', v: 'Serverové procesory firmy Intel.', w: 'Xeon' },
+  'EPYC': { h: 'server', v: 'Řada serverových procesorů firmy AMD s až stovkami jader v jednom procesoru.', w: 'Epyc' },
+  'Xeon': { h: 'server', v: 'Řada procesorů firmy Intel pro servery a pracovní stanice: více jader, podpora paměti ECC a velkých kapacit RAM.', w: 'Xeon' },
   'Threadripper': { v: 'Procesory AMD pro pracovní stanice s velkým počtem jader.', w: 'Threadripper' },
   'GeForce': { h: 'gpu', v: 'Řada grafických karet firmy Nvidia.', w: 'GeForce' },
   'RTX': { r: 'RTX(?= ?\\d)', h: 'gpu', v: 'Označení grafických karet Nvidia GeForce s podporou sledování paprsků (ray tracing), například RTX 5060.' },
@@ -351,7 +351,9 @@ const POJMY = {
   'UV': { r: 'UV(?![-\\w])', v: 'Ultrafialové záření – neviditelné světlo s kratší vlnovou délkou než fialová.', w: 'Ultrafialové záření' },
 
   // ---- servery ----
-  'rack': { r: 'rack(?:u|ů|ových|ové)?', h: 'server' },
+  'rack': { r: '[Rr]ack(?:y|u|ů|ových|ové|em)?', h: 'server', v: 'Normovaná skříň (stojan) široká 19 palců, do které se nad sebe zasouvají ploché servery a síťové prvky. Výška se měří v jednotkách U (1U = 4,45 cm).', w: '19palcový rack' },
+  'cloud': { r: '[Cc]loud(?:u|em|ové|ových|ovým|ová|ovou|y)?', h: 'server', v: 'Výpočetní výkon, úložiště a programy, které běží na serverech v datových centrech poskytovatele (Microsoft, Google, Amazon…) a používají se přes internet. Uživatel neřeší hardware, platí za to, co využije.', w: 'Cloud computing' },
+  'virtualizace': { r: '[Vv]irtualizac(?:e|i|í)|[Vv]irtuáln(?:í|ích|ím) počítač(?:e|ů|i)?|virtuální server(?:y|ů)?', h: 'server', v: 'Rozdělení jednoho fyzického počítače na několik virtuálních. Každý virtuální počítač má vlastní operační systém a chová se jako samostatný stroj, i když sdílí procesor, paměť a disky s ostatními.', w: 'Virtualizace' },
   'IPMI': { h: 'server', v: 'Rozhraní pro vzdálenou správu serveru i ve vypnutém stavu (iDRAC u Dellu, iLO u HP jsou jeho varianty).' },
   'iDRAC': { h: 'server', v: 'Vzdálená správa serverů Dell.' },
   'iLO': { h: 'server', v: 'Vzdálená správa serverů HP.' },
