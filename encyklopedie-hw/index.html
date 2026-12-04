@@ -440,7 +440,7 @@ body.proj .h-art p,body.proj .ptab,body.proj .osa p{font-size:19px}
         <input type="range" id="ex" min="0" max="100" value="0" step="1">
         <span class="ends">rozloženo</span>
         <button type="button" class="btn quiet" id="play">Rozebrat</button>
-        <button type="button" class="btn quiet" id="projbtn" aria-pressed="false">Projekce</button>
+        <button type="button" class="btn quiet" id="projbtn" aria-pressed="false" title="Zvětší aplikaci na celou obrazovku (pro projekci ve třídě). Zpět klávesou Esc.">Celá obrazovka</button>
       </div>
     </section>
     <aside class="side">
@@ -1341,7 +1341,14 @@ document.addEventListener('keydown', e => {
   if (!$('#heslo').hidden) { history.pushState(null, '', H(st.scene)); goScene(st.scene, { enter: true }); return; }
   if (st.sel) { st.sel = null; renderDetail(); applyStates(); } else goUp();
 });
-$('#projbtn').addEventListener('click', e => { const on = document.body.classList.toggle('proj'); e.currentTarget.setAttribute('aria-pressed', on); requestAnimationFrame(refit); });
+function setProj(on) { document.body.classList.toggle('proj', on); $('#projbtn').setAttribute('aria-pressed', String(on)); $('#projbtn').textContent = on ? 'Ukončit celou obrazovku' : 'Celá obrazovka'; requestAnimationFrame(refit); }
+$('#projbtn').addEventListener('click', () => {
+  const fsOn = !!document.fullscreenElement, el = document.documentElement;
+  if (fsOn) { document.exitFullscreen(); return; }
+  if (document.body.classList.contains('proj')) return setProj(false);
+  if (el.requestFullscreen) el.requestFullscreen().then(() => setProj(true)).catch(() => setProj(true)); else setProj(true);
+});
+document.addEventListener('fullscreenchange', () => setProj(!!document.fullscreenElement));
 $('#crbtn').addEventListener('click', () => $('#credits').showModal());
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
 window.addEventListener('hashchange', route);
