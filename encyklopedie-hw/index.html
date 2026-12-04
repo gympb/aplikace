@@ -172,6 +172,7 @@ dialog.cr p{margin:0 0 12px;font-size:15px;color:var(--ink2)}
 .bx.hi.t-glass path.ft,.bx.hi.t-glass path.fl,.bx.hi.t-glass path.fr{fill-opacity:.55}
 .bx.rel.t-glass path.ft,.bx.rel.t-glass path.fl,.bx.rel.t-glass path.fr{fill-opacity:.4}
 .dim{opacity:.4}
+.ctxd{opacity:.35;filter:grayscale(1)}
 #geo .dim{filter:grayscale(1)}
 .bx.mesh.hi{filter:sepia(1) saturate(5) hue-rotate(-12deg) brightness(1.05)}
 .bx,.cabg,.cl{transition:opacity .15s}
@@ -1394,14 +1395,20 @@ const encName = id => ENC[id] ? ENC[id].n : id;
 let MINI = 0;
 function miniSVG(pid) {
   const p = PART[pid]; if (!p || (!p.b && !p.cab)) return '';
-  const items = order(p.virt ? boxesAt({ parts: [p] }, 0) : boxesAt(SCENES[p.scene], 0).filter(i => i.id === pid));
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const it of items) { const b = sbbox(it); x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]); }
+  const bb = list => { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const it of list) { const b = sbbox(it); x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]); } return [x0, y0, x1, y1]; };
+  let items = order(p.virt ? boxesAt({ parts: [p] }, 0) : boxesAt(SCENES[p.scene], 0).filter(i => i.id === pid)), ctx = false;
+  /* malý díl ukaž v celku, ke kterému patří (ostatní díly šedě) */
+  if (!p.virt && !p.child && p.scene !== 'pracoviste') {
+    const all = order(boxesAt({ parts: vis(SCENES[p.scene]) }, 0)), A = bb(all), B = bb(items);
+    if ((B[2] - B[0]) * (B[3] - B[1]) < .18 * (A[2] - A[0]) * (A[3] - A[1])) { items = all; ctx = true; }
+  }
+  const [x0, y0, x1, y1] = bb(items);
   const w = x1 - x0, h = y1 - y0, pad = Math.max(w, h) * .08;
   const keep = KU; KU = (w + 2 * pad) / 240; CLIPN = 0; MINI++;
-  const body = items.map(it => it.kind === 'cab' ? `<g class="cabg"><path class="cab" d="${pline(it.pts.map(q => P(...q)))}"/></g>` : drawBox(it)).join('').replace(/\b(c\d+)\b(?=[\")])/g, 'm' + MINI + '$1');
+  const one = it => it.kind === 'cab' ? `<g class="cabg"><path class="cab" d="${pline(it.pts.map(q => P(...q)))}"/></g>` : drawBox(it);
+  const body = items.map(it => ctx && it.id !== pid ? `<g class="ctxd">${one(it)}</g>` : ctx ? one(it).replace('class="bx', 'class="bx hi') : one(it)).join('').replace(/\b(c\d+)\b(?=[\")])/g, 'm' + MINI + '$1');
   KU = keep;
-  return `<svg viewBox="${(x0 - pad).toFixed(1)} ${(y0 - pad).toFixed(1)} ${(w + 2 * pad).toFixed(1)} ${(h + 2 * pad).toFixed(1)}" role="img" aria-label="${esc(p.n)}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+  return `<svg viewBox="${(x0 - pad).toFixed(1)} ${(y0 - pad).toFixed(1)} ${(w + 2 * pad).toFixed(1)} ${(h + 2 * pad).toFixed(1)}" role="img" aria-label="${esc(p.n)}${ctx ? ' – vyznačeno v celku' : ''}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 }
 const view = (name) => { $('.stage').hidden = name !== 'stage'; $('#heslo').hidden = name === 'stage'; };
 /* ================= ENCYKLOPEDIE PORTŮ =================
