@@ -2,7 +2,7 @@
    Samostatný soubor dat – výjimka z PRAVIDLA.md bod 7 schválená správcem 3. 12. 2026. Data jsou v hotové podobě, aplikace z nich jen odvozuje rejstříky. */
 "use strict";
 const LEVELS = [
-  { n: 'Pracoviště', m: '1 m' },
+  { n: 'Pracoviště s PC', m: '1 m' },
   { n: 'Skříň', m: '10 cm' },
   { n: 'Deska a karty', m: '1 cm' },
   { n: 'Uvnitř součástky', m: '1 mm' },
@@ -161,7 +161,7 @@ const VONNEUMANN_SVG = `<svg viewBox="0 0 640 320" class="schema" role="img" ari
    Stěny pro kresby: top (u=x, v=y), px (u=y, v=z), py (u=x, v=z). */
 const SCENES = {
   pracoviste: {
-    n: 'Pracoviště', lvl: 0,
+    n: 'Pracoviště s PC', lvl: 0,
     intro: 'Minimální sestava osobního počítače: vlastní počítač ve skříni a tři základní periferie – monitor, klávesnice a myš. Další periferie (tiskárny, reproduktory, webkamery…) najdeš v rejstříku hesel. Klepnutím na skříň se podíváš dovnitř.',
     base: [
       BX([-260, -120, -30], [1960, 880, 30], 'wood')],
