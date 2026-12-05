@@ -462,7 +462,7 @@ table.vt tr{cursor:pointer}
 .ent{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .enx{aspect-ratio:1/1.08;border:1.5px solid rgba(32,38,47,.08);border-radius:7px;padding:0;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;color:#20262F;min-width:0;transition:transform .12s}
 .enx b{font-size:clamp(16px,4.3vw,23px)}.enx i{font-style:normal;font-size:clamp(11px,2.9vw,14px);font-weight:600;opacity:.82;margin-top:3px}.enx.dk,:root .enx.dk{color:#fff}
-.enx.a{border:2.5px solid #20262F;box-shadow:0 0 0 2.5px #2f6fe0;transform:scale(1.06)}.enx.b{border:2.5px solid #20262F;box-shadow:0 0 0 2.5px #D7262E;transform:scale(1.06)}
+.enx.on{border:3px solid #20262F;box-shadow:0 0 0 3px #fff,0 6px 14px rgba(32,38,47,.28);transform:scale(1.07);position:relative;z-index:1}.enpair{font-size:19px;padding:3px 12px;border-radius:10px;border:2px solid currentColor;color:var(--tx)}
 .enx.gap{visibility:hidden}
 .enh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px;font-size:14px}
 .enh .pk{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:5px 11px;border:2px solid;font-weight:700;cursor:pointer;background:var(--card);color:var(--tx);font:inherit;font-size:14px}
@@ -1984,11 +1984,11 @@ const ENGRID=[['H','','','','','',''],['Li','Be','B','C','N','O','F'],['Na','Mg'
 const fmt=v=>v.toFixed(2).replace('.',',');
 const enCol=v=>{const t=Math.max(0,Math.min(1,(v-.7)/3.3));const a=[[244,246,249],[251,218,216],[240,140,140],[215,38,46],[128,20,28]];const i=Math.min(3,Math.floor(t*4)),f=t*4-i,c=a[i].map((x,k)=>Math.round(x+(a[i+1][k]-x)*f));return 'rgb('+c.join(',')+')'};
 function bondKind(a,b){const d=Math.abs(ENV[a]-ENV[b]);if(METAL.has(a)&&METAL.has(b))return{k:'kov',n:'kovová vazba',c:'#64748b'};if(d<=.4+1e-9)return{k:'np',n:'nepolární kovalentní',c:'#3b82c4'};if(d<1.7-1e-9)return{k:'p',n:'polární kovalentní',c:'#d97706'};if(d<=1.7+1e-9)return{k:'h',n:'na hranici polární a iontové',c:'#b45309'};return{k:'i',n:'iontová',c:'#D7262E'}}
-function enWidget(){const G=GX,{r1,txt,C}=G;let A='H',B='Cl',pick='b';
+function enWidget(){const G=GX,{r1,txt,C}=G;let A='H',B='Cl';
  const tbl=h('div',{cls:'ent'}),head=h('div',{cls:'enh'}),vis=h('div',{cls:'dxsvg'}),res=h('div'),scale=h('div',{cls:'scale'},h('div',{cls:'tr'}),h('i',{cls:'mk'}),h('span',{style:'left:0%'},'0'),h('span',{style:'left:11.8%'},'0,4'),h('span',{style:'left:50%'},'1,7'),h('span',{style:'left:100%'},'3,4'));
- ENGRID.forEach(row=>row.forEach(el=>{if(!el){tbl.append(h('div',{cls:'enx gap'}));return}const b=h('button',{cls:'enx'+((ENV[el]-.7)/3.3>.6?' dk':''),'data-el':el,style:'background:'+enCol(ENV[el]),title:el+': '+fmt(ENV[el]),on:{click:()=>{if(pick==='a')A=el;else B=el;pick=pick==='a'?'b':'a';draw()}}},h('b',{},el),h('i',{},fmt(ENV[el])));tbl.append(b)}));
- function draw(){tbl.querySelectorAll('.enx[data-el]').forEach(b=>{b.classList.toggle('a',b.dataset.el===A);b.classList.toggle('b',b.dataset.el===B)});
-  head.innerHTML='';head.append(h('span',{cls:'mut'},'Vyber dva prvky:'),h('button',{cls:'pk'+(pick==='a'?' on':''),style:'border-color:#2f6fe0',on:{click:()=>{pick='a';draw()}}},'1. ',A),h('button',{cls:'pk'+(pick==='b'?' on':''),style:'border-color:#D7262E',on:{click:()=>{pick='b';draw()}}},'2. ',B));
+ ENGRID.forEach(row=>row.forEach(el=>{if(!el){tbl.append(h('div',{cls:'enx gap'}));return}const b=h('button',{cls:'enx'+((ENV[el]-.7)/3.3>.6?' dk':''),'data-el':el,style:'background:'+enCol(ENV[el]),title:el+': '+fmt(ENV[el]),on:{click:()=>{A=B;B=el;draw()}}},h('b',{},el),h('i',{},fmt(ENV[el])));tbl.append(b)}));
+ function draw(){tbl.querySelectorAll('.enx[data-el]').forEach(b=>{b.classList.toggle('on',b.dataset.el===A||b.dataset.el===B)});
+  head.innerHTML='';head.append(h('span',{cls:'mut'},'Klepni na dva prvky. Vazba:'),h('b',{cls:'enpair'},(ENV[A]<=ENV[B]?[A,B]:[B,A]).join('–')));
   const xa=ENV[A],xb=ENV[B],d=Math.abs(xa-xb),K=bondKind(A,B),neg=xa>=xb?A:B,pos=neg===A?B:A;
   /* obrázek vazby */
   const VW=560,VH=190,cy=96;let s='<rect width="'+VW+'" height="'+VH+'" rx="14" fill="url(#bG)"/>';
@@ -2000,7 +2000,7 @@ function enWidget(){const G=GX,{r1,txt,C}=G;let A='H',B='Cl',pick='b';
    s+=G.electron((pA[0]+pB[0])/2+off-7,cy-5,1,{r:5})+G.electron((pA[0]+pB[0])/2+off+7,cy+5,1,{r:5});
    if(K.k!=='np'||d>0){if(d>.4){s+=G.delta(neg===A?pA[0]:pB[0],cy-40,-1,1,22)+G.delta(pos===A?pA[0]:pB[0],cy-40,1,1,22)}}
    s+=txt(280,cy+82,K.k==='np'?'vazebný pár je sdílen (téměř) rovnoměrně':'vazebný pár je posunut k atomu '+neg,18,{c:C.mut,fw:700})}
-  s+=txt(24,38,'X('+A+') = '+fmt(xa),18,{a:'start',c:'#2f6fe0',fw:700})+txt(24,64,'X('+B+') = '+fmt(xb),18,{a:'start',c:'#D7262E',fw:700});
+  s+=txt(24,38,'X('+A+') = '+fmt(xa),18,{a:'start',c:C.dark,fw:700})+txt(24,64,'X('+B+') = '+fmt(xb),18,{a:'start',c:C.dark,fw:700});
   vis.innerHTML='<svg viewBox="0 0 '+VW+' '+VH+'" role="img" aria-label="Vazba mezi zvolenými atomy">'+G.DEFS+s+'</svg>';
   scale.querySelector('.mk').style.left=Math.min(100,d/3.4*100)+'%';
   let note='';
@@ -2013,7 +2013,7 @@ function enWidget(){const G=GX,{r1,txt,C}=G;let A='H',B='Cl',pick='b';
   else note='Rozdíl elektronegativit je malý, elektronová hustota je rozložena (téměř) rovnoměrně. Vazba je nepolární.';
   res.innerHTML='<div class="dxr"><span class="dxv">ΔX = '+fmt(d)+'</span><span class="dxk" style="background:'+K.c+'">'+K.n+'</span></div><p style="margin:0;font-size:15.5px">'+note+'</p>';nbsp(res)}
  draw();
- return fsW(card(h('div',{cls:'lab',style:'margin-top:0'},'Elektronegativita (podle Paulinga) a rozdíl ΔX'),h('div',{cls:'enw'},h('div',{},head,tbl,h('p',{cls:'mut',style:'margin:8px 2px 0;font-size:13px'},'Čím tmavší políčko, tím vyšší elektronegativita. Vzácné plyny vazby běžně netvoří, proto v tabulce nejsou.')),h('div',{},vis,scale,res))))}
+ return fsW(card(h('div',{cls:'lab',style:'margin-top:0'},'Elektronegativita (podle Paulinga) a rozdíl ΔX'),h('div',{cls:'enw'},h('div',{},head,tbl,h('p',{cls:'mut',style:'margin:8px 2px 0;font-size:13px'},'Čím tmavší políčko, tím vyšší elektronegativita. Vzácné plyny vazby běžně netvoří, proto v tabulce nejsou. Vazbu mezi stejnými atomy (např. Cl–Cl) zobrazíš dvojím klepnutím na stejný prvek.')),h('div',{},vis,scale,res))))}
 
 /* ---------- 3) polarita molekul ve 3D ---------- */
 const S3=Math.sqrt(3);
