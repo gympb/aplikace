@@ -794,9 +794,10 @@ function arrow(x1,y1,x2,y2,o){o=o||{};const col=o.c||C.dark,w=o.w||3,s=o.hs||w*3
  if(o.both)d+=head(x1,y1,-ux,-uy,s,col);return d+'</g>'}
 /* zakřivená šipka pohybu elektronů (červená, jako v aplikaci Reakce) */
 function carrow(x0,y0,x2,y2,bend,o){o=o||{};const col=o.c||C.red,dx=x2-x0,dy=y2-y0,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,cx=(x0+x2)/2+nx*bend,cy=(y0+y2)/2+ny*bend;
- const t=.9,ex=(1-t)*(1-t)*x0+2*(1-t)*t*cx+t*t*x2,ey=(1-t)*(1-t)*y0+2*(1-t)*t*cy+t*t*y2,ux=(x2-ex)/(Math.hypot(x2-ex,y2-ey)||1),uy=(y2-ey)/(Math.hypot(x2-ex,y2-ey)||1);
- const kx=x0+(cx-x0)*t,ky=y0+(cy-y0)*t;
- return '<g'+op(o.a==null?1:o.a)+'><path d="M'+r1(x0)+' '+r1(y0)+'Q'+r1(kx)+' '+r1(ky)+' '+r1(ex)+' '+r1(ey)+'" fill="none" stroke="'+col+'" stroke-width="'+(o.w||3)+'" stroke-linecap="round"/>'+head(x2,y2,ux,uy,o.hs||11,col)+'</g>'}
+ const hs=o.hs||11,B=t=>[(1-t)*(1-t)*x0+2*(1-t)*t*cx+t*t*x2,(1-t)*(1-t)*y0+2*(1-t)*t*cy+t*t*y2];
+ let t=1;for(let k=0;k<=200;k++){const tt=1-k/200,q=B(tt);if(Math.hypot(x2-q[0],y2-q[1])>=hs*.8){t=tt;break}}
+ const [ex,ey]=B(t),dl=Math.hypot(x2-ex,y2-ey)||1,ux=(x2-ex)/dl,uy=(y2-ey)/dl,kx=x0+(cx-x0)*t,ky=y0+(cy-y0)*t;
+ return '<g'+op(o.a==null?1:o.a)+'><path d="M'+r1(x0)+' '+r1(y0)+'Q'+r1(kx)+' '+r1(ky)+' '+r1(ex)+' '+r1(ey)+'" fill="none" stroke="'+col+'" stroke-width="'+(o.w||3)+'" stroke-linecap="round"/>'+head(x2,y2,ux,uy,hs,col)+'</g>'}
 /* vlnitá šipka (uvolněná energie) */
 function wavy(x1,y1,x2,y2,a,col){if(a<=.01)return'';col=col||C.ev;const L=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/L,uy=(y2-y1)/L,px=-uy,py=ux,n=Math.max(8,Math.round(L/4));let d='';
  for(let i=0;i<=n;i++){const s=i/n*(L-12),am=6*Math.sin(s/L*PI)*1,w=Math.sin(s*.42)*am;d+=(i?'L':'M')+r1(x1+ux*s+px*w)+' '+r1(y1+uy*s+py*w)}
