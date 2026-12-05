@@ -819,11 +819,13 @@ function hull(P){P=P.slice().sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o,p,q)=
  return lo.slice(0,-1).concat(up.slice(0,-1))}
 /* zjednoduší obal: vyhodí body bližší než mn */
 function thin(P,mn){const o=[];for(const p of P){const q=o[o.length-1];if(!q||Math.hypot(p[0]-q[0],p[1]-q[1])>mn)o.push(p)}if(o.length>3){const a=o[0],b=o[o.length-1];if(Math.hypot(a[0]-b[0],a[1]-b[1])<mn)o.pop()}return o}
+/* rozdělí dlouhé hrany obalu, aby vyhlazení nedělalo zuby */
+function dens(P,mx){const o=[],n=P.length;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1]),k=Math.max(1,Math.ceil(L/mx));for(let j=0;j<k;j++)o.push([a[0]+(b[0]-a[0])*j/k,a[1]+(b[1]-a[1])*j/k])}return o}
 function smooth(P){const n=P.length;if(n<3)return'';let d='M'+r1(P[0][0])+' '+r1(P[0][1]);
  for(let i=0;i<n;i++){const p0=P[(i-1+n)%n],p1=P[i],p2=P[(i+1)%n],p3=P[(i+2)%n];
   d+='C'+r1(p1[0]+(p2[0]-p0[0])/6)+' '+r1(p1[1]+(p2[1]-p0[1])/6)+' '+r1(p2[0]-(p3[0]-p1[0])/6)+' '+r1(p2[1]-(p3[1]-p1[1])/6)+' '+r1(p2[0])+' '+r1(p2[1])}
  return d+'Z'}
-const shapeS=(P,g,a,o)=>{o=o||{};if(a<=.01||P.length<3)return'';return '<path d="'+smooth(thin(hull(P),2.2))+'" fill="url(#'+g+')"'+(o.st===false?'':' stroke="'+(o.sc||'#2c5fc8')+'" stroke-opacity="'+(o.so||.35)+'" stroke-width="'+(o.sw||1.2)+'"')+(o.dash?' stroke-dasharray="'+o.dash+'"':'')+op(a)+tipA(o.tip)+'/>'};
+const shapeS=(P,g,a,o)=>{o=o||{};if(a<=.01||P.length<3)return'';return '<path d="'+smooth(dens(thin(hull(P),2.2),7))+'" fill="url(#'+g+')"'+(o.st===false?'':' stroke="'+(o.sc||'#2c5fc8')+'" stroke-opacity="'+(o.so||.35)+'" stroke-width="'+(o.sw||1.2)+'"')+(o.dash?' stroke-dasharray="'+o.dash+'"':'')+op(a)+tipA(o.tip)+'/>'};
 
 /* ---------- orbitaly ve 3D ---------- */
 /* tvar laloku p: polární graf cos² (osa, poloměr) */
