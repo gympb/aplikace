@@ -353,6 +353,11 @@ canvas#conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-
 .stab th:first-child,.stab td:first-child{text-align:left}
 .stab td.nm{font-weight:700}
 .stab tr.cl{cursor:pointer}
+.medal.sm{width:26px;display:block}
+.stab tr.fresh td{background:color-mix(in srgb,var(--gold) 16%,var(--surface))}
+.stab tr.fresh td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
+.hg.fresh{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--surface))}
+.badge.new{background:var(--gold);color:#3a2a00}
 .stab tr.cl:hover td{background:var(--stage)}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .fame{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
@@ -452,7 +457,7 @@ footer.ver{max-width:1280px;margin:0 auto;text-align:center;font-size:11.5px;col
   </div>
 </section>
 </main>
-<footer class="ver">Kostky s Marcelou a Martou · Autor: Zdeněk Vondrák · Licence CC BY 4.0 · Aktualizace: 21. 11. 2026</footer>
+<footer class="ver">Kostky s Marcelou a Martou · Autor: Zdeněk Vondrák · Licence CC BY 4.0 · Aktualizace: 5. 12. 2026</footer>
 
 <script>
 /* =====================================================================
@@ -942,7 +947,7 @@ function finish(){
      $('#res').appendChild(bb);setTimeout(()=>bb.classList.add('on'),1600)}}
   const close=()=>{const r=$('#res');if(r)r.remove();stopConf()};
   $('#rAgain').onclick=()=>{close();setup.names=sortedNamesForAgain(players);showHome();$('#startBtn').scrollIntoView({block:'center'})};
-  $('#rStats').onclick=()=>{close();statsFrom='home';stCols=game.cols;showStats()};
+  $('#rStats').onclick=()=>{close();statsFrom='home';stCols=game.cols;stTab='rec';freshGame=game.id;showStats()};
   $('#rHome').onclick=()=>{close();showHome()};
 }
 function sortedNamesForAgain(players){return players.map(p=>p.name)}
@@ -963,10 +968,11 @@ function confetti(){const cv=$('#conf');if(!cv||matchMedia('(prefers-reduced-mot
 function stopConf(){cancelAnimationFrame(confRAF)}
 
 /* ===================== statistiky ===================== */
-let stTab='rec',stCols=5,statsFrom='home';
+let stTab='rec',stCols=5,statsFrom='home',freshGame=null;
+const smallMedal=rk=>{const c={1:['#E9B92B','#B98A0F'],2:['#C5CBD3','#8C949F'],3:['#D0905A','#9C5F2E']}[rk];return MEDAL(c[0],c[1],rk).replace('class="medal"','class="medal sm" role="img" aria-label="'+rk+'. místo"')};
 function showStats(){show('#scStats');document.body.classList.remove('ingame');renderStats()}
 $('#toStats').onclick=()=>{statsFrom='home';showStats()};
-$('#statsBack').onclick=()=>{if(statsFrom==='game'&&G)showGame();else showHome()};
+$('#statsBack').onclick=()=>{freshGame=null;if(statsFrom==='game'&&G)showGame();else showHome()};
 $('#stTabs').onclick=e=>{const b=e.target.closest('.tab');if(b){stTab=b.dataset.v;renderStats()}};
 $('#stCols').onclick=e=>{const b=e.target.closest('.tab');if(b){stCols=+b.dataset.v;renderStats()}};
 function playerStats(cols){const M=new Map();
@@ -983,10 +989,10 @@ function renderStats(){setTabs($('#stTabs'),stTab);setTabs($('#stCols'),stCols);
   if(!games.length){B.innerHTML='<div class="card empty">'+nb('Zatím žádná dohraná hra na '+stCols+' sloupců.')+'</div>';return}
   const ps=playerStats(stCols);
   if(stTab==='rec'){
-    const all=games.flatMap(g=>g.players.map(p=>({...p,date:g.date,mode:g.mode}))).sort((a,b)=>b.score-a.score);
+    const all=games.flatMap(g=>g.players.map(p=>({...p,date:g.date,mode:g.mode,gid:g.id}))).sort((a,b)=>b.score-a.score);
     const by=(f,min)=>ps.filter(p=>p.games>=(min||1)).sort((a,b)=>f(b)-f(a))[0];
     const mw=by(p=>p.wins),ma=by(p=>p.sum/p.games,3),mc=by(p=>p.clean),mr=by(p=>p.regal);
-    let maxRegal=null;games.forEach(g=>g.players.forEach(p=>p.cells.forEach((c,i)=>{if(Math.floor(i/stCols)===9&&c&&!c.x&&(!maxRegal||c.v>maxRegal.v))maxRegal={v:c.v,name:p.name,date:g.date,zr:c.zr}})));
+    const mrb=by(p=>p.rows[9]);
     const F=(lab,big,sub)=>'<div><small>'+lab+'</small><b>'+big+'</b><span>'+sub+'</span></div>';
     B.innerHTML='<div class="card"><h2><small>Síň slávy</small>Nejlepší z nejlepších</h2><div class="fame" style="margin-top:10px">'+
       F('Nejvyšší skóre',all[0].score,esc(all[0].name)+' · '+fmtDate(all[0].date))+
@@ -994,9 +1000,10 @@ function renderStats(){setTabs($('#stTabs'),stTab);setTabs($('#stCols'),stCols);
       (ma?F('Nejlepší průměr',esc(ma.name),Math.round(ma.sum/ma.games)+' bodů (min. 3 hry)'):'')+
       (mc&&mc.clean?F('Nejvíc her bez škrtu',esc(mc.name),mc.clean+'×'):'')+
       (mr&&mr.regal?F('Nejvíc regálů',esc(mr.name),mr.regal+'×'):'')+
-      (maxRegal?F('Nejvyšší regál',maxRegal.v,esc(maxRegal.name)+(maxRegal.zr?' · z ruky':'')):'')+
+      (mrb&&mrb.rows[9]?F('Nejvíc bodů v regálech',esc(mrb.name),mrb.rows[9]+' bodů celkem'):'')+
       '</div></div><div class="card"><h2><small>Tabulka rekordů</small>Top 10 výsledků</h2><div class="scroll"><table class="stab" style="margin-top:8px"><thead><tr><th>#</th><th style="text-align:left">Hráč</th><th>Body</th><th>Škrty</th><th>Datum</th></tr></thead><tbody>'+
-      all.slice(0,10).map((p,i)=>'<tr><td>'+(i+1)+'.</td><td class="nm" style="text-align:left">'+esc(p.name)+(p.skrt===0?' <span class="badge">bez škrtu</span>':'')+'</td><td><b>'+p.score+'</b></td><td>'+p.skrt+'</td><td style="color:var(--muted);font-size:13.5px">'+fmtDate(p.date)+'</td></tr>').join('')+'</tbody></table></div></div>';
+      all.slice(0,10).map((p,i)=>{const rk=1+all.filter(x=>x.score>p.score).length;const fr=freshGame&&p.gid===freshGame;
+        return '<tr'+(fr?' class="fresh"':'')+'><td>'+(rk<=3?smallMedal(rk):rk+'.')+'</td><td class="nm" style="text-align:left">'+esc(p.name)+(fr?' <span class="badge new">nový zápis</span>':'')+(p.skrt===0?' <span class="badge">bez škrtu</span>':'')+'</td><td><b>'+p.score+'</b></td><td>'+p.skrt+'</td><td style="color:var(--muted);font-size:13.5px">'+fmtDate(p.date)+'</td></tr>'}).join('')+'</tbody></table></div></div>'+(freshGame&&!all.slice(0,10).some(p=>p.gid===freshGame)?'<p class="lead" style="margin:8px 4px 0">'+nb('Poslední hra se do první desítky nedostala.')+'</p>':'');
   }else if(stTab==='pl'){
     ps.sort((a,b)=>b.sum/b.games-a.sum/a.games);
     B.innerHTML='<div class="card"><h2><small>Dlouhodobé statistiky</small>Hráči</h2><p class="lead">'+nb('Klepni na hráče pro podrobnosti.')+'</p><div class="scroll"><table class="stab"><thead><tr><th>Hráč</th><th>Her</th><th>Výher</th><th>Úspěšnost</th><th>Průměr</th><th>Nejlepší</th><th>Bez škrtu</th><th>Škrtů/hru</th><th>Regálů</th></tr></thead><tbody>'+
@@ -1004,7 +1011,7 @@ function renderStats(){setTabs($('#stTabs'),stTab);setTabs($('#stCols'),stCols);
     B.querySelectorAll('tr.cl').forEach(tr=>tr.onclick=()=>openPlayer(ps[+tr.dataset.i]));
   }else{
     B.innerHTML='<div class="card"><h2><small>Historie</small>Odehrané hry</h2><div class="hist" style="margin-top:10px">'+games.slice().reverse().map(g=>{const s=g.players.slice().sort((a,b)=>b.score-a.score);
-      return '<div class="hg"><div style="flex:1"><div class="d">'+fmtDate(g.date)+' · '+(g.mode==='dice'?'kostky v aplikaci':'zápisník')+'</div><div class="p">'+s.map((p,i)=>(i===0?'<b>'+esc(p.name)+' '+p.score+'</b>':esc(p.name)+' '+p.score)).join(' · ')+'</div></div><button class="btn ic" data-del="'+g.id+'" aria-label="Smazat hru"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 5h10M7 5V3h4v2M5 5l1 10h6l1-10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>'}).join('')+'</div></div>';
+      return '<div class="hg'+(g.id===freshGame?' fresh':'')+'"><div style="flex:1"><div class="d">'+(g.id===freshGame?'<span class="badge new" style="margin:0 6px 0 0">nový zápis</span>':'')+fmtDate(g.date)+' · '+(g.mode==='dice'?'kostky v aplikaci':'zápisník')+'</div><div class="p">'+s.map((p,i)=>(i===0?'<b>'+esc(p.name)+' '+p.score+'</b>':esc(p.name)+' '+p.score)).join(' · ')+'</div></div><button class="btn ic" data-del="'+g.id+'" aria-label="Smazat hru"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 5h10M7 5V3h4v2M5 5l1 10h6l1-10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>'}).join('')+'</div></div>';
     B.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>ask('Smazat tuto hru ze statistik?','Smazat',()=>{DATA.games=DATA.games.filter(g=>g.id!==b.dataset.del);save(KEY_DATA,DATA);renderStats()}));
   }
   nbDom(B)}
