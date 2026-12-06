@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta name="description" content="Vyzkoušej si rozpoznávání básnických forem na 30 ukázkách. U každé vyber ze čtyř možností a hned uvidíš vysvětlení.">
+<meta name="author" content="Václav Havlíček">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="gymplikace">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:title" content="Básnické formy">
+<meta property="og:description" content="Vyzkoušej si rozpoznávání básnických forem na 30 ukázkách. U každé vyber ze čtyř možností a hned uvidíš vysvětlení.">
+<meta property="og:url" content="https://aplikace.gympb.cz/basnicke-formy/">
+<meta property="og:image" content="https://aplikace.gympb.cz/basnicke-formy/nahled.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Procvičování básnických forem</title>
+  <style>
+    /* Barevné proměnné a designové tokeny pro klidné čtení v offline režimu */
+    :root {
+      --bg: #f5f1e8;
+      --surface: #fffdf9;
+      --surface-alt: #efe9dc;
+      --ink: #1e1d1a;
+      --muted: #5b574d;
+      --accent: #2b4c65;
+      --accent-hover: #1e3648;
+      --accent-soft: #e3ecf3;
+      --ok: #1d6841;
+      --ok-bg: #e6f4ec;
+      --ok-border: #8ac5a6;
+      --err: #9c292b;
+      --err-bg: #fdeaea;
+      --err-border: #e3a2a4;
+      --border: #dcd4c4;
+      --radius: 14px;
+      --shadow: 0 10px 28px rgba(30, 29, 26, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #eae3d3 0%, var(--bg) 58%);
+      color: var(--ink);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 24px 16px 56px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    /* Hlavička se zadáním a povinnou poznámkou */
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: clamp(1.55rem, 3.2vw, 2.1rem);
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    .assignment {
+      margin: 0 0 14px;
+      color: var(--ink);
+      font-size: 1rem;
+    }
+
+    .notice {
+      background: var(--surface-alt);
+      border-left: 4px solid var(--accent);
+      padding: 11px 15px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
+
+    /* Pevně připnutá horní lišta pro průběh, skóre a reset odpovědí */
+    .topbar {
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      padding: 12px 18px;
+      background: rgba(255, 253, 249, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 22px rgba(30, 29, 26, 0.08);
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .progress-text {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .score-box {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #c7d9e6;
+      padding: 7px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Seznam karet všech úloh pod sebou */
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.25s ease;
+    }
+
+    .card.answered-correct {
+      border-color: var(--ok-border);
+    }
+
+    .card.answered-wrong {
+      border-color: var(--err-border);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .question-number {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .question-prompt {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Zachování přesného řádkování i odsazení závěrečného dvojverší */
+    .poem-box {
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 1.05rem;
+      line-height: 1.72;
+      background: #faf6ee;
+      border: 1px solid #e5decb;
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      color: var(--ink);
+    }
+
+    /* Neproporcionální písmo a zachování mezer pro kaligramy */
+    .poem-box.calligram {
+      font-family: "Courier New", Courier, Consolas, monospace;
+      font-size: 0.96rem;
+      line-height: 1.35;
+      white-space: pre;
+      letter-spacing: 0.02em;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--surface-alt);
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+
+    .option-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--ok);
+      color: #fff;
+    }
+
+    .option-btn.wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err);
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--err);
+      color: #fff;
+    }
+
+    .option-btn.dimmed {
+      opacity: 0.58;
+    }
+
+    /* Rozbalovací vysvětlení básnické formy pod každou úlohou */
+    .explanation {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      margin-top: 0;
+      padding: 0 20px;
+      border-radius: 10px;
+      border: 0 solid var(--ok-border);
+      background: var(--ok-bg);
+      transition: max-height 0.35s ease, opacity 0.25s ease, margin-top 0.25s ease, padding 0.25s ease;
+    }
+
+    .explanation.visible {
+      max-height: 520px;
+      opacity: 1;
+      margin-top: 18px;
+      padding: 18px 20px;
+      border-width: 1px;
+    }
+
+    .explanation-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .explanation-title {
+      font-weight: 700;
+      font-size: 1.04rem;
+      color: var(--ok);
+    }
+
+    .explanation-title.was-wrong {
+      color: var(--err);
+    }
+
+    .form-tag {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ok);
+      background: rgba(255, 255, 255, 0.8);
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--ok-border);
+    }
+
+    .explanation p {
+      margin: 0;
+      color: var(--ink);
+      font-size: 0.96rem;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 22px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+      border-color: var(--muted);
+    }
+
+    .footer-summary {
+      margin-top: 26px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+
+    .footer-summary.visible {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .footer-summary h2 {
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 1.5rem;
+      margin: 0 0 8px;
+    }
+
+    .footer-summary p {
+      color: var(--muted);
+      margin: 0 auto 18px;
+      max-width: 560px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 560px) {
+      header, .card, .footer-summary {
+        padding: 20px;
+      }
+      .poem-box {
+        padding: 16px;
+        font-size: 1rem;
+      }
+      .poem-box.calligram {
+        font-size: 0.82rem;
+      }
+      .topbar {
+        top: 6px;
+        padding: 10px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+<a href="../" style="display:inline-block;margin:12px 16px;font:600 14px system-ui,sans-serif;color:#555555;text-decoration:none">← Všechny školní aplikace</a>
+  <div class="container">
+    <header>
+      <span class="badge">Literární teorie • Básnické formy</span>
+      <h1>Procvičování básnických forem</h1>
+      <p class="assignment">
+        <strong>Zadání:</strong> Přečti si jednotlivé ukázky pod sebou a u každé vyber z nabízených čtyř možností správnou básnickou formu. Po výběru se odpověď okamžitě vyhodnotí, uzamkne a pod úlohou se zobrazí vysvětlení dané formy.
+      </p>
+      <div class="notice">
+        Poznámka: Z praktického důvodu nejsou v cvičení uvedeni autoři a názvy děl.
+      </div>
+    </header>
+
+    <!-- Pevně připnutá horní lišta se skóre, ukazatelem pokroku a resetem -->
+    <div class="topbar" role="region" aria-label="Průběh cvičení">
+      <div class="progress-wrap">
+        <span class="progress-text" id="progressText">Splněno: 0 / 30</span>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="score-box" id="scoreBox">Skóre: 0 / 30</div>
+        <button type="button" class="btn-secondary" id="resetBtn">Resetovat odpovědi</button>
+      </div>
+    </div>
+
+    <main class="cards-list" id="cardsList"></main>
+
+    <section class="footer-summary" id="footerSummary">
+      <span class="badge">Cvičení dokončeno</span>
+      <h2 id="summaryTitle">Výsledek: 0 z 30</h2>
+      <p id="summaryText"></p>
+      <button type="button" class="btn-primary" id="footerResetBtn">Procvičit znovu</button>
+    </section>
+  </div>
+
+  <script>
+    // Povolený seznam básnických forem pro generování 4 možností
+    const ALL_FORMS = [
+      "Italský sonet",
+      "Anglický sonet",
+      "Chaucerovská strofa",
+      "Oněginská strofa",
+      "Villonská balada",
+      "Haiku",
+      "Epigram",
+      "Limerik",
+      "Epitaf",
+      "Kaligram"
+    ];
+
+    // Všech 30 ukázek v přesném, nepromíchaném pořadí
+    const EXERCISES = [
+      // 1–3: Italský sonet
+      {
+        form: "Italský sonet",
+        poem:
+`Mír nenacházím, k válce síla není.
+A bojím se a doufám, žhnu, jsem led.
+Na nebe vzlétám, ležím na té zemi;
+a v dlaních nic, objímám celý svět.
+
+Vězní, kdo neotevře, nezamkne mi;
+nechce mi vlást, nesundá smyčku zpět.
+Smrt Amor nedá, pouta nesejme mi;
+nechce mě živého, nezprostí běd.
+
+Bez očí vidím, křičím bez jazyka;
+po zmaru prahnu, pomoc zaklínám.
+Nenávist k sobě, lásku k jiné zas.
+
+Pasu se v bolestech a v smích vzlykám.
+K životu, k smrti stejný odpor mám -
+a v tomto stavu, paní, jsme jen z vás.`,
+        explanation:
+          "Italský (petrarcovský) sonet se skládá ze 14 veršů rozdělených do dvou čtyřverší (kvartet) a dvou trojverší (tercet) – schéma 4 + 4 + 3 + 3. Kvarteta obvykle rozvíjejí téma či napětí (zde protiklady citů, rým abab abab) a terceta přinášejí obrat a vyústění."
+      },
+      {
+        form: "Italský sonet",
+        poem:
+`Zakokrhej zplna hrdla, kohoutku,
+ranní hymnu pozemského míru!
+Zasloužíš si pohádkovou pochoutku,
+fanfarone z rodu mušketýrů.
+
+Dokud ještě kokrhají kohouti,
+život nám jde přenáramně k duhu;
+na světě je veselo jak na pouti,
+fanfarone z rodu dobrodruhů.
+
+Zpívej ráno, v poledne i k večeru,
+třeba fanfáru a třeba operu -
+ještě tu je místo pro básníky.
+
+Až dozpíváš, zatleská ti celý dvůr,
+pro mě vždycky budeš první trubadúr –
+fanfarone kokrháči, díky!`,
+        explanation:
+          "Italský sonet má 14 veršů členěných na dvě čtyřveršové strofy (kvarteta) a dvě trojveršové strofy (terceta). V prvních dvou slokách se rozvíjí oslava zpěvu a života, zatímco závěrečná terceta přinášejí přímou výzvu a poděkování."
+      },
+      {
+        form: "Italský sonet",
+        poem:
+`V těch dnech, kdy blankyt žhavý, modravý
+zem celou na prach šedý pálí skorem,
+kdy tělo klesá tíhou únavy
+a myšlenky už není v mozku chorém,
+
+ten sonet krátký, ostrý, míhavý
+jest jedinou z těch poetických forem,
+jíž možno chytit nápad prchavý,
+jak dobří mistři jsou nám toho vzorem.
+
+Při modrém dýmu lehké cigarety
+takový sonet napíše se lehce:
+rým přijde sám, a myšlenky on nechce,
+
+a člověku ta forma nějak zvoní,
+jako když slýchal šťasten přede lety
+zpěv cvrčků v poli ostrý, monotónní.`,
+        explanation:
+          "Italský sonet se vyznačuje dělením 14 veršů do dvou kvartet (4 + 4 verše) a dvou tercet (3 + 3 verše). Na rozdíl od anglického sonetu nevrcholí samostatným závěrečným dvojverším, ale plynule uzavírá myšlenku v posledních dvou trojverších."
+      },
+
+      // 4–6: Anglický sonet
+      {
+        form: "Anglický sonet",
+        poem:
+`Znaven vším tím po smrti volám tiché -
+než zírat, jak se žebrák rodí v svět
+a nuzné nic se v cetky šatí liché
+a čistá věrnost nevěře jde v sled
+a zlatá hodnost bídáka jak zdobí
+a dívčí čest šlapána v prach a v nic
+a dokonalost ve spárech je zloby
+a síla od zbabělství bita v líc;
+a uměnu jak úřad umlčuje
+a umem (jako lékař) vládne bloud
+a prostá opravdovost hlupstvím sluje;
+jak do ďáblových bůh je zjímán pout:
+     znaven vším tím bych odešel už rád -
+     jen s láskou mou mi žel se rozžehnat.`,
+        explanation:
+          "Anglický (shakespearovský) sonet má 14 veršů uspořádaných do tří čtyřverší (abab cdcd efef) a závěrečného, často graficky odsazeného sdruženě rýmovaného dvojverší (gg), které přináší výraznou pointu či obrat celé básně."
+      },
+      {
+        form: "Anglický sonet",
+        poem:
+`Jsem groggy z toho práskaného světa,
+kde za laskavost inkasuješ trest
+a po poctivosti je dávno veta,
+kde podvodník si klidně koupí čest,
+kde zločinci nám pevnou rukou vládnou
+a klaka lhářů pravdu přehluší
+a spravedlnost nemá váhu žádnou
+a beznaděj se vkrádá do duší,
+kde hodnostáři bezostyšně kradou
+a básníci jsou pasáci svých múz
+a vítězství se dosahuje zradou
+a lidé chřadnou z podlostí a hrůz -
+    ať už mě vezme ďas, já žádám po bohu,
+    ale psa opustit v tom srabu nemohu…`,
+        explanation:
+          "Anglický sonet tvoří tři čtyřveršové oddíly se střídavým rýmem (abab cdcd efef) a závěrečné pointující dvojverší (gg), které shrnuje výpověď nečekaným zvratem."
+      },
+      {
+        form: "Anglický sonet",
+        poem:
+`To, že je ona tvá, není vše, co mne mučí -
+a věru, příteli, měl jsem ji z duše rád.
+Že ona tebe má, je bolest mnohem prudší,
+ta ztráta bolela mne nejvíc ze všech ztrát.
+Vy z lásky trapiči, a přec vám odpouštím!
+Vždyť ji máš proto rád, že znáš mou lásku k ní,
+a ona také mne jen z lásky týrá tím,
+že - jenom kvůli mně - trpí tvé laskání.
+Když tebe ztratím já, má drahá získává tím,
+a když jsem ztratil ji, našels ji ty, jak víš.
+Vy dva se najdete, já vás však oba ztratím,
+oba dva na mne tím kladete těžký kříž.
+     Mám ale útěchu: ty a já jedno jsme!
+     Sladký klam: potom přec má ráda zas jen mne!`,
+        explanation:
+          "Anglický sonet sestává ze 14 veršů členěných na tři kvarteta (3 × 4 verše se střídavými rýmy) a závěrečné rýmované dvojverší (couplet), které uzavírá rozporuplnou úvahu paradoxní útěchou."
+      },
+
+      // 7–9: Epigram
+      {
+        form: "Epigram",
+        poem:
+`Nechoď, Vašku, s pány na led:
+mnohý příklad máme,
+že pán sklouzne a sedlák si
+za něj nohu zláme.`,
+        explanation:
+          "Epigram je krátká, duchaplná a satiricky vyhrocená báseň o několika verších, která stručně a úderně vyjadřuje životní zkušenost, kritiku či ironickou pointu."
+      },
+      {
+        form: "Epigram",
+        poem:
+`Odkud vzalo - zkouším žáky -
+jméno Rakous počátek? -
+"Od raků, neb oni taky
+chodí pořád nazpátek."`,
+        explanation:
+          "Epigram je drobná satirická báseň s ostrou pointou v závěru. Využívá slovní hříčku, dialogickou zkratku a břitký humor k politické nebo společenské satiře."
+      },
+      {
+        form: "Epigram",
+        poem:
+`Svatý Jene z Nepomuku!
+drž nad námi svoji ruku,
+ať nám Bůh dá co dal Tobě:
+by náš jazyk neshnil v hrobě.`,
+        explanation:
+          "Epigram je stručná, myšlenkově sevřená báseň (zde čtyřverší se sdruženým rýmem aabb), která na malé ploše spojuje zdánlivě prostou prosbu s hlubším vlasteneckým či kritickým významem."
+      },
+
+      // 10–12: Oněginská strofa
+      {
+        form: "Oněginská strofa",
+        poem:
+`Ten neduch, jehož příčin minu,
+ač rozbor by byl na čase,
+podobný anglickému spleenu,
+jenž rusky chandra říká se,
+ho ponenáhlu zachvacoval.
+Sebevraždu, té nemiloval,
+a sláva bohu, nezkusil,
+však k životu pln chladu byl.
+Jak Childe Harold teď zasmušilý
+si do salónů vcházet zvyk
+a světské klepy, zábav ryk,
+vzdech náročný a pohled milý
+ho vzrušovat už neuměl,
+a lhostejný, dál mimo šel.`,
+        explanation:
+          "Oněginská strofa je čtrnáctiveršová sloka psaná čtyřstopým jambem se specifickým rýmovým schématem AbAb CCdd EffE gg (kde velká písmena značí ženský a malá mužský rým): tvoří ji tři čtyřverší se střídavým, sdruženým a obkročnými rýmy a závěrečné sdružené dvojverší."
+      },
+      {
+        form: "Oněginská strofa",
+        poem:
+`A úporná jen duše ta je,           
+co do lopoty klidně zří.           
+Ta ve skromnosti veliká je.        
+Jak pták se houpá v povětří,       
+tak ona stále v sudbě pluje,       
+leč sama let svůj diriguje,        
+až ovšem na ten případ jen,        
+kdy člověk tajně odsouzen          
+je snést, co nikdy nesnes dosud,   
+kdy shozen dolů v peklo je        
+a nemá, nemá pokoje,               
+až úplně ho zdeptá osud            
+a hodí lidské do vřavy             
+jak masný hadr krvavý.`,
+        explanation:
+          "Oněginská strofa má přesně 14 veršů a pevné rýmové schéma AbAb CCdd EffE gg (první čtyřverší rýmováno střídavě, druhé sdruženě, třetí obkročně a poslední dva verše opět sdruženě), což jí dává vypravěčskou lehkost i uzavřenost."
+      },
+      {
+        form: "Oněginská strofa",
+        poem:
+`Konvencí světa zbyv se v sobě, 
+jak on zanechav marností, 
+já spřátelil se s ním v té době. 
+Rád měl jsem jeho vlastnosti: 
+i nevědomou lásku k snění, 
+i svéráznost, jíž v jiných není, 
+chlad v břitkém ducha záblesku;
+já v hněvu žil, on ve stesku. 
+Hru vášní znávali jsme oba. 
+Vždyť život stejně krušil nás, 
+i plamen srdce v obou zhas, 
+a oba táž čekala zloba: 
+lidí i sudby slepota 
+hned na úsvitu života.`,
+        explanation:
+          "Oněginská strofa (pojmenovaná podle Puškinova veršovaného románu Evžen Oněgin) spojuje 14 veršů v čtyřstopém jambu do pevných oddílů se schématem AbAb CCdd EffE gg."
+      },
+
+      // 13–15: Villonská balada
+      {
+        form: "Villonská balada",
+        poem:
+`Toť k závěti Epilogus:
+Chudák už dotrpěl Villon.
+Jděte mu, lidi, na funus,
+až uslyšíte zvonit zvon.
+Váš oděv nachový měj tón:
+lásky se mučedníkem stal,
+jak na své varle přisáh on,
+než se světem se rozžehnal.
+
+Žil jako štvanec, byl to hnus;
+láska naň podnikala hon,
+i musil se dát na poklus,
+a odsud až po Roussillon
+křovisko není ani strom,
+kde by byl rukáv nenechal
+a kazajku či pantalon,
+než se světem se rozžehnal.
+
+Hadříčků zbyl mu sotva kus,
+když smrt si přicházela proň,
+a zakusil i horších hrůz:
+byl zdrán jak od trní či spon
+- věřte, já nejsem fanfarón -‚
+to osten lásky tak ho zdral;
+i vydal ještě lásky ston,
+než se světem se rozžehnal.
+
+A když už nadcházel mu skon,
+co myslíte, že udělal?
+Máz burgundského vyzunk on,
+než se světem se rozžehnal.`,
+        explanation:
+          "Villonská (francouzská) balada se skládá ze tří delších strof (zde osmiveršových) a závěrečného kratšího poslání (zde čtyřverší). Všechny strofy spojuje stejný refrén na posledním verši a omezený počet opakujících se rýmů."
+      },
+      {
+        form: "Villonská balada",
+        poem:
+`Z kartouzy mniši - žebráci -
+dominikáni - řeholníci -
+holčičky v sukních - lajdáci -
+parádní holky - služebníci -
+kokety botkou klapající
+a všemi mastmi mazané -
+floutkové s přezkou na střevíci:
+odpusťte, všichni křesťané!
+
+Komedianti na návsi -
+nevěstky chodce lákající,
+obnažujíce poprsí -
+raubířští chlapi výtržníci -
+uličnice a uličníci -
+taškářky s blázny sehrané
+šašci a masky v motanici:
+odpusťte, všichni křesťané!
+
+Leč lotři, řezničtí vy psi,
+pro něž jsem ztenčenou měl píci,
+jen kůrku, zuby drtící,
+vám chtěl bych něco leda říci
+ne hubou, ale druhou lící...
+Můj zadek, žel, se sotva hne,
+i dím - neb rvaček chci se stříci:
+odpusťte, všichni křesťané!
+
+Kéž vaše tělo cukající
+se do hmoždíře dostane
+a cucky zbudou pod palicí...
+Odpusťte, všichni křesťané!`,
+        explanation:
+          "Villonská balada má pevnou stavbu 3 strof (po 8 verších) + 1 poslání (4 verše). Celou básní procházejí shodné rýmy a každý oddíl vrcholí totožným refrénem („odpusťte, všichni křesťané!“)."
+      },
+      {
+        form: "Villonská balada",
+        poem:
+`Nu, byl jsem blázen, klíčníku,
+s tím odvoláním? Na mou duchu,
+i zvíře má tu taktiku,
+když cítí, že má škvora v uchu
+a vši mu lezou po kožuchu.
+A když mi pro nařčení lichá
+zakvílel žalm smrti v sluchu,
+tak co? že měl jsem zůstat zticha?
+
+Já potomek být řezníků,
+z nichž byli Kapeti, v tom puchu
+jsem nebyl, v díže hříšníků,
+a neměl velkou vodu v břuchu.
+To byla, jářku, švanda, juchú,
+mít pumpu z huby, žumpu z břicha
+a po zločinu ani čuchu -
+Tak co? že měl jsem zůstat zticha?
+
+Což bylo k tomu podniku
+filosofických třeba vzruchů?
+Tím, že jsem podal supliku,
+já prostě spoleh na předtuchu.
+Když notáři, co sedí v suchu,
+"Pověsit!" vyřkli, splaskla pýcha,
+a když jsem se už houpal v duchu,
+tak co? že měl jsem zůstat zticha?
+
+Ta voda! Vždyť šlo o záduchu!
+Dýchal bych teď, jak mrtvý dýchá!
+Čněl jako klas! A v svěžím vzduchu!
+Tak co? že měl jsem zůstat zticha?`,
+        explanation:
+          "Villonská balada je lyrická forma složená ze tří osmiveršových slok a závěrečného čtyřveršového poslání, propojená shodnými rýmy napříč celou básní a pravidelným opakováním závěrečného refrénu."
+      },
+
+      // 16–18: Haiku
+      {
+        form: "Haiku",
+        poem:
+`Pradávný rybník.
+Jen skočí-li tam žába,
+zažbluňkne voda.`,
+        explanation:
+          "Haiku je tradiční japonský tříveršový nerýmovaný útvar s přesným slabičným schématem 5 + 7 + 5 slabik (celkem 17 slabik), který zachycuje prchavý přírodní okamžik či smyslový vjem."
+      },
+      {
+        form: "Haiku",
+        poem:
+`Studí na dotek
+Oblýskané sedátko
+ve zpovědnici`,
+        explanation:
+          "Haiku tvoří tři nerýmované verše o 5, 7 a 5 slabikách. Na minimálním prostoru dokáže bez zbytečných příkras zachytit konkrétní detail a vyvolat silnou atmosféru."
+      },
+      {
+        form: "Haiku",
+        poem:
+`Tichý ranní mráz
+padá na spící větve
+světlo se budí`,
+        explanation:
+          "Haiku je tříveršová nerýmovaná báseň se slabičným půdorysem 5–7–5, soustředěná na bezprostřední pozorování přírody a proměny denní či roční doby."
+      },
+
+      // 19–21: Limerik
+      {
+        form: "Limerik",
+        poem:
+`Přiťukneme si, cink, cink, cink,
+víno má dneska břink, břink, břink,
+dokavad žijem,
+vínečko pijem,
+kdo nepije, je hňup a flink.`,
+        explanation:
+          "Limerik je humoristická či nonsensová pětiveršová báseň se závazným rýmovým schématem aabba, kde první, druhý a pátý verš jsou delší a třetí se čtvrtým jsou kratší."
+      },
+      {
+        form: "Limerik",
+        poem:
+`Což se mi, má milá hezká zdáš!
+Budeš-li tak hezká, až se vdáš?
+I ještě hezčejší,
+Můj nejmilejší,
+Vem si mě, vem si mě, uhlídáš.`,
+        explanation:
+          "Limerik má pevnou stavbu pěti veršů se schématem aabba (dva delší verše, dva kratší uprostřed a závěrečný delší verš přinášející hravou pointu)."
+      },
+      {
+        form: "Limerik",
+        poem:
+`Byl jeden dědeček v Szegedu,
+který jel na starém medvědu.
+Když se ptali: „Kluše?“
+Odpověděl suše:
+„Je z rodu neklusavých medvědů.“`,
+        explanation:
+          "Limerik je tradiční anglická pětiveršová nonsensová báseň (rýmové schéma aabba). Typicky v prvním verši představuje výstřední postavu nebo místo (často zeměpisné jméno na konci verše), v prostředním dvojverší rozehrává absurdní situaci a v pátém verši přináší vtipnou pointu."
+      },
+
+      // 22–24: Chaucerovská strofa
+      {
+        form: "Chaucerovská strofa",
+        poem:
+`Pozvolna od kořene chřadnu, schnu,                  
+až tesknota mne projímá a děs:                     
+již nemnoho mně vyměřeno dnů,                      
+snad zítra dokonám, či možná dnes?                  
+Kolem mne šumí mladistvý už les,                    
+podrosty bují nové, klíčí nové símě –              
+Na oheň vržen, člověka hřát budu v kruté zimě? `,
+        explanation:
+          "Chaucerovská strofa (královská sloka, anglicky rhyme royal) je sedmiveršová sloka se závazným rýmovým schématem ababbcc (první čtyři verše tvoří střídavý rým, na čtvrtý navazuje pátý a sloku uzavírá sdruženě rýmované dvojverší). Tradičně se píše pětistopým jambem."
+      },
+      {
+        form: "Chaucerovská strofa",
+        poem:
+`"Ó Pane, Pane náš, jak je Tvé jméno
+po širém světě známo znamenitě!
+Nejenom muži vážnými je ctěno,
+nejenom oni slavně velebí Tě,
+leč dobrotu Tvou opěvá i dítě;
+a dokonce u prsu mateřského
+vyznává, Pane, slávu božství Tvého!“`,
+        explanation:
+          "Chaucerovská strofa (rhyme royal) má 7 veršů uspořádaných do rýmového vzorce ababbcc. Vyznačuje se plynulým propojením prvního čtyřverší se závěrečným trojverším prostřednictvím společného rýmu b (abab + bcc)."
+      },
+      {
+        form: "Chaucerovská strofa",
+        poem:
+`A tam byl synek vdovy z okolí,
+bylo mu sedm, z kůru zpěváček.
+Ten každodenně cestou do školy
+před sochou Panny s Ježíškem vždy smek,
+a nežli dál šel, na kolena klek,
+jak naučen byl ve své víře pravé,
+a pomodlil se z hloubi srdce Ave.`,
+        explanation:
+          "Chaucerovská strofa je sedmiveršová sloka s rýmovým schématem ababbcc (zde okolí / zpěváček / školy / smek / klek / pravé / Ave), pojmenovaná podle anglického básníka Geoffreyho Chaucera, který ji proslavil ve své výpravné poezii."
+      },
+
+      // 25–27: Epitaf
+      {
+        form: "Epitaf",
+        poem:
+`Poutníče zvěstuj Lakedaimonským, 
+že my tu mrtvi ležíme,
+jakož zákony kázaly nám...`,
+        explanation:
+          "Epitaf je stručný náhrobní nápis nebo krátká lyrická báseň složená na památku zesnulého. Bývá úsporný, slavnostní či zamyšlený a často oslovuje kolemjdoucího poutníka."
+      },
+      {
+        form: "Epitaf",
+        poem:
+`Zde leží Jiří Wolker,
+básník jenž miloval svět, 
+a pro spravedlnost jeho šel se bít,
+dřív než moh srdce své k boji vytasit, 
+zemřel mlád dvacet čtyři let.`,
+        explanation:
+          "Epitaf (náhrobní nápis) shrnuje na malém prostoru životní osud, postoj nebo odkaz zesnulého a často začíná tradiční formulí „Zde leží…“."
+      },
+      {
+        form: "Epitaf",
+        poem:
+`„Zde leží kosti moje – 
+kéž by tak byly tvoje!“`,
+        explanation:
+          "Epitaf může mít kromě vážné či elegické podoby také podobu úsečného, ironického nebo humoristického dvojverší oslovujícího návštěvníka hřbitova."
+      },
+
+      // 28–30: Kaligram
+      {
+        form: "Kaligram",
+        isCalligram: true,
+        poem:
+`K                             I
+  R                         J
+    A                     O
+      V                 V
+        A             S
+          T         U
+             N   E
+           ŠŤ A S T
+             N O U
+           K T E R O U
+         T Y   N O S Í Š
+       A  J E Ž  T Ě  Z D O B Í
+        V Z D Ě L A N Č E
+    Z A           C H C E Š - L I
+  H O Ď           D Ý C H A T I
+J I                     V O L
+                          N Ě`,
+        explanation:
+          "Kaligram (báseň-obraz) je útvar vizuální poezie, v němž jsou písmena, slova nebo verše graficky uspořádány tak, aby vytvářely obrazec související s obsahem textu (zde siluetu kravaty)."
+      },
+      {
+        form: "Kaligram",
+        isCalligram: true,
+        poem:
+`            B
+            U
+            Ď
+          ZDRÁV
+            S
+           V Ě
+           T E
+          JEHOŽ
+         JÁ JSEM
+        VÝMLUVNÝM
+         JAZYKEM
+        KTERÝ TVÁ
+         Ú S T A
+        Ó PAŘÍŽI
+   VYPLAZUJÍ A BUDOU
+      VYPLAZOVAT
+    VĚČ        NĚ
+NA N            ĚMCE`,
+        explanation:
+          "Kaligram (báseň-obraz) propojuje význam básnického textu s jeho vizuálním tvarem – zde písmena a verše oslovující Paříž vytvářejí siluetu Eiffelovy věže."
+      },
+      {
+        form: "Kaligram",
+        isCalligram: true,
+        poem:
+`    É M U   P L         S R
+  N             A     M     D
+E                 M Ě         C
+C                 E           E
+Á                 N
+ R                I           P
+  V                           O
+   E                         D
+    Ř                       O
+     P                     B
+      E                   A
+       S                 J
+        Í               I
+          C`,
+        explanation:
+          "Kaligram (báseň-obraz) je forma vizuální poezie, v níž jednotlivá písmena a slova přímo kreslí obrys motivu básně – zde text („Mému plameni srdce podobající se přervánec“) vytváří tvar srdce."
+      }
+    ];
+
+    const LETTERS = ["A", "B", "C", "D"];
+    let activeExercises = [];
+    let userAnswers = [];
+
+    const cardsListEl = document.getElementById("cardsList");
+    const progressTextEl = document.getElementById("progressText");
+    const progressFillEl = document.getElementById("progressFill");
+    const scoreBoxEl = document.getElementById("scoreBox");
+    const footerSummaryEl = document.getElementById("footerSummary");
+    const summaryTitleEl = document.getElementById("summaryTitle");
+    const summaryTextEl = document.getElementById("summaryText");
+    const resetBtn = document.getElementById("resetBtn");
+    const footerResetBtn = document.getElementById("footerResetBtn");
+
+    // Náhodné promíchání pole (Fisher–Yates shuffle)
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Náhodný výběr 3 distraktorů a promíchání pozice správné odpovědi (A, B, C, D)
+    function buildOptions(correctForm) {
+      const others = shuffleArray(ALL_FORMS.filter((f) => f !== correctForm));
+      const selectedDistractors = others.slice(0, 3);
+      return shuffleArray([correctForm, ...selectedDistractors]);
+    }
+
+    // Aktualizace horní lišty a závěrečného shrnutí
+    function updateStats() {
+      const total = activeExercises.length;
+      let answeredCount = 0;
+      let correctCount = 0;
+
+      userAnswers.forEach((ans, idx) => {
+        if (ans !== null) {
+          answeredCount++;
+          if (ans === activeExercises[idx].form) {
+            correctCount++;
+          }
+        }
+      });
+
+      progressTextEl.textContent = `Splněno: ${answeredCount} / ${total}`;
+      progressFillEl.style.width = `${Math.round((answeredCount / total) * 100)}%`;
+      scoreBoxEl.textContent = `Skóre: ${correctCount} / ${total}`;
+
+      if (answeredCount === total) {
+        summaryTitleEl.textContent = `Výsledek: ${correctCount} z ${total}`;
+        const pct = Math.round((correctCount / total) * 100);
+        if (pct === 100) {
+          summaryTextEl.textContent = "Výborně! Určil(a) jsi správně všechny básnické formy bez jediné chyby.";
+        } else if (pct >= 75) {
+          summaryTextEl.textContent = `Skvělá práce (${pct} % úspěšnost). Prohlédni si vysvětlení u zbývajících ukázek a můžeš si cvičení zopakovat.`;
+        } else {
+          summaryTextEl.textContent = `Úspěšnost ${pct} %. Projdi si vysvětlení jednotlivých forem pod ukázkami a zkus si cvičení znovu.`;
+        }
+        footerSummaryEl.classList.add("visible");
+      } else {
+        footerSummaryEl.classList.remove("visible");
+      }
+    }
+
+    // Vykreslení všech promíchaných karet úloh
+    function renderCards() {
+      cardsListEl.innerHTML = "";
+      const total = activeExercises.length;
+
+      activeExercises.forEach((item, index) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.id = `card-${index}`;
+
+        const header = document.createElement("div");
+        header.className = "card-header";
+        header.innerHTML = `
+          <span class="question-number">Ukázka ${index + 1} z ${total}</span>
+          <p class="question-prompt">Urči básnickou formu ukázky:</p>
+        `;
+
+        const poemBox = document.createElement("div");
+        poemBox.className = item.isCalligram ? "poem-box calligram" : "poem-box";
+        poemBox.textContent = item.poem;
+
+        const optionsWrap = document.createElement("div");
+        optionsWrap.className = "options";
+
+        const explanationBox = document.createElement("div");
+        explanationBox.className = "explanation";
+
+        const options = buildOptions(item.form);
+
+        options.forEach((optionText, optIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.innerHTML = `
+            <span class="option-letter">${LETTERS[optIdx]}</span>
+            <span>${optionText}</span>
+          `;
+
+          btn.addEventListener("click", () => {
+            if (userAnswers[index] !== null) return;
+            userAnswers[index] = optionText;
+
+            const isCorrect = optionText === item.form;
+            card.classList.add(isCorrect ? "answered-correct" : "answered-wrong");
+
+            const allBtns = optionsWrap.querySelectorAll(".option-btn");
+            allBtns.forEach((b, bIdx) => {
+              b.disabled = true;
+              const label = options[bIdx];
+              if (label === item.form) {
+                b.classList.add("correct");
+              } else if (label === optionText && !isCorrect) {
+                b.classList.add("wrong");
+              } else {
+                b.classList.add("dimmed");
+              }
+            });
+
+            explanationBox.innerHTML = `
+              <div class="explanation-header">
+                <span class="explanation-title ${isCorrect ? "" : "was-wrong"}">
+                  ${isCorrect ? "Správně!" : "Nesprávná odpověď"}
+                </span>
+                <span class="form-tag">Správná forma: ${item.form}</span>
+              </div>
+              <p>${item.explanation}</p>
+            `;
+            explanationBox.classList.add("visible");
+
+            updateStats();
+          });
+
+          optionsWrap.appendChild(btn);
+        });
+
+        card.appendChild(header);
+        card.appendChild(poemBox);
+        card.appendChild(optionsWrap);
+        card.appendChild(explanationBox);
+        cardsListEl.appendChild(card);
+      });
+
+      updateStats();
+    }
+
+    // Spuštění i restart cvičení s novým promícháním úloh a možností
+    function startOrResetExercise(shouldScroll = false) {
+      activeExercises = shuffleArray(EXERCISES);
+      userAnswers = new Array(activeExercises.length).fill(null);
+      renderCards();
+      if (shouldScroll) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    resetBtn.addEventListener("click", () => startOrResetExercise(true));
+    footerResetBtn.addEventListener("click", () => startOrResetExercise(true));
+
+    startOrResetExercise(false);
+  </script>
+<footer style="margin:32px 16px 16px;padding-top:12px;border-top:1px solid #dddddd;font:13px system-ui,sans-serif;color:#555555">Autor: Václav Havlíček · Licence <a href="https://creativecommons.org/licenses/by/4.0/deed.cs" style="color:inherit">CC BY 4.0</a> · Aktualizace: 6. 12. 2026</footer>
+</body>
+</html>
