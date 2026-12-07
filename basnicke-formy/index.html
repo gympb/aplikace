@@ -103,6 +103,97 @@
       color: var(--ink);
     }
 
+    /* Přepínač záložek mezi cvičením a přehledem forem */
+    .tabs-nav {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      background: var(--surface);
+      padding: 8px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn:hover:not(.active) {
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Karty přehledu básnických forem v druhé záložce */
+    .theory-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .theory-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .theory-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--surface-alt);
+    }
+
+    .theory-card h2 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 1.25rem;
+      color: var(--accent);
+    }
+
+    .theory-schema {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .theory-card p {
+      margin: 0;
+      font-size: 0.97rem;
+      color: var(--ink);
+    }
+
     /* Pevně připnutá horní lišta pro průběh, skóre a reset odpovědí */
     .topbar {
       position: sticky;
@@ -455,6 +546,9 @@
         top: 6px;
         padding: 10px 14px;
       }
+      .tabs-nav {
+        flex-direction: column;
+      }
     }
   </style>
 </head>
@@ -472,27 +566,45 @@
       </div>
     </header>
 
-    <!-- Pevně připnutá horní lišta se skóre, ukazatelem pokroku a resetem -->
-    <div class="topbar" role="region" aria-label="Průběh cvičení">
-      <div class="progress-wrap">
-        <span class="progress-text" id="progressText">Splněno: 0 / 30</span>
-        <div class="progress-bar">
-          <div class="progress-fill" id="progressFill"></div>
+    <!-- Hlavní navigace záložek -->
+    <nav class="tabs-nav" role="tablist" aria-label="Přepínání sekcí">
+      <button type="button" class="tab-btn active" id="tabPracticeBtn" role="tab" aria-selected="true" aria-controls="practicePanel">
+        Procvičování (30 ukázek)
+      </button>
+      <button type="button" class="tab-btn" id="tabTheoryBtn" role="tab" aria-selected="false" aria-controls="theoryPanel">
+        Přehled a vysvětlení forem
+      </button>
+    </nav>
+
+    <!-- Záložka 1: Procvičování -->
+    <div class="tab-panel active" id="practicePanel" role="tabpanel" aria-labelledby="tabPracticeBtn">
+      <!-- Pevně připnutá horní lišta se skóre, ukazatelem pokroku a resetem -->
+      <div class="topbar" role="region" aria-label="Průběh cvičení">
+        <div class="progress-wrap">
+          <span class="progress-text" id="progressText">Splněno: 0 / 30</span>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="score-box" id="scoreBox">Skóre: 0 / 30</div>
+          <button type="button" class="btn-secondary" id="resetBtn">Resetovat odpovědi</button>
         </div>
       </div>
-      <div class="topbar-actions">
-        <div class="score-box" id="scoreBox">Skóre: 0 / 30</div>
-        <button type="button" class="btn-secondary" id="resetBtn">Resetovat odpovědi</button>
-      </div>
+
+      <main class="cards-list" id="cardsList"></main>
+
+      <section class="footer-summary" id="footerSummary">
+        <span class="badge">Cvičení dokončeno</span>
+        <h2 id="summaryTitle">Výsledek: 0 z 30</h2>
+        <p id="summaryText"></p>
+        <button type="button" class="btn-primary" id="footerResetBtn">Procvičit znovu</button>
+      </section>
     </div>
 
-    <main class="cards-list" id="cardsList"></main>
-
-    <section class="footer-summary" id="footerSummary">
-      <span class="badge">Cvičení dokončeno</span>
-      <h2 id="summaryTitle">Výsledek: 0 z 30</h2>
-      <p id="summaryText"></p>
-      <button type="button" class="btn-primary" id="footerResetBtn">Procvičit znovu</button>
+    <!-- Záložka 2: Přehled a vysvětlení básnických forem -->
+    <section class="tab-panel" id="theoryPanel" role="tabpanel" aria-labelledby="tabTheoryBtn">
+      <div class="theory-grid" id="theoryGrid"></div>
     </section>
   </div>
 
@@ -509,6 +621,70 @@
       "Limerik",
       "Epitaf",
       "Kaligram"
+    ];
+
+    // Přehledová hesla pro záložku s vysvětlením jednotlivých forem
+    const FORMS_GUIDE = [
+      {
+        name: "Italský sonet",
+        schema: "14 veršů • 4 + 4 + 3 + 3",
+        description:
+          "Klasická lyrická forma (zvaná též petrarcovský sonet) složená ze 14 veršů rozdělených do dvou čtyřverší (kvartet) a dvou trojverší (tercet). Kvarteta (nejčastěji s rýmem abba abba nebo abab abab) nastolují téma, obraz či vnitřní napětí, zatímco terceta přinášejí myšlenkový obrat a zklidnění či vyústění."
+      },
+      {
+        name: "Anglický sonet",
+        schema: "14 veršů • 4 + 4 + 4 + 2 (abab cdcd efef gg)",
+        description:
+          "Varianta sonetu (zvaná též shakespearovský sonet) tvořená třemi čtyřveršovými strofami se střídavým rýmem a závěrečným, často graficky odsazeným sdruženě rýmovaným dvojverším (couplet). Zatímco tři kvarteta rozvíjejí téma ve třech krocích, poslední dva verše přinášejí údernou pointu nebo shrnutí."
+      },
+      {
+        name: "Chaucerovská strofa",
+        schema: "7 veršů • rým ababbcc",
+        description:
+          "Sedmiveršová sloka (anglicky rhyme royal – královská sloka), tradičně psaná pětistopým jambem. První čtyři verše se rýmují střídavě (abab), pátý verš navazuje na čtvrtý rýmem b a strofu uzavírá sdruženě rýmované dvojverší (cc). Proslavil ji anglický básník Geoffrey Chaucer."
+      },
+      {
+        name: "Oněginská strofa",
+        schema: "14 veršů • AbAb CCdd EffE gg",
+        description:
+          "Čtrnáctiveršová sloka psaná čtyřstopým jambem, kterou vytvořil Alexandr Sergejevič Puškin pro svůj veršovaný román Evžen Oněgin. Má závazné rýmové schéma AbAb CCdd EffE gg (velká písmena značí ženský a malá mužský rým), tedy postupně střídavý, sdružený a obkročný rým zakončený sdruženým dvojverším."
+      },
+      {
+        name: "Villonská balada",
+        schema: "3 strofy + poslání • společné rýmy a refrén",
+        description:
+          "Pevná lyrická forma starofrancouzské poezie (proslavená Françoisem Villonem). Skládá se ze tří delších strof (zpravidla osmiveršových nebo desetiveršových) a závěrečného kratšího poslání (4–5 veršů). Celou básní procházejí shodné rýmy a každý oddíl končí totožným veršem – refrénem."
+      },
+      {
+        name: "Haiku",
+        schema: "3 verše • 5 + 7 + 5 slabik • bez rýmu",
+        description:
+          "Tradiční japonská nerýmovaná přírodní lyrika o sedmnácti slabikách rozdělených do tří veršů v poměru 5–7–5. Na minimální ploše bez složitých metafor zachycuje prchavý okamžik, detail přírody nebo proměnu ročního období."
+      },
+      {
+        name: "Epigram",
+        schema: "krátká forma • ostrá satirická pointa",
+        description:
+          "Krátká, břitká a duchaplná báseň (často dvou- až čtyřveršová), která úsporně a s ironickým či satirickým ostnem komentuje společenské nešvary, lidské vlastnosti nebo politické dění a vrcholí výraznou pointou."
+      },
+      {
+        name: "Limerik",
+        schema: "5 veršů • rým aabba • nonsensový humor",
+        description:
+          "Humoristická či nonsensová pětiveršová báseň anglosaského původu se závazným rýmovým schématem aabba. První, druhý a pátý verš jsou delší, třetí a čtvrtý jsou kratší. V prvním verši se často objevuje zeměpisné jméno, uprostřed absurdní zápletka a v posledním verši vtipná pointa."
+      },
+      {
+        name: "Epitaf",
+        schema: "krátký útvar • náhrobní nápis",
+        description:
+          "Stručný náhrobní nápis nebo krátká lyrická báseň složená na památku zesnulého. Může mít vážný, oslavný i elegický tón (často oslovuje kolemjdoucího poutníka), ale v literatuře se objevuje i v ironické či sebeironické podobě."
+      },
+      {
+        name: "Kaligram",
+        schema: "vizuální poezie • báseň-obraz",
+        description:
+          "Útvar vizuální poezie, v němž jsou písmena, slova nebo celé verše typograficky uspořádány tak, aby vytvářely grafický obrazec přímo související s obsahem textu (například siluetu předmětu, stavby či srdce)."
+      }
     ];
 
     // Všech 30 ukázek v přesném, nepromíchaném pořadí
@@ -1074,6 +1250,43 @@ C                 E           E
     const summaryTextEl = document.getElementById("summaryText");
     const resetBtn = document.getElementById("resetBtn");
     const footerResetBtn = document.getElementById("footerResetBtn");
+    const tabPracticeBtn = document.getElementById("tabPracticeBtn");
+    const tabTheoryBtn = document.getElementById("tabTheoryBtn");
+    const practicePanel = document.getElementById("practicePanel");
+    const theoryPanel = document.getElementById("theoryPanel");
+    const theoryGridEl = document.getElementById("theoryGrid");
+
+    // Přepínání záložek Procvičování / Přehled forem
+    function switchTab(target) {
+      const isPractice = target === "practice";
+      tabPracticeBtn.classList.toggle("active", isPractice);
+      tabPracticeBtn.setAttribute("aria-selected", String(isPractice));
+      tabTheoryBtn.classList.toggle("active", !isPractice);
+      tabTheoryBtn.setAttribute("aria-selected", String(!isPractice));
+
+      practicePanel.classList.toggle("active", isPractice);
+      theoryPanel.classList.toggle("active", !isPractice);
+    }
+
+    tabPracticeBtn.addEventListener("click", () => switchTab("practice"));
+    tabTheoryBtn.addEventListener("click", () => switchTab("theory"));
+
+    // Vykreslení karet s vysvětlením jednotlivých forem v druhé záložce
+    function renderTheoryGuide() {
+      theoryGridEl.innerHTML = "";
+      FORMS_GUIDE.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "theory-card";
+        card.innerHTML = `
+          <div class="theory-card-header">
+            <h2>${item.name}</h2>
+            <span class="theory-schema">${item.schema}</span>
+          </div>
+          <p>${item.description}</p>
+        `;
+        theoryGridEl.appendChild(card);
+      });
+    }
 
     // Náhodné promíchání pole (Fisher–Yates shuffle)
     function shuffleArray(array) {
@@ -1225,8 +1438,9 @@ C                 E           E
     resetBtn.addEventListener("click", () => startOrResetExercise(true));
     footerResetBtn.addEventListener("click", () => startOrResetExercise(true));
 
+    renderTheoryGuide();
     startOrResetExercise(false);
   </script>
-<footer style="margin:32px 16px 16px;padding-top:12px;border-top:1px solid #dddddd;font:13px system-ui,sans-serif;color:#555555">Autor: Václav Havlíček · Licence <a href="https://creativecommons.org/licenses/by/4.0/deed.cs" style="color:inherit">CC BY 4.0</a> · Aktualizace: 6. 12. 2026</footer>
+<footer style="margin:32px 16px 16px;padding-top:12px;border-top:1px solid #dddddd;font:13px system-ui,sans-serif;color:#555555">Autor: Václav Havlíček · Licence <a href="https://creativecommons.org/licenses/by/4.0/deed.cs" style="color:inherit">CC BY 4.0</a> · Aktualizace: 7. 12. 2026</footer>
 </body>
 </html>
