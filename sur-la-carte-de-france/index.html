@@ -1,0 +1,2598 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta name="description" content="Prozkoumej Francii na interaktivní mapě: regiony, řeky, hory, zámořská území a slovní zásobu. Procvič si vše v kvízu a s kartičkami.">
+<meta name="author" content="Libuše Fořtová">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="gymplikace">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:title" content="Sur la carte de France">
+<meta property="og:description" content="Prozkoumej Francii na interaktivní mapě: regiony, řeky, hory, zámořská území a slovní zásobu. Procvič si vše v kvízu a s kartičkami.">
+<meta property="og:url" content="https://aplikace.gympb.cz/sur-la-carte-de-france/">
+<meta property="og:image" content="https://aplikace.gympb.cz/sur-la-carte-de-france/nahled.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sur la carte de France – Géographie &amp; Civilisation</title>
+    <style>
+        /* =================================================================
+           1. VARIABLES CSS ET RÉINITIALISATION (100 % hors ligne)
+           ================================================================= */
+        :root {
+            --fr-blue: #002654;
+            --fr-blue-mid: #0055A4;
+            --fr-blue-light: #EBF3FA;
+            --fr-red: #EF4135;
+            --fr-red-dark: #b91c1c;
+            --fr-red-light: #FDECEC;
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --text-main: #0f172a;
+            --text-body: #334155;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --emerald-bg: #ecfdf5;
+            --emerald-border: #10b981;
+            --emerald-text: #065f46;
+            --amber-bg: #fffbeb;
+            --amber-border: #f59e0b;
+            --amber-text: #78350f;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+            --radius-md: 0.75rem;
+            --radius-lg: 1rem;
+            --radius-xl: 1.25rem;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-main);
+            color: var(--text-body);
+            line-height: 1.55;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        svg.icon {
+            width: 1.15em;
+            height: 1.15em;
+            vertical-align: -0.2em;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        /* =================================================================
+           2. EN-TÊTE ET NAVIGATION
+           ================================================================= */
+        .site-header {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .tricolor-stripe {
+            height: 6px;
+            width: 100%;
+            display: flex;
+        }
+        .tricolor-stripe div:nth-child(1) { width: 33.33%; background-color: var(--fr-blue-mid); }
+        .tricolor-stripe div:nth-child(2) { width: 33.34%; background-color: #ffffff; }
+        .tricolor-stripe div:nth-child(3) { width: 33.33%; background-color: var(--fr-red); }
+
+        .container {
+            width: 100%;
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .header-inner {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            padding: 0.95rem 0;
+        }
+
+        @media (min-width: 960px) {
+            .header-inner {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .brand-flag {
+            width: 46px;
+            height: 30px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            flex-shrink: 0;
+        }
+
+        .brand-title-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .brand-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.02em;
+        }
+
+        .badge-blue {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.2rem 0.65rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            background-color: var(--fr-blue-light);
+            color: var(--fr-blue-mid);
+            border-radius: 999px;
+        }
+
+        .brand-subtitle {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .main-nav {
+            display: flex;
+            gap: 0.35rem;
+            overflow-x: auto;
+            padding-bottom: 0.2rem;
+            scrollbar-width: none;
+        }
+        .main-nav::-webkit-scrollbar { display: none; }
+
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.58rem 0.9rem;
+            border-radius: var(--radius-md);
+            border: none;
+            background: transparent;
+            color: var(--text-body);
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background-color: var(--bg-subtle);
+            color: var(--text-main);
+        }
+
+        .nav-btn.active {
+            background-color: var(--fr-blue);
+            color: #ffffff;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* =================================================================
+           3. MISE EN PAGE PRINCIPALE ET CARTES
+           ================================================================= */
+        main.main-content {
+            flex-grow: 1;
+            padding-top: 1.75rem;
+            padding-bottom: 3rem;
+        }
+
+        .tab-content {
+            display: block;
+            animation: fadeIn 0.28s ease-out;
+        }
+
+        .tab-content.hidden {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 1.65rem;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.45rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-title {
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding-bottom: 0.8rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--bg-subtle);
+        }
+
+        /* Bannière d'accueil */
+        .hero-banner {
+            background: linear-gradient(135deg, var(--fr-blue) 0%, var(--fr-blue-mid) 100%);
+            color: #ffffff;
+            border-radius: var(--radius-xl);
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+
+        .hero-pill {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.75rem;
+        }
+
+        .hero-banner h2 {
+            font-size: 1.85rem;
+            font-weight: 800;
+            margin-bottom: 0.6rem;
+            line-height: 1.2;
+        }
+
+        .hero-banner p {
+            color: #dbeafe;
+            max-width: 68ch;
+            font-size: 0.96rem;
+        }
+
+        .hero-watermark {
+            position: absolute;
+            right: 12px;
+            bottom: -18px;
+            width: 175px;
+            height: 175px;
+            opacity: 0.12;
+            pointer-events: none;
+        }
+
+        /* Grilles responsives */
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 1rem;
+        }
+        @media (min-width: 600px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1024px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 1.2rem;
+        }
+        @media (min-width: 850px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 1.2rem;
+        }
+        @media (min-width: 850px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+
+        /* Cartes statistiques */
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.85rem;
+        }
+        .stat-icon.blue { background-color: var(--fr-blue-light); color: var(--fr-blue-mid); }
+        .stat-icon.red { background-color: var(--fr-red-light); color: var(--fr-red); }
+
+        .stat-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .stat-value {
+            font-size: 1.22rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin: 0.15rem 0;
+        }
+
+        .stat-sub {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .kv-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.68rem;
+            font-size: 0.88rem;
+        }
+        .kv-list li {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+        .kv-list .k { color: var(--text-muted); }
+        .kv-list .v { font-weight: 600; color: var(--text-main); text-align: right; }
+
+        .info-box {
+            margin-top: 1rem;
+            padding: 0.85rem;
+            border-radius: var(--radius-md);
+            background-color: var(--bg-subtle);
+            font-size: 0.82rem;
+            color: var(--text-body);
+        }
+        .info-box.blue { background-color: var(--fr-blue-light); border: 1px solid #bfdbfe; }
+        .info-box.red { background-color: var(--fr-red-light); border: 1px solid #fecaca; }
+        .info-box.amber { background-color: var(--amber-bg); border: 1px solid #fde68a; color: var(--amber-text); }
+        .info-box.emerald { background-color: var(--emerald-bg); border: 1px solid #a7f3d0; color: var(--emerald-text); }
+
+        /* =================================================================
+           4. CARTE INTERACTIVE DE FRANCE (SVG + PANNEAU D'INFOS)
+           ================================================================= */
+        .map-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+        @media (min-width: 960px) {
+            .map-layout {
+                grid-template-columns: 1.35fr 1fr;
+                align-items: start;
+            }
+        }
+
+        .map-stage {
+            background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 100%);
+            border: 1px solid #bae6fd;
+            border-radius: var(--radius-lg);
+            padding: 0.85rem;
+            position: relative;
+        }
+
+        .france-svg {
+            width: 100%;
+            height: auto;
+            display: block;
+            user-select: none;
+        }
+
+        .map-item {
+            cursor: pointer;
+            transition: transform 0.18s ease, opacity 0.18s ease;
+        }
+        .map-item:hover {
+            opacity: 0.85;
+        }
+        .map-pin-circle {
+            transition: r 0.18s ease, fill 0.18s ease;
+        }
+        .map-item:hover .map-pin-circle {
+            r: 8.5;
+        }
+        .map-item.selected .map-pin-circle {
+            fill: var(--fr-red);
+            stroke: #ffffff;
+            stroke-width: 3;
+        }
+
+        .filter-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-bottom: 1rem;
+        }
+
+        .pill-btn {
+            padding: 0.42rem 0.8rem;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-subtle);
+            color: var(--text-body);
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .pill-btn:hover {
+            background-color: #e2e8f0;
+        }
+        .pill-btn.active {
+            background-color: var(--fr-blue);
+            color: #ffffff;
+            border-color: var(--fr-blue);
+        }
+
+        .quick-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-top: 0.85rem;
+        }
+
+        .chip-btn {
+            padding: 0.35rem 0.65rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: #ffffff;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .chip-btn:hover {
+            border-color: var(--fr-blue-mid);
+            background-color: var(--fr-blue-light);
+        }
+        .chip-btn.active {
+            background-color: var(--fr-red);
+            color: #ffffff;
+            border-color: var(--fr-red);
+        }
+
+        /* =================================================================
+           5. RÉGIONS ET OUTRE-MER
+           ================================================================= */
+        .region-card {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.5rem;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .region-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .region-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .region-name {
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .region-cap {
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 0.18rem 0.55rem;
+            border-radius: 6px;
+            background-color: var(--fr-blue-light);
+            color: var(--fr-blue-mid);
+            white-space: nowrap;
+        }
+
+        .drom-card {
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%);
+            border: 1px solid #bae6fd;
+        }
+
+        /* =================================================================
+           6. VOCABULAIRE (CARTES MÉMOIRE 3D)
+           ================================================================= */
+        .flashcard-scene {
+            perspective: 1000px;
+            height: 235px;
+            cursor: pointer;
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.58s cubic-bezier(0.4, 0.2, 0.2, 1);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .flashcard-scene.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: var(--radius-lg);
+            padding: 1.3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .flashcard-front {
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+        }
+
+        .flashcard-back {
+            background: linear-gradient(135deg, var(--fr-blue) 0%, var(--fr-blue-mid) 100%);
+            color: #ffffff;
+            transform: rotateY(180deg);
+        }
+
+        /* Barre d'outils et tableau de vocabulaire */
+        .vocab-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .view-toggle-group {
+            display: inline-flex;
+            background-color: var(--bg-subtle);
+            padding: 0.25rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .view-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.42rem 0.85rem;
+            border-radius: 0.55rem;
+            border: none;
+            background: transparent;
+            color: var(--text-body);
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .view-toggle-btn.active {
+            background-color: #ffffff;
+            color: var(--fr-blue);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .vocab-search-wrap {
+            position: relative;
+            flex: 1 1 240px;
+            max-width: 340px;
+        }
+
+        .vocab-search-input {
+            width: 100%;
+            padding: 0.5rem 0.85rem 0.5rem 2.2rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background-color: #ffffff;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.84rem;
+            transition: border-color 0.2s;
+        }
+
+        .vocab-search-input:focus {
+            outline: none;
+            border-color: var(--fr-blue-mid);
+        }
+
+        .vocab-search-icon {
+            position: absolute;
+            left: 0.72rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .vocab-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .vocab-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.88rem;
+        }
+
+        .vocab-table th {
+            background-color: var(--bg-subtle);
+            color: var(--text-main);
+            font-weight: 800;
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        .vocab-table td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid var(--bg-subtle);
+            vertical-align: top;
+        }
+
+        .vocab-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .vocab-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .vocab-fr-cell {
+            font-weight: 800;
+            color: var(--fr-blue);
+            white-space: nowrap;
+        }
+
+        .vocab-cz-cell {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .vocab-ex-cell {
+            color: var(--text-body);
+            font-style: italic;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* =================================================================
+           7. QUIZ INTERACTIF
+           ================================================================= */
+        .quiz-container {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background-color: var(--bg-subtle);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 0.75rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--fr-blue-mid);
+            transition: width 0.3s ease;
+        }
+
+        .quiz-options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.72rem;
+            margin-top: 1.2rem;
+        }
+
+        .quiz-option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 0.9rem 1.05rem;
+            border-radius: var(--radius-md);
+            border: 2px solid var(--border-color);
+            background-color: #ffffff;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            transition: all 0.2s ease;
+        }
+
+        .quiz-option-btn:hover:not(:disabled) {
+            border-color: var(--fr-blue-mid);
+            background-color: var(--fr-blue-light);
+        }
+
+        .quiz-option-btn:disabled {
+            cursor: default;
+        }
+
+        .option-letter {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background-color: var(--bg-subtle);
+            color: var(--text-body);
+            font-weight: 800;
+            font-size: 0.82rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .quiz-option-btn.correct {
+            border-color: var(--emerald-border);
+            background-color: var(--emerald-bg);
+            color: var(--emerald-text);
+        }
+        .quiz-option-btn.correct .option-letter {
+            background-color: var(--emerald-border);
+            color: #ffffff;
+        }
+
+        .quiz-option-btn.wrong {
+            border-color: var(--fr-red);
+            background-color: var(--fr-red-light);
+            color: var(--fr-red-dark);
+        }
+        .quiz-option-btn.wrong .option-letter {
+            background-color: var(--fr-red);
+            color: #ffffff;
+        }
+
+        .quiz-feedback {
+            margin-top: 1.2rem;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            font-size: 0.88rem;
+        }
+        .quiz-feedback.hidden { display: none; }
+        .quiz-feedback.correct {
+            background-color: var(--emerald-bg);
+            border: 1px solid #a7f3d0;
+            color: var(--emerald-text);
+        }
+        .quiz-feedback.wrong {
+            background-color: var(--fr-red-light);
+            border: 1px solid #fecaca;
+            color: var(--fr-red-dark);
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.72rem 1.3rem;
+            border-radius: var(--radius-md);
+            border: none;
+            background-color: var(--fr-blue);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: background-color 0.2s;
+        }
+        .btn-primary:hover { background-color: var(--fr-blue-mid); }
+        .btn-primary.red { background-color: var(--fr-red); }
+        .btn-primary.red:hover { background-color: var(--fr-red-dark); }
+        .btn-primary.hidden { display: none; }
+
+        .result-card {
+            text-align: center;
+            padding: 2.5rem 1.5rem;
+        }
+        .result-card.hidden { display: none; }
+
+        .score-box {
+            display: inline-block;
+            padding: 1.2rem 2.2rem;
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            margin: 1.2rem 0;
+        }
+
+        /* Pied de page */
+        .site-footer {
+            background-color: #ffffff;
+            border-top: 1px solid var(--border-color);
+            padding: 1.25rem 0;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+        .footer-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+        @media (min-width: 640px) {
+            .footer-inner { flex-direction: row; }
+        }
+    </style>
+</head>
+<body>
+<a href="../" style="display:inline-block;margin:12px 16px;font:600 14px system-ui,sans-serif;color:#555555;text-decoration:none">← Všechny školní aplikace</a>
+
+    <!-- ========================================================= -->
+    <!-- EN-TÊTE AVEC DRAPEAU TRICOLORE EN SVG INLINE              -->
+    <!-- ========================================================= -->
+    <header class="site-header">
+        <div class="tricolor-stripe">
+            <div></div><div></div><div></div>
+        </div>
+
+        <div class="container">
+            <div class="header-inner">
+                <div class="brand">
+                    <div class="brand-flag" aria-label="Drapeau de la République française">
+                        <svg viewBox="0 0 900 600" width="100%" height="100%" preserveAspectRatio="none">
+                            <rect width="300" height="600" x="0" fill="#0055A4"/>
+                            <rect width="300" height="600" x="300" fill="#FFFFFF"/>
+                            <rect width="300" height="600" x="600" fill="#EF4135"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="brand-title-row">
+                            <h1 class="brand-title">Sur la carte de France</h1>
+                            <span class="badge-blue">Niveau A2–B1 • Français</span>
+                        </div>
+                        <p class="brand-subtitle">Géographie, régions, paysages, vocabulaire et quiz interactif</p>
+                    </div>
+                </div>
+
+                <!-- Navigation principale -->
+                <nav class="main-nav" aria-label="Navigation principale">
+                    <button onclick="switchTab('fiche')" id="btn-fiche" class="nav-btn active">
+                        <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2M15 12h2M7 16h10"/></svg>
+                        <span>Fiche d'identité</span>
+                    </button>
+                    <button onclick="switchTab('carte')" id="btn-carte" class="nav-btn">
+                        <svg class="icon" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+                        <span>Carte interactive</span>
+                    </button>
+                    <button onclick="switchTab('regions')" id="btn-regions" class="nav-btn">
+                        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        <span>Régions &amp; Outre-mer</span>
+                    </button>
+                    <button onclick="switchTab('vocabulaire')" id="btn-vocabulaire" class="nav-btn">
+                        <svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                        <span>Vocabulaire</span>
+                    </button>
+                    <button onclick="switchTab('quiz')" id="btn-quiz" class="nav-btn">
+                        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <span>Quiz</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- CONTENU PRINCIPAL                                         -->
+    <!-- ========================================================= -->
+    <main class="container main-content">
+
+        <!-- ===================================================== -->
+        <!-- 1. ONGLET : FICHE D'IDENTITÉ                          -->
+        <!-- ===================================================== -->
+        <section id="tab-fiche" class="tab-content">
+            <div class="section-stack">
+                <div class="hero-banner">
+                    <span class="hero-pill">Europe de l'Ouest • Union européenne</span>
+                    <h2>Bienvenue sur la carte de France !</h2>
+                    <p>
+                        La <strong>République française</strong> est le plus grand pays de l'Union européenne par sa superficie. Surnommée <strong>« l'Hexagone »</strong> en raison de la forme géométrique de sa partie continentale européenne, la France possède aussi des territoires sur plusieurs océans : la <strong>France d'outre-mer</strong>.
+                    </p>
+                    <!-- Silhouette stylisée de la Tour Eiffel en filigrane SVG -->
+                    <svg class="hero-watermark" viewBox="0 0 100 140" fill="currentColor">
+                        <path d="M48 5h4v15h-4zM44 20h12l3 25H41zM38 45h24l6 35H32zM27 80h46l12 45H70l-8-22H38l-8 22H15z"/>
+                    </svg>
+                </div>
+
+                <!-- 4 chiffres clés -->
+                <div class="grid-4">
+                    <div class="card">
+                        <div class="stat-icon blue">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/></svg>
+                        </div>
+                        <p class="stat-label">Capitale</p>
+                        <p class="stat-value">Paris</p>
+                        <p class="stat-sub">env. 2,1 Mio. hab. (12 Mio. aire urbaine) • « Ville Lumière »</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="stat-icon red">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </div>
+                        <p class="stat-label">Population</p>
+                        <p class="stat-value">env. 68,4 millions</p>
+                        <p class="stat-sub">France métropolitaine + Outre-mer</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="stat-icon blue">
+                            <svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/></svg>
+                        </div>
+                        <p class="stat-label">Superficie</p>
+                        <p class="stat-value">551 695 km²</p>
+                        <p class="stat-sub">Hexagone (~643 800 km² avec DROM)</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="stat-icon red">
+                            <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M15 9.354a4 4 0 1 0 0 5.292M8 11h5M8 13h5"/></svg>
+                        </div>
+                        <p class="stat-label">Monnaie &amp; Langue</p>
+                        <p class="stat-value">Euro (€) • Français</p>
+                        <p class="stat-sub">Membre fondateur de l'UE</p>
+                    </div>
+                </div>
+
+                <!-- 3 colonnes détaillées -->
+                <div class="grid-3">
+                    <div class="card">
+                        <h3 class="card-title">
+                            <svg class="icon" style="color: var(--fr-blue-mid);" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            <span>État &amp; Symboles</span>
+                        </h3>
+                        <ul class="kv-list">
+                            <li><span class="k">Régime politique :</span><span class="v">République semi-présidentielle</span></li>
+                            <li><span class="k">Devise nationale :</span><span class="v">« Liberté, Égalité, Fraternité »</span></li>
+                            <li><span class="k">Fête nationale :</span><span class="v">14 juillet (Prise de la Bastille, 1789)</span></li>
+                            <li><span class="k">Hymne national :</span><span class="v">La Marseillaise (1792)</span></li>
+                            <li><span class="k">Emblèmes :</span><span class="v">Marianne, le coq gaulois, le drapeau tricolore</span></li>
+                        </ul>
+                        <div class="info-box blue">
+                            <strong>Le saviez-vous ?</strong> Le bleu et le rouge sont les couleurs traditionnelles de Paris, et le blanc représente historiquement la royauté.
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title">
+                            <svg class="icon" style="color: var(--fr-red);" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                            <span>Situation géographique</span>
+                        </h3>
+                        <p style="font-size: 0.86rem; margin-bottom: 0.75rem;">
+                            La France occupe une position carrefour en Europe occidentale, ouverte sur <strong>quatre façades maritimes</strong> :
+                        </p>
+                        <ul class="kv-list">
+                            <li><span class="k">Au nord :</span><span class="v">La mer du Nord &amp; la Manche</span></li>
+                            <li><span class="k">À l'ouest :</span><span class="v">L'océan Atlantique</span></li>
+                            <li><span class="k">Au sud-est :</span><span class="v">La mer Méditerranée</span></li>
+                            <li><span class="k">Point culminant :</span><span class="v" style="color: var(--fr-blue-mid);">Le Mont Blanc (4 808 m)</span></li>
+                            <li><span class="k">Plus long fleuve :</span><span class="v" style="color: var(--fr-blue-mid);">La Loire (1 006 km)</span></li>
+                        </ul>
+                        <div class="info-box">
+                            Grâce à cette ouverture maritime, la France possède environ <strong>5 500 km de côtes</strong> en métropole !
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title">
+                            <svg class="icon" style="color: var(--fr-blue-mid);" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            <span>Huit pays voisins</span>
+                        </h3>
+                        <p style="font-size: 0.86rem; margin-bottom: 0.75rem;">
+                            En métropole, la France partage des frontières terrestres avec <strong>8 pays</strong> (dans le sens des aiguilles d'une montre) :
+                        </p>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem; font-size: 0.82rem;">
+                            <div class="info-box" style="margin: 0; padding: 0.5rem 0.65rem;"><strong>1.</strong> La Belgique (Nord)</div>
+                            <div class="info-box" style="margin: 0; padding: 0.5rem 0.65rem;"><strong>2.</strong> Le Luxembourg (N-E)</div>
+                            <div class="info-box" style="margin: 0; padding: 0.5rem 0.65rem;"><strong>3.</strong> L'Allemagne (Est)</div>
+                            <div class="info-box" style="margin: 0; padding: 0.5rem 0.65rem;"><strong>4.</strong> La Suisse (Est)</div>
+                            <div class="info-box" style="margin: 0; padding: 0.5rem 0.65rem;"><strong>5.</strong> L'Italie (Sud-Est)</div>
+                            <div class="info-box" style="margin: 0; padding: 0.5rem 0.65rem;"><strong>6.</strong> Monaco (Sud-Est)</div>
+                            <div class="info-box" style="margin: 0; padding: 0.5rem 0.65rem;"><strong>7.</strong> L'Espagne (Sud-Ouest)</div>
+                            <div class="info-box" style="margin: 0; padding: 0.5rem 0.65rem;"><strong>8.</strong> Andorre (Pyrénées)</div>
+                        </div>
+                        <p style="font-size: 0.76rem; color: var(--text-muted); margin-top: 0.65rem;">
+                            * Note : En Amérique du Sud, la Guyane française partage aussi une longue frontière avec le <strong>Brésil</strong> et le <strong>Suriname</strong> !
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- 2. ONGLET : CARTE INTERACTIVE DE FRANCE               -->
+        <!-- ===================================================== -->
+        <section id="tab-carte" class="tab-content hidden">
+            <div class="section-stack">
+                <div class="card">
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+                        <div>
+                            <h2 style="font-size: 1.45rem; font-weight: 800; color: var(--text-main);">Explorer la carte de France</h2>
+                            <p style="font-size: 0.88rem;">Clique sur un élément de la carte (ville, fleuve, montagne, mer ou pays voisin) pour afficher sa fiche détaillée.</p>
+                        </div>
+                        <div class="filter-pills" style="margin-bottom: 0;" id="map-category-filters">
+                            <button onclick="filterMapLayer('tout', this)" class="pill-btn active">Tout afficher</button>
+                            <button onclick="filterMapLayer('ville', this)" class="pill-btn">Villes</button>
+                            <button onclick="filterMapLayer('fleuve', this)" class="pill-btn">Fleuves</button>
+                            <button onclick="filterMapLayer('montagne', this)" class="pill-btn">Montagnes</button>
+                            <button onclick="filterMapLayer('mer', this)" class="pill-btn">Mers &amp; Voisins</button>
+                        </div>
+                    </div>
+
+                    <div class="map-layout">
+                        <!-- Carte vectorielle SVG 100 % inline -->
+                        <div class="map-stage">
+                            <svg class="france-svg" viewBox="0 0 680 620" role="img" aria-label="Carte géographique interactive de la France">
+                                <!-- Grille discrète / rose des vents -->
+                                <g transform="translate(55, 55)" opacity="0.75">
+                                    <circle cx="0" cy="0" r="22" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+                                    <polygon points="0,-19 4,-4 0,-7 -4,-4" fill="#EF4135"/>
+                                    <polygon points="0,19 4,4 0,7 -4,4" fill="#002654"/>
+                                    <text x="0" y="-25" text-anchor="middle" font-size="10" font-weight="800" fill="#002654">N</text>
+                                    <text x="0" y="34" text-anchor="middle" font-size="10" font-weight="800" fill="#002654">S</text>
+                                    <text x="-29" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#002654">O</text>
+                                    <text x="29" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#002654">E</text>
+                                </g>
+
+                                <!-- Libellés des mers et océans (cliquables) -->
+                                <g class="map-item layer-mer" onclick="selectMapFeature('manche')">
+                                    <text x="155" y="115" fill="#0369a1" font-size="14" font-weight="800" font-style="italic" transform="rotate(-18 155,115)">LA MANCHE</text>
+                                </g>
+                                <g class="map-item layer-mer" onclick="selectMapFeature('mer_nord')">
+                                    <text x="335" y="34" fill="#0369a1" font-size="12" font-weight="800" font-style="italic">MER DU NORD</text>
+                                </g>
+                                <g class="map-item layer-mer" onclick="selectMapFeature('atlantique')">
+                                    <text x="65" y="340" fill="#0369a1" font-size="15" font-weight="800" font-style="italic">OCÉAN</text>
+                                    <text x="52" y="360" fill="#0369a1" font-size="15" font-weight="800" font-style="italic">ATLANTIQUE</text>
+                                </g>
+                                <g class="map-item layer-mer" onclick="selectMapFeature('mediterranee')">
+                                    <text x="415" y="575" fill="#0369a1" font-size="14" font-weight="800" font-style="italic">MER MÉDITERRANÉE</text>
+                                </g>
+
+                                <!-- Pays voisins autour de l'Hexagone -->
+                                <g class="map-item layer-mer" onclick="selectMapFeature('belgique')">
+                                    <text x="405" y="75" fill="#475569" font-size="11.5" font-weight="800">BELGIQUE</text>
+                                </g>
+                                <g class="map-item layer-mer" onclick="selectMapFeature('luxembourg')">
+                                    <text x="476" y="122" fill="#475569" font-size="10" font-weight="800">LUX.</text>
+                                </g>
+                                <g class="map-item layer-mer" onclick="selectMapFeature('allemagne')">
+                                    <text x="548" y="155" fill="#475569" font-size="12" font-weight="800">ALLEMAGNE</text>
+                                </g>
+                                <g class="map-item layer-mer" onclick="selectMapFeature('suisse')">
+                                    <text x="530" y="295" fill="#475569" font-size="12" font-weight="800">SUISSE</text>
+                                </g>
+                                <g class="map-item layer-mer" onclick="selectMapFeature('italie')">
+                                    <text x="558" y="405" fill="#475569" font-size="12.5" font-weight="800">ITALIE</text>
+                                </g>
+                                <g class="map-item layer-mer" onclick="selectMapFeature('espagne')">
+                                    <text x="175" y="545" fill="#475569" font-size="13" font-weight="800">ESPAGNE</text>
+                                </g>
+
+                                <!-- Silhouette de la France métropolitaine (L'Hexagone) -->
+                                <path d="M 355,55
+                                         L 405,95
+                                         L 465,125
+                                         L 535,155
+                                         L 512,235
+                                         L 495,275
+                                         L 515,320
+                                         L 495,375
+                                         L 525,435
+                                         L 470,475
+                                         L 405,470
+                                         L 375,525
+                                         L 265,505
+                                         L 195,475
+                                         L 215,365
+                                         L 175,280
+                                         L 110,235
+                                         L 115,195
+                                         L 185,185
+                                         L 205,145
+                                         L 230,155
+                                         L 295,120
+                                         L 335,85 Z"
+                                      fill="#ffffff" stroke="#002654" stroke-width="3" stroke-linejoin="round"/>
+
+                                <!-- La Corse (encadré en bas à droite) -->
+                                <g class="map-item layer-ville" onclick="selectMapFeature('corse')">
+                                    <rect x="565" y="475" width="85" height="115" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3"/>
+                                    <path d="M 608,492 L 620,515 L 618,555 L 604,572 L 594,552 L 598,515 Z"
+                                          fill="#ffffff" stroke="#002654" stroke-width="2.5" stroke-linejoin="round"/>
+                                    <text x="607" y="585" text-anchor="middle" font-size="10.5" font-weight="800" fill="#002654">Corse</text>
+                                </g>
+
+                                <!-- MASSIFS MONTAGNEUX (Triangles / reliefs stylisés) -->
+                                <!-- Vosges -->
+                                <g class="map-item layer-montagne" onclick="selectMapFeature('vosges')">
+                                    <polygon points="488,165 478,185 498,185" fill="#94a3b8"/>
+                                    <polygon points="502,175 492,195 512,195" fill="#64748b"/>
+                                    <text x="462" y="160" font-size="10.5" font-weight="800" fill="#475569">Vosges</text>
+                                </g>
+
+                                <!-- Jura -->
+                                <g class="map-item layer-montagne" onclick="selectMapFeature('jura')">
+                                    <polygon points="478,262 468,282 488,282" fill="#94a3b8"/>
+                                    <polygon points="490,272 480,292 500,292" fill="#64748b"/>
+                                    <text x="452" y="258" font-size="10.5" font-weight="800" fill="#475569">Jura</text>
+                                </g>
+
+                                <!-- Les Alpes & Mont Blanc -->
+                                <g class="map-item layer-montagne" onclick="selectMapFeature('alpes')">
+                                    <polygon points="485,335 470,365 500,365" fill="#64748b"/>
+                                    <polygon points="503,322 486,358 520,358" fill="#334155"/>
+                                    <polygon points="503,322 497,334 509,334" fill="#ffffff"/>
+                                    <polygon points="492,362 476,392 508,392" fill="#64748b"/>
+                                    <text x="442" y="322" font-size="11.5" font-weight="800" fill="#1e293b">Les Alpes</text>
+                                    <text x="435" y="334" font-size="9.5" font-weight="700" fill="#EF4135">Mont Blanc 4 808 m</text>
+                                </g>
+
+                                <!-- Massif central -->
+                                <g class="map-item layer-montagne" onclick="selectMapFeature('massif_central')">
+                                    <polygon points="355,345 340,372 370,372" fill="#94a3b8"/>
+                                    <polygon points="375,355 360,382 390,382" fill="#64748b"/>
+                                    <polygon points="342,375 328,400 356,400" fill="#94a3b8"/>
+                                    <text x="315" y="338" font-size="11" font-weight="800" fill="#475569">Massif central</text>
+                                </g>
+
+                                <!-- Les Pyrénées -->
+                                <g class="map-item layer-montagne" onclick="selectMapFeature('pyrenees')">
+                                    <polygon points="245,485 232,508 258,508" fill="#64748b"/>
+                                    <polygon points="278,490 264,514 292,514" fill="#334155"/>
+                                    <polygon points="315,495 300,518 330,518" fill="#64748b"/>
+                                    <text x="242" y="527" font-size="11.5" font-weight="800" fill="#1e293b">Les Pyrénées</text>
+                                </g>
+
+                                <!-- LES GRANDS FLEUVES -->
+                                <!-- La Seine -->
+                                <g class="map-item layer-fleuve" onclick="selectMapFeature('seine')">
+                                    <path d="M 415,225 Q 375,195 340,175 T 255,142" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/>
+                                    <text x="275" y="146" font-size="11" font-weight="800" fill="#0284c7" transform="rotate(16 275,146)">La Seine</text>
+                                </g>
+
+                                <!-- La Loire -->
+                                <g class="map-item layer-fleuve" onclick="selectMapFeature('loire')">
+                                    <path d="M 392,380 Q 385,310 340,265 T 195,275" fill="none" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/>
+                                    <text x="255" y="255" font-size="11.5" font-weight="800" fill="#0284c7">La Loire</text>
+                                </g>
+
+                                <!-- Le Rhône -->
+                                <g class="map-item layer-fleuve" onclick="selectMapFeature('rhone')">
+                                    <path d="M 485,305 Q 445,315 438,345 T 425,468" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/>
+                                    <text x="400" y="418" font-size="11" font-weight="800" fill="#0284c7" transform="rotate(-78 400,418)">Le Rhône</text>
+                                </g>
+
+                                <!-- La Garonne -->
+                                <g class="map-item layer-fleuve" onclick="selectMapFeature('garonne')">
+                                    <path d="M 305,495 Q 312,455 290,432 T 222,382" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/>
+                                    <text x="242" y="425" font-size="11" font-weight="800" fill="#0284c7" transform="rotate(34 242,425)">La Garonne</text>
+                                </g>
+
+                                <!-- Le Rhin -->
+                                <g class="map-item layer-fleuve" onclick="selectMapFeature('rhin')">
+                                    <path d="M 518,232 L 535,155" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/>
+                                    <text x="539" y="205" font-size="11" font-weight="800" fill="#0284c7">Le Rhin</text>
+                                </g>
+
+                                <!-- LES GRANDES VILLES (Points cliquables) -->
+                                <!-- Paris -->
+                                <g id="pin-paris" class="map-item layer-ville selected" onclick="selectMapFeature('paris')">
+                                    <circle class="map-pin-circle" cx="342" cy="176" r="8" fill="#EF4135" stroke="#ffffff" stroke-width="2.5"/>
+                                    <text x="354" y="180" font-size="13.5" font-weight="800" fill="#0f172a">Paris</text>
+                                </g>
+
+                                <!-- Lille -->
+                                <g id="pin-lille" class="map-item layer-ville" onclick="selectMapFeature('lille')">
+                                    <circle class="map-pin-circle" cx="362" cy="76" r="6" fill="#0055A4" stroke="#ffffff" stroke-width="2"/>
+                                    <text x="372" y="80" font-size="11.5" font-weight="700" fill="#0f172a">Lille</text>
+                                </g>
+
+                                <!-- Strasbourg -->
+                                <g id="pin-strasbourg" class="map-item layer-ville" onclick="selectMapFeature('strasbourg')">
+                                    <circle class="map-pin-circle" cx="524" cy="176" r="6" fill="#0055A4" stroke="#ffffff" stroke-width="2"/>
+                                    <text x="454" y="198" font-size="11.5" font-weight="700" fill="#0f172a">Strasbourg</text>
+                                </g>
+
+                                <!-- Nantes -->
+                                <g id="pin-nantes" class="map-item layer-ville" onclick="selectMapFeature('nantes')">
+                                    <circle class="map-pin-circle" cx="205" cy="274" r="6" fill="#0055A4" stroke="#ffffff" stroke-width="2"/>
+                                    <text x="155" y="290" font-size="11.5" font-weight="700" fill="#0f172a">Nantes</text>
+                                </g>
+
+                                <!-- Lyon -->
+                                <g id="pin-lyon" class="map-item layer-ville" onclick="selectMapFeature('lyon')">
+                                    <circle class="map-pin-circle" cx="438" cy="345" r="6.5" fill="#0055A4" stroke="#ffffff" stroke-width="2"/>
+                                    <text x="405" y="343" font-size="12" font-weight="800" fill="#0f172a">Lyon</text>
+                                </g>
+
+                                <!-- Bordeaux -->
+                                <g id="pin-bordeaux" class="map-item layer-ville" onclick="selectMapFeature('bordeaux')">
+                                    <circle class="map-pin-circle" cx="228" cy="390" r="6" fill="#0055A4" stroke="#ffffff" stroke-width="2"/>
+                                    <text x="165" y="405" font-size="11.5" font-weight="700" fill="#0f172a">Bordeaux</text>
+                                </g>
+
+                                <!-- Toulouse -->
+                                <g id="pin-toulouse" class="map-item layer-ville" onclick="selectMapFeature('toulouse')">
+                                    <circle class="map-pin-circle" cx="305" cy="452" r="6" fill="#0055A4" stroke="#ffffff" stroke-width="2"/>
+                                    <text x="315" y="456" font-size="11.5" font-weight="700" fill="#0f172a">Toulouse</text>
+                                </g>
+
+                                <!-- Marseille -->
+                                <g id="pin-marseille" class="map-item layer-ville" onclick="selectMapFeature('marseille')">
+                                    <circle class="map-pin-circle" cx="452" cy="472" r="6.5" fill="#0055A4" stroke="#ffffff" stroke-width="2"/>
+                                    <text x="415" y="492" font-size="12" font-weight="800" fill="#0f172a">Marseille</text>
+                                </g>
+
+                                <!-- Nice -->
+                                <g id="pin-nice" class="map-item layer-ville" onclick="selectMapFeature('nice')">
+                                    <circle class="map-pin-circle" cx="512" cy="442" r="6" fill="#0055A4" stroke="#ffffff" stroke-width="2"/>
+                                    <text x="520" y="446" font-size="11.5" font-weight="700" fill="#0f172a">Nice</text>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <!-- Panneau d'informations dynamique -->
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            <div id="map-detail-card" class="card" style="border: 2px solid var(--fr-blue-mid); background-color: #ffffff;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.65rem;">
+                                    <span id="detail-badge" class="badge-blue">Capitale • Ville</span>
+                                    <span id="detail-region" style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted);">Île-de-France</span>
+                                </div>
+                                <h3 id="detail-title" style="font-size: 1.45rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem;">Paris</h3>
+                                <p id="detail-desc" style="font-size: 0.9rem; margin-bottom: 0.85rem;">
+                                    Capitale de la France située au nord du pays, traversée par la Seine. Centre politique, économique et culturel mondialement célèbre pour la tour Eiffel, le Louvre et Notre-Dame.
+                                </p>
+                                <div class="info-box blue" style="margin-top: 0;">
+                                    <p style="font-weight: 700; color: var(--fr-blue); margin-bottom: 0.2rem;">En contexte (Grammaire &amp; Exemple) :</p>
+                                    <p id="detail-grammar">« J'habite <strong>à Paris</strong>. La Seine traverse Paris. »</p>
+                                </div>
+                            </div>
+
+                            <!-- Accès rapide par boutons -->
+                            <div class="card">
+                                <h4 style="font-size: 0.88rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.35rem;">Accès rapide aux repères :</h4>
+                                <p style="font-size: 0.78rem; color: var(--text-muted);">Sélectionne un nom ci-dessous ou directement sur la carte :</p>
+                                <div class="quick-chips" id="quick-chips-container">
+                                    <!-- Généré par JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- 3. ONGLET : RÉGIONS & OUTRE-MER                       -->
+        <!-- ===================================================== -->
+        <section id="tab-regions" class="tab-content hidden">
+            <div class="section-stack">
+                <!-- Grammaire des prépositions géographiques -->
+                <div class="card" style="border-left: 5px solid var(--fr-red);">
+                    <h2 style="font-size: 1.3rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.45rem;">
+                        Point grammaire : Les prépositions devant les noms géographiques
+                    </h2>
+                    <p style="font-size: 0.88rem; margin-bottom: 1rem;">
+                        En français, la préposition change selon le genre et le nombre du lieu (pays, région, ville ou montagne) :
+                    </p>
+                    <div class="grid-4">
+                        <div class="info-box blue" style="margin-top: 0;">
+                            <p style="font-weight: 800; color: var(--fr-blue); font-size: 0.95rem;">EN + féminin / voyelle</p>
+                            <p style="margin-top: 0.25rem;">• <strong>en</strong> France, <strong>en</strong> Espagne<br>• <strong>en</strong> Bretagne, <strong>en</strong> Normandie<br>• <strong>en</strong> Île-de-France, <strong>en</strong> Auvergne</p>
+                        </div>
+                        <div class="info-box" style="margin-top: 0;">
+                            <p style="font-weight: 800; color: var(--text-main); font-size: 0.95rem;">AU / DANS LE + masculin</p>
+                            <p style="margin-top: 0.25rem;">• <strong>au</strong> Luxembourg, <strong>au</strong> Portugal<br>• <strong>dans le</strong> Grand Est<br>• <strong>dans le</strong> Centre-Val de Loire</p>
+                        </div>
+                        <div class="info-box red" style="margin-top: 0;">
+                            <p style="font-weight: 800; color: var(--fr-red); font-size: 0.95rem;">AUX / DANS LES + pluriel</p>
+                            <p style="margin-top: 0.25rem;">• <strong>aux</strong> États-Unis, <strong>aux</strong> Pays-Bas<br>• <strong>dans les</strong> Hauts-de-France<br>• <strong>dans les</strong> Alpes / Pyrénées</p>
+                        </div>
+                        <div class="info-box emerald" style="margin-top: 0;">
+                            <p style="font-weight: 800; font-size: 0.95rem;">À + ville / petite île</p>
+                            <p style="margin-top: 0.25rem;">• <strong>à</strong> Paris, <strong>à</strong> Lyon, <strong>à</strong> Marseille<br>• <strong>à</strong> La Réunion, <strong>à</strong> Mayotte<br>• (mais : <strong>en</strong> Corse / <strong>en</strong> Guadeloupe)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Les 13 régions métropolitaines -->
+                <div class="card">
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 1.2rem;">
+                        <div>
+                            <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fr-blue-mid);">Découpage administratif (depuis 2016)</span>
+                            <h2 style="font-size: 1.45rem; font-weight: 800; color: var(--text-main);">Les 13 régions de France métropolitaine</h2>
+                        </div>
+                        <span class="badge-blue">12 régions continentales + la Corse</span>
+                    </div>
+
+                    <div class="grid-3" id="regions-grid">
+                        <!-- Généré par JS -->
+                    </div>
+                </div>
+
+                <!-- La France d'outre-mer (DROM) -->
+                <div class="card">
+                    <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fr-red);">Sur trois océans</span>
+                    <h2 style="font-size: 1.45rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.4rem;">La France d'outre-mer (les 5 DROM)</h2>
+                    <p style="font-size: 0.88rem; margin-bottom: 1.2rem;">
+                        Outre l'Hexagone et la Corse, cinq <strong>Départements et Régions d'Outre-Mer (DROM)</strong> font partie intégrante de la République française et de l'Union européenne (on y utilise l'euro) :
+                    </p>
+
+                    <div class="grid-3">
+                        <div class="drom-card">
+                            <span class="badge-blue" style="margin-bottom: 0.45rem;">Mer des Caraïbes (Antilles)</span>
+                            <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main);">1. La Guadeloupe</h3>
+                            <p style="font-size: 0.82rem; margin-top: 0.3rem;">Archipel en forme de papillon aux Antilles. Chef-lieu : <strong>Basse-Terre</strong> (ville principale : Pointe-à-Pitre). Célèbre pour son volcan de la Soufrière.</p>
+                        </div>
+
+                        <div class="drom-card">
+                            <span class="badge-blue" style="margin-bottom: 0.45rem;">Mer des Caraïbes (Antilles)</span>
+                            <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main);">2. La Martinique</h3>
+                            <p style="font-size: 0.82rem; margin-top: 0.3rem;">Surnommée « l'île aux fleurs ». Chef-lieu : <strong>Fort-de-France</strong>. Célèbre pour la montagne Pelée, ses plages et sa culture créole.</p>
+                        </div>
+
+                        <div class="drom-card">
+                            <span class="badge-blue" style="margin-bottom: 0.45rem;">Amérique du Sud</span>
+                            <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main);">3. La Guyane</h3>
+                            <p style="font-size: 0.82rem; margin-top: 0.3rem;">Plus grande région française (83 846 km²), couverte à 95 % par la forêt amazonienne. Chef-lieu : <strong>Cayenne</strong>. Abrite le port spatial européen de Kourou.</p>
+                        </div>
+
+                        <div class="drom-card">
+                            <span class="badge-blue" style="margin-bottom: 0.45rem;">Océan Indien</span>
+                            <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main);">4. La Réunion</h3>
+                            <p style="font-size: 0.82rem; margin-top: 0.3rem;">Île volcanique située à l'est de Madagascar. Chef-lieu : <strong>Saint-Denis</strong>. Connue pour le Piton de la Fournaise, un des volcans les plus actifs au monde.</p>
+                        </div>
+
+                        <div class="drom-card">
+                            <span class="badge-blue" style="margin-bottom: 0.45rem;">Océan Indien</span>
+                            <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--text-main);">5. Mayotte</h3>
+                            <p style="font-size: 0.82rem; margin-top: 0.3rem;">Située dans l'archipel des Comores, entre Madagascar et le Mozambique. Chef-lieu : <strong>Mamoudzou</strong>. Célèbre pour son immense lagon corallien.</p>
+                        </div>
+
+                        <div class="info-box amber" style="margin-top: 0; display: flex; flex-direction: column; justify-content: center;">
+                            <p style="font-weight: 800; margin-bottom: 0.3rem;">Et les COM ?</p>
+                            <p>La France compte aussi des <strong>Collectivités d'Outre-Mer (COM)</strong> comme la Polynésie française (Tahiti), Saint-Martin, Saint-Barthélemy, Wallis-et-Futuna et Saint-Pierre-et-Miquelon, ainsi que la Nouvelle-Calédonie.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- 4. ONGLET : VOCABULAIRE (CARTES MÉMOIRE FR ↔ CZ)      -->
+        <!-- ===================================================== -->
+        <section id="tab-vocabulaire" class="tab-content hidden">
+            <div class="section-stack">
+                <div class="card">
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1rem;">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                                <h2 style="font-size: 1.45rem; font-weight: 800; color: var(--text-main);">Vocabulaire : Sur la carte de France</h2>
+                                <span id="vocab-count-badge" class="badge-blue">40 mots &amp; expressions</span>
+                            </div>
+                            <p style="font-size: 0.88rem; margin-top: 0.25rem;">
+                                Apprends le vocabulaire géographique français-tchèque avec les <strong>cartes mémoire 3D</strong> (clique pour retourner) ou consulte la <strong>liste complète</strong>.
+                            </p>
+                        </div>
+
+                        <!-- Sélecteur de mode d'affichage -->
+                        <div class="view-toggle-group" role="group" aria-label="Mode d'affichage du vocabulaire">
+                            <button onclick="setVocabView('cards')" id="view-btn-cards" class="view-toggle-btn active">
+                                <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                <span>Cartes mémoire</span>
+                            </button>
+                            <button onclick="setVocabView('list')" id="view-btn-list" class="view-toggle-btn">
+                                <svg class="icon" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                                <span>Liste complète</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Barre de filtres par catégorie + recherche + mélanger -->
+                    <div class="vocab-toolbar">
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.42rem; align-items: center;" id="vocab-category-filters">
+                            <button onclick="filterVocab('tout', this)" class="pill-btn active">Toutes (40)</button>
+                            <button onclick="filterVocab('relief', this)" class="pill-btn">Relief &amp; Nature (8)</button>
+                            <button onclick="filterVocab('eaux', this)" class="pill-btn">Eaux &amp; Littoral (8)</button>
+                            <button onclick="filterVocab('orientation', this)" class="pill-btn">Orientation &amp; Carte (8)</button>
+                            <button onclick="filterVocab('villes', this)" class="pill-btn">Villes &amp; Régions (8)</button>
+                            <button onclick="filterVocab('verbes', this)" class="pill-btn">Verbes &amp; Expressions (8)</button>
+                        </div>
+
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; flex: 1 1 auto; justify-content: flex-end;">
+                            <div class="vocab-search-wrap">
+                                <svg class="icon vocab-search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                <input type="text" id="vocab-search-input" class="vocab-search-input" placeholder="Rechercher (FR ou CZ)..." oninput="handleVocabSearch(this.value)">
+                            </div>
+                            <button onclick="shuffleVocab()" class="pill-btn" style="background: var(--fr-red-light); color: var(--fr-red); border-color: #fecaca;">
+                                ↻ Mélanger
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vue 1 : Grille de cartes mémoire 3D -->
+                <div id="flashcards-grid" class="grid-3">
+                    <!-- Généré par JS -->
+                </div>
+
+                <!-- Vue 2 : Tableau complet -->
+                <div id="vocab-table-container" class="vocab-table-wrapper hidden">
+                    <table class="vocab-table">
+                        <thead>
+                            <tr>
+                                <th>Catégorie</th>
+                                <th>Français</th>
+                                <th>Čeština</th>
+                                <th>Exemple en contexte</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vocab-table-body">
+                            <!-- Généré par JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Message si aucun résultat de recherche -->
+                <div id="vocab-empty-state" class="card hidden" style="text-align: center; padding: 2rem;">
+                    <p style="font-weight: 700; color: var(--text-main);">Aucun mot trouvé pour cette recherche.</p>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">Essaie un autre mot-clé ou réinitialise le filtre.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- 5. ONGLET : QUIZ INTERACTIF                           -->
+        <!-- ===================================================== -->
+        <section id="tab-quiz" class="tab-content hidden">
+            <div class="quiz-container">
+                <div class="card" style="margin-bottom: 1.2rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem;">
+                        <div>
+                            <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fr-blue-mid);">Teste tes connaissances</span>
+                            <h2 style="font-size: 1.45rem; font-weight: 800; color: var(--text-main);">Grand Quiz : Sur la carte de France</h2>
+                        </div>
+                        <div style="text-align: right;">
+                            <span id="quiz-progress-text" style="font-size: 0.88rem; font-weight: 700; color: var(--text-main);">Question 1 sur 10</span>
+                            <p id="quiz-score-live" style="font-size: 0.78rem; font-weight: 700; color: var(--fr-blue-mid);">Score : 0</p>
+                        </div>
+                    </div>
+                    <div class="progress-track">
+                        <div id="quiz-progress-bar" class="progress-fill" style="width: 10%;"></div>
+                    </div>
+                </div>
+
+                <!-- Carte de question -->
+                <div id="quiz-card" class="card">
+                    <span id="quiz-category-badge" class="badge-blue" style="margin-bottom: 0.75rem;">Géographie</span>
+                    <h3 id="quiz-question" style="font-size: 1.15rem; font-weight: 800; color: var(--text-main);">Chargement...</h3>
+
+                    <div id="quiz-options" class="quiz-options-list"></div>
+
+                    <div id="quiz-feedback" class="quiz-feedback hidden">
+                        <p id="quiz-feedback-title" style="font-weight: 800; margin-bottom: 0.25rem;"></p>
+                        <p id="quiz-feedback-text"></p>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; margin-top: 1.2rem;">
+                        <button id="quiz-next-btn" onclick="nextQuestion()" class="btn-primary hidden">
+                            <span>Question suivante</span>
+                            <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Carte de résultat final -->
+                <div id="quiz-result" class="card result-card hidden">
+                    <div class="stat-icon blue" style="width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 1rem;">
+                        <svg class="icon" style="width: 32px; height: 32px;" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                    </div>
+                    <h3 style="font-size: 1.5rem; font-weight: 800; color: var(--text-main);">Quiz terminé !</h3>
+                    <p style="font-size: 0.9rem; margin-top: 0.25rem;">Voici ton résultat final :</p>
+
+                    <div class="score-box">
+                        <span id="final-score" style="font-size: 2.25rem; font-weight: 800; color: var(--fr-blue-mid); display: block;">8 / 10</span>
+                        <span id="final-percent" style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);">80 % de bonnes réponses</span>
+                    </div>
+
+                    <p id="result-message" style="font-size: 0.9rem; max-width: 48ch; margin: 0 auto 1.5rem;"></p>
+
+                    <button onclick="restartQuiz()" class="btn-primary red">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                        <span>Recommencer le quiz</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span style="width: 10px; height: 10px; border-radius: 50%; background: var(--fr-blue-mid); display: inline-block;"></span>
+                <span style="width: 10px; height: 10px; border-radius: 50%; background: var(--fr-red); display: inline-block;"></span>
+                <strong style="color: var(--text-main);">Sur la carte de France</strong>
+            </div>
+            <p>Application interactive 100 % hors ligne • Français langue étrangère (FLE)</p>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- LOGIQUE JAVASCRIPT (100 % VANILLA JS SANS DÉPENDANCES)    -->
+    <!-- ========================================================= -->
+    <script>
+        // 1. NAVIGATION ENTRE LES ONGLETS
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(section => {
+                section.classList.add('hidden');
+            });
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            const targetSection = document.getElementById('tab-' + tabId);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+            }
+
+            const activeBtn = document.getElementById('btn-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+            }
+        }
+
+        // 2. DONNÉES DE LA CARTE INTERACTIVE
+        const mapFeatures = {
+            paris: {
+                badge: 'Capitale • Ville',
+                region: 'Île-de-France',
+                title: 'Paris',
+                desc: 'Capitale de la France située au nord du pays, traversée par la Seine. Centre politique, économique et culturel mondialement célèbre pour la tour Eiffel, le musée du Louvre et la cathédrale Notre-Dame.',
+                grammar: '« J\'habite <strong>à Paris</strong>. La Seine traverse Paris. »',
+                pinId: 'pin-paris'
+            },
+            marseille: {
+                badge: '2e ville • Port méditerranéen',
+                region: 'Provence-Alpes-Côte d\'Azur',
+                title: 'Marseille',
+                desc: 'Deuxième ville de France et premier port maritime français, située au bord de la mer Méditerranée. Fondée par les Grecs vers 600 av. J.-C., célèbre pour le Vieux-Port et les Calanques.',
+                grammar: '« Marseille se trouve <strong>au sud</strong> de la France, <strong>au bord de la mer</strong> Méditerranée. »',
+                pinId: 'pin-marseille'
+            },
+            lyon: {
+                badge: '3e ville • Gastronomie',
+                region: 'Auvergne-Rhône-Alpes',
+                title: 'Lyon',
+                desc: 'Troisième ville de France, située au confluent du Rhône et de la Saône. Capitale mondiale de la gastronomie française, célèbre pour ses « bouchons » et sa vieille ville classée à l\'UNESCO.',
+                grammar: '« Lyon est située <strong>au confluent</strong> du Rhône et de la Saône. »',
+                pinId: 'pin-lyon'
+            },
+            toulouse: {
+                badge: '4e ville • Aéronautique',
+                region: 'Occitanie',
+                title: 'Toulouse',
+                desc: 'Surnommée « la Ville rose » à cause de la couleur de ses briques en terre cuite. Capitale européenne de l\'industrie aéronautique et spatiale (Airbus), traversée par la Garonne.',
+                grammar: '« Toulouse est <strong>dans le sud-ouest</strong> de la France. »',
+                pinId: 'pin-toulouse'
+            },
+            nice: {
+                badge: '5e ville • Côte d\'Azur',
+                region: 'Provence-Alpes-Côte d\'Azur',
+                title: 'Nice',
+                desc: 'Perle de la Côte d\'Azur entre mer et montagnes, tout près de la frontière italienne. Célèbre pour la Promenade des Anglais, son carnaval et son climat ensoleillé.',
+                grammar: '« En été, nous allons en vacances <strong>à Nice</strong>, <strong>sur la Côte d\'Azur</strong>. »',
+                pinId: 'pin-nice'
+            },
+            nantes: {
+                badge: '6e ville • Ouest',
+                region: 'Pays de la Loire',
+                title: 'Nantes',
+                desc: 'Grande métropole de l\'Ouest située sur la Loire, à 50 km de l\'océan Atlantique. Ville natale de l\'écrivain Jules Verne, célèbre pour les Machines de l\'île.',
+                grammar: '« Nantes se situe <strong>à l\'ouest</strong>, près de l\'océan Atlantique. »',
+                pinId: 'pin-nantes'
+            },
+            strasbourg: {
+                badge: 'Capitale européenne • Est',
+                region: 'Grand Est (Alsace)',
+                title: 'Strasbourg',
+                desc: 'Capitale de l\'Alsace à la frontière avec l\'Allemagne (sur le Rhin). Siège du Parlement européen et du Conseil de l\'Europe, célèbre pour sa cathédrale gothique et son marché de Noël.',
+                grammar: '« Strasbourg est <strong>à l\'est</strong> de la France, <strong>à la frontière</strong> allemande. »',
+                pinId: 'pin-strasbourg'
+            },
+            bordeaux: {
+                badge: 'Vignobles • Sud-Ouest',
+                region: 'Nouvelle-Aquitaine',
+                title: 'Bordeaux',
+                desc: 'Port de la Lune traversé par la Garonne, mondialement célèbre pour ses grands vins, son architecture du XVIIIe siècle et sa proximité avec la dune du Pilat.',
+                grammar: '« Bordeaux est célèbre pour ses vignobles <strong>dans le Sud-Ouest</strong>. »',
+                pinId: 'pin-bordeaux'
+            },
+            lille: {
+                badge: 'Métropole du Nord',
+                region: 'Hauts-de-France',
+                title: 'Lille',
+                desc: 'Principale ville du nord de la France, tout près de la Belgique. Carrefour européen reliant Paris, Londres et Bruxelles, réputée pour sa Grand\'Place et sa convivialité.',
+                grammar: '« Lille se trouve <strong>tout au nord</strong> de la France. »',
+                pinId: 'pin-lille'
+            },
+            corse: {
+                badge: 'Île méditerranéenne',
+                region: 'Corse (Ajaccio)',
+                title: 'La Corse (« l\'Île de Beauté »)',
+                desc: 'Île montagneuse située en mer Méditerranée au sud-est du continent. Elle forme une collectivité territoriale unique avec deux départements. Ville natale de Napoléon Bonaparte (Ajaccio).',
+                grammar: '« Nous partons en vacances <strong>en Corse</strong>. » (Attention : on dit <em>en Corse</em> !)'
+            },
+            seine: {
+                badge: 'Fleuve (777 km)',
+                region: 'Bassin parisien → Manche',
+                title: 'La Seine',
+                desc: 'Fleuve emblématique qui prend sa source en Bourgogne, traverse Paris et Rouen, puis se jette dans la Manche au Havre. On dit que la Seine divise Paris entre la Rive droite et la Rive gauche.',
+                grammar: '« La Seine <strong>se jette dans</strong> la Manche. »'
+            },
+            loire: {
+                badge: 'Plus long fleuve (1 006 km)',
+                region: 'Massif central → Atlantique',
+                title: 'La Loire',
+                desc: 'Le plus long fleuve entièrement français. La vallée de la Loire est surnommée « le jardin de la France » et est célèbre dans le monde entier pour ses magnifiques châteaux de la Renaissance (Chambord, Chenonceau).',
+                grammar: '« La Loire est <strong>le plus long fleuve</strong> de France. »'
+            },
+            rhone: {
+                badge: 'Fleuve puissant (812 km)',
+                region: 'Suisse → Méditerranée',
+                title: 'Le Rhône',
+                desc: 'Fleuve puissant qui prend sa source dans les Alpes suisses, traverse le lac Léman, passe par Lyon et Avignon, puis forme le delta de la Camargue avant de se jeter dans la mer Méditerranée.',
+                grammar: '« Le Rhône coule <strong>du nord au sud</strong> jusqu\'à la Méditerranée. »'
+            },
+            garonne: {
+                badge: 'Fleuve du Sud-Ouest (647 km)',
+                region: 'Pyrénées → Atlantique',
+                title: 'La Garonne',
+                desc: 'Fleuve qui prend sa source dans les Pyrénées espagnoles, traverse Toulouse et Bordeaux, et forme avec la Dordogne le vaste estuaire de la Gironde sur l\'océan Atlantique.',
+                grammar: '« La Garonne traverse Toulouse et Bordeaux. »'
+            },
+            rhin: {
+                badge: 'Fleuve frontalier (1 233 km)',
+                region: 'Frontière franco-allemande',
+                title: 'Le Rhin',
+                desc: 'Grand fleuve européen qui forme sur environ 185 km la frontière naturelle entre la France (Alsace) et l\'Allemagne.',
+                grammar: '« Le Rhin forme <strong>la frontière naturelle</strong> entre la France et l\'Allemagne. »'
+            },
+            alpes: {
+                badge: 'Plus haute chaîne de montagnes',
+                region: 'Sud-Est (Frontière Suisse / Italie)',
+                title: 'Les Alpes & le Mont Blanc (4 808 m)',
+                desc: 'La plus haute chaîne de montagnes d\'Europe occidentale. C\'est dans les Alpes françaises, près de Chamonix, que se dresse le <strong>Mont Blanc (4 808 m)</strong>, le plus haut sommet de France et d\'Europe occidentale.',
+                grammar: '« En hiver, on fait du ski <strong>dans les Alpes</strong>. Le Mont Blanc est <strong>le point culminant</strong>. »'
+            },
+            pyrenees: {
+                badge: 'Chaîne frontalière',
+                region: 'Sud-Ouest (Frontière Espagne / Andorre)',
+                title: 'Les Pyrénées',
+                desc: 'Chaîne de montagnes s\'étendant sur 430 km de l\'océan Atlantique à la mer Méditerranée. Elle forme une barrière naturelle entre la France et l\'Espagne (point culminant français : le Vignemale, 3 298 m).',
+                grammar: '« Les Pyrénées séparent la France et l\'Espagne. »'
+            },
+            massif_central: {
+                badge: 'Massif ancien & Volcans',
+                region: 'Centre-Sud (Auvergne)',
+                title: 'Le Massif central',
+                desc: 'Vaste massif montagneux ancien au centre-sud de la France, célèbre pour la chaîne des Puys (volcans éteints d\'Auvergne inscrits à l\'UNESCO, comme le puy de Dôme).',
+                grammar: '« Le Massif central se situe <strong>au centre-sud</strong> de la France. »'
+            },
+            jura: {
+                badge: 'Massif frontalier',
+                region: 'Est (Frontière Suisse)',
+                title: 'Le Jura',
+                desc: 'Massif montagneux de moyenne altitude situé à l\'est, le long de la frontière suisse, connu pour ses forêts de sapins, ses lacs et ses fromages (le Comté).',
+                grammar: '« Le Jura se trouve <strong>à l\'est</strong>, près de la Suisse. »'
+            },
+            vosges: {
+                badge: 'Massif de l\'Est',
+                region: 'Grand Est (Alsace / Lorraine)',
+                title: 'Les Vosges',
+                desc: 'Massif montagneux aux sommets arrondis (« les ballons ») séparant la Lorraine de la plaine d\'Alsace. Point culminant : le Grand Ballon (1 424 m).',
+                grammar: '« Les Vosges dominent la plaine d\'Alsace. »'
+            },
+            manche: {
+                badge: 'Mer bordière',
+                region: 'Nord-Ouest (vers le Royaume-Uni)',
+                title: 'La Manche',
+                desc: 'Bras de mer de l\'océan Atlantique qui sépare le nord de la France (Normandie, Bretagne) de la Grande-Bretagne. Reliée par le tunnel sous la Manche (Eurostar).',
+                grammar: '« Le tunnel sous <strong>la Manche</strong> relie la France et l\'Angleterre. »'
+            },
+            mer_nord: {
+                badge: 'Mer bordière',
+                region: 'Extrême Nord (Dunkerque)',
+                title: 'La mer du Nord',
+                desc: 'Borde l\'extrémité nord de la France près de Dunkerque et de la frontière belge.',
+                grammar: '« Dunkerque est un port sur <strong>la mer du Nord</strong>. »'
+            },
+            atlantique: {
+                badge: 'Océan',
+                region: 'Façade Ouest',
+                title: 'L\'océan Atlantique',
+                desc: 'Borde toute la côte ouest de la France, de la Bretagne jusqu\'au Pays basque. Réputé pour ses marées spectaculaires, ses plages de sable fin et le surf.',
+                grammar: '« La Bretagne et Bordeaux donnent sur <strong>l\'océan Atlantique</strong>. »'
+            },
+            mediterranee: {
+                badge: 'Mer',
+                region: 'Façade Sud-Est',
+                title: 'La mer Méditerranée',
+                desc: 'Borde le sud-est de la France (Occitanie, Provence, Côte d\'Azur et Corse). Climat méditerranéen chaud et ensoleillé.',
+                grammar: '« Marseille et Nice sont au bord de <strong>la mer Méditerranée</strong>. »'
+            },
+            belgique: {
+                badge: 'Pays voisin (Nord)',
+                region: 'Frontière : 620 km',
+                title: 'La Belgique',
+                desc: 'Pays voisin au nord-est (francophone en Wallonie et à Bruxelles). Deuxième plus longue frontière terrestre de France après l\'Espagne.',
+                grammar: '« Lille est tout près de <strong>la Belgique</strong>. »'
+            },
+            luxembourg: {
+                badge: 'Pays voisin (Nord-Est)',
+                region: 'Frontière : 73 km',
+                title: 'Le Luxembourg',
+                desc: 'Petit pays voisin au nord-est (Grand-Duché), où le français est l\'une des langues officielles.',
+                grammar: '« Nous allons <strong>au Luxembourg</strong>. » (Attention : pays masculin → <em>au</em>)'
+            },
+            allemagne: {
+                badge: 'Pays voisin (Est)',
+                region: 'Frontière : 451 km',
+                title: 'L\'Allemagne',
+                desc: 'Partenaire européen majeur situé à l\'est de la France, séparé en grande partie par le fleuve Rhin.',
+                grammar: '« Strasbourg est à la frontière avec <strong>l\'Allemagne</strong>. »'
+            },
+            suisse: {
+                badge: 'Pays voisin (Est)',
+                region: 'Frontière : 573 km',
+                title: 'La Suisse',
+                desc: 'Pays voisin à l\'est, bordant le Jura, le lac Léman et les Alpes. Le français est parlé en Suisse romande (Genève, Lausanne).',
+                grammar: '« Les Alpes se trouvent entre la France, <strong>la Suisse</strong> et l\'Italie. »'
+            },
+            italie: {
+                badge: 'Pays voisin (Sud-Est)',
+                region: 'Frontière : 488 km',
+                title: 'L\'Italie',
+                desc: 'Pays voisin au sud-est, séparé de la France par la chaîne des Alpes (tunnel du Mont-Blanc, Côte d\'Azur).',
+                grammar: '« Nice est située près de <strong>l\'Italie</strong>. »'
+            },
+            espagne: {
+                badge: 'Pays voisin (Sud-Ouest)',
+                region: 'Frontière : 623 km',
+                title: 'L\'Espagne',
+                desc: 'Pays voisin au sud-ouest, séparé par les Pyrénées. C\'est la plus longue frontière terrestre de France métropolitaine.',
+                grammar: '« Les Pyrénées marquent la frontière avec <strong>l\'Espagne</strong>. »'
+            }
+        };
+
+        function selectMapFeature(key) {
+            const data = mapFeatures[key];
+            if (!data) return;
+
+            document.getElementById('detail-badge').textContent = data.badge;
+            document.getElementById('detail-region').textContent = data.region;
+            document.getElementById('detail-title').textContent = data.title;
+            document.getElementById('detail-desc').textContent = data.desc;
+            document.getElementById('detail-grammar').innerHTML = data.grammar;
+
+            // Mise à jour des points sélectionnés sur la carte SVG
+            document.querySelectorAll('.map-item').forEach(el => el.classList.remove('selected'));
+            if (data.pinId) {
+                const pinEl = document.getElementById(data.pinId);
+                if (pinEl) pinEl.classList.add('selected');
+            }
+
+            // Mise à jour des boutons d'accès rapide
+            document.querySelectorAll('#quick-chips-container .chip-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.key === key);
+            });
+        }
+
+        function filterMapLayer(layer, btnEl) {
+            document.querySelectorAll('#map-category-filters .pill-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+
+            const allLayers = ['ville', 'fleuve', 'montagne', 'mer'];
+            allLayers.forEach(type => {
+                const show = (layer === 'tout' || layer === type);
+                document.querySelectorAll('.layer-' + type).forEach(el => {
+                    el.style.opacity = show ? '1' : '0.14';
+                    el.style.pointerEvents = show ? 'auto' : 'none';
+                });
+            });
+        }
+
+        function renderQuickChips() {
+            const container = document.getElementById('quick-chips-container');
+            if (!container) return;
+            const keys = [
+                'paris', 'marseille', 'lyon', 'toulouse', 'nice', 'nantes', 'strasbourg', 'bordeaux', 'lille', 'corse',
+                'seine', 'loire', 'rhone', 'garonne', 'rhin',
+                'alpes', 'pyrenees', 'massif_central', 'jura', 'vosges'
+            ];
+            container.innerHTML = '';
+            keys.forEach(key => {
+                const item = mapFeatures[key];
+                if (!item) return;
+                const btn = document.createElement('button');
+                btn.className = 'chip-btn' + (key === 'paris' ? ' active' : '');
+                btn.dataset.key = key;
+                btn.textContent = item.title.split(' (')[0].split(' &')[0];
+                btn.onclick = () => selectMapFeature(key);
+                container.appendChild(btn);
+            });
+        }
+
+        // 3. LES 13 RÉGIONS DE FRANCE MÉTROPOLITAINE
+        const regionsData = [
+            { name: 'Île-de-France', capital: 'Paris', info: 'Région capitale, cœur économique et culturel du pays (env. 12,4 millions d\'habitants).' },
+            { name: 'Auvergne-Rhône-Alpes', capital: 'Lyon', info: 'Grande région du Sud-Est réunissant les Alpes (Mont Blanc), la vallée du Rhône et les volcans d\'Auvergne.' },
+            { name: 'Provence-Alpes-Côte d\'Azur', capital: 'Marseille', info: 'Région ensoleillée du Sud-Est bordée par la Méditerranée (Côte d\'Azur, Nice, Cannes, Provence).' },
+            { name: 'Occitanie', capital: 'Toulouse', info: 'Vaste région du Sud entre Pyrénées et Méditerranée (Toulouse, Montpellier, Carcassonne).' },
+            { name: 'Nouvelle-Aquitaine', capital: 'Bordeaux', info: 'Plus grande région de France métropolitaine par sa superficie (vignobles de Bordeaux, côte atlantique, Pays basque).' },
+            { name: 'Bretagne', capital: 'Rennes', info: 'Grande péninsule à l\'ouest à forte identité celtique, célèbre pour ses côtes sauvages, menhirs et crêpes.' },
+            { name: 'Normandie', capital: 'Rouen', info: 'Région du Nord-Ouest sur la Manche, célèbre pour le Mont-Saint-Michel, les plages du Débarquement et le camembert.' },
+            { name: 'Hauts-de-France', capital: 'Lille', info: 'Région la plus au nord, frontalière de la Belgique et face à l\'Angleterre (pas de Calais).' },
+            { name: 'Grand Est', capital: 'Strasbourg', info: 'Réunit l\'Alsace, la Lorraine et la Champagne ; frontalière de l\'Allemagne, du Luxembourg, de la Belgique et de la Suisse.' },
+            { name: 'Pays de la Loire', capital: 'Nantes', info: 'Région de l\'Ouest traversée par la Loire jusqu\'à l\'océan Atlantique.' },
+            { name: 'Centre-Val de Loire', capital: 'Orléans', info: 'Au cœur de l\'Hexagone, mondialement célèbre pour les châteaux de la Loire (Chambord, Chenonceau).' },
+            { name: 'Bourgogne-Franche-Comté', capital: 'Dijon', info: 'Région de l\'Est réputée pour ses grands vins de Bourgogne, sa gastronomie et le massif du Jura.' },
+            { name: 'Corse', capital: 'Ajaccio', info: 'Île montagneuse en Méditerranée (« l\'Île de Beauté ») dotée d\'un statut de collectivité territoriale unique.' }
+        ];
+
+        function renderRegions() {
+            const grid = document.getElementById('regions-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            regionsData.forEach(reg => {
+                const card = document.createElement('div');
+                card.className = 'region-card';
+                card.innerHTML = `
+                    <div class="region-header">
+                        <h3 class="region-name">${reg.name}</h3>
+                        <span class="region-cap">${reg.capital}</span>
+                    </div>
+                    <p style="font-size: 0.82rem; color: var(--text-body);">${reg.info}</p>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // 4. VOCABULAIRE (40 MOTS & EXPRESSIONS EN 5 CATÉGORIES : FR ↔ CZ)
+        let vocabData = [
+            // --- 1. RELIEF & NATURE (8) ---
+            {
+                category: 'relief',
+                categoryLabel: 'Relief & Nature',
+                french: 'la chaîne de montagnes',
+                czech: 'pohoří / horský řetězec',
+                example: 'Les Alpes et les Pyrénées sont deux grandes chaînes de montagnes.'
+            },
+            {
+                category: 'relief',
+                categoryLabel: 'Relief & Nature',
+                french: 'le massif montagneux',
+                czech: 'horský masiv',
+                example: 'Le Massif central se situe au centre-sud de la France.'
+            },
+            {
+                category: 'relief',
+                categoryLabel: 'Relief & Nature',
+                french: 'le sommet / le point culminant',
+                czech: 'vrchol / nejvyšší bod',
+                example: 'Le Mont Blanc (4 808 m) est le point culminant de la France.'
+            },
+            {
+                category: 'relief',
+                categoryLabel: 'Relief & Nature',
+                french: 'le volcan éteint',
+                czech: 'vyhaslá sopka',
+                example: 'En Auvergne, on peut admirer de nombreux volcans éteints.'
+            },
+            {
+                category: 'relief',
+                categoryLabel: 'Relief & Nature',
+                french: 'la vallée',
+                czech: 'údolí',
+                example: 'La vallée de la Loire est célèbre pour ses châteaux de la Renaissance.'
+            },
+            {
+                category: 'relief',
+                categoryLabel: 'Relief & Nature',
+                french: 'la plaine / le plateau',
+                czech: 'nížina (rovina) / náhorní plošina',
+                example: 'La plaine d\'Alsace s\'étend entre les Vosges et le Rhin.'
+            },
+            {
+                category: 'relief',
+                categoryLabel: 'Relief & Nature',
+                french: 'la forêt',
+                czech: 'les',
+                example: 'La Guyane est couverte à 95 % par la forêt amazonienne.'
+            },
+            {
+                category: 'relief',
+                categoryLabel: 'Relief & Nature',
+                french: 'le paysage',
+                czech: 'krajina',
+                example: 'La France offre des paysages très variés entre mer et montagne.'
+            },
+
+            // --- 2. EAUX & LITTORAL (8) ---
+            {
+                category: 'eaux',
+                categoryLabel: 'Eaux & Littoral',
+                french: 'le fleuve',
+                czech: 'veletok (řeka vlévající se do moře)',
+                example: 'La Loire est le plus long fleuve de France (1 006 km).'
+            },
+            {
+                category: 'eaux',
+                categoryLabel: 'Eaux & Littoral',
+                french: 'la rivière / l\'affluent (m.)',
+                czech: 'řeka / přítok',
+                example: 'La Saône est un affluent important du Rhône.'
+            },
+            {
+                category: 'eaux',
+                categoryLabel: 'Eaux & Littoral',
+                french: 'la source / l\'embouchure (f.)',
+                czech: 'pramen / ústí řeky',
+                example: 'La Seine prend sa source en Bourgogne et son embouchure est au Havre.'
+            },
+            {
+                category: 'eaux',
+                categoryLabel: 'Eaux & Littoral',
+                french: 'la mer / l\'océan (m.)',
+                czech: 'moře / oceán',
+                example: 'La France est bordée par la mer Méditerranée et l\'océan Atlantique.'
+            },
+            {
+                category: 'eaux',
+                categoryLabel: 'Eaux & Littoral',
+                french: 'la côte / le littoral',
+                czech: 'pobřeží',
+                example: 'La Côte d\'Azur se trouve sur le littoral méditerranéen.'
+            },
+            {
+                category: 'eaux',
+                categoryLabel: 'Eaux & Littoral',
+                french: 'l\'île (f.) / la presqu\'île',
+                czech: 'ostrov / poloostrov',
+                example: 'La Corse est une île ; la Bretagne est une grande presqu\'île.'
+            },
+            {
+                category: 'eaux',
+                categoryLabel: 'Eaux & Littoral',
+                french: 'le détroit',
+                czech: 'průliv',
+                example: 'Le pas de Calais est le détroit le plus étroit de la Manche.'
+            },
+            {
+                category: 'eaux',
+                categoryLabel: 'Eaux & Littoral',
+                french: 'la falaise / la plage',
+                czech: 'útes / pláž',
+                example: 'Les falaises blanches d\'Étretat en Normandie sont spectaculaires.'
+            },
+
+            // --- 3. ORIENTATION & CARTE (8) ---
+            {
+                category: 'orientation',
+                categoryLabel: 'Orientation & Carte',
+                french: 'le nord / le sud',
+                czech: 'sever / jih',
+                example: 'Lille est au nord de la France et Marseille est au sud.'
+            },
+            {
+                category: 'orientation',
+                categoryLabel: 'Orientation & Carte',
+                french: 'l\'est (m.) / l\'ouest (m.)',
+                czech: 'východ / západ',
+                example: 'Strasbourg est située à l\'est et Nantes à l\'ouest.'
+            },
+            {
+                category: 'orientation',
+                categoryLabel: 'Orientation & Carte',
+                french: 'le nord-est / le sud-ouest',
+                czech: 'severovýchod / jihozápad',
+                example: 'Bordeaux et Toulouse sont deux grandes villes du sud-ouest.'
+            },
+            {
+                category: 'orientation',
+                categoryLabel: 'Orientation & Carte',
+                french: 'au centre / au cœur de',
+                czech: 'uprostřed / v srdci (čeho)',
+                example: 'L\'Auvergne se trouve au cœur de la France.'
+            },
+            {
+                category: 'orientation',
+                categoryLabel: 'Orientation & Carte',
+                french: 'la frontière',
+                czech: 'hranice',
+                example: 'Les Pyrénées marquent la frontière entre la France et l\'Espagne.'
+            },
+            {
+                category: 'orientation',
+                categoryLabel: 'Orientation & Carte',
+                french: 'le pays voisin / limitrophe',
+                czech: 'sousední země / hraničící stát',
+                example: 'La Belgique, la Suisse et l\'Italie sont des pays voisins de la France.'
+            },
+            {
+                category: 'orientation',
+                categoryLabel: 'Orientation & Carte',
+                french: 'les points cardinaux',
+                czech: 'světové strany',
+                example: 'Les quatre points cardinaux sont le nord, le sud, l\'est et l\'ouest.'
+            },
+            {
+                category: 'orientation',
+                categoryLabel: 'Orientation & Carte',
+                french: 'la carte géographique / la légende',
+                czech: 'zeměpisná mapa / legenda mapy',
+                example: 'Regarde la légende pour comprendre les symboles sur la carte.'
+            },
+
+            // --- 4. VILLES & RÉGIONS (8) ---
+            {
+                category: 'villes',
+                categoryLabel: 'Villes & Régions',
+                french: 'l\'Hexagone (m.)',
+                czech: 'Šestiúhelník (pevninská Francie)',
+                example: 'La France métropolitaine est souvent surnommée l\'Hexagone.'
+            },
+            {
+                category: 'villes',
+                categoryLabel: 'Villes & Régions',
+                french: 'la capitale',
+                czech: 'hlavní město',
+                example: 'Paris est la capitale politique et culturelle de la France.'
+            },
+            {
+                category: 'villes',
+                categoryLabel: 'Villes & Régions',
+                french: 'la région / le chef-lieu',
+                czech: 'region (kraj) / správní středisko',
+                example: 'Lyon est le chef-lieu de la région Auvergne-Rhône-Alpes.'
+            },
+            {
+                category: 'villes',
+                categoryLabel: 'Villes & Régions',
+                french: 'le département',
+                czech: 'departement (územní jednotka)',
+                example: 'La France compte 101 départements, dont 5 en outre-mer.'
+            },
+            {
+                category: 'villes',
+                categoryLabel: 'Villes & Régions',
+                french: 'la France d\'outre-mer (DROM)',
+                czech: 'zámořská Francie (zámořské regiony)',
+                example: 'La Martinique et La Réunion font partie de la France d\'outre-mer.'
+            },
+            {
+                category: 'villes',
+                categoryLabel: 'Villes & Régions',
+                french: 'la superficie / les habitants',
+                czech: 'rozloha / obyvatelé',
+                example: 'La superficie de l\'Hexagone est de 551 695 km².'
+            },
+            {
+                category: 'villes',
+                categoryLabel: 'Villes & Régions',
+                french: 'le port maritime',
+                czech: 'námořní přístav',
+                example: 'Marseille et Le Havre sont les plus grands ports maritimes français.'
+            },
+            {
+                category: 'villes',
+                categoryLabel: 'Villes & Régions',
+                french: 'la campagne / la banlieue',
+                czech: 'venkov / předměstí',
+                example: 'Beaucoup de Parisiens aiment passer le week-end à la campagne.'
+            },
+
+            // --- 5. VERBES & EXPRESSIONS (8) ---
+            {
+                category: 'verbes',
+                categoryLabel: 'Verbes & Expressions',
+                french: 'se situer / se trouver',
+                czech: 'nacházet se / ležet',
+                example: 'Nice se situe sur la Côte d\'Azur, près de l\'Italie.'
+            },
+            {
+                category: 'verbes',
+                categoryLabel: 'Verbes & Expressions',
+                french: 'traverser',
+                czech: 'protékat (městem) / procházet',
+                example: 'La Seine traverse Paris d\'est en ouest.'
+            },
+            {
+                category: 'verbes',
+                categoryLabel: 'Verbes & Expressions',
+                french: 'se jeter dans',
+                czech: 'vlévat se do (řeka do moře)',
+                example: 'Le Rhône se jette dans la mer Méditerranée.'
+            },
+            {
+                category: 'verbes',
+                categoryLabel: 'Verbes & Expressions',
+                french: 'prendre sa source',
+                czech: 'pramenit',
+                example: 'La Loire prend sa source dans le Massif central.'
+            },
+            {
+                category: 'verbes',
+                categoryLabel: 'Verbes & Expressions',
+                french: 'border / longer',
+                czech: 'hraničit / lemovat (pobřeží)',
+                example: 'L\'océan Atlantique borde toute la côte ouest de la France.'
+            },
+            {
+                category: 'verbes',
+                categoryLabel: 'Verbes & Expressions',
+                french: 'séparer / relier',
+                czech: 'oddělovat / spojovat',
+                example: 'Le tunnel sous la Manche relie la France et l\'Angleterre.'
+            },
+            {
+                category: 'verbes',
+                categoryLabel: 'Verbes & Expressions',
+                french: 'culminer à (+ altitude)',
+                czech: 'dosahovat nadmořské výšky / čnít do',
+                example: 'Le Mont Blanc culmine à 4 808 mètres d\'altitude.'
+            },
+            {
+                category: 'verbes',
+                categoryLabel: 'Verbes & Expressions',
+                french: 'au bord de la mer',
+                czech: 'u moře / na pobřeží moře',
+                example: 'En été, nous allons souvent en vacances au bord de la mer.'
+            }
+        ];
+
+        let currentVocabFilter = 'tout';
+        let currentVocabSearch = '';
+        let currentVocabView = 'cards';
+
+        function getFilteredVocab() {
+            return vocabData.filter(item => {
+                const matchesCategory = currentVocabFilter === 'tout' || item.category === currentVocabFilter;
+                if (!matchesCategory) return false;
+                if (!currentVocabSearch) return true;
+                const q = currentVocabSearch.toLowerCase();
+                return (
+                    item.french.toLowerCase().includes(q) ||
+                    item.czech.toLowerCase().includes(q) ||
+                    item.example.toLowerCase().includes(q) ||
+                    item.categoryLabel.toLowerCase().includes(q)
+                );
+            });
+        }
+
+        function renderVocab() {
+            const filtered = getFilteredVocab();
+            const grid = document.getElementById('flashcards-grid');
+            const tableContainer = document.getElementById('vocab-table-container');
+            const tableBody = document.getElementById('vocab-table-body');
+            const emptyState = document.getElementById('vocab-empty-state');
+            const countBadge = document.getElementById('vocab-count-badge');
+
+            countBadge.textContent = `${filtered.length} mot${filtered.length > 1 ? 's' : ''} affiché${filtered.length > 1 ? 's' : ''}`;
+
+            if (filtered.length === 0) {
+                grid.classList.add('hidden');
+                tableContainer.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            if (currentVocabView === 'cards') {
+                grid.classList.remove('hidden');
+                tableContainer.classList.add('hidden');
+            } else {
+                grid.classList.add('hidden');
+                tableContainer.classList.remove('hidden');
+            }
+
+            // 1. Génération des cartes mémoire 3D
+            grid.innerHTML = '';
+            filtered.forEach(item => {
+                const scene = document.createElement('div');
+                scene.className = 'flashcard-scene';
+                scene.onclick = function() {
+                    this.classList.toggle('flipped');
+                };
+
+                scene.innerHTML = `
+                    <div class="flashcard-inner">
+                        <div class="flashcard-face flashcard-front">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px; background: var(--bg-subtle); color: var(--text-body);">${item.categoryLabel}</span>
+                                <span style="font-size: 0.74rem; color: var(--text-muted);">↻ Retourner</span>
+                            </div>
+                            <div style="text-align: center;">
+                                <p style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700; margin-bottom: 0.25rem;">Français</p>
+                                <h3 style="font-size: 1.22rem; font-weight: 800; color: var(--text-main);">${item.french}</h3>
+                            </div>
+                            <div style="text-align: center; font-size: 0.76rem; color: var(--fr-blue-mid); font-weight: 600;">
+                                Cliquer pour la traduction
+                            </div>
+                        </div>
+
+                        <div class="flashcard-face flashcard-back">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px; background: rgba(255,255,255,0.16);">Čeština &amp; Exemple</span>
+                                <span style="font-size: 0.74rem; color: #bfdbfe;">↺</span>
+                            </div>
+                            <div style="text-align: center;">
+                                <h3 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 0.45rem;">${item.czech}</h3>
+                                <p style="font-size: 0.8rem; color: #dbeafe; font-style: italic; line-height: 1.4;">« ${item.example} »</p>
+                            </div>
+                            <div style="text-align: center; font-size: 0.74rem; color: #bfdbfe;">
+                                Cliquer pour revenir
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(scene);
+            });
+
+            // 2. Génération du tableau récapitulatif
+            tableBody.innerHTML = '';
+            filtered.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><span style="font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px; background: var(--bg-subtle); color: var(--text-body); white-space: nowrap;">${item.categoryLabel}</span></td>
+                    <td class="vocab-fr-cell">${item.french}</td>
+                    <td class="vocab-cz-cell">${item.czech}</td>
+                    <td class="vocab-ex-cell">« ${item.example} »</td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        function setVocabView(view) {
+            currentVocabView = view;
+            document.getElementById('view-btn-cards').classList.toggle('active', view === 'cards');
+            document.getElementById('view-btn-list').classList.toggle('active', view === 'list');
+            renderVocab();
+        }
+
+        function filterVocab(category, btnEl) {
+            currentVocabFilter = category;
+            document.querySelectorAll('#vocab-category-filters .pill-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            renderVocab();
+        }
+
+        function handleVocabSearch(query) {
+            currentVocabSearch = query.trim();
+            renderVocab();
+        }
+
+        function shuffleVocab() {
+            for (let i = vocabData.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [vocabData[i], vocabData[j]] = [vocabData[j], vocabData[i]];
+            }
+            renderVocab();
+        }
+
+        // 5. QUIZ INTERACTIF (10 QUESTIONS)
+        const quizQuestions = [
+            {
+                category: 'Forme & Surnom',
+                question: 'Pourquoi surnomme-t-on la France métropolitaine « l\'Hexagone » ?',
+                options: [
+                    'Parce qu\'elle compte 6 grandes régions',
+                    'Parce que sa forme géographique rappelle un polygone à six côtés',
+                    'Parce qu\'elle est traversée par 6 grands fleuves',
+                    'Parce qu\'elle possède 6 façades maritimes'
+                ],
+                correct: 1,
+                explanation: 'Exact ! La forme de la France continentale européenne s\'inscrit dans un hexagone régulier (trois côtés terrestres et trois côtés maritimes).'
+            },
+            {
+                category: 'Fleuves',
+                question: 'Quel est le plus long fleuve entièrement situé en France (1 006 km) ?',
+                options: [
+                    'La Seine',
+                    'Le Rhône',
+                    'La Loire',
+                    'La Garonne'
+                ],
+                correct: 2,
+                explanation: 'Bravo ! La Loire est le plus long fleuve de France (1 006 km). Elle prend sa source dans le Massif central et se jette dans l\'océan Atlantique près de Nantes.'
+            },
+            {
+                category: 'Montagnes',
+                question: 'Quel est le point culminant de la France et dans quel massif se trouve-t-il ?',
+                options: [
+                    'Le Mont Blanc (4 808 m) dans les Alpes',
+                    'Le Vignemale (3 298 m) dans les Pyrénées',
+                    'Le Puy de Sancy (1 886 m) dans le Massif central',
+                    'Le Grand Ballon (1 424 m) dans les Vosges'
+                ],
+                correct: 0,
+                explanation: 'C\'est juste ! Le Mont Blanc culmine à 4 808 mètres dans les Alpes, à la frontière entre la France et l\'Italie.'
+            },
+            {
+                category: 'Frontières',
+                question: 'Quelle chaîne de montagnes forme une frontière naturelle entre la France et l\'Espagne ?',
+                options: [
+                    'Le Jura',
+                    'Les Vosges',
+                    'Les Alpes',
+                    'Les Pyrénées'
+                ],
+                correct: 3,
+                explanation: 'Parfait ! Les Pyrénées s\'étendent sur 430 km entre l\'océan Atlantique et la mer Méditerranée, séparant la France et l\'Espagne.'
+            },
+            {
+                category: 'Villes & Mers',
+                question: 'Quelle grande ville portuaire française se situe au bord de la mer Méditerranée ?',
+                options: [
+                    'Nantes',
+                    'Bordeaux',
+                    'Marseille',
+                    'Lille'
+                ],
+                correct: 2,
+                explanation: 'Exact ! Marseille est la deuxième ville de France et le premier port maritime français, située au sud-est sur la mer Méditerranée.'
+            },
+            {
+                category: 'Pays voisins',
+                question: 'Combien de pays voisins partagent une frontière terrestre avec la France métropolitaine ?',
+                options: [
+                    '5 pays',
+                    '6 pays',
+                    '8 pays',
+                    '10 pays'
+                ],
+                correct: 2,
+                explanation: 'La France métropolitaine a 8 pays voisins : la Belgique, le Luxembourg, l\'Allemagne, la Suisse, l\'Italie, Monaco, l\'Espagne et Andorre.'
+            },
+            {
+                category: 'Grammaire géographique',
+                question: 'Complète correctement : « Cet été, nous partons en vacances ___ Corse et ___ Alpes. »',
+                options: [
+                    'à / aux',
+                    'en / dans les',
+                    'au / dans le',
+                    'en / aux'
+                ],
+                correct: 1,
+                explanation: 'On dit « en Corse » (île féminine proche du continent) et « dans les Alpes » (chaîne de montagnes au pluriel).'
+            },
+            {
+                category: 'Régions',
+                question: 'Quel est le chef-lieu (la capitale régionale) de la région Bretagne ?',
+                options: [
+                    'Nantes',
+                    'Brest',
+                    'Rennes',
+                    'Rouen'
+                ],
+                correct: 2,
+                explanation: 'Le chef-lieu de la région Bretagne est Rennes. (Nantes est le chef-lieu des Pays de la Loire, et Rouen celui de la Normandie.)'
+            },
+            {
+                category: 'France d\'outre-mer',
+                question: 'Lequel de ces territoires est un département français d\'outre-mer (DROM) situé en Amérique du Sud ?',
+                options: [
+                    'La Réunion',
+                    'La Guyane',
+                    'La Martinique',
+                    'Mayotte'
+                ],
+                correct: 1,
+                explanation: 'La Guyane française (chef-lieu : Cayenne) est située en Amérique du Sud, entre le Brésil et le Suriname. On y trouve le centre spatial de Kourou.'
+            },
+            {
+                category: 'Villes & Fleuves',
+                question: 'Quel fleuve traverse Strasbourg et forme la frontière avec l\'Allemagne ?',
+                options: [
+                    'Le Rhin',
+                    'La Seine',
+                    'Le Rhône',
+                    'La Loire'
+                ],
+                correct: 0,
+                explanation: 'Le Rhin borde l\'Alsace (et Strasbourg) à l\'est et forme une frontière naturelle entre la France et l\'Allemagne.'
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        function loadQuestion() {
+            answered = false;
+            const q = quizQuestions[currentQuestionIndex];
+
+            document.getElementById('quiz-progress-text').textContent = `Question ${currentQuestionIndex + 1} sur ${quizQuestions.length}`;
+            document.getElementById('quiz-score-live').textContent = `Score : ${score}`;
+            const progressPercent = ((currentQuestionIndex + 1) / quizQuestions.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progressPercent}%`;
+
+            document.getElementById('quiz-category-badge').textContent = q.category;
+            document.getElementById('quiz-question').textContent = q.question;
+
+            const feedbackBox = document.getElementById('quiz-feedback');
+            feedbackBox.className = 'quiz-feedback hidden';
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((optionText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-option-btn';
+                btn.onclick = () => selectOption(idx, btn);
+                btn.innerHTML = `
+                    <span class="option-letter">${letters[idx]}</span>
+                    <span>${optionText}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(selectedIndex, selectedBtn) {
+            if (answered) return;
+            answered = true;
+
+            const q = quizQuestions[currentQuestionIndex];
+            const allBtns = document.querySelectorAll('.quiz-option-btn');
+            const feedbackBox = document.getElementById('quiz-feedback');
+            const feedbackTitle = document.getElementById('quiz-feedback-title');
+            const feedbackText = document.getElementById('quiz-feedback-text');
+
+            allBtns.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === q.correct) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            if (selectedIndex === q.correct) {
+                score++;
+                document.getElementById('quiz-score-live').textContent = `Score : ${score}`;
+                feedbackBox.className = 'quiz-feedback correct';
+                feedbackTitle.textContent = '✓ Bravo ! Bonne réponse.';
+            } else {
+                selectedBtn.classList.add('wrong');
+                feedbackBox.className = 'quiz-feedback wrong';
+                feedbackTitle.textContent = '✕ Ce n\'est pas la bonne réponse.';
+            }
+
+            feedbackText.textContent = q.explanation;
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.querySelector('span').textContent = currentQuestionIndex < quizQuestions.length - 1 ? 'Question suivante' : 'Voir le résultat';
+            nextBtn.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizQuestions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-card').classList.add('hidden');
+            const resultCard = document.getElementById('quiz-result');
+            resultCard.classList.remove('hidden');
+
+            const percent = Math.round((score / quizQuestions.length) * 100);
+            document.getElementById('final-score').textContent = `${score} / ${quizQuestions.length}`;
+            document.getElementById('final-percent').textContent = `${percent} % de bonnes réponses`;
+
+            const msgEl = document.getElementById('result-message');
+            if (percent >= 80) {
+                msgEl.textContent = 'Félicitations ! Tu maîtrises parfaitement la carte de France, ses régions, ses fleuves et ses montagnes.';
+            } else if (percent >= 50) {
+                msgEl.textContent = 'Bon travail ! Tu as déjà de bonnes bases sur la géographie française. Explore encore la carte interactive pour atteindre 10/10 !';
+            } else {
+                msgEl.textContent = 'C\'est un bon début ! Révise les repères sur la carte interactive et les cartes mémoire, puis retente ta chance.';
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-card').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        // Initialisation au chargement
+        document.addEventListener('DOMContentLoaded', () => {
+            renderQuickChips();
+            renderRegions();
+            renderVocab();
+            loadQuestion();
+        });
+    </script>
+<footer style="margin:32px 16px 16px;padding-top:12px;border-top:1px solid #dddddd;font:13px system-ui,sans-serif;color:#555555">Autor: Libuše Fořtová · Licence <a href="https://creativecommons.org/licenses/by/4.0/deed.cs" style="color:inherit">CC BY 4.0</a> · Aktualizace: 7. 12. 2026</footer>
+</body>
+</html>
