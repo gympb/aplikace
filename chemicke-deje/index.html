@@ -621,11 +621,12 @@ body{overflow-x:clip}
 .pred>span{font-weight:700}
 .pred .btn.sm{flex:0 0 auto}
 @media (max-width:900px){.simg{grid-template-columns:repeat(2,minmax(0,1fr))}.simw{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:560px){.slr{grid-template-columns:70px minmax(0,1fr);}.slr .slo{grid-column:1/3;text-align:left}.bek{grid-template-columns:repeat(7,minmax(0,1fr))}.balf{font-size:19px}.simg{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.slr{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}.slr .sll{grid-row:1;grid-column:1}.slr .slo{grid-row:1;grid-column:2;text-align:right;min-width:0}.slr input{grid-row:2;grid-column:1/3;width:100%}.bek{grid-template-columns:repeat(7,minmax(0,1fr))}.balf{font-size:19px}.simg{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.chip,.back,.fsk,.btn.sm,.sndb,.qpz{min-height:40px}.back{display:inline-flex;align-items:center}input.zr{height:40px}}
 .simw .figw{max-width:none}
 @media (max-width:420px){.tiles.cv .tl b{font-size:17.5px}}
 @media (max-width:979px){.tiles.cv .tl.pojm{grid-column:1/-1;min-height:110px}}
+.chip:has(>sub),.chip:has(>sup){display:inline-block}
 </style>
 </head>
 <body>
@@ -1085,7 +1086,7 @@ function beaker(x,y,w,h,o){o=o||{};const lv=o.lv==null?.72:o.lv,ly=y+h*(1-lv),rr
  return{liq,glass,ly}}
 
 /* ---------- osy grafu ---------- */
-function axes(x0,y0,w,h,xl,yl,o){o=o||{};let s=o.box===false?'':'<rect x="'+r1(x0-30)+'" y="'+r1(y0-h-18)+'" width="'+r1(w+48)+'" height="'+r1(h+50)+'" rx="14" fill="#fff" fill-opacity=".92" stroke="#d3dbe5"/>';
+function axes(x0,y0,w,h,xl,yl,o){o=o||{};let s=o.box===false?'':'<rect x="'+r1(x0-30)+'" y="'+r1(y0-h-18)+'" width="'+r1(w+48)+'" height="'+r1(h+46)+'" rx="14" fill="#fff" fill-opacity=".92" stroke="#d3dbe5"/>';
  s+=G.arrow(x0,y0,x0,y0-h,{c:C.dark,w:2,hs:9})+G.arrow(x0,y0,x0+w,y0,{c:C.dark,w:2,hs:9});
  if(yl)s+=txt(x0+8,y0-h+8,yl,o.fs||16,{a:'start',c:C.mut,fw:700});if(xl)s+=txt(x0+w-4,y0+20,xl,o.fs||16,{a:'end',c:C.mut,fw:700});return s}
 /* energetický profil: x od xa do xb, hladiny y (px) reaktantů, vrcholu a produktů */
@@ -1123,58 +1124,75 @@ return{rg,lg,R,M,mol,atom,stick,chg,beaker,axes,prof,prof2,dot,vdim,flame,bubble
 
 /* ===== a_01_hi.js ===== */
 /* =====================================================================================
-   ANIMACE 1: H2 + I2 → 2 HI – zánik a vznik vazeb, energetická bilance
+   ANIMACE 1: H2 + I2 → 2 HI – srážková teorie, aktivovaný komplex, energetická bilance
    ===================================================================================== */
-const A_HI=(()=>{const G=GX,{W,H,cl,seg,es,win,lerp,r1,txt,pill,lead,panel,arrow,wavy,C}=G,{atom,stick,vdim,dot}=OX;
-const NT=760;
-const K=1.5,P={Ha:[[184,150],[100,84],[214,98]],Hb:[[216,150],[300,236],[424,214]],Ia:[[470,150],[424,74],[259,98]],Ib:[[530,150],[624,222],[469,214]]};
-function pos(k,f,t){const p=P[k],b=es(f,120,235),c=es(f,360,470);const x=lerp(lerp(p[0][0],p[1][0],b),p[2][0],c),y=lerp(lerp(p[0][1],p[1][1],b),p[2][1],c);
- const i={Ha:0,Hb:1,Ia:2,Ib:3}[k],free=b*(1-c),wob=2+3*free;return[x+wob*Math.sin(t*2.1+i*1.7),y+wob*Math.cos(t*1.7+i*2.3)]}
+const A_HI=(()=>{const G=GX,{W,H,cl,seg,es,win,lerp,r1,txt,pill,lead,panel,arrow,wavy,C}=G,{atom,stick,vdim,dot,prof}=OX;
+const NT=800,K=1.5,D2R=Math.PI/180;
+/* klíčové snímky dvouatomových molekul: [snímek, střed x, střed y, úhel°, délka vazby] */
+const KF={
+ HH:[[0,146,140,0,32],[100,166,150,0,32],[170,274,150,0,32],[222,140,178,-12,32],[268,196,150,90,32],[345,318,150,90,33],[400,330,150,90,52]],
+ II:[[0,570,160,0,60],[100,550,150,0,60],[170,368,150,0,60],[222,566,122,10,60],[268,520,150,90,60],[345,404,150,90,62],[400,394,150,90,92]],
+ HI1:[[400,362,114,-17.35,67],[445,362,114,-17.35,67],[510,342,98,-16,50],[600,196,68,-7,47],[800,186,64,-5,47]],
+ HI2:[[400,362,186,17.35,67],[445,362,186,17.35,67],[510,382,202,16,50],[600,522,236,7,47],[800,532,240,5,47]]};
+function kf(L,f){if(f<=L[0][0])return L[0].slice(1);for(let i=0;i<L.length-1;i++){const a=L[i],b=L[i+1];if(f<=b[0]){const u=es(f,a[0],b[0]);return a.slice(1).map((v,j)=>lerp(v,b[j+1],u))}}return L[L.length-1].slice(1)}
+function ends(L,f,ph){const [x,y,an,len]=kf(L,f),c=Math.cos(an*D2R),s=Math.sin(an*D2R),w=1.4*Math.sin(f/9+ph),v=1.4*Math.cos(f/11+ph);
+ return[[x-c*len/2+w,y-s*len/2+v],[x+c*len/2+w,y+s*len/2+v]]}
+/* energetický profil */
+const yR=476,yT=392,yP=488,yA=338,PR=prof(76,656,yR,yT,yP);
+function tP(f){if(f<100)return .07;if(f<222)return f<170?lerp(.07,.31,es(f,100,170)):lerp(.31,.07,es(f,170,222));if(f<268)return .07;
+ if(f<470)return lerp(.07,.5,es(f,268,400));return lerp(.5,.93,es(f,480,590))}
 const STEPS=[
- {f:0,p:'vy',n:'Výchozí látky',cap:'Molekuly vodíku H₂ a jodu I₂ jsou <b>reaktanty</b> (výchozí látky). Jejich atomy drží pohromadě kovalentní vazby H–H a I–I.'},
- {f:110,p:'st',n:'Štěpení vazeb',cap:'Aby mohla reakce proběhnout, musí se vazby ve výchozích látkách rozštěpit. Ke štěpení vazeb je nutné <b>energii dodat</b>: H–H 435 kJ·mol⁻¹, I–I 150 kJ·mol⁻¹.'},
- {f:240,p:'st',n:'Volné atomy',cap:'Soustava teď obsahuje volné atomy a má vysokou energii. Celkem se spotřebovalo 435 + 150 = <b>585 kJ</b>.'},
- {f:350,p:'vz',n:'Vznik nových vazeb',cap:'Atomy se přeskupí a vzniknou nové vazby H–I. Při vzniku vazeb se <b>energie uvolní</b>: 2 × 299 = <b>598 kJ</b>.'},
- {f:490,p:'vz',n:'Energetická bilance',cap:'Uvolnilo se o 13 kJ víc, než se spotřebovalo: 585 − 598 = <b>−13 kJ</b>. Produkty mají nižší energii než reaktanty, energie přešla do okolí. Reakce je <b>exotermická</b>.'},
- {f:620,p:'vy2',n:'Co je chemická reakce',cap:'<b>Chemická reakce</b> je děj, při kterém zanikají vazby mezi atomy ve výchozích látkách a vznikají nové chemické vazby v produktech. Atomy přitom nevznikají ani nezanikají, jen se přeskupují.'}];
-function render(f){const t=f/20;let s=G.bgRect();
- const ph=n=>pos(n,f,t),Ha=ph('Ha'),Hb=ph('Hb'),Ia=ph('Ia'),Ib=ph('Ib');
- const br=1-es(f,128,172),nw=es(f,425,468);
- /* vazby: původní se natahují a mizí, nové vznikají */
- if(br>0)s+=stick(Ha[0],Ha[1],Hb[0],Hb[1],1,8,br)+stick(Ia[0],Ia[1],Ib[0],Ib[1],1,8,br);
+ {f:0,p:'vy',n:'Výchozí látky',cap:'Molekuly vodíku H₂ a jodu I₂ jsou <b>reaktanty</b> (výchozí látky). Neustále se pohybují a mají <b>kinetickou energii</b>. Aby spolu zreagovaly, musí se <b>srazit</b>.'},
+ {f:100,p:'sr',n:'Neúčinná srážka',cap:'Molekuly se srazily, ale byly <b>nevhodně orientované</b> (narazily na sebe konci v jedné přímce). Vazby se nepřestavěly a molekuly se od sebe odrazily. Soustava nevystoupala až na vrchol energetické bariéry.'},
+ {f:240,p:'sr',n:'Účinná srážka',cap:'Reakce proběhne jen při <b>efektivní srážce</b>: částice musí mít <b>dostatečnou kinetickou energii</b> (alespoň aktivační energii E<sub>A</sub>) a <b>vhodnou prostorovou orientaci</b>. Molekuly H₂ a I₂ se teď k sobě přibližují bokem.'},
+ {f:370,p:'ak',n:'Aktivovaný komplex',cap:'Vzniká <b>aktivovaný komplex</b>. Vazby H–H a I–I slábnou a <b>současně</b> se už tvoří nové vazby H–I. Komplex má nejvyšší energii, je na vrcholu bariéry. Ta je mnohem nižší, než kdyby se vazby musely nejdřív úplně rozštěpit na volné atomy.'},
+ {f:470,p:'pr',n:'Vznik produktů',cap:'Aktivovaný komplex se rozpadne na dvě molekuly jodovodíku HI, <b>produkty</b>. Při dokončení nových vazeb H–I se <b>energie uvolní</b> do okolí.'},
+ {f:605,p:'pr',n:'Energetická bilance',cap:'Bilanci spočítáme z vazebných energií: zánik vazeb H–H a I–I spotřebuje 435 + 150 = <b>585 kJ</b>, vznik dvou vazeb H–I uvolní 2 × 299 = <b>598 kJ</b>. Celkem <b>−13 kJ</b>: produkty mají nižší energii než reaktanty, reakce je <b>exotermická</b>.'},
+ {f:705,p:'vy2',n:'Co je chemická reakce',cap:'<b>Chemická reakce</b> je děj, při kterém zanikají vazby mezi atomy ve výchozích látkách a vznikají nové chemické vazby v produktech. Atomy přitom nevznikají ani nezanikají, jen se přeskupují.'}];
+/* stopy pohybu za letící molekulou */
+function trail(p,q,dx,a){if(a<=.01)return'';const cx=(p[0]+q[0])/2,cy=(p[1]+q[1])/2,ext=Math.max(Math.abs(q[1]-p[1]),Math.abs(q[0]-p[0]))/2+18;let s='<g'+G.op(a)+' stroke="#9aa3ae" stroke-width="3" stroke-linecap="round">';
+ [-.6,0,.6].forEach((k,i)=>{const y=cy+k*ext,x0=cx-dx*(ext*.2+26+i%2*8);s+='<path d="M'+r1(x0)+' '+r1(y)+'h'+r1(-dx*(30+i*6))+'"/>'});return s+'</g>'}
+function render(f){let s=G.bgRect();
+ const pre=f<400,HH=ends(KF.HH,f,0),II=ends(KF.II,f,2);
+ let Ha,Hb,Ia,Ib;if(pre){[Ha,Hb]=HH;[Ia,Ib]=II}else{[Ha,Ia]=ends(KF.HI1,f,0);[Hb,Ib]=ends(KF.HI2,f,2)}
+ /* stopy pohybu (kinetická energie) */
+ const m=win(f,104,170,10)+win(f,272,345,12);
+ if(m>0){s+=trail(HH[0],HH[1],1,m)+trail(II[0],II[1],-1,m)}
+ /* vazby: původní slábnou a současně vznikají nové */
+ const old=1-es(f,352,392),oldD=seg(f,352,392)*(1-es(f,445,480)),nwD=seg(f,362,400)*(1-es(f,455,485)),nw=es(f,455,485);
+ if(old>0)s+=stick(Ha[0],Ha[1],Hb[0],Hb[1],1,8,old)+stick(Ia[0],Ia[1],Ib[0],Ib[1],1,8,old);
+ if(oldD>0)s+=stick(Ha[0],Ha[1],Hb[0],Hb[1],'p',8,oldD,'#b45309')+stick(Ia[0],Ia[1],Ib[0],Ib[1],'p',8,oldD,'#b45309');
+ if(nwD>0)s+=stick(Ha[0],Ha[1],Ia[0],Ia[1],'p',8,nwD,'#15803d')+stick(Hb[0],Hb[1],Ib[0],Ib[1],'p',8,nwD,'#15803d');
  if(nw>0)s+=stick(Ha[0],Ha[1],Ia[0],Ia[1],1,8,nw)+stick(Hb[0],Hb[1],Ib[0],Ib[1],1,8,nw);
- /* přívod energie */
- const ein=win(f,112,232,14);if(ein>0){const k=((f-112)*1.4)%30;[[Ha,Hb,-1],[Ia,Ib,1]].forEach(([a,b,sg],j)=>{const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;[[-70,-52],[0,-70],[70,-52]].forEach(([dx,dy],i)=>{
-  s+=wavy(mx+dx*1.4-dx*k/60,my+dy*1.4-dy*k/60,mx+dx*.62,my+dy*.62,ein*(1-k/36))})});s+=pill(360,30,'dodání energie → štěpení vazeb',ein,19,{bg:'#b45309'})}
- /* uvolnění energie */
- const eo=win(f,392,488,12);if(eo>0){const k=((f-392)*1.6)%34;[[Ha,Ia],[Hb,Ib]].forEach(([a,b])=>{const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;[200,250,290,340,20,160].forEach((g,i)=>{const an=g*Math.PI/180,r0=30+k+(i%2)*8;
-  s+=wavy(mx+Math.cos(an)*r0,my+Math.sin(an)*r0*.8,mx+Math.cos(an)*(r0+38),my+Math.sin(an)*(r0+38)*.8,eo*(1-k/40))});s+='<circle cx="'+r1(mx)+'" cy="'+r1(my)+'" r="'+r1(36+30*seg(f,392,420))+'" fill="url(#gW)" opacity="'+r1(eo*(1-seg(f,392,430))*80)/100+'"/>'});
-  s+=pill(360,30,'vznik vazeb → uvolnění energie',eo,19,{bg:'#b45309'})}
+ /* záblesk srážky */
+ const fl=win(f,164,188,6);if(fl>0)s+='<circle cx="314" cy="150" r="'+r1(20+40*seg(f,164,188))+'" fill="url(#gW)"'+G.op(fl*.8)+'/>';
+ /* uvolnění energie při vzniku vazeb */
+ const eo=win(f,465,555,12);if(eo>0){const k=((f-465)*1.5)%34;[200,240,280,320,20,60,110,160].forEach((g,i)=>{const an=g*D2R,r0=64+k+(i%2)*8;
+  s+=wavy(362+Math.cos(an)*r0,150+Math.sin(an)*r0*.8,362+Math.cos(an)*(r0+38),150+Math.sin(an)*(r0+38)*.8,eo*(1-k/40))});
+  s+=pill(360,262,'vznik vazeb → uvolnění energie',eo,17,{bg:'#15803d'})}
  /* atomy */
  s+=atom(Ia[0],Ia[1],'I',{tip:'i2',k:K})+atom(Ib[0],Ib[1],'I',{tip:'i2',k:K})+atom(Ha[0],Ha[1],'H',{tip:'h2',k:K})+atom(Hb[0],Hb[1],'H',{tip:'h2',k:K});
  /* popisky */
- const l1=win(f,8,108,12);if(l1>0){s+=pill(200,108,'H_2_',l1,22,{tip:'h2'})+pill(500,96,'I_2_',l1,22,{tip:'i2'})+pill(360,236,'reaktanty (výchozí látky)',l1,19,{bg:'#1d6fb8',tip:'reaktant'})}
- const l2=win(f,250,346,12);if(l2>0)s+=pill(214,176,'volné atomy: 2 H + 2 I',l2,19);
- const l3=seg(f,476,500);if(l3>0){s+=pill(240,50,'HI',l3,21,{tip:'hi'})+pill(450,268,'HI',l3,21,{tip:'hi'})}
- const eq=seg(f,500,530);if(eq>0)s+=panel(478,26,224,48,eq,txt(590,58,'H_2_ + I_2_ → 2 HI',24,{}));
+ const l1=win(f,6,100,12);if(l1>0){s+=pill(150,96,'H_2_',l1,22,{tip:'h2'})+pill(566,104,'I_2_',l1,22,{tip:'i2'})+pill(360,262,'reaktanty (výchozí látky)',l1,19,{bg:'#1d6fb8',tip:'reaktant'})}
+ const l2=win(f,166,248,10);if(l2>0)s+=pill(360,262,'neúčinná srážka: nevhodná orientace',l2,18,{bg:'#6b7280'});
+ const l3=win(f,272,384,10);if(l3>0)s+=pill(360,262,'účinná srážka: dost energie + vhodná orientace',l3,18,{bg:'#15803d'});
+ const l4=win(f,384,462,10);if(l4>0)s+=pill(362,40,'aktivovaný komplex',l4,18,{bg:C.red,tip:'ea'})+pill(362,262,'vazby H–H a I–I zanikají, H–I vznikají současně',l4,16,{bg:'#b45309'});
+ const l5=seg(f,570,600);if(l5>0){s+=pill(120,66,'HI',l5,20,{tip:'hi'})+pill(612,240,'HI',l5,20,{tip:'hi'})}
+ const bp=win(f,612,708,14);if(bp>0)s+=panel(262,12,300,130,bp,txt(412,44,'H_2_ + I_2_ → 2 HI',22,{})+txt(412,74,'zánik vazeb: +585 kJ',17,{c:'#b45309',fw:700})+txt(412,98,'vznik vazeb: −598 kJ',17,{c:'#15803d',fw:700})+txt(412,126,'ΔE = −13 kJ (exotermická)',18,{c:C.red,fw:800}));
  /* graf energie */
- const yR=470,yB=yR-585*.2,yP=yR+13*.2;s+=OX.axes(46,522,640,212,'průběh reakce','energie',{fs:15});
- const lv=(x1,x2,y,c,lab,a)=>'<g'+G.op(a)+'><path d="M'+x1+' '+r1(y)+'H'+x2+'" stroke="'+c+'" stroke-width="5" stroke-linecap="round"/>'+txt((x1+x2)/2,y+(lab[1]?24:-10),lab[0],16,{c:c,fw:700})+'</g>';
- s+=lv(76,196,yR,C.dark,['H_2_ + I_2_',1],1);
- const aB=seg(f,140,200);if(aB>0){s+=lv(296,416,yB,'#b45309',['2 H + 2 I',0],aB)+'<path d="M196 '+yR+'L296 '+r1(yB)+'" stroke="#b45309" stroke-dasharray="5 5" stroke-width="1.6"'+G.op(aB)+'/>'}
- const aP=seg(f,420,470);if(aP>0){s+=lv(516,636,yP,'#15803d',['2 HI',1],aP)+'<path d="M416 '+r1(yB)+'L516 '+r1(yP)+'" stroke="#15803d" stroke-dasharray="5 5" stroke-width="1.6"'+G.op(aP)+'/>'}
- const u1=es(f,130,190),u2=es(f,175,232);
- if(u1>0)s+=vdim(226,yR,yR-435*.2*u1,u1>.95?'+435':'',{a:1,left:true,fs:16});
- if(u2>0)s+=vdim(258,yR-435*.2,yR-435*.2-150*.2*u2,u2>.95?'+150':'',{a:1,fs:16});
- const d1=es(f,400,466);if(d1>0)s+=vdim(462,yB,yB+598*.2*d1,d1>.95?'−598':'',{c:'#15803d',tc:'#166534',fs:16,left:true});
- const bl=seg(f,500,530);if(bl>0)s+=pill(600,yP-52,'ΔE = −13 kJ',bl,19,{bg:'#15803d'})+'<path d="M600 '+r1(yP-36)+'V'+r1(yP-6)+'" stroke="#15803d" stroke-width="2"'+G.op(bl)+'/>';
- /* bod na grafu */
- const mv1=es(f,120,235),mv2=es(f,360,470);const mx=lerp(lerp(136,356,mv1),576,mv2),my=lerp(lerp(yR,yB,mv1),yP,mv2);s+=dot(mx,my);
+ s+='<g transform="translate(0,-14)">';s+=OX.axes(46,522,640,204,'průběh reakce','energie',{fs:15});
+ s+='<path d="'+PR.d+'" fill="none" stroke="'+C.dark+'" stroke-width="3.2" stroke-linecap="round"'+G.tipA('ea')+'/>';
+ s+=txt(136,yR+24,'H_2_ + I_2_',16,{c:C.dark,fw:700});
+ const lp=seg(f,530,570);if(lp>0)s+='<g'+G.op(lp)+'>'+txt(596,yP+24,'2 HI',16,{c:'#15803d',fw:700})+'</g>';
+ const xt=PR.at(.5)[0],ea=seg(f,300,340)*(1-seg(f,708,728));if(ea>0)s+='<path d="M120 '+yR+'H'+r1(xt+30)+'" stroke="#b45309" stroke-width="1.4" stroke-dasharray="4 4"'+G.op(ea)+'/>'+vdim(xt-46,yR,yT+4,'E_A_',{a:ea,left:true,fs:18});
+ const at=seg(f,400,430)*(1-seg(f,585,615));if(at>0)s+='<g'+G.op(at)+'><path d="M300 '+yA+'H636" stroke="#9aa3ae" stroke-width="2" stroke-dasharray="6 5"/>'+txt(520,yA-8,'volné atomy 2 H + 2 I (+585 kJ)',14,{c:'#6b7280',fw:700})+'</g>';
+ const bl=seg(f,614,640)*(1-seg(f,708,728));if(bl>0)s+=pill(612,yP-44,'ΔE = −13 kJ',bl,16,{bg:'#15803d'});
+ const p=PR.at(tP(f));s+=dot(p[0],p[1])+'</g>';
  /* definice */
- const df=seg(f,630,660);if(df>0)s+=panel(30,330,660,86,df,txt(360,364,'Chemická reakce: zanikají vazby ve výchozích látkách',21,{c:C.dark})+txt(360,396,'a vznikají nové vazby v produktech.',21,{c:C.red}));
+ const df=seg(f,718,748);if(df>0)s+=panel(30,330,660,86,df,txt(360,364,'Chemická reakce: zanikají vazby ve výchozích látkách',21,{c:C.dark})+txt(360,396,'a vznikají nové vazby v produktech.',21,{c:C.red}));
  return s}
-return{id:'hi',name:'Vodík + jod → jodovodík',short:'H₂ + I₂ → 2 HI',sub:'Co se děje s vazbami a energií při reakci',NT,STEPS,render,phs:['vy','st','vz','vy2'],
- PH:{vy:{n:'Reaktanty',c:'#1d6fb8'},st:{n:'Štěpení vazeb',c:'#b45309'},vz:{n:'Vznik vazeb',c:'#15803d'},vy2:{n:'Shrnutí',c:'#b91c1c'}},thumbF:430}})();
+return{id:'hi',name:'Vodík + jod → jodovodík',short:'H₂ + I₂ → 2 HI',sub:'Srážka molekul, aktivovaný komplex a energie reakce',NT,STEPS,render,phs:['vy','sr','ak','pr','vy2'],
+ PH:{vy:{n:'Reaktanty',c:'#1d6fb8'},sr:{n:'Srážka',c:'#6b7280'},ak:{n:'Aktivovaný komplex',c:'#b45309'},pr:{n:'Produkty',c:'#15803d'},vy2:{n:'Shrnutí',c:'#b91c1c'}},thumbF:410}})();
 
 /* ===== a_02_sraz.js ===== */
 /* =====================================================================================
@@ -1224,13 +1242,13 @@ function render(f){const t=f/20;let s=G.bgRect();const S=st(f);const sc=scene(f,
  const l3=win(f,372,432,10);if(l3>0)s+=pill(CX,36,'efektivní srážka',l3,20,{bg:'#15803d'});
  const l4=seg(f,520,545);if(l4>0)s+=pill(150,CY+60,'CH_3_OH',l4,20,{tip:'produkt'})+pill(sc.Br[0],CY+60,'Br^−^',l4*cl(1-seg(sc.Br[0],660,760)),20,{tip:'produkt'})+pill(CX,36,'produkty',l4,20,{bg:'#1d6fb8'});
  /* graf */
- s+=OX.axes(70,522,612,206,'průběh reakce','energie',{fs:15});
+s+='<g transform="translate(0,-14)">'; s+=OX.axes(70,522,612,206,'průběh reakce','energie',{fs:15});
  s+='<path d="'+PR.d+'" fill="none" stroke="'+C.dark+'" stroke-width="3.2" stroke-linecap="round"'+G.tipA('ea')+'/>';
  s+=txt(160,456,'reaktanty',15,{c:C.mut})+txt(596,492,'produkty',15,{c:C.mut,op:seg(f,470,520)});
  const en=seg(f,612,640);if(en>0){const xt=PR.at(.5)[0];s+='<path d="M120 468H'+r1(xt+40)+'M560 500H'+r1(xt-30)+'" stroke="#b45309" stroke-width="1.4" stroke-dasharray="4 4"'+G.op(en)+'/>'+vdim(xt-60,468,352,'E_A_',{a:en,left:true,fs:20})+vdim(650,468,498,'ΔH',{a:en,c:'#15803d',tc:'#166534',fs:20})+'<path d="M560 468H662" stroke="#15803d" stroke-width="1.4" stroke-dasharray="4 4"'+G.op(en)+'/>'}
  const pk=win(f,432,476,6);if(pk>0)s+=pill(PR.at(.5)[0],330,'aktivovaný komplex',pk,16,{bg:C.red});
  const p=PR.at(S.tP);s+=dot(p[0],p[1]);
- return s}
+s+='</g>'; return s}
 return{id:'sraz',name:'Srážková teorie',short:'Srážky a E<sub>A</sub>',sub:'Efektivní srážka, aktivovaný komplex, aktivační energie',NT,STEPS,render,phs:['sr','ak','en'],
  PH:{sr:{n:'Srážky',c:'#1d6fb8'},ak:{n:'Aktivovaný komplex',c:'#D7262E'},en:{n:'Energie',c:'#b45309'}},thumbF:450}})();
 
@@ -1278,12 +1296,12 @@ function render(f){const t=f/20;let s=G.bgRect()+'<g'+G.tipA('povrch')+'>'+surf+
  const l3=win(f,400,520,12);if(l3>0)s+=pill(300,60,'desorpce: ethan C_2_H_6_ odlétá',l3,18,{bg:'#1d6fb8',tip:'produkt'});
  const l4=seg(f,600,630);if(l4>0)s+=pill(360,150,'katalyzátor zůstal beze změny',l4,20,{bg:'#15803d',tip:'kat'})+panel(30,22,380,52,l4,txt(196,56,'C_2_H_4_ + H_2_',24,{a:'end'})+arrow(208,48,276,48,{c:C.dark,w:2.6,hs:11})+txt(242,38,'Pt',15,{c:C.mut})+txt(288,56,'C_2_H_6_',24,{a:'start'}));
  /* graf */
- s+=OX.axes(70,522,612,170,'průběh reakce','energie',{fs:15});
+s+='<g transform="translate(0,-14)">'; s+=OX.axes(70,522,612,170,'průběh reakce','energie',{fs:15});
  s+='<path d="'+PU.d+'" fill="none" stroke="#9aa3ae" stroke-width="2.6" stroke-dasharray="7 6"/>';
  s+='<path d="'+PC.d+'" fill="none" stroke="#15803d" stroke-width="3.4" stroke-linecap="round"'+G.tipA('kat')+'/>';
  const lg=seg(f,480,510);if(lg>0){s+=txt(PU.at(.5)[0]+60,376,'bez katalyzátoru',15,{a:'start',c:'#6b7280',op:lg})+txt(PC.at(.67)[0]+40,428,'s katalyzátorem',15,{a:'start',c:'#15803d',op:lg});
   s+='<path d="M110 482H'+r1(PU.at(.5)[0]+6)+'" stroke="#b45309" stroke-width="1.3" stroke-dasharray="4 4"'+G.op(lg)+'/>'+vdim(PU.at(.5)[0]-44,482,368,'E_A_',{a:lg,left:true,fs:18})+vdim(PC.at(.33)[0],482,444,'E_A_ s kat.',{a:lg,c:'#15803d',tc:'#166534',fs:15})+vdim(650,482,504,'ΔH',{a:lg,c:'#1d6fb8',tc:'#1d4ed8',fs:18})+'<path d="M560 482H662" stroke="#1d6fb8" stroke-width="1.3" stroke-dasharray="4 4"'+G.op(lg)+'/>'}
- const tm=f<100?.05:f<240?lerp(.05,.33,es(f,100,236)):f<380?lerp(.33,.67,es(f,240,376)):lerp(.67,.95,es(f,380,470));const p=PC.at(tm);s+=dot(p[0],p[1],'#15803d');
+ const tm=f<100?.05:f<240?lerp(.05,.33,es(f,100,236)):f<380?lerp(.33,.67,es(f,240,376)):lerp(.67,.95,es(f,380,470));const p=PC.at(tm);s+=dot(p[0],p[1],'#15803d');s+='</g>';
  return s}
 const STEPS=[
  {f:0,p:'ad',n:'Reaktanty nad katalyzátorem',cap:'Ethen C₂H₄ a vodík H₂ spolu za běžných podmínek reagují jen nepatrně. Aktivační energie je vysoká. Pomůže pevný <b>katalyzátor</b> s velkým povrchem, např. platina, palladium nebo nikl.'},
@@ -1575,7 +1593,7 @@ const A_HESS=(()=>{const G=GX,{W,H,cl,seg,es,win,lerp,r1,txt,pill,panel,arrow,C}
 const NT=680,K=.86,Y0=118,Y1=Y0+111*K,Y2=Y0+393*K;
 function graphite(x,y,a){let s='<g'+G.op(a)+'>';for(let r=0;r<2;r++)for(let c=0;c<3;c++){const cx=x+c*26+(r%2)*13,cy=y+r*22;let d='';for(let i=0;i<6;i++){const an=Math.PI/3*i+Math.PI/6;d+=(i?'L':'M')+r1(cx+14*Math.cos(an))+' '+r1(cy+14*Math.sin(an))}s+='<path d="'+d+'Z" fill="#cfd4da" stroke="#2b313a" stroke-width="2.4"/>'}return s+'</g>'}
 function lvl(x1,x2,y,lab,a,col){if(a<=.01)return'';return '<g'+G.op(a)+'><path d="M'+x1+' '+r1(y)+'H'+x2+'" stroke="'+(col||C.dark)+'" stroke-width="5" stroke-linecap="round"/>'+txt(x2+10,y+6,lab,17,{a:'start',c:col||C.dark})+'</g>'}
-function grow(x,y1,y2,k,lab,col,left){if(k<=0)return'';const ye=lerp(y1,y2,k);return G.arrow(x,y1,x,ye,{c:col,w:4,hs:14})+(k>.9?txt(x+(left?-12:12),(y1+y2)/2+6,lab,19,{a:left?'end':'start',c:col,halo:'#fff',hw:5}):'')}
+function grow(x,y1,y2,k,lab,col,left){if(k<=0)return'';const ye=lerp(y1,y2,k);return G.arrow(x,y1,x,ye,{c:col,w:4,hs:14})+(k>.9?lab.split('|').map((l,i,A)=>txt(x+(left?-12:12),(y1+y2)/2+6+(i-(A.length-1)/2)*24,l,19,{a:left?'end':'start',c:col,halo:'#fff',hw:5})).join(''):'')}
 const STEPS=[
  {f:0,p:'st',n:'Výchozí a konečný stav',cap:'Uhlík (grafit) shoří v kyslíku na oxid uhličitý. Výchozí stav: C(s) + O₂(g). Konečný stav: CO₂(g). Energie (entalpie) produktu je nižší, reakce je exotermická.'},
  {f:90,p:'st',n:'Přímá cesta',cap:'Při úplné oxidaci se uvolní <b>ΔH₁ = −393 kJ·mol⁻¹</b>: C(s) + O₂(g) → CO₂(g).'},
@@ -1591,11 +1609,11 @@ function render(f){const t=f/20;let s=G.bgRect();
  s+=mol(190,Y2+40,'CO2',{k:1.15,a:a0})+txt(250,Y2+46,'CO_2_(g)',17,{a:'start',op:a0});
  s+=mol(460,Y1+38,'CO',{k:1.15,a:a1})+txt(436,Y1-12,'CO(g) + ½ O_2_(g)',17,{a:'start',op:a1,c:'#1d6fb8'});
  /* šipky */
- s+=grow(160,Y0,Y2,es(f,100,170),'ΔH_1_ = −393','#D7262E',false);
- s+=grow(420,Y0,Y1,es(f,240,290),'ΔH_3_ = −111','#1d6fb8',false);
- s+=grow(520,Y1,Y2,es(f,280,330),'ΔH_2_ = −282','#1d6fb8',false);
+ s+=grow(160,Y0,Y2,es(f,100,170),'ΔH_1_ = −393|kJ·mol⁻¹','#D7262E',false);
+ s+=grow(420,Y0,Y1,es(f,240,290),'ΔH_3_ = −111 kJ·mol⁻¹','#1d6fb8',false);
+ s+=grow(520,Y1,Y2,es(f,280,330),'ΔH_2_ = −282 kJ·mol⁻¹','#1d6fb8',true);
  if(f>=240){s+='<path d="M330 '+Y0+'H392" stroke="#1d6fb8" stroke-width="1.6" stroke-dasharray="5 5"/><path d="M330 '+r1(Y2)+'H560" stroke="#1d6fb8" stroke-width="1.6" stroke-dasharray="5 5"/>'}
- const rv=es(f,440,500);if(rv>0)s+='<g opacity=".95">'+G.arrow(250,Y2,250,lerp(Y2,Y0,rv),{c:'#15803d',w:4,hs:14,dash:'10 7'})+'</g>'+(rv>.9?txt(262,(Y0+Y2)/2+40,'+393',19,{a:'start',c:'#15803d',halo:'#fff',hw:5}):'');
+ const rv=es(f,440,500);if(rv>0)s+='<g opacity=".95">'+G.arrow(322,Y2,322,lerp(Y2,Y0,rv),{c:'#15803d',w:4,hs:14,dash:'10 7'})+'</g>'+(rv>.9?txt(334,Y2-44,'+393 kJ·mol⁻¹',19,{a:'start',c:'#15803d',halo:'#fff',hw:5}):'');
  /* pohybující se bod */
  if(f>=100&&f<200){const k=es(f,100,170);s+=dot(160,lerp(Y0,Y2,k))}
  if(f>=240&&f<330){const k=es(f,240,330),y=k<.45?lerp(Y0,Y1,k/.45):lerp(Y1,Y2,(k-.45)/.55),x=k<.45?420:520;s+=dot(x,y,'#1d6fb8')}
@@ -1644,7 +1662,7 @@ function render(f){const t=f/20;let s=G.bgRect();const py=pY(f),hot=es(f,100,200
  s+=bar(0,Q(f),'Q','#ef4444')+bar(1,Wk(f),'W','#1d6fb8')+bar(2,U(f),'ΔU','#7c3aed');
  const z=seg(f,360,390);if(z>0)s+=panel(472,450,236,74,z,txt(590,480,'ΔU = Q + W',22,{c:C.dark})+txt(590,510,'165 − 92 = 73 J',18,{c:'#7c3aed'}));
  const sg=win(f,470,600,12);if(sg>0)s+=pill(290,YB+34,'Q > 0: teplo do soustavy',sg,15,{bg:'#ef4444'})+pill(290,YB+70,'W < 0: soustava koná práci',sg,15,{bg:'#1d6fb8'});
- const l0=win(f,6,92,12);if(l0>0)s+=pill((X1+X2)/2,YB-30,'soustava: plyn',l0,18,{bg:'#7c3aed',tip:'plyn'});
+ const l0=win(f,6,92,12);if(l0>0)s+=pill((X1+X2)/2,YB+34,'soustava: plyn',l0,18,{bg:'#7c3aed',tip:'plyn'});
  return s}
 return{id:'pist',name:'1. termodynamický zákon',short:'ΔU = Q + W',sub:'Plyn ve válci: teplo, práce a vnitřní energie',NT,STEPS,render,phs:['so','q','w','bi'],
  PH:{so:{n:'Soustava',c:'#5b6472'},q:{n:'Teplo',c:'#ef4444'},w:{n:'Práce',c:'#1d6fb8'},bi:{n:'Bilance',c:'#7c3aed'}},thumbF:300}})();
@@ -1966,7 +1984,7 @@ const czs=(v,d)=>(v>0?'+':'')+cz(v,d);
 const svgO=(w,hh,lab,inner)=>'<svg viewBox="0 0 '+w+' '+hh+'" role="img" aria-label="'+lab+'">'+GX.DEFS+inner+'</svg>';
 const NARW=()=>matchMedia('(max-width:560px)').matches;
 const fbBox=(ok,title,html)=>h('div',{cls:'fb '+(ok?'ok':'ko'),style:'margin-top:10px'},h('img',{src:ok?MASC:SAD,alt:'',cls:ok?'hop':'acc'}),h('div',{},h('b',{},title),h('p',{html:html.replace(/<b>/g,'<strong>').replace(/<\/b>/g,'</strong>')})));
-const slRow=(lab,el,out)=>h('div',{cls:'slr'},h('span',{cls:'sll'},lab),el,out||'');
+const slRow=(lab,el,out)=>h('div',{cls:'slr'},h('span',{cls:'sll',html:lab.replace(/_([A-Za-z0-9]+)_?/g,'<sub>$1</sub>')}),el,out||'');
 const rng=(min,max,step,val,lab)=>h('input',{type:'range',min:String(min),max:String(max),step:String(step),value:String(val),cls:'zr','aria-label':lab});
 /* převod „H2O“ → „H₂O“ */
 const SUBD='₀₁₂₃₄₅₆₇₈₉';const subF=f=>f.replace(/(\d+)/g,(m,d,i,s)=>i>0&&/[A-Za-z)\]]/.test(s[i-1])?[...d].map(c=>SUBD[+c]).join(''):d);
@@ -1984,18 +2002,20 @@ function bondWidget(){const G=GX,{txt,C}=G;let R=BE_R[0],st=0,pred=null;
  const fig=h('div',{cls:'figw'}),out=h('div',{cls:'mres'}),ctl=h('div',{cls:'row',style:'justify-content:flex-start;gap:8px;margin-top:8px'});
  const chips=h('div',{cls:'mchips'},BE_R.map(r=>h('button',{cls:'chip'+(r===R?' on':''),html:r.n,on:{click:e=>{R=r;st=0;pred=null;[...chips.children].forEach(b=>b.classList.toggle('on',b===e.currentTarget));draw()}}})));
  function draw(){const sb=R.br.reduce((a,b)=>a+b[1]*b[2],0),sf=R.fo.reduce((a,b)=>a+b[1]*b[2],0),dh=sb-sf;
-  const VW=640,VH=360,top=46,bot=300,k=(bot-top)/Math.max(sb,sf),Ya=top,Yr=top+sb*k,Yp=top+sf*k;
+  const NW=NARW(),L=NW?{VW:440,ax:22,R:[44,124],A:[150,300],P:[318,424],xr:150,xg:296,xd:412,fs:14}:{VW:640,ax:36,R:[60,200],A:[260,430],P:[470,610],xr:260,xg:412,xd:590,fs:15};
+  const VW=L.VW,VH=360,top=46,bot=300,k=(bot-top)/Math.max(sb,sf),Ya=top,Yr=top+sb*k,Yp=top+sf*k,fs=L.fs;
   let s='<rect width="'+VW+'" height="'+VH+'" rx="14" fill="url(#bG)"/>';
-  s+=G.arrow(36,bot+20,36,20,{c:C.dark,w:2,hs:9})+txt(24,32,'E',20,{it:true});
+  s+=G.arrow(L.ax,bot+20,L.ax,20,{c:C.dark,w:2,hs:9})+txt(L.ax-12,32,'E',20,{it:true});
   const lv=(x1,x2,y,lab,c,a)=>'<g'+G.op(a)+'><path d="M'+x1+' '+y+'H'+x2+'" stroke="'+(c||C.dark)+'" stroke-width="5" stroke-linecap="round"/>'+txt((x1+x2)/2,y+24,lab,15,{c:c||C.dark})+'</g>';
-  s+=lv(60,200,Yr,'reaktanty',C.dark,1);
-  if(st>=1){s+=lv(250,420,Ya,'volné atomy','#5b6472',1)+'<path d="M200 '+Yr+'H250" stroke="#9aa3ae" stroke-dasharray="4 4"/>';
-   s+=G.arrow(300,Yr,300,Ya+4,{c:'#D7262E',w:4,hs:13})+txt(312,(Yr+Ya)/2-6,'štěpení vazeb',15,{a:'start',c:'#D7262E'})+txt(312,(Yr+Ya)/2+16,'dodat +'+cz(sb)+' kJ',16,{a:'start',c:'#D7262E'})}
-  if(st>=2){s+=lv(470,610,Yp,'produkty','#1d6fb8',1)+'<path d="M420 '+Ya+'H470" stroke="#9aa3ae" stroke-dasharray="4 4"/>';
-   s+=G.arrow(520,Ya,520,Yp-4,{c:'#15803d',w:4,hs:13})+txt(508,(Ya+Yp)/2-6,'vznik vazeb',15,{a:'end',c:'#15803d'})+txt(508,(Ya+Yp)/2+16,'uvolní se −'+cz(sf)+' kJ',16,{a:'end',c:'#15803d'});
-   s+='<path d="M200 '+Yr+'H600" stroke="'+C.dark+'" stroke-width="1.4" stroke-dasharray="6 5"/>';
-   s+=G.arrow(590,Yr,590,Yp+(dh<0?-3:3),{c:dh<0?'#b45309':'#7c3aed',w:3,hs:11});
-   s+=txt(580,(Yr+Yp)/2+6,'ΔH = '+czs(dh)+' kJ',17,{a:'end',c:dh<0?'#b45309':'#7c3aed',halo:'#fff',hw:5})}
+  s+=lv(L.R[0],L.R[1],Yr,'reaktanty',C.dark,1);
+  if(st>=1){s+=lv(L.A[0],L.A[1],Ya,'volné atomy','#5b6472',1)+'<path d="M'+L.R[1]+' '+Yr+'H'+L.xr+'" stroke="#9aa3ae" stroke-dasharray="4 4"/>';
+   s+=G.arrow(L.xr,Yr,L.xr,Ya+4,{c:'#D7262E',w:4,hs:13})+txt(L.xr-12,(Yr+Ya)/2-6,'štěpení vazeb',fs,{a:'end',c:'#D7262E'})+txt(L.xr-12,(Yr+Ya)/2+16,'dodat +'+cz(sb)+' kJ',fs+1,{a:'end',c:'#D7262E'})}
+  if(st>=2){s+=lv(L.P[0],L.P[1],Yp,'produkty','#1d6fb8',1)+'<path d="M'+L.A[1]+' '+Ya+'H'+L.P[0]+'" stroke="#9aa3ae" stroke-dasharray="4 4"/>';
+   s+=G.arrow(L.xg,Ya,L.xg,Yp-4,{c:'#15803d',w:4,hs:13})+txt(L.xg-12,(Ya+Yp)/2-6,'vznik vazeb',fs,{a:'end',c:'#15803d'})+txt(L.xg-12,(Ya+Yp)/2+16,'uvolní −'+cz(sf)+' kJ',fs+1,{a:'end',c:'#15803d'});
+   const dc=dh<0?'#b45309':'#7c3aed',room=Math.abs(Yr-Yp)>44;
+   s+='<path d="M'+(L.xg+10)+' '+Yr+'H'+(L.xd+10)+'" stroke="'+C.dark+'" stroke-width="1.4" stroke-dasharray="6 5"/>';
+   s+=G.arrow(L.xd,Yr,L.xd,Yp+(dh<0?-3:3),{c:dc,w:3,hs:11});
+   s+=room?txt(L.xd-10,(Yr+Yp)/2+6,'ΔH = '+czs(dh)+' kJ',17,{a:'end',c:dc}):txt(L.xd-10,Math.min(Yr,Yp)-10,'ΔH = '+czs(dh)+' kJ',17,{a:'end',c:dc})}
   fig.innerHTML=svgO(VW,VH,'Energetický diagram štěpení a vzniku vazeb',s);
   const li=(a)=>a.map(([b,n,e])=>n+' × '+b+' ('+e+')').join(' + ');
   ctl.innerHTML='';out.innerHTML='';
@@ -2040,20 +2060,22 @@ function balWidget(){let E=BAL[0],K=[],solved=false;const eq=h('div',{cls:'baleq
 /* ======================================================================
    3) Energetický profil reakce (ΔH, EA, katalyzátor)
    ====================================================================== */
-function profWidget(o){o=o||{};const G=GX,{txt,C}=G;let dH=o.dH==null?-60:o.dH,EA=o.EA||110,cat=false;
+function profWidget(o){o=o||{};const G=GX,{txt,C,r1}=G;let dH=o.dH==null?-60:o.dH,EA=o.EA||110,cat=false;
  const fig=h('div',{cls:'figw'}),out=h('div',{cls:'mres'}),s1=rng(-150,150,5,dH,'Reakční teplo'),s2=rng(20,200,5,EA,'Aktivační energie'),o1=h('b',{cls:'slo'}),o2=h('b',{cls:'slo'});
  const tg=h('button',{cls:'chip',on:{click:()=>{cat=!cat;tg.classList.toggle('on',cat);tg.textContent=cat?'✓ s katalyzátorem':'+ přidat katalyzátor';draw()}}},'+ přidat katalyzátor');
- function draw(){const VW=640,VH=360,X0=60,X1=610,yb=200,k=.7,yr=yb-0,yp=yb-dH*k,yt=yb-Math.max(EA,dH+10)*k,eaC=Math.max(dH+8,EA*.55),ytc=yb-eaC*k;
-  const P=(yT)=>{let d='';const Hh=(yr+yp)/2-yT;for(let i=0;i<=120;i++){const t=i/120,x=X0+(X1-X0)*t;let y;if(t<.2)y=yr;else if(t>.8)y=yp;else{const u=(t-.2)/.6;y=yr+(yp-yr)*(3*u*u-2*u*u*u)-Hh*Math.pow(Math.max(0,Math.sin(Math.PI*u)),1.5)}d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return d};
+ function draw(){const NW=NARW(),VW=NW?440:640,VH=360,X0=60,X1=VW-30,yb=200,k=.7,yr=yb-0,yp=yb-dH*k,yt=yb-Math.max(EA,dH+10)*k,eaC=Math.max(dH+8,EA*.55),ytc=yb-eaC*k;
+  const PR=OX.prof(X0,X1,yr,yt,yp,{f1:.2,f2:.8,pk:.5}),PC=OX.prof(X0,X1,yr,ytc,yp,{f1:.2,f2:.8,pk:.44}),xc=X0+(X1-X0)*.5,xg=X0+(X1-X0)*.44,eac='#15803d',ear='#D7262E';
   let s='<rect width="'+VW+'" height="'+VH+'" rx="14" fill="url(#bG)"/>'+G.arrow(X0-24,VH-24,X0-24,18,{c:C.dark,w:2,hs:9})+G.arrow(X0-24,VH-24,X1+10,VH-24,{c:C.dark,w:2,hs:9})+txt(X0-36,30,'E',20,{it:true})+txt(X1,VH-34,'průběh reakce',15,{a:'end',c:C.mut});
-  s+='<path d="'+P(yt)+'" fill="none" stroke="'+C.dark+'" stroke-width="4"/>';
-  if(cat)s+='<path d="'+P(ytc)+'" fill="none" stroke="#15803d" stroke-width="3.4" stroke-dasharray="9 6"/>';
-  s+='<path d="M'+X0+' '+yr+'H'+(X0+(X1-X0)*.62)+'" stroke="#9aa3ae" stroke-dasharray="4 4"/>';
-  s+=G.arrow(X0+(X1-X0)*.5,yr,X0+(X1-X0)*.5,yt+3,{c:'#D7262E',w:3,hs:11})+txt(X0+(X1-X0)*.5-10,(yr+yt)/2+6,'E_A_',18,{a:'end',c:'#D7262E',halo:'#fff',hw:5});
-  if(cat)s+=G.arrow(X0+(X1-X0)*.56,yr,X0+(X1-X0)*.56,ytc+3,{c:'#15803d',w:3,hs:11})+txt(X0+(X1-X0)*.56+10,(yr+ytc)/2+30,'E_A_ (kat.)',16,{a:'start',c:'#15803d',halo:'#fff',hw:5});
-  if(Math.abs(dH)>4){s+='<path d="M'+(X0+(X1-X0)*.8)+' '+yr+'H'+(X1-10)+'" stroke="#9aa3ae" stroke-dasharray="4 4"/>'+G.arrow(X1-30,yr,X1-30,yp+(dH<0?-2:2),{c:dH<0?'#b45309':'#7c3aed',w:3,hs:11})+txt(X1-40,(yr+yp)/2+6,'ΔH',18,{a:'end',c:dH<0?'#b45309':'#7c3aed',halo:'#fff',hw:5})}
-  s+=txt(X0+30,yr+26,'reaktanty',15,{c:C.mut})+txt(X1-70,yp+(dH<0?26:-14),'produkty',15,{c:C.mut});
-  s+='<circle cx="'+(X0+(X1-X0)*.5)+'" cy="'+(yt)+'" r="6" fill="#D7262E"/>'+txt(X0+(X1-X0)*.5+12,yt-10,'aktivovaný komplex',14,{a:'start',c:'#D7262E'});
+  s+='<path d="M'+X0+' '+yr+'H'+r1(xc+24)+'" stroke="#9aa3ae" stroke-width="1.4" stroke-dasharray="4 4"/>';
+  if(Math.abs(dH)>4)s+='<path d="M'+r1(X0+(X1-X0)*.8)+' '+yr+'H'+(X1-14)+'" stroke="#9aa3ae" stroke-width="1.4" stroke-dasharray="4 4"/>';
+  s+='<path d="'+PR.d+'" fill="none" stroke="'+C.dark+'" stroke-width="4"/>';
+  if(cat)s+='<path d="'+PC.d+'" fill="none" stroke="'+eac+'" stroke-width="3.4" stroke-dasharray="9 6"/>';
+  /* šipky E_A: z hladiny reaktantů přesně k vrcholu; popisky pod hladinou reaktantů, kde je volno */
+  s+=G.arrow(xc,yr,xc,yt+2,{c:ear,w:3,hs:11})+txt(xc+8,yr+24,'E_A_',18,{a:'start',c:ear});
+  if(cat)s+=G.arrow(xg,yr,xg,ytc+2,{c:eac,w:3,hs:11})+txt(xg-8,yr+24,'E_A_ (kat.)',16,{a:'end',c:eac});
+  if(Math.abs(dH)>4){const c=dH<0?'#b45309':'#7c3aed',xa=X1-30,room=Math.abs(dH)*k>30;s+=G.arrow(xa,yr,xa,yp+(dH<0?-2:2),{c:c,w:3,hs:11})+(room?txt(xa-10,(yr+yp)/2+6,'ΔH',18,{a:'end',c:c}):txt(xa+2,Math.min(yr,yp)-10,'ΔH',18,{a:'middle',c:c}))}
+  s+=txt(X0+4,yr-10,'reaktanty',15,{a:'start',c:C.mut})+txt(X1-74,yp+(yp+26<VH-48?26:-12),'produkty',15,{c:C.mut});
+  s+='<circle cx="'+r1(xc)+'" cy="'+r1(yt)+'" r="6" fill="'+ear+'"/>'+txt(xc+12,yt-10,'aktivovaný komplex',14,{a:'start',c:ear});
   fig.innerHTML=svgO(VW,VH,'Energetický profil reakce',s);o1.textContent=czs(dH)+' kJ·mol⁻¹';o2.textContent=cz(EA)+' kJ·mol⁻¹';
   const exo=dH<0;out.innerHTML='<p style="margin:0"><span class="badge" style="font-size:14px;background:'+(dH===0?'#5b6472':exo?'#b45309':'#7c3aed')+'">'+(dH===0?'ΔH = 0':exo?'exotermická':'endotermická')+'</span> '+(exo?'Produkty mají nižší energii než reaktanty, rozdíl se uvolní do okolí jako teplo (ΔH < 0).':dH>0?'Produkty mají vyšší energii než reaktanty, soustava teplo z okolí přijímá (ΔH > 0).':'Reaktanty i produkty mají stejnou energii.')+(cat?' <b>Katalyzátor</b> sníží aktivační energii, reakce poběží rychleji. Hodnotu ΔH ani polohu rovnováhy ale nezmění.':'')+'</p>';nbsp(out)}
  s1.addEventListener('input',()=>{dH=+s1.value;if(EA<dH+10){EA=dH+10;s2.value=String(EA)}draw()});s2.addEventListener('input',()=>{EA=Math.max(+s2.value,dH+10);draw()});
@@ -2117,7 +2139,7 @@ function kinWidget(){const G=GX,{txt,C}=G;let T=20,N=24,cat=false,run=false,raf=
    5) Le Chatelierův princip: 2 NO2 ⇄ N2O4 ve stříkačce (ΔH < 0)
    ====================================================================== */
 function lechWidget(){const G=GX,{txt,C}=G,{mol,flame,ice,wander}=OX;let N=24,V=1,Tk='n',y=0,x=0,ya=0,xa=0,Va=1,anim=0,raf=0,phase='eq',act=null,t0=performance.now(),tA=0;
- const KT={c:1,n:.25,h:.06},TN={c:'chladno (0 °C)',n:'laboratorní teplota',h:'horko (80 °C)'};
+ const XL0=60,KT={c:1,n:.25,h:.06},TN={c:'chladno (0 °C)',n:'laboratorní teplota',h:'horko (80 °C)'};
  const eqY=(N,V,K)=>{const a=2*K/V;return(-1+Math.sqrt(1+4*a*N))/(2*a)};
  const fig=h('div',{cls:'figw'}),ctl=h('div',{cls:'lechb'}),out=h('div');
  function setEq(){y=eqY(N,V,KT[Tk]);x=(N-y)/2;ya=y;xa=x;Va=V}
@@ -2129,19 +2151,19 @@ function lechWidget(){const G=GX,{txt,C}=G,{mol,flame,ice,wander}=OX;let N=24,V=
  function doAct(a){if(phase!=='eq')return;act=a;const yb=y,xb=x;a[3]();if(a[0]==='pridej'){ya=yb+8;xa=xb}else{ya=yb;xa=xb}Va=V;phase='pred';draw()}
  function answer(dir){const ok=dir===act[4];buzz(ok);if(ok)mood('spark',700);phase='anim';const y1=eqY(N,V,KT[Tk]),x1=(N-y1)/2,y0=ya,x0=xa;tA=performance.now();
   const st=n=>{const k=Math.min(1,(n-tA)/1600),q=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;ya=y0+(y1-y0)*q;xa=x0+(x1-x0)*q;if(k<1)anim=requestAnimationFrame(st);else{y=y1;x=x1;phase='eq';out.innerHTML='';out.append(fbBox(ok,ok?'Správně!':'Tentokrát ne.',(act[4]==='r'?'Rovnováha se posunula <b>doprava → k N₂O₄</b>. ':'Rovnováha se posunula <b>doleva ← k NO₂</b>. ')+act[5]));nbsp(out);draw()}};anim=requestAnimationFrame(st);draw()}
- function frame(n){const t=(n-t0)/1000,X0=40,XL=60,XR=XL+380*Va,Y0=78,Y1=214,c2=ya/Va,K=KT[Tk];
-  let s='<rect width="640" height="330" rx="14" fill="url(#bG)"/>';
-  if(Tk==='h')s+=flame(250,300,1,t,1)+flame(150,300,.8,t+.3,1)+flame(350,300,.8,t+.6,1);if(Tk==='c')s+=ice(100,262,300,40,1);
+ function frame(n){const NW=NARW(),LS=NW?270:380,RE=XL0+LS+60,MX=XL0+LS/2+10,t=(n-t0)/1000,X0=40,XL=60,XR=XL+LS*Va,Y0=78,Y1=214,c2=ya/Va,K=KT[Tk];
+  const VW=NW?440:640,VH=NW?500:330;let s='<rect width="'+VW+'" height="'+VH+'" rx="14" fill="url(#bG)"/>';
+  if(Tk==='h')s+=flame(MX,300,1,t,1)+flame(MX-LS*.26,300,.8,t+.3,1)+flame(MX+LS*.26,300,.8,t+.6,1);if(Tk==='c')s+=ice(XL+40,262,LS-80,40,1);
   s+='<rect x="'+XL+'" y="'+Y0+'" width="'+(XR-XL)+'" height="'+(Y1-Y0)+'" fill="#fff"/><rect x="'+XL+'" y="'+Y0+'" width="'+(XR-XL)+'" height="'+(Y1-Y0)+'" fill="#8a3b12" opacity="'+Math.min(.85,c2*.045).toFixed(3)+'"/>';
   const nn=Math.round(ya),nd=Math.round(xa);for(let i=0;i<nn+nd;i++){const p=wander(i,t*1.4,XL+16,Y0+16,XR-XL-32,Y1-Y0-32,1.2);s+=mol(p[0],p[1],i<nn?'NO2':'N2O4',{k:.4,rot:(t*80+i*47)%360})}
-  s+='<rect x="'+(XL-6)+'" y="'+(Y0-10)+'" width="400" height="'+(Y1-Y0+20)+'" rx="12" fill="none" stroke="#7f93ad" stroke-width="4"/>';
-  s+='<rect x="'+XR+'" y="'+(Y0+2)+'" width="16" height="'+(Y1-Y0-4)+'" rx="4" fill="#56606d"/><rect x="'+(XR+16)+'" y="'+((Y0+Y1)/2-8)+'" width="'+(500-XR)+'" height="16" fill="#9aa3ae"/><rect x="'+(516)+'" y="'+(Y0+10)+'" width="16" height="'+(Y1-Y0-20)+'" rx="5" fill="#56606d"/>';
-  s+=txt(250,40,'2 NO_2_(g)  ⇄  N_2_O_4_(g)',22,{})+txt(250,62,'ΔH < 0 (přímá reakce exotermická)',14,{c:C.mut});
+  s+='<rect x="'+(XL-6)+'" y="'+(Y0-10)+'" width="'+(LS+20)+'" height="'+(Y1-Y0+20)+'" rx="12" fill="none" stroke="#7f93ad" stroke-width="4"/>';
+  s+='<rect x="'+XR+'" y="'+(Y0+2)+'" width="16" height="'+(Y1-Y0-4)+'" rx="4" fill="#56606d"/><rect x="'+(XR+16)+'" y="'+((Y0+Y1)/2-8)+'" width="'+(RE-XR)+'" height="16" fill="#9aa3ae"/><rect x="'+(RE+16)+'" y="'+(Y0+10)+'" width="16" height="'+(Y1-Y0-20)+'" rx="5" fill="#56606d"/>';
+  s+=txt(MX,40,'2 NO_2_(g)  ⇄  N_2_O_4_(g)',22,{})+txt(MX,62,'ΔH < 0 (přímá reakce exotermická)',14,{c:C.mut});
   /* sloupce */
-  const bx=556,by=280,sc=9;s+='<rect x="'+(bx-14)+'" y="36" width="96" height="270" rx="12" fill="#fff" stroke="#d3dbe5"/><path d="M'+(bx-6)+' '+by+'H'+(bx+76)+'" stroke="'+C.dark+'" stroke-width="2"/>';
-  s+='<rect x="'+bx+'" y="'+(by-ya*sc)+'" width="30" height="'+(ya*sc)+'" rx="4" fill="#9a4a1e"/><rect x="'+(bx+38)+'" y="'+(by-xa*sc)+'" width="30" height="'+(xa*sc)+'" rx="4" fill="#cbd5e1" stroke="#94a3b8"/>'+txt(bx+15,by+18,'NO₂',13,{})+txt(bx+53,by+18,'N₂O₄',13,{})+txt(bx+34,56,'n (mol)',13,{c:C.mut});
-  const Q=(xa/Va)/Math.pow(ya/Va,2);s+=txt(250,262,'K_C_ = '+cz(K,2)+(phase==='eq'?'':'   ·   Q = '+cz(Q,2)),16,{c:phase==='pred'?'#D7262E':C.dark})+txt(250,284,TN[Tk]+(Va<.9?' · stlačeno':''),14,{c:C.mut});
-  fig.innerHTML=svgO(640,330,'Stříkačka se směsí oxidu dusičitého a jeho dimeru',s);
+  const bx=NW?MX-34:556,by=NW?476:280,sc=NW?5:9,BT=NW?330:36;s+='<rect x="'+(bx-14)+'" y="'+BT+'" width="96" height="'+(by+26-BT)+'" rx="12" fill="#fff" stroke="#d3dbe5"/><path d="M'+(bx-6)+' '+by+'H'+(bx+76)+'" stroke="'+C.dark+'" stroke-width="2"/>';
+  s+='<rect x="'+bx+'" y="'+(by-ya*sc)+'" width="30" height="'+(ya*sc)+'" rx="4" fill="#9a4a1e"/><rect x="'+(bx+38)+'" y="'+(by-xa*sc)+'" width="30" height="'+(xa*sc)+'" rx="4" fill="#cbd5e1" stroke="#94a3b8"/>'+txt(bx+15,by+18,'NO₂',13,{})+txt(bx+53,by+18,'N₂O₄',13,{})+txt(bx+34,BT+20,'n (mol)',13,{c:C.mut});
+  const Q=(xa/Va)/Math.pow(ya/Va,2);s+=txt(MX,262,'K_C_ = '+cz(K,2)+(phase==='eq'?'':'   ·   Q = '+cz(Q,2)),16,{c:phase==='pred'?'#D7262E':C.dark})+txt(MX,284,TN[Tk]+(Va<.9?' · stlačeno':''),14,{c:C.mut});
+  fig.innerHTML=svgO(VW,VH,'Stříkačka se směsí oxidu dusičitého a jeho dimeru',s);
   if(phase!=='eq'||!document.body.contains(fig)){}raf=requestAnimationFrame(frame)}
  function draw(){ctl.innerHTML='';if(phase==='eq'){ACT.forEach(a=>{const b=h('button',{cls:'btn s sm',on:{click:()=>{out.innerHTML='';doAct(a)}}},a[1]);b.disabled=!a[2]();ctl.append(b)});ctl.append(h('button',{cls:'chip',on:{click:()=>{N=24;V=1;Tk='n';setEq();out.innerHTML='';draw()}}},'↺ Výchozí stav'))}
   else if(phase==='pred'){ctl.append(h('span',{cls:'pq'},'Akce: '+act[1].toLowerCase()+'. Kam se posune rovnováha?'),h('button',{cls:'btn sm',on:{click:()=>answer('l')}},'← k NO₂'),h('button',{cls:'btn sm',on:{click:()=>answer('r')}},'k N₂O₄ →'))}
@@ -2172,19 +2194,19 @@ function phWidget(o){o=o||{};const G=GX,{txt,C}=G;let S=PHS[o.start||0],addA=0,a
  const conc=()=>{const V=50+addA+addB,k=50/V,c={};for(const e in S.c)c[e]=S.c[e]*k;c.Cl=(c.Cl||0)+addA*.1/V;c.Na=(c.Na||0)+addB*.1/V;return c};
  function pick(s){S=s;addA=addB=0;pred=null;shown=false;tr=[];[...sel.children].forEach((b,i)=>b.classList.toggle('on',PHS[i]===s));draw()}
  PHS.forEach(s=>sel.append(h('button',{cls:'chip'+(s===S?' on':''),html:s.n,on:{click:()=>pick(s)}})));
- function draw(){const pH=solvePH(conc()),col=uic(pH),VW=640,VH=330;if(shown&&(!tr.length||tr[tr.length-1][0]!==addB-addA))tr.push([addB-addA,pH]);
+ function draw(){const pH=solvePH(conc()),col=uic(pH),NW=NARW(),VW=NW?440:640,VH=NW?640:330;if(shown&&(!tr.length||tr[tr.length-1][0]!==addB-addA))tr.push([addB-addA,pH]);
   let s='<rect width="'+VW+'" height="'+VH+'" rx="14" fill="url(#bG)"/>';
   const B=OX.beaker(40,90,190,200,{lv:.78,fill:'#eaf4fb',tint:shown?col:'#eaf4fb',ta:shown?.85:.0});s+=B.liq+B.glass;
-  s+=txt(135,72,S.n+(S.k==='voda'?'':' (0,1 mol·dm⁻³)'),16,{})+txt(135,318,(addA?'+ '+addA+' cm³ HCl  ':'')+(addB?'+ '+addB+' cm³ NaOH':''),13,{c:C.mut});
+  s+=txt(135,72,S.n+(S.k==='voda'?'':' (0,1 mol·dm⁻³)'),16,{})+txt(135,NW?314:318,(addA?'+ '+addA+' cm³ HCl  ':'')+(addB?'+ '+addB+' cm³ NaOH':''),(NW?15:13),{c:C.mut});
   /* pH-metr */
-  s+='<rect x="262" y="96" width="150" height="96" rx="14" fill="#2b313a"/><rect x="274" y="108" width="126" height="48" rx="8" fill="#c9f2d3"/>'+txt(337,145,shown?cz(pH,2):'?',30,{c:'#14532d'})+txt(337,178,'pH-metr',13,{c:'#cbd5e1'})+'<path d="M300 192 C300 240 210 220 200 160" fill="none" stroke="#2b313a" stroke-width="3"/><rect x="194" y="120" width="12" height="130" rx="5" fill="#94a3b8"/>';
+  s+='<rect x="262" y="96" width="150" height="96" rx="14" fill="#2b313a"/><rect x="274" y="108" width="126" height="48" rx="8" fill="#c9f2d3"/>'+txt(337,145,shown?cz(pH,2):'?',30,{c:'#14532d'})+txt(337,178,'pH-metr',(NW?15:13),{c:'#cbd5e1'})+'<path d="M300 192 C300 240 210 220 200 160" fill="none" stroke="#2b313a" stroke-width="3"/><rect x="194" y="120" width="12" height="130" rx="5" fill="#94a3b8"/>';
   /* stupnice */
-  const sx=262,sw=350,sy=226;for(let i=0;i<14;i++)s+='<rect x="'+(sx+i*sw/14)+'" y="'+sy+'" width="'+(sw/14+.5)+'" height="22" fill="'+uic(i+.5)+'"/>';
-  for(let i=0;i<=14;i+=2)s+=txt(sx+i*sw/14,sy+40,String(i),13,{c:C.mut});s+=txt(sx,sy+60,'kyselé',13,{a:'start',c:'#b91c1c'})+txt(sx+sw/2,sy+60,'neutrální',13,{c:'#15803d'})+txt(sx+sw,sy+60,'zásadité',13,{a:'end',c:'#4c1d95'});
+  const sx=NW?30:262,sw=NW?380:350,sy=NW?334:226;for(let i=0;i<14;i++)s+='<rect x="'+(sx+i*sw/14)+'" y="'+sy+'" width="'+(sw/14+.5)+'" height="22" fill="'+uic(i+.5)+'"/>';
+  for(let i=0;i<=14;i+=2)s+=txt(sx+i*sw/14,sy+40,String(i),(NW?15:13),{c:C.mut});s+=txt(sx,sy+60,'kyselé',(NW?15:13),{a:'start',c:'#b91c1c'})+txt(sx+sw/2,sy+60,'neutrální',(NW?15:13),{c:'#15803d'})+txt(sx+sw,sy+60,'zásadité',(NW?15:13),{a:'end',c:'#4c1d95'});
   if(shown){const px=sx+pH/14*sw;s+='<path d="M'+px+' '+(sy-2)+'l-8 -12h16z" fill="'+C.dark+'"/><path d="M'+px+' '+sy+'V'+(sy+22)+'" stroke="#fff" stroke-width="3"/>'}
   /* graf titrace */
-  const gx=430,gy=20,gw=190,gh=180;s+='<rect x="'+gx+'" y="'+gy+'" width="'+gw+'" height="'+gh+'" rx="12" fill="#fff" stroke="#d3dbe5"/>'+txt(gx+10,gy+18,'pH',13,{a:'start',it:true,c:C.mut})+txt(gx+gw-8,gy+gh-6,'přidáno (cm³)',11,{a:'end',c:C.mut});
-  const TX=v=>gx+gw/2+v*(gw-30)/40,TY=p=>gy+gh-20-p/14*(gh-36);s+='<path d="M'+(gx+gw/2)+' '+(gy+12)+'V'+(gy+gh-20)+'M'+(gx+8)+' '+TY(7)+'H'+(gx+gw-8)+'" stroke="#e3e8ee"/>'+txt(gx+14,gy+gh-6,'← HCl',11,{a:'start',c:'#b91c1c'})+txt(gx+gw/2+6,gy+gh-22,'NaOH →',11,{a:'start',c:'#4c1d95'});
+  const gx=NW?20:430,gy=NW?420:20,gw=NW?400:190,gh=NW?205:180,f11=NW?14:11;s+='<rect x="'+gx+'" y="'+gy+'" width="'+gw+'" height="'+gh+'" rx="12" fill="#fff" stroke="#d3dbe5"/>'+txt(gx+10,gy+18,'pH',NW?15:13,{a:'start',it:true,c:C.mut})+txt(gx+gw-8,gy+gh-6,'přidáno (cm³)',f11,{a:'end',c:C.mut});
+  const TX=v=>gx+gw/2+v*(gw-30)/40,TY=p=>gy+gh-20-p/14*(gh-36);s+='<path d="M'+(gx+gw/2)+' '+(gy+12)+'V'+(gy+gh-20)+'M'+(gx+8)+' '+TY(7)+'H'+(gx+gw-8)+'" stroke="#e3e8ee"/>'+txt(gx+14,gy+gh-6,'← HCl',f11,{a:'start',c:'#b91c1c'})+txt(gx+gw/2+6,gy+gh-22,'NaOH →',f11,{a:'start',c:'#4c1d95'});
   if(tr.length){const L=tr.slice().sort((a,b)=>a[0]-b[0]);s+='<path d="'+L.map((p,i)=>(i?'L':'M')+TX(p[0]).toFixed(1)+' '+TY(p[1]).toFixed(1)).join('')+'" fill="none" stroke="'+C.red+'" stroke-width="2.4"/>'+L.map(p=>'<circle cx="'+TX(p[0]).toFixed(1)+'" cy="'+TY(p[1]).toFixed(1)+'" r="3" fill="'+uic(p[1])+'" stroke="#20262F" stroke-width=".8"/>').join('')}
   fig.innerHTML=svgO(VW,VH,'pH laboratoř',s);
   ctl.innerHTML='';out.innerHTML='';
@@ -2204,13 +2226,14 @@ const GIB=[
 function gibbsWidget(){const G=GX,{txt,C}=G;let R=GIB[0],dH=R.H,dS=R.S,T=298;
  const fig=h('div',{cls:'figw'}),out=h('div',{cls:'mres'}),sH=rng(-250,250,1,dH,'ΔH'),sS=rng(-250,250,1,dS,'ΔS'),sT=rng(100,1500,10,T,'Teplota'),oH=h('b',{cls:'slo'}),oS=h('b',{cls:'slo'}),oT=h('b',{cls:'slo'});
  const chips=h('div',{cls:'mchips'},GIB.map(r=>h('button',{cls:'chip'+(r===R?' on':''),html:r.n,on:{click:e=>{R=r;dH=r.H;dS=r.S;sH.value=String(Math.round(dH));sS.value=String(Math.round(dS));[...chips.children].forEach(b=>b.classList.toggle('on',b===e.currentTarget));draw()}}})));
- function draw(){const VW=640,VH=300,X0=70,X1=610,Y0=30,Y1=260,g=t=>dH-t*dS/1000,gm=300,X=t=>X0+(t-0)/1600*(X1-X0),Y=v=>(Y0+Y1)/2-v/gm*(Y1-Y0)/2,cl2=v=>Math.max(Y0,Math.min(Y1,v));
+ function draw(){const NW=NARW(),VW=NW?440:640,VH=300,X0=70,X1=VW-30,Y0=30,Y1=260,g=t=>dH-t*dS/1000,gm=300,X=t=>X0+(t-0)/1600*(X1-X0),Y=v=>(Y0+Y1)/2-v/gm*(Y1-Y0)/2,cl2=v=>Math.max(Y0,Math.min(Y1,v));
   let s='<rect width="'+VW+'" height="'+VH+'" rx="14" fill="url(#bG)"/><rect x="'+X0+'" y="'+Y0+'" width="'+(X1-X0)+'" height="'+((Y1-Y0)/2)+'" fill="#fee2e2" opacity=".55"/><rect x="'+X0+'" y="'+((Y0+Y1)/2)+'" width="'+(X1-X0)+'" height="'+((Y1-Y0)/2)+'" fill="#dcfce7" opacity=".7"/>';
-  s+=txt(X0+8,Y0+20,'ΔG > 0: neprobíhá samovolně',14,{a:'start',c:'#b91c1c',halo:'#fff',hw:4})+txt(X0+8,Y1-10,'ΔG < 0: probíhá samovolně (spontánně)',14,{a:'start',c:'#15803d',halo:'#fff',hw:4});
-  s+='<path d="M'+X0+' '+Y((0))+'H'+X1+'" stroke="'+C.dark+'" stroke-width="2"/>'+txt(X0-8,Y(0)+5,'0',14,{a:'end'})+txt(X0-8,Y0+12,'ΔG',16,{a:'end',it:true});
-  [0,400,800,1200,1600].forEach(t=>s+=txt(X(t),Y1+20,String(t),12,{c:C.mut}));s+=txt(X1,Y1+36,'T (K)',13,{a:'end',c:C.mut,it:true});
+  s+='<path d="M'+X0+' '+Y((0))+'H'+X1+'" stroke="'+C.dark+'" stroke-width="2"/>'+txt(X0-8,Y(0)+5,'0',(NW?16:14),{a:'end'})+txt(X0-8,Y0+12,'ΔG',(NW?18:16),{a:'end',it:true})+txt(X0-8,Y0+30,'(kJ)',(NW?14:12),{a:'end',c:C.mut});
+  [0,400,800,1200,1600].forEach(t=>s+=txt(X(t),Y1+20,String(t),(NW?15:12),{c:C.mut}));s+=txt(X1,Y1+36,'T (K)',(NW?15:13),{a:'end',c:C.mut,it:true});
   s+='<path d="M'+X(0)+' '+cl2(Y(g(0)))+'L'+X(1600)+' '+cl2(Y(g(1600)))+'" stroke="#1d6fb8" stroke-width="3.4" clip-path="none"/>';
-  const Te=dS!==0?dH*1000/dS:null;if(Te&&Te>0&&Te<1600)s+='<path d="M'+X(Te)+' '+Y0+'V'+Y1+'" stroke="#7c3aed" stroke-dasharray="5 5"/>'+txt(X(Te)+4,Y0+38,'T = '+cz(Te)+' K',13,{a:'start',c:'#7c3aed'});
+  const Te=dS!==0?dH*1000/dS:null;if(Te&&Te>0&&Te<1600)s+='<path d="M'+X(Te)+' '+Y0+'V'+Y1+'" stroke="#7c3aed" stroke-dasharray="5 5"/>'+txt(X(Te)+(X(Te)>X1-110?-4:4),Y(0)-8,'T = '+cz(Te)+' K',(NW?15:13),{a:X(Te)>X1-110?'end':'start',c:'#7c3aed'});
+  const zr=X(T)<(X0+X1)/2,zl=(y,t,c)=>{const fs=NW?16:14,w=t.length*fs*.56+12,x=zr?X1-4-w:X0+4;return '<rect x="'+x.toFixed(0)+'" y="'+(y-fs-2)+'" width="'+w.toFixed(0)+'" height="'+(fs+9)+'" rx="6" fill="#fff" opacity=".92"/>'+txt(x+6,y,t,fs,{a:'start',c:c})};
+  s+=zl(Y0+22,'ΔG > 0: neprobíhá samovolně','#b91c1c')+zl((Y0+Y1)/2+24,NW?'ΔG < 0: probíhá samovolně':'ΔG < 0: probíhá samovolně (spontánně)','#15803d');
   const gv=g(T);s+='<path d="M'+X(T)+' '+Y0+'V'+Y1+'" stroke="#D7262E" stroke-width="1.6"/><circle cx="'+X(T)+'" cy="'+cl2(Y(gv))+'" r="8" fill="#D7262E" stroke="#fff" stroke-width="2.4"/>';
   fig.innerHTML=svgO(VW,VH,'Graf závislosti Gibbsovy energie na teplotě',s);
   oH.textContent=czs(dH,1)+' kJ';oS.textContent=czs(dS,1)+' J·K⁻¹';oT.textContent=cz(T)+' K ('+cz(T-273)+' °C)';
@@ -2232,15 +2255,15 @@ function beketovWidget(){const G=GX,{txt,C}=G;let P=PLT[1],S=SOL[3],pred=null,sh
  function setP(p){P=p;shown=false;pred=null;[...cp.children].forEach((b,i)=>b.classList.toggle('on',PLT[i]===p));draw()}
  function setS(s){S=s;shown=false;pred=null;[...cs.children].forEach((b,i)=>b.classList.toggle('on',SOL[i]===s));draw()}
  PLT.forEach(p=>cp.append(h('button',{cls:'chip'+(p===P?' on':''),on:{click:()=>setP(p)}},p[1]+' '+p[0])));SOL.forEach(s=>cs.append(h('button',{cls:'chip'+(s===S?' on':''),html:s[1],on:{click:()=>setS(s)}})));
- function frame(n){const k=shown&&re()?Math.min(1,(n-t0)/2600):0,t=n/1000;let s='<rect width="640" height="300" rx="14" fill="url(#bG)"/>';
+ function frame(n){const NW=NARW(),k=shown&&re()?Math.min(1,(n-t0)/2600):0,t=n/1000;let s='<rect width="640" height="300" rx="14" fill="url(#bG)"/>';
   let tint=S[3];if(S[0]==='Cu'&&k>0){tint='rgba(90,166,230,'+(1-.75*k).toFixed(2)+')'}
   const B=OX.beaker(200,70,240,210,{lv:.74,tint,ta:S[0]==='Cu'?.75:.35});s+=B.liq;
   if(S[0]==='H'&&k>0)s+=OX.bubbles(305,262,B.ly+4,t,10,{v:60,w:30,a:k})+OX.bubbles(335,262,B.ly+4,t,10,{v:70,w:30,seed:6,a:k});
   s+='<rect x="290" y="34" width="60" height="230" rx="6" fill="'+P[2]+'" stroke="#4b5563" stroke-width="1.6"/>';
   if(k>0&&S[0]!=='H'){const dep=PLT.find(p=>p[0]===S[0]);for(let i=0;i<40;i++){const yy=B.ly+8+G.rnd(i,3)*(250-B.ly),xx=i%2?290-2-G.rnd(i,4)*6*k:350+2+G.rnd(i,4)*6*k,r=(2+G.rnd(i,5)*4)*k;if(yy<262)s+='<circle cx="'+xx.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="'+r.toFixed(1)+'" fill="'+(dep?dep[2]:'#888')+'" stroke="#0003" stroke-width=".6"/>'}
    s+='<rect x="290" y="'+(B.ly)+'" width="60" height="'+(264-B.ly)+'" rx="4" fill="'+(PLT.find(p=>p[0]===S[0])||[0,0,'#999'])[2]+'" opacity="'+(.55*k).toFixed(2)+'"/>'}
-  s+=B.glass+txt(320,24,P[1]+' '+P[0],17,{})+txt(470,B.ly+30,'roztok '+S[1],16,{a:'start'})+txt(470,B.ly+52,'(ionty '+S[2]+')',14,{a:'start',c:C.mut});
-  fig.innerHTML=svgO(640,300,'Kovový plíšek v roztoku soli',s);if(k<1&&shown)raf=requestAnimationFrame(frame)}
+  s+=B.glass+txt(320,24,P[1]+' '+P[0],17,{})+txt(470,B.ly+30,'roztok '+S[1],16,{a:'start'})+txt(470,B.ly+52,'(ionty '+S[2]+')',(NW?16:14),{a:'start',c:C.mut});
+  fig.innerHTML=NARW()?svgO(470,300,'Kovový plíšek v roztoku soli','<g transform="translate(-150,0)">'+s+'</g>'):svgO(640,300,'Kovový plíšek v roztoku soli',s);if(k<1&&shown)raf=requestAnimationFrame(frame)}
  function draw(){cancelAnimationFrame(raf);ctl.innerHTML='';out.innerHTML='';
   ser.innerHTML=MET.map(([e,v])=>'<span class="'+(e===P[0]?'p':e===S[0]?'s':'')+'"><b>'+e+'</b><small>'+cz(v,2)+'</small></span>').join('');
   if(P[0]===S[0]){out.append(h('p',{cls:'mut',style:'margin:8px 0 0'},'Kov i roztok obsahují stejný prvek, nic se nestane. Vyber jinou kombinaci.'));frame(performance.now());return}
@@ -2353,7 +2376,7 @@ const CHB={
 'termo-entalpie':()=>two(col(
   tx('Entalpie','<p>Většina reakcí probíhá v otevřených nádobách za stálého tlaku. Pro ně zavádíme <b>entalpii H</b> (H = U + pV), celkovou energii uloženou v soustavě.</p><div class="def">Za stálého objemu: ΔU = Q<sub>V</sub>. Za stálého tlaku: <b>ΔH = Q<sub>p</sub></b>, teplo dodané soustavě se spotřebuje na zvýšení její entalpie.</div><p><b>Reakční teplo</b> je teplo, které soustava přijme nebo odevzdá, proběhne-li reakce v jednotkovém rozsahu (podle koeficientů rovnice) a teplota reaktantů i produktů je stejná. Standardní reakční teplo ΔH°<sub>298</sub> platí pro 25 °C a 101,325 kPa.</p>'),
   tx('Termochemická rovnice','<p>Je doplněná o <b>stavy látek</b> (g, l, s, aq) a <b>reakční teplo</b>:</p><p class="eqn">2 H₂(g) + O₂(g) → 2 H₂O(g) &nbsp; ΔH° = −483,7 kJ</p><p class="eqn">2 H₂(g) + O₂(g) → 2 H₂O(l) &nbsp; ΔH° = −571,7 kJ</p><p>Proč se hodnoty liší? Kondenzací vodní páry se uvolní další teplo. Proto je nutné stavy psát!</p><ul><li><b>exotermická</b> reakce: soustava teplo uvolňuje, <b>ΔH < 0</b></li><li><b>endotermická</b> reakce: soustava teplo přijímá, <b>ΔH > 0</b></li></ul>')),
- col(profWidget({dH:-80,EA:100}),alink('hi',4))),
+ col(profWidget({dH:-80,EA:100}),alink('hi',6))),
 'termo-zakony':()=>two(col(
   tx('1. termochemický zákon','<div class="def">Reakční teplo přímé a zpětné reakce se za stejných podmínek <b>liší jen znaménkem</b>. (Lavoisier, Laplace)</div><p class="eqn">CO(g) + H₂O(g) → CO₂(g) + H₂(g) &nbsp; ΔH° = −41,1 kJ·mol⁻¹</p><p class="eqn">CO₂(g) + H₂(g) → CO(g) + H₂O(g) &nbsp; ΔH° = +41,1 kJ·mol⁻¹</p>'),
   tx('2. termochemický zákon (Hessův)','<div class="def">Výsledné reakční teplo závisí <b>jen na počátečním a konečném stavu</b> soustavy, ne na přechodných stavech. (G. H. Hess)</div><p>Díky němu lze vypočítat reakční tepla reakcí, které nejde změřit přímo, a sčítat termochemické rovnice jako algebraické rovnice.</p>'),alink('hess')),
@@ -2434,17 +2457,22 @@ const CHB={
  col(alink('ely')))};
 
 /* graf změn koncentrací v čase */
-function kinGraph(){const G=GX,{txt,C}=G;let s='<rect width="560" height="260" rx="14" fill="url(#bG)"/>'+G.arrow(60,226,60,24,{c:C.dark,w:2,hs:9})+G.arrow(60,226,540,226,{c:C.dark,w:2,hs:9})+txt(46,36,'c',20,{it:true})+txt(530,250,'t',20,{it:true});
- const X=t=>60+t*460,Y=c=>226-c*180;let a='',p='';for(let i=0;i<=60;i++){const t=i/60,ca=Math.exp(-4*t);a+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(ca).toFixed(1);p+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(1-ca).toFixed(1)}
- s+='<path d="'+a+'" fill="none" stroke="#D7262E" stroke-width="3.4"/><path d="'+p+'" fill="none" stroke="#1d6fb8" stroke-width="3.4"/>'+txt(120,60,'reaktanty',16,{a:'start',c:'#D7262E'})+txt(400,98,'produkty',16,{a:'start',c:'#1d6fb8'});
- s+='<path d="M'+X(.05)+' '+Y(Math.exp(-.2))+'l60 -56" stroke="#5b6472" stroke-dasharray="4 4"/>'+txt(X(.05)+64,Y(Math.exp(-.2))-60,'na začátku rychle',13,{a:'start',c:'#5b6472'});
- return h('div',{cls:'card figc2',html:svgO(560,260,'Graf změny koncentrací reaktantů a produktů v čase',s)},h('p',{cls:'figcap'},'Koncentrace reaktantů klesá a produktů roste. Rychlost (sklon křivky) je největší na začátku.'))}
+function kinGraph(){const G=GX,{txt,C}=G,NW=NARW(),VW=NW?440:560,XE=VW-20,F=NW?1.25:1;let s='<rect width="'+VW+'" height="260" rx="14" fill="url(#bG)"/>'+G.arrow(60,226,60,24,{c:C.dark,w:2,hs:9})+G.arrow(60,226,XE,226,{c:C.dark,w:2,hs:9})+txt(70,24,'c (mol·dm⁻³)',15*F,{a:'start',c:C.mut})+txt(XE-6,250,'t (s)',16*F,{a:'end',c:C.mut});
+ const X=t=>60+t*(XE-80),Y=c=>226-c*180;let a='',p='';for(let i=0;i<=60;i++){const t=i/60,ca=Math.exp(-4*t);a+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(ca).toFixed(1);p+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(1-ca).toFixed(1)}
+ s+='<path d="'+a+'" fill="none" stroke="#D7262E" stroke-width="3.4"/><path d="'+p+'" fill="none" stroke="#1d6fb8" stroke-width="3.4"/>'+txt(X(.62),Y(Math.exp(-4*.62))-12,'reaktanty',16*F,{a:'start',c:'#D7262E'})+txt(X(.62),Y(1-Math.exp(-4*.62))-14,'produkty',16*F,{a:'start',c:'#1d6fb8'});
+ return h('div',{cls:'card figc2',html:svgO(VW,260,'Graf změny koncentrací reaktantů a produktů v čase',s)},h('p',{cls:'figcap'},'Koncentrace reaktantů klesá a produktů roste. Rychlost (sklon křivky) je největší na začátku.'))}
 /* stupnice pH s příklady */
 function phScale(){const ex=[[1,'žaludeční šťáva'],[2.5,'citronová šťáva'],[3,'ocet'],[5.5,'kůže'],[7,'čistá voda'],[7.4,'krev'],[8.3,'mořská voda'],[11,'amoniak (čpavek)'],[12.5,'vápenná voda'],[13.5,'hydroxid sodný (louh)']];
+ const cap=h('p',{cls:'figcap'},'Stupnice pH s barvami univerzálního indikátoru. Snížení pH o 1 znamená 10× vyšší koncentraci H₃O⁺.');
+ if(NARW()){const T=44,B=548,Y=p=>T+p/14*(B-T);let s='<rect width="440" height="584" rx="14" fill="url(#bG)"/>';for(let i=0;i<14;i++)s+='<rect x="70" y="'+Y(i).toFixed(1)+'" width="40" height="'+((B-T)/14+.5).toFixed(1)+'" fill="'+uic(i+.5)+'"/>';
+  for(let i=0;i<=14;i+=1)s+=GX.txt(60,Y(i)+5,String(i),15,{a:'end',c:'#5b6472'});
+  s+=GX.txt(90,30,'kyselé',15,{c:'#b91c1c'})+GX.txt(90,570,'zásadité',15,{c:'#4c1d95'});
+  let last=-99;ex.forEach(([p,n])=>{const y0=Y(p);let y=Math.max(y0,last+30);last=y;s+='<path d="M112 '+y0.toFixed(1)+'H150L170 '+y.toFixed(1)+'H184" fill="none" stroke="#20262F" stroke-width="1.4"/>'+GX.txt(190,y+5,n+' ('+String(p).replace('.',',')+')',16,{a:'start',c:'#20262F'})});
+  return h('div',{cls:'card figc2',html:svgO(440,584,'Stupnice pH s příklady',s)},cap)}
  let s='<rect width="560" height="230" rx="14" fill="url(#bG)"/>';for(let i=0;i<14;i++)s+='<rect x="'+(30+i*500/14)+'" y="96" width="'+(500/14+.5)+'" height="34" fill="'+uic(i+.5)+'"/>';
  for(let i=0;i<=14;i++)s+=GX.txt(30+i*500/14,146,String(i),12,{c:'#5b6472',halo:'#eef3f8',hw:3});
  const RW=[[0,0],[1,0],[0,1],[1,0],[0,0],[1,1],[0,1],[1,0],[0,0],[1,1]];ex.forEach(([p,n],i)=>{const x=30+p*500/14,[dn,r]=RW[i],y1=dn?130:96,y2=dn?(r?186:162):(r?48:72),an=p>13?'end':p<1.5?'start':'middle';s+='<path d="M'+x+' '+y1+'V'+y2+'" stroke="#20262F" stroke-width="1.4"/>'+GX.txt(an==='end'?x+6:an==='start'?x-6:x,dn?y2+16:y2-6,n,13,{c:'#20262F',a:an})});
- return h('div',{cls:'card figc2',html:svgO(560,230,'Stupnice pH s příklady',s)},h('p',{cls:'figcap'},'Stupnice pH s barvami univerzálního indikátoru. Snížení pH o 1 znamená 10× vyšší koncentraci H₃O⁺.'))}
+ return h('div',{cls:'card figc2',html:svgO(560,230,'Stupnice pH s příklady',s)},cap)}
 
 /* ---------- úvod ---------- */
 function viewHome(){app.className='wide';const best=store.get('best',{}),lab=store.get('lab',{}),done=store.get('done',{});
@@ -2584,7 +2612,7 @@ const DHR=[['C(s) + H₂O(g) → CO(g) + H₂(g)','ΔH°sl(H₂O, g) = −241,8 
 function itemsDH(n){return shuf(DHR).slice(0,n).map(([r,d,v])=>{const f=x=>czs(x,1)+' kJ·mol⁻¹';return{q:'Vypočítej reakční teplo reakce '+r+'. ('+d.replace(/°sl/g,'°<sub>sl</sub>')+')',o:mk4(v,[-v,v+100,v-100,v/2,v*2].map(x=>Math.round(x*10)/10),f),a:0,e:'ΔH° = Σ ΔH°(produkty) − Σ ΔH°(reaktanty) = '+f(v)+'.',g:'termo-zakony'}})}
 function itemsBal(n){return shuf(BAL.filter(b=>!b.rx||Math.random()<.5)).slice(0,n).map(b=>{const sp=b.l.concat(b.r),i=b.k.indexOf(Math.max(...b.k)),c=b.k[i];return{q:'Jaký koeficient patří před '+subF(sp[i])+' v rovnici '+b.l.map(subF).join(' + ')+' → '+b.r.map(subF).join(' + ')+'?',o:mk4(c,[c+1,c-1,c+2,c*2,c-2,1].filter(v=>v>0),String),a:0,e:'Vyčíslená rovnice: '+sp.map((f,j)=>(b.k[j]>1?b.k[j]+' ':'')+subF(f)).slice(0,b.l.length).join(' + ')+' → '+sp.map((f,j)=>(b.k[j]>1?b.k[j]+' ':'')+subF(f)).slice(b.l.length).join(' + '),g:'lab-vycislovani'}})}
 /* ---------- otázky k obrázkům z animací ---------- */
-const QF=[['hi',300,'Co znázorňuje obrázek?',['volné atomy vodíku a jodu po rozštěpení vazeb','molekuly jodovodíku','krystal jodu','katalyzátor'],'Než mohou vzniknout nové vazby H–I, musí se rozštěpit vazby H–H a I–I.','animace-hi-3'],
+const QF=[['hi',398,'Co znázorňuje obrázek?',['aktivovaný komplex: vazby H–H a I–I zanikají a současně vznikají vazby H–I','volné atomy vodíku a jodu po úplném rozštěpení vazeb','molekuly jodovodíku','neúčinnou srážku molekul'],'Při účinné srážce vzniká aktivovaný komplex s nejvyšší energií. Štěpení starých a vznik nových vazeb probíhá současně.','animace-hi-4'],
  ['kat',530,'Co mají obě křivky v grafu společné?',['stejné reakční teplo ΔH','stejnou aktivační energii','stejnou rychlost reakce','stejný mechanismus reakce'],'Katalyzátor snižuje aktivační energii, reakční teplo ΔH se nemění.','animace-kat-5'],
  ['rovn',430,'Co platí v pravé části grafu rychlostí?',['rychlost přímé a zpětné reakce se vyrovnala','obě reakce se zastavily','přímá reakce je rychlejší než zpětná','zpětná reakce neprobíhá'],'Nastala dynamická chemická rovnováha: v₁ = v₂.','animace-rovn-3'],
  ['disoc',300,'Ve které kádince je slabá kyselina?',['v pravé, většina molekul není disociovaná','v levé, je zcela disociovaná','v obou stejně','v žádné'],'Slabá kyselina CH₃COOH disociuje jen částečně.','animace-disoc-3'],
@@ -2592,7 +2620,7 @@ const QF=[['hi',300,'Co znázorňuje obrázek?',['volné atomy vodíku a jodu po
  ['ely',360,'Co vzniká na záporné elektrodě (katodě)?',['sodík','chlor','vodík','kyslík'],'Kationty Na⁺ přijímají elektrony: Na⁺ + e⁻ → Na.','animace-ely-4'],
  ['entr',150,'Ve kterém skupenství má látka největší entropii?',['v plynném','v pevném','v kapalném','všude stejnou'],'Částice plynu jsou nejméně uspořádané.','animace-entr-2'],
  ['pist',200,'Co se děje s plynem, když je píst zafixovaný a zahříváme ho?',['přijímá teplo a celé se spotřebuje na zvýšení jeho vnitřní energie','koná práci a jeho vnitřní energie klesá','vnitřní energie se nemění, teplo projde do okolí','plyn odevzdává teplo okolí'],'Objem se nemění, plyn nekoná práci: ΔU = Q (izochorický děj).','animace-pist-2'],
- ['sraz',620,'Co odpovídá vrcholu energetické křivky?',['aktivovaný komplex (přechodový stav)','produkty reakce','reaktanty před srážkou','katalyzátor'],'V maximu energie se staré vazby štěpí a nové tvoří současně.','animace-sraz-4']];
+ ['sraz',660,'Co odpovídá vrcholu energetické křivky?',['aktivovaný komplex (přechodový stav)','produkty reakce','reaktanty před srážkou','katalyzátor'],'V maximu energie se staré vazby štěpí a nové tvoří současně.','animace-sraz-4']];
 function itemsFig(n){return shuf(QF).slice(0,n).map(([id,f,q,o,e,g])=>{const A=animOf(id);GX.QZ.on=true;let fig;try{fig=svgWrap(A.render(f,{}))}finally{GX.QZ.on=false}return{q,o,a:0,e,g,fig}})}
 function viewTest(q){const k=q.slice(5),S=(a,n)=>shuf(a).slice(0,n);
  if(k==='reakce')runQuiz(k,'Chemické reakce','Podstata reakcí, typy reakcí a vyčíslování.',shuf([...S(QR,8),...itemsBal(2)]));
