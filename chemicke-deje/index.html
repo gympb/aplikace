@@ -1356,7 +1356,12 @@ const TOG=[...Array(10)].map(()=>[]),INIT=[...Array(10)].map((_,i)=>0);
  let sw=0;for(let f=0;f<=NT;f++){if(f===F2-20){for(let i=0;i<10;i++)if(!st[i]){st[i]=1;TOG[i].push(f)}}const p=Math.round(X[f]);set(f,p);
   /* dynamická rovnováha: občas jedna dvojice zreaguje a jiná se rozpadne */
   const eq=(f>F1+170&&f<F2-40)||(f>F2+150);if(eq&&f-sw>=34){sw=f;const ones=[],zs=[];st.forEach((v,i)=>(v?ones:zs).push(i));if(ones.length&&zs.length){const a=ones[Math.floor(rnd(f,1)*ones.length)],b=zs[Math.floor(rnd(f,2)*zs.length)];st[a]=0;TOG[a].push(f);st[b]=1;TOG[b].push(f)}}}})();
-function slot(i,f){const T=TOG[i];let n=0,lt=-999;for(const x of T){if(x<=f){n++;lt=x}}return{s:(INIT[i]+n)%2,tau:cl((f-lt)/14),lt}}
+function slot(i,f){const T=TOG[i];let n=0,lt=-999,tn=1e9;for(const x of T){if(x<=f){n++;lt=x}else if(x<tn)tn=x}
+ /* srážka: 18 snímků přiblížení (H2 doletí k I2), 14 snímků kontaktu (přeskupení vazeb), 18 snímků oddálení; skok při novém startu (F2-20) není srážka */
+ const real=x=>x>0&&x!==F2-20;let g=0;
+ if(real(tn)&&f>=tn-18)g=Math.max(g,es(f,tn-18,tn));
+ if(real(lt)){if(f<=lt+14)g=1;else g=Math.max(g,1-es(f,lt+14,lt+32))}
+ return{s:(INIT[i]+n)%2,tau:real(lt)?cl((f-lt)/14):1,lt:real(lt)?lt:-999,g}}
 const STEPS=[
  {f:0,p:'zr',n:'Na začátku jen výchozí látky',cap:'V uzavřené nádobě je 10 mol vodíku H₂ a 10 mol jodu I₂. Jodovodík HI zatím žádný. Reakce zapisujeme se dvěma šipkami: H₂ + I₂ ⇄ 2 HI, protože je <b>zvratná</b>.'},
  {f:F1,p:'zr',n:'Reakce přímá',cap:'Molekuly H₂ a I₂ se srážejí a vzniká HI. Reaktantů ubývá, a proto se <b>rychlost reakce přímé v₁ zmenšuje</b> (v₁ = k₁·[H₂]·[I₂]).'},
@@ -1377,9 +1382,11 @@ function render(f){const t=f/20;let s=G.bgRect();const run=f>=F2-20?2:1;
  for(let i=0;i<10;i++){const sl=slot(i,f),m1=wander(i*2,t,BX[0]+34,BX[1]+34,BX[2]-68,BX[3]-68,.9),m2=wander(i*2+1,t,BX[0]+34,BX[1]+34,BX[2]-68,BX[3]-68,.9);
   /* konfigurace: 0 = H2 (m1) + I2 (m2), 1 = HI (m1) + HI (m2) */
   const q=.8,c0=[[m1[0]-11*q,m1[1]],[m1[0]+11*q,m1[1]],[m2[0]-21*q,m2[1]],[m2[0]+21*q,m2[1]]],c1=[[m1[0]-22*q,m1[1]],[m2[0]-22*q,m2[1]],[m1[0]+8*q,m1[1]],[m2[0]+8*q,m2[1]]];
-  const tt=es(sl.tau,0,1),A=sl.s?c0:c1,B=sl.s?c1:c0,P=A.map((p,j)=>[lerp(p[0],B[j][0],tt),lerp(p[1],B[j][1],tt)]);const k=sl.s;
-  if(sl.tau<1&&sl.lt>0)s+='<circle cx="'+r1((m1[0]+m2[0])/2)+'" cy="'+r1((m1[1]+m2[1])/2)+'" r="'+r1(20+40*sl.tau)+'" fill="url(#gW)" opacity="'+r1((1-sl.tau)*90)/100+'"/>';
-  const bo=k?tt:1-tt,bn=1-bo;/* bo = síla vazeb HI */
+  /* při srážce se molekuly dotknou: H2 nad I2 → aktivovaný komplex (čtverec atomů), vazby se přeskupí, produkty se rozletí */
+  const M=[m2[0],m2[1]-6],CX=[[-15,-13],[15,-13],[-15,13],[15,13]];
+  const k=sl.s,tt=es(sl.tau,0,1),base=k?c1:c0,P=base.map((p,j)=>[lerp(p[0],M[0]+CX[j][0],sl.g),lerp(p[1],M[1]+CX[j][1],sl.g)]);
+  if(sl.tau<1&&sl.lt>0)s+='<circle cx="'+r1(M[0])+'" cy="'+r1(M[1])+'" r="'+r1(24+30*sl.tau)+'" fill="url(#gW)" opacity="'+r1((1-sl.tau)*90)/100+'"/>';
+  const bo=k?tt:1-tt,bn=1-bo;/* bo = síla vazeb H–I */
   s+=stick(P[0][0],P[0][1],P[1][0],P[1][1],1,4.5,bn)+stick(P[2][0],P[2][1],P[3][0],P[3][1],1,4.5,bn)+stick(P[0][0],P[0][1],P[2][0],P[2][1],1,4.5,bo)+stick(P[1][0],P[1][1],P[3][0],P[3][1],1,4.5,bo);
   s+='<g'+G.tipA(k?'hi':'reaktant')+'>'+atom(P[2][0],P[2][1],'I',{k:.8})+atom(P[3][0],P[3][1],'I',{k:.8})+atom(P[0][0],P[0][1],'H',{k:.85})+atom(P[1][0],P[1][1],'H',{k:.85})+'</g>'}
  /* grafy */
