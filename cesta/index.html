@@ -1068,8 +1068,28 @@ function renderHome(){const g=load(KG,null),mine=[...VARS].sort((a,b)=>(b.update
 async function exportVar(v){const data=JSON.stringify({app:'cesta-vondrys',v:1,hry:[v]},null,1),name='Cesta – '+((v.title||'hra').replace(/[\\/:*?"<>|]/g,'').trim()||'hra')+'.json';
   try{const C=window.claude,dl=C&&C.use?await C.use('downloads'):null;if(dl){await dl.save({filename:name,data:new TextEncoder().encode(data).buffer});say('Hotovo, soubor je stažený.');return}}catch(e){if(e&&e.code==='declined')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+/* import otázek z cizího JSON (např. z ChatGPT): úrovně s otázkami, nebo jeden seznam otázek s obtížností */
+function foreignVar(d,fname){const pickF=(o,ks)=>{for(const k of ks)if(o&&o[k]!=null&&o[k]!=='')return o[k]};
+  const QK=['question','q','text','otazka','otázka','zadani','zadání','prompt','stem'],OK=['options','o','choices','answers','moznosti','možnosti','odpovedi','odpovědi','variants'],
+    CK=['correct_answer','correctAnswer','correct','answer','spravna','správná','spravna_odpoved','správná_odpověď','a','key','solution'],EK=['explanation','e','vysvetleni','vysvětlení','reason','feedback','zduvodneni','zdůvodnění'],
+    LV=['difficulty','level','uroven','úroveň','obtiznost','obtížnost'];
+  const conv=x=>{if(!x||typeof x!=='object')return null;const qt=pickF(x,QK);let op=pickF(x,OK);if(typeof qt!=='string'||!op)return null;let corr=pickF(x,CK),texts,ci=-1;
+    if(Array.isArray(op)){texts=op.map((o,i)=>{if(o&&typeof o==='object'){if(o.correct||o.is_correct||o.isCorrect||o.spravne||o.správně)ci=i;return String(pickF(o,['text','option','label','value','t'])??'')}return String(o)})}
+    else if(typeof op==='object'){const ks=Object.keys(op).sort();texts=ks.map(k=>String(op[k]));if(typeof corr==='string'&&ks.includes(corr.trim()))ci=ks.indexOf(corr.trim())}else return null;
+    if(texts.length!==4)return null;
+    if(ci<0&&corr!=null){if(typeof corr==='number')ci=corr>=0&&corr<=3?corr:corr===4?3:-1;
+      else{const c=String(corr).trim().replace(/[).:]$/,'');if(/^[A-Da-d]$/.test(c))ci='ABCD'.indexOf(c.toUpperCase());else if(/^[1-4]$/.test(c))ci=+c-1;else ci=texts.findIndex(t=>t.trim().toLowerCase()===c.toLowerCase())}}
+    if(ci<0)return null;return toA({q:qt,o:texts,a:ci,e:String(pickF(x,EK)||'')})};
+  const lvl=pickF(d,['levels','urovne','úrovně','difficulty_levels','sections','rounds']);let groups=[];
+  if(Array.isArray(lvl))groups=lvl.map((g,i)=>({d:+pickF(g,LV)||i+1,qs:(pickF(g,['questions','otazky','otázky','items','q'])||[])}));
+  else{const qs=Array.isArray(d)?d:pickF(d,['questions','otazky','otázky','items'])||[];const by={};qs.forEach(x=>{const k=+pickF(x,LV)||1;(by[k]=by[k]||[]).push(x)});groups=Object.keys(by).map(k=>({d:+k,qs:by[k]}))}
+  groups.sort((a,b)=>a.d-b.d);const v=blankVar();let n=0,bad=0;
+  groups.forEach((g,i)=>{const key=i<4?String(i+1):i===4?'z':'4';for(const x of g.qs){const q=conv(x);if(q){v.q[key].push(q);n++}else bad++}});
+  if(!n)return null;v.title=String(pickF(d,['title','nazev','název','name'])||(fname||'Importované otázky').replace(/\.json$/i,''));v.topic=String(pickF(d,['topic','tema','téma','description','popis'])||'');
+  v.obor=guessObor(v.title+' '+v.topic)||'chemie';v.chem=v.obor==='chemie'||v.obor==='biologie';v.per=Math.max(...LK.slice(0,4).map(k=>v.q[k].length),4);
+  if(bad)setTimeout(()=>say(`Naimportováno ${n} otázek, ${bad} se nepodařilo přečíst (musí mít text, 4 možnosti a správnou odpověď).`),1200);return v}
 $('fImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const d=JSON.parse(await f.text());let arr=Array.isArray(d)?d:d.hry||(d.q?[d]:[]);if(!arr.length)throw new Error('V souboru nejsou žádné hry.');
+  try{const d=JSON.parse(await f.text());let arr=Array.isArray(d)&&d.some(x=>x&&x.q)?d:d.hry||(d.q?[d]:[]);if(!arr.length){const fv=foreignVar(d,f.name);if(fv)arr=[fv]}if(!arr.length)throw new Error('V souboru nejsou žádné hry ani otázky ve známém tvaru.');
     for(const raw of arr){const v=normVar(clone(raw));if(!v.id||VARS.some(x=>x.id===v.id)||DEMOS.some(x=>x.id===v.id))v.id=newId();delete v.demo;await Store.put(v)}
     say(arr.length===1?'Hra je naimportovaná.':`Naimportováno ${arr.length} ${plural(arr.length,'hra','hry','her')}.`);renderHome()}
   catch(err){say('Soubor se nepodařilo načíst: '+(err.message||err))}};
