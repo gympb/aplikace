@@ -652,6 +652,8 @@ body{overflow-x:clip}
 .lx{display:flex;align-items:baseline;white-space:nowrap}.lx i{flex:none}
 @media(max-width:560px){.lcr,.lchd{grid-template-columns:minmax(0,1.1fr) 38px minmax(0,1fr);gap:6px}.lcr{padding:10px 12px}.lchd{padding:0 12px;font-size:11.5px;letter-spacing:.04em}
 .lx{white-space:normal}.lca,.lcy{font-size:14.5px}.lcd{width:36px;height:22px}}
+
+.binp{width:96px;min-height:42px;padding:6px 10px;border:2px solid #c9ced6;border-radius:10px;font:600 17px Outfit,sans-serif;text-align:right}.binp:focus{outline:none;border-color:#D7262E}
 </style>
 </head>
 <body>
@@ -2038,9 +2040,9 @@ const BE_R=[
  {n:'CH₄ + 2 O₂ → CO₂ + 2 H₂O',br:[['C–H',4,413],['O=O',2,498]],fo:[['C=O',2,799],['O–H',4,463]]},
  {n:'N₂ + 3 H₂ → 2 NH₃',br:[['N≡N',1,945],['H–H',3,436]],fo:[['N–H',6,391]]},
  {n:'2 H₂O → 2 H₂ + O₂',br:[['O–H',4,463]],fo:[['H–H',2,436],['O=O',1,498]]}];
-function bondWidget(){const G=GX,{txt,C,r1}=G;let R=BE_R[0],st=0,pred=null;
- const fig=h('div',{cls:'figw'}),out=h('div',{cls:'mres'}),ctl=h('div',{cls:'row',style:'justify-content:flex-start;gap:8px;margin-top:8px'});
- const tb=h('p',{cls:'mut',style:'margin:8px 0 0;font-size:14.5px'});const chips=h('div',{cls:'mchips'},BE_R.map(r=>h('button',{cls:'chip'+(r===R?' on':''),html:r.n,on:{click:e=>{R=r;st=0;pred=null;[...chips.children].forEach(b=>b.classList.toggle('on',b===e.currentTarget));draw()}}})));
+function bondWidget(){const G=GX,{txt,C,r1}=G;let R=BE_R[0],st=0,bad=0,hint=false,msg='';
+ const fig=h('div',{cls:'figw'}),out=h('div',{cls:'mres'}),ctl=h('div',{cls:'row',style:'justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px'});
+ const tb=h('p',{cls:'mut',style:'margin:8px 0 0;font-size:14.5px'});const chips=h('div',{cls:'mchips'},BE_R.map(r=>h('button',{cls:'chip'+(r===R?' on':''),html:r.n,on:{click:e=>{R=r;st=0;bad=0;hint=false;msg='';[...chips.children].forEach(b=>b.classList.toggle('on',b===e.currentTarget));draw()}}})));
  function draw(){const sb=R.br.reduce((a,b)=>a+b[1]*b[2],0),sf=R.fo.reduce((a,b)=>a+b[1]*b[2],0),dh=sb-sf;
   /* rozložení: reaktanty vlevo, štěpení (červená) až na úroveň volných atomů, vznik vazeb (zelená) končí přímo na čáře produktů,
      ΔH vpravo mezi přerušovanou úrovní reaktantů a produkty */
@@ -2058,19 +2060,33 @@ function bondWidget(){const G=GX,{txt,C,r1}=G;let R=BE_R[0],st=0,pred=null;
    s+='<path d="M'+L.R[1]+' '+r1(Yr)+'H'+(xd+12)+'" stroke="'+C.dark+'" stroke-width="1.3" stroke-dasharray="6 5" opacity=".7"/>';
    s+=ln(L.xg,L.P1,Yp,'#1d6fb8')+txt((L.xg+xd)/2,exo?Yp+24:Yp-12,'produkty',15,{c:'#1d6fb8'});
    const yg=(Ya+Math.min(Yr,Yp))/2;s+=G.arrow(L.xg,Ya,L.xg,Yp-3,{c:'#15803d',w:4,hs:13})+lines(L.xg-10,yg,L.ml?['vznik vazeb','uvolní se',cz(sf)+' kJ']:['vznik vazeb','uvolní se '+cz(sf)+' kJ'],'#15803d',fs);
-   s+=G.arrow(xd,Yr,xd,Yp+(exo?-3:3),{c:dc,w:3,hs:11});
-   const hz=NW?15:16;s+=lines(xd-10,room?(Yr+Yp)/2:(exo?Yr:Yp)-14-(hz+5)/2,['ΔH = '+czs(dh),'kJ·mol⁻¹'],dc,hz)}
+   if(st>=3){s+=G.arrow(xd,Yr,xd,Yp+(exo?-3:3),{c:dc,w:3,hs:11});
+   const hz=NW?15:16;s+=lines(xd-10,room?(Yr+Yp)/2:(exo?Yr:Yp)-14-(hz+5)/2,['ΔH = '+czs(dh),'kJ·mol⁻¹'],dc,hz)}}
   fig.innerHTML=svgO(VW,VH,'Energetický diagram štěpení a vzniku vazeb',s);
-  const nw=t=>'<span style="white-space:nowrap">'+t+'</span>',li=(a)=>a.map(([b,n,e])=>nw(n+' × '+b+' ('+e+')')).join(' + ');
-  ctl.innerHTML='';out.innerHTML='';const bt=[];R.br.concat(R.fo).forEach(b=>{if(!bt.some(x=>x[0]===b[0]))bt.push(b)});tb.innerHTML='<b>Vazebné energie:</b> '+bt.map(b=>b[0]+' '+b[2]).join(' · ')+' kJ·mol⁻¹';
-  if(st===0){ctl.append(h('span',{cls:'mut'},'Nejdřív odhadni:'),h('button',{cls:'chip'+(pred==='exo'?' on':''),on:{click:()=>{pred='exo';draw()}}},'exotermická'),h('button',{cls:'chip'+(pred==='endo'?' on':''),on:{click:()=>{pred='endo';draw()}}},'endotermická'),h('button',{cls:'btn sm',on:{click:()=>{st=1;draw()}}},'1. Rozštěp vazby →'))}
-  else if(st===1){ctl.append(h('button',{cls:'btn sm',on:{click:()=>{st=2;draw()}}},'2. Vytvoř nové vazby →'));out.innerHTML='<p style="margin:0"><b>Štěpení:</b> '+li(R.br)+' = <b style="color:#D7262E">'+cz(sb)+' kJ</b> je nutné dodat.</p>'}
-  else{const exo=dh<0;out.innerHTML='<p style="margin:0 0 4px"><b style="color:#D7262E">1. Štěpení</b> (energii je nutné dodat): '+li(R.br)+' = '+nw('<b style="color:#D7262E">'+cz(sb)+' kJ</b>')+'</p><p style="margin:0 0 4px"><b style="color:#15803d">2. Vznik</b> (energie se uvolní): '+li(R.fo)+' = '+nw('<b style="color:#15803d">'+cz(sf)+' kJ</b>')+'</p><p style="margin:0"><b>ΔH = dodaná − uvolněná = '+nw(cz(sb)+' − '+cz(sf))+' = '+nw(czs(dh)+' kJ·mol⁻¹')+'</b> → reakce je <b>'+(exo?'exotermická':'endotermická')+'</b>.</p>';
-   if(pred){const ok=(pred==='exo')===exo;out.append(fbBox(ok,ok?'Odhad sedí!':'Tentokrát ne.',exo?'Při vzniku nových vazeb se uvolní víc energie, než se spotřebovalo na štěpení.':'Na rozštěpení vazeb je potřeba víc energie, než se uvolní při vzniku nových.'));buzz(ok);pred=null}
-   ctl.append(h('button',{cls:'btn s sm',on:{click:()=>{st=0;draw()}}},'Znovu'))}
+  const nw=t=>'<span style="white-space:nowrap">'+t+'</span>',li=(a,en)=>a.map(([b,n,e])=>nw(n+' × '+b+(en?' ('+e+')':''))).join(' + ');
+  const T=[sb,sf,dh],U=['kJ','kJ','kJ·mol⁻¹'];
+  const Q=['<b>Krok 1:</b> Kolik energie je nutné <b>dodat</b> na rozštěpení všech vazeb ve výchozích látkách?','<b>Krok 2:</b> Kolik energie se <b>uvolní</b> při vzniku všech vazeb v produktech?','<b>Krok 3:</b> Vypočítej reakční teplo: <b>ΔH = dodaná − uvolněná</b> energie.','<b>Krok 4:</b> Je reakce exotermická, nebo endotermická?'];
+  const HI=['Ve výchozích látkách se štěpí '+li(R.br)+'. Vynásob počty vazeb jejich energiemi a sečti.','V produktech vzniká '+li(R.fo)+'. Vynásob počty vazeb jejich energiemi a sečti.','Odečti: '+nw(cz(sb)+' − '+cz(sf))+'. Pozor na znaménko výsledku.'];
+  const SO=['<b style="color:#D7262E">1. Štěpení</b> (dodá se): '+li(R.br,1)+' = '+nw('<b style="color:#D7262E">'+cz(sb)+' kJ</b>'),'<b style="color:#15803d">2. Vznik</b> (uvolní se): '+li(R.fo,1)+' = '+nw('<b style="color:#15803d">'+cz(sf)+' kJ</b>'),'<b style="color:'+(dh<0?'#b45309':'#7c3aed')+'">3. ΔH</b> = '+nw(cz(sb)+' − '+cz(sf))+' = '+nw('<b style="color:'+(dh<0?'#b45309':'#7c3aed')+'">'+czs(dh)+' kJ·mol⁻¹</b>')];
+  ctl.innerHTML='';const bt=[];R.br.concat(R.fo).forEach(b=>{if(!bt.some(x=>x[0]===b[0]))bt.push(b)});tb.innerHTML='<b>Vazebné energie:</b> '+bt.map(b=>nw(b[0]+' '+b[2])).join(' · ')+' kJ·mol⁻¹';
+  out.innerHTML=SO.slice(0,Math.min(st,3)).map(t=>'<p style="margin:0 0 4px">✓ '+t+'</p>').join('');
+  const next=()=>{st++;bad=0;hint=false;msg='';buzz(true);draw()};
+  if(st<3){const inp=h('input',{type:'text',inputmode:'decimal',cls:'binp','aria-label':'Výsledek v '+U[st],placeholder:'?'});
+   const chk=()=>{const v=parseFloat(inp.value.replace(/[−–]/g,'-').replace(',','.').replace(/\s/g,''));if(isNaN(v)){msg='Napiš číslo.';draw();return}
+    if(Math.abs(v-T[st])<=1)return next();bad++;hint=true;buzz(false);
+    msg=st===2&&Math.abs(v+T[st])<=1?'Číslo sedí, ale znaménko ne. Je dodaná energie větší, nebo menší než uvolněná?':'To nesedí, zkus to znovu.';draw()};
+   inp.addEventListener('keydown',ev=>{if(ev.key==='Enter')chk()});
+   ctl.append(h('p',{style:'margin:0;flex-basis:100%',html:Q[st]}),h('span',{cls:'row',style:'gap:6px;align-items:center;flex-wrap:nowrap'},inp,h('span',{html:U[st]})),h('button',{cls:'btn sm',on:{click:chk}},'Zkontrolovat'));
+   if(!hint)ctl.append(h('button',{cls:'chip',on:{click:()=>{hint=true;draw()}}},'Nápověda'));
+   if(bad>=2)ctl.append(h('button',{cls:'chip',on:{click:()=>{st++;bad=0;hint=false;msg='';draw()}}},'Ukaž výsledek'));
+   if(msg)ctl.append(h('p',{style:'margin:0;flex-basis:100%;color:#D7262E;font-weight:600'},msg));
+   if(hint)ctl.append(h('p',{cls:'mut',style:'margin:0;flex-basis:100%;font-size:14.5px',html:'💡 '+HI[st]}))}
+  else if(st===3){const exo=dh<0,pick=x=>{const ok=x===exo;out.append(fbBox(ok,ok?'Správně!':'Tentokrát ne.',(exo?'ΔH je záporné: při vzniku nových vazeb se uvolní víc energie, než se spotřebovalo na štěpení. Reakce je <b>exotermická</b>.':'ΔH je kladné: na rozštěpení vazeb je potřeba víc energie, než se uvolní při vzniku nových. Reakce je <b>endotermická</b>.')));buzz(ok);st=4;ctl.innerHTML='';ctl.append(h('button',{cls:'btn s sm',on:{click:()=>{st=0;draw()}}},'Znovu'));nbsp(out)};
+   ctl.append(h('p',{style:'margin:0;flex-basis:100%',html:Q[3]}),h('button',{cls:'chip',on:{click:()=>pick(true)}},'exotermická'),h('button',{cls:'chip',on:{click:()=>pick(false)}},'endotermická'))}
+  else ctl.append(h('button',{cls:'btn s sm',on:{click:()=>{st=0;draw()}}},'Znovu'));
   nbsp(out)}
  draw();
- return fsW(card(chd('Vyzkoušej','Energetická bilance z vazebných energií'),h('p',{cls:'mut',style:'margin:0 0 8px;font-size:14.5px'},'Při reakci se vazby ve výchozích látkách štěpí (energii je nutné dodat) a v produktech vznikají nové (energie se uvolní).'),chips,tb,fig,ctl,out))}
+ return fsW(card(chd('Vyzkoušej','Energetická bilance z vazebných energií'),h('p',{cls:'mut',style:'margin:0 0 8px;font-size:14.5px',html:'<b>Úkol:</b> z vazebných energií vypočítej reakční teplo ΔH a rozhodni, zda je reakce exotermická, nebo endotermická. Při reakci se vazby ve výchozích látkách štěpí (energii je nutné dodat) a v produktech vznikají nové (energie se uvolní).'}),chips,tb,fig,out,ctl))}
 
 /* ======================================================================
    2) Vyčíslování rovnic
