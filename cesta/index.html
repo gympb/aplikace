@@ -28,6 +28,10 @@
 .btn.hnew{justify-content:flex-start!important;gap:12px!important;padding-left:12px!important;padding-right:18px}
 #evs .evshake{transform-box:fill-box;transform-origin:50% 100%;animation:evshake .25s ease-in-out infinite}@keyframes evshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
 #evs .evtrail{animation:evtr .9s ease-out forwards}@keyframes evtr{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
+.qi.drop{outline:3px dashed #2F6FD6;outline-offset:3px;background:#EEF4FF}
+.qimg{display:flex;align-items:flex-end;gap:10px;margin:8px 0 4px}.qimg img{max-width:min(100%,320px);max-height:200px;border-radius:10px;border:1px solid var(--line);background:#fff;object-fit:contain}
+.qimgg{display:block;margin:0 auto 10px;padding:0;border:0;background:none;cursor:zoom-in;max-width:100%}.qimgg img{display:block;max-width:100%;max-height:34vh;border-radius:12px;border:1px solid #E3E5E9;object-fit:contain;background:#fff}
+.imgzoom{position:fixed;inset:0;z-index:300;background:rgba(15,18,22,.88);display:flex;align-items:center;justify-content:center;cursor:zoom-out;padding:3vh 3vw}.imgzoom img{max-width:100%;max-height:100%;border-radius:10px;background:#fff}
 .zpet{display:block;background:var(--hd);padding:9px 18px 7px;font-size:13px;font-weight:500;color:#A3AAB5;text-decoration:none;border-bottom:1px solid #ffffff12}.zpet:hover{color:#fff}body.ing .zpet{display:none}
 </style>
 <style>
@@ -638,7 +642,21 @@ function normVar(v){v.q=v.q||{};LK.forEach(k=>{v.q[k]=Array.isArray(v.q[k])?v.q[
 function validQ(q){return q&&typeof q.q==='string'&&Array.isArray(q.o)&&q.o.length===4}
 /* opravy terminologie i v už uložených otázkách */
 const TERMFIX=s=>s.replace(/(M|m)ozolovit(ého|ému|ým|ém|é)(\s+těles[a-zěščřžýáíéůú]*)(\s*\(corpus callosum\))?/g,(m,c,e,n)=>(c==='M'?'K':'k')+'alózn'+({'é':'í','ého':'ího','ému':'ímu','ým':'ím','ém':'ím'})[e]+n+' (corpus callosum)');
-function cleanQ(q){return{q:TERMFIX(String(q.q)),o:q.o.map(x=>TERMFIX(String(x??''))),a:Math.max(0,Math.min(3,+q.a||0)),e:TERMFIX(String(q.e||'')),...(q.flag?{flag:true}:{})}}
+/* obrázek v zadání: data URL (web, export) nebo uložený soubor v Claude (/_blob/…) */
+const safeImg=s=>typeof s==='string'&&(/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s)||/^\/_blob\/[\w.\-]+$/.test(s));
+function cleanQ(q){return{q:TERMFIX(String(q.q)),o:q.o.map(x=>TERMFIX(String(x??''))),a:Math.max(0,Math.min(3,+q.a||0)),e:TERMFIX(String(q.e||'')),...(safeImg(q.img)?{img:q.img}:{}),...(q.flag?{flag:true}:{})}}
+let ASSETS=null;setTimeout(async()=>{try{if(window.claude&&window.claude.use)ASSETS=await window.claude.use('assets')}catch(e){}},0);
+/* zmenší obrázek (max 1400 px) a uloží ho: v Claude jako soubor, jinde jako data URL */
+async function prepImg(file){const url=URL.createObjectURL(file);try{const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error('Obrázek se nepodařilo načíst.'));i.src=url});
+  const k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+  const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.86));
+  if(ASSETS&&blob){try{const r=await ASSETS.upload(new File([blob],'obrazek.jpg',{type:'image/jpeg'}));if(r&&r.id)return'/_blob/'+r.id}catch(e){}}
+  return c.toDataURL('image/jpeg',k<1||file.size>350000?.8:.86)}finally{URL.revokeObjectURL(url)}}
+/* pro export: obrázky uložené v Claude převede na data URL, aby soubor fungoval i jinde */
+async function inlineImgs(v){const o=clone(v);for(const k of LK)for(const q of o.q[k]||[])if(q.img&&q.img.startsWith('/_blob/')){try{const b=await (await fetch(q.img)).blob();q.img=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)})}catch(e){delete q.img}}return o}
+/* při importu do Claude: vložené obrázky uloží jako soubory (menší záznam v účtu) */
+async function storeImgs(v){if(!ASSETS)return v;for(const k of LK)for(const q of v.q[k]||[])if(q.img&&q.img.startsWith('data:')){try{const b=await (await fetch(q.img)).blob();const r=await ASSETS.upload(new File([b],'obrazek.'+(b.type.split('/')[1]||'jpg'),{type:b.type}));if(r&&r.id)q.img='/_blob/'+r.id}catch(e){}}return v}
 
 /* ===================== ukázkové hry ===================== */
 const Q=(q,o,e)=>({q,o,a:0,e:e||''});
@@ -1065,32 +1083,51 @@ function renderHome(){const g=load(KG,null),mine=[...VARS].sort((a,b)=>(b.update
       case 'export':exportVar(v);break;
       case 'del':if(await ask(`Smazat hru „${v.title||v.topic||'Bez názvu'}“ i se všemi otázkami?`,'Smazat','Nechat',true)){await Store.del(v.id);renderHome()}break}}));
   nbDom($('sHome'))}
-async function exportVar(v){const data=JSON.stringify({app:'cesta-vondrys',v:1,hry:[v]},null,1),name='Cesta – '+((v.title||'hra').replace(/[\\/:*?"<>|]/g,'').trim()||'hra')+'.json';
+async function exportVar(v){v=await inlineImgs(v);const data=JSON.stringify({app:'cesta-vondrys',v:1,hry:[v]},null,1),name='Cesta – '+((v.title||'hra').replace(/[\\/:*?"<>|]/g,'').trim()||'hra')+'.json';
   try{const C=window.claude,dl=C&&C.use?await C.use('downloads'):null;if(dl){await dl.save({filename:name,data:new TextEncoder().encode(data).buffer});say('Hotovo, soubor je stažený.');return}}catch(e){if(e&&e.code==='declined')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-/* import otázek z cizího JSON (např. z ChatGPT): úrovně s otázkami, nebo jeden seznam otázek s obtížností */
-function foreignVar(d,fname){const pickF=(o,ks)=>{for(const k of ks)if(o&&o[k]!=null&&o[k]!=='')return o[k]};
-  const QK=['question','q','text','otazka','otázka','zadani','zadání','prompt','stem'],OK=['options','o','choices','answers','moznosti','možnosti','odpovedi','odpovědi','variants'],
-    CK=['correct_answer','correctAnswer','correct','answer','spravna','správná','spravna_odpoved','správná_odpověď','a','key','solution'],EK=['explanation','e','vysvetleni','vysvětlení','reason','feedback','zduvodneni','zdůvodnění'],
-    LV=['difficulty','level','uroven','úroveň','obtiznost','obtížnost'];
-  const conv=x=>{if(!x||typeof x!=='object')return null;const qt=pickF(x,QK);let op=pickF(x,OK);if(typeof qt!=='string'||!op)return null;let corr=pickF(x,CK),texts,ci=-1;
-    if(Array.isArray(op)){texts=op.map((o,i)=>{if(o&&typeof o==='object'){if(o.correct||o.is_correct||o.isCorrect||o.spravne||o.správně)ci=i;return String(pickF(o,['text','option','label','value','t'])??'')}return String(o)})}
-    else if(typeof op==='object'){const ks=Object.keys(op).sort();texts=ks.map(k=>String(op[k]));if(typeof corr==='string'&&ks.includes(corr.trim()))ci=ks.indexOf(corr.trim())}else return null;
-    if(texts.length!==4)return null;
-    if(ci<0&&corr!=null){if(typeof corr==='number')ci=corr>=0&&corr<=3?corr:corr===4?3:-1;
-      else{const c=String(corr).trim().replace(/[).:]$/,'');if(/^[A-Da-d]$/.test(c))ci='ABCD'.indexOf(c.toUpperCase());else if(/^[1-4]$/.test(c))ci=+c-1;else ci=texts.findIndex(t=>t.trim().toLowerCase()===c.toLowerCase())}}
-    if(ci<0)return null;return toA({q:qt,o:texts,a:ci,e:String(pickF(x,EK)||'')})};
-  const lvl=pickF(d,['levels','urovne','úrovně','difficulty_levels','sections','rounds']);let groups=[];
-  if(Array.isArray(lvl))groups=lvl.map((g,i)=>({d:+pickF(g,LV)||i+1,qs:(pickF(g,['questions','otazky','otázky','items','q'])||[])}));
-  else{const qs=Array.isArray(d)?d:pickF(d,['questions','otazky','otázky','items'])||[];const by={};qs.forEach(x=>{const k=+pickF(x,LV)||1;(by[k]=by[k]||[]).push(x)});groups=Object.keys(by).map(k=>({d:+k,qs:by[k]}))}
-  groups.sort((a,b)=>a.d-b.d);const v=blankVar();let n=0,bad=0;
-  groups.forEach((g,i)=>{const key=i<4?String(i+1):i===4?'z':'4';for(const x of g.qs){const q=conv(x);if(q){v.q[key].push(q);n++}else bad++}});
-  if(!n)return null;v.title=String(pickF(d,['title','nazev','název','name'])||(fname||'Importované otázky').replace(/\.json$/i,''));v.topic=String(pickF(d,['topic','tema','téma','description','popis'])||'');
-  v.obor=guessObor(v.title+' '+v.topic)||'chemie';v.chem=v.obor==='chemie'||v.obor==='biologie';v.per=Math.max(...LK.slice(0,4).map(k=>v.q[k].length),4);
-  if(bad)setTimeout(()=>say(`Naimportováno ${n} otázek, ${bad} se nepodařilo přečíst (musí mít text, 4 možnosti a správnou odpověď).`),1200);return v}
+/* import otázek z cizího JSON (ChatGPT, Gemini…): úrovně s otázkami, seznam otázek s obtížností, vnořené objekty, různé názvy polí */
+function readJSONloose(t){t=String(t).replace(/^﻿/,'').trim();try{return JSON.parse(t)}catch(e){}
+  const m=t.match(/```(?:json)?\s*([\s\S]*?)```/i);if(m)try{return JSON.parse(m[1])}catch(e){}
+  const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));if(a>=0&&b>a){const c=t.slice(a,b+1).replace(/,\s*([}\]])/g,'$1');return JSON.parse(c)}throw new Error('Soubor není platný JSON.')}
+function foreignVar(d,fname){const low=o=>{const r={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const k in o)r[k.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[\s-]/g,'_')]=o[k];return r};
+  const pickF=(o,ks)=>{const L=low(o);for(const k of ks)if(L[k]!=null&&L[k]!=='')return L[k]};
+  const QK=['question','questiontext','question_text','q','text','otazka','zadani','prompt','stem','title'],
+    OK=['options','answeroptions','answer_options','o','choices','answers','moznosti','odpovedi','variants','possible_answers','alternatives'],
+    CK=['correct_answer','correctanswer','correct','answer','right_answer','correct_option','correctoption','correct_index','correctindex','spravna','spravna_odpoved','spravnaodpoved','reseni','a','key','solution'],
+    EK=['explanation','e','vysvetleni','reason','rationale','feedback','zduvodneni','justification','odpoved_vysvetleni'],
+    LV=['difficulty','level','uroven','obtiznost','difficulty_level','tier'];
+  const lvNum=x=>{if(x==null)return 0;if(typeof x==='number')return x;const t=String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');const n=t.match(/\d+/);if(n)return +n[0];
+    if(/velmi|nejtez|expert|very|extreme|advanced|pokroc/.test(t))return 4;if(/tez|hard|difficult|obtiz/.test(t))return 3;if(/stred|medium|intermed|normal/.test(t))return 2;if(/lehk|snad|easy|basic|zaklad|beginner/.test(t))return 1;return 0};
+  const isCorr=o=>{const L=low(o);return [L.iscorrect,L.is_correct,L.correct,L.spravne,L.spravna,L.right].some(v=>v===true||v==='true'||v===1)};
+  const conv=x=>{if(!x||typeof x!=='object'||Array.isArray(x))return null;const qt=pickF(x,QK);let op=pickF(x,OK);if(typeof qt!=='string'||!op)return null;let corr=pickF(x,CK),texts,ci=-1,expl=pickF(x,EK);
+    if(Array.isArray(op)){texts=op.map((o,i)=>{if(o&&typeof o==='object'){if(isCorr(o)){ci=i;if(!expl)expl=pickF(o,['rationale','explanation','vysvetleni','feedback'])}return String(pickF(o,['text','option','label','value','answer','odpoved','t','content'])??'')}return String(o)})}
+    else if(typeof op==='object'){const ks=Object.keys(op).sort();texts=ks.map(k=>{const v=op[k];return typeof v==='object'&&v?String(pickF(v,['text','option','value'])??''):String(v)});
+      ks.forEach((k,i)=>{if(op[k]&&typeof op[k]==='object'&&isCorr(op[k]))ci=i});if(typeof corr==='string'&&ks.map(k=>k.toUpperCase()).includes(corr.trim().toUpperCase()))ci=ks.map(k=>k.toUpperCase()).indexOf(corr.trim().toUpperCase())}else return null;
+    if(!expl)expl=pickF(x,['hint','napoveda']);
+    texts=texts.map(t=>t.replace(/^\s*[A-Da-d][).:]\s+/,'').trim());
+    if(ci<0&&corr!=null){if(typeof corr==='number')ci=corr>=0&&corr<texts.length?corr:corr===texts.length?corr-1:-1;
+      else{const c=String(corr).trim();const cl=c.replace(/[).:]$/,'');if(/^[A-Ha-h]$/.test(cl))ci='ABCDEFGH'.indexOf(cl.toUpperCase());else if(/^\d$/.test(cl))ci=+cl-1;
+        else{const z=c.replace(/^\s*[A-Da-d][).:]\s+/,'').trim().toLowerCase();ci=texts.findIndex(t=>t.toLowerCase()===z);if(ci<0)ci=texts.findIndex(t=>t.toLowerCase().replace(/[.!]$/,'')===z.replace(/[.!]$/,''))}}}
+    if(ci<0||ci>=texts.length||texts.length<4)return null;
+    if(texts.length>4){const w=texts.filter((_,i)=>i!==ci).slice(0,3);texts=[texts[ci],...w];ci=0}
+    return Object.assign(toA({q:qt,o:texts,a:ci,e:String(expl||'')}),{_lv:lvNum(pickF(x,LV))})};
+  /* najdi skupiny otázek kdekoli ve struktuře */
+  const groups=[];const walk=(node,lv,depth)=>{if(depth>6||!node||typeof node!=='object')return;
+    if(Array.isArray(node)){const qs=node.map(conv).filter(Boolean);if(qs.length&&qs.length>=node.length/2){groups.push({d:lv,qs});return}node.forEach((c,i)=>walk(c,lvNum(pickF(c,LV))||lv||i+1,depth+1));return}
+    for(const k in node)if(node[k]&&typeof node[k]==='object')walk(node[k],lvNum(pickF(node,LV))||lvNum(k)||lv,depth+1)};
+  walk(d,0,0);if(!groups.length)return null;
+  /* rozdělení do úrovní: podle obtížnosti skupiny nebo otázky */
+  const byLv={};groups.forEach(g=>g.qs.forEach(q=>{const k=q._lv||g.d||1;(byLv[k]=byLv[k]||[]).push(q)}));const lvs=Object.keys(byLv).map(Number).sort((a,b)=>a-b);
+  const v=blankVar();let n=0;
+  if(lvs.length===1){const all=byLv[lvs[0]];const per=Math.ceil(all.length/4);all.forEach((q,i)=>{delete q._lv;v.q[String(Math.min(4,Math.floor(i/per)+1))].push(q);n++})}
+  else lvs.forEach((l,i)=>{const key=i<4?String(i+1):i===4?'z':'4';byLv[l].forEach(q=>{delete q._lv;v.q[key].push(q);n++})});
+  if(!n)return null;let meta=Array.isArray(d)?{}:d;if(!pickF(meta,['title','nazev','name','quiz_title','quiztitle','topic'])){const inner=Object.values(meta).find(x=>x&&typeof x==='object'&&!Array.isArray(x)&&pickF(x,['title','nazev','name','topic']));if(inner)meta=inner}
+  v.title=String(pickF(meta,['title','nazev','name','quiz_title','quiztitle','topic'])||(fname||'Importované otázky').replace(/\.json$/i,''));v.topic=String(pickF(meta,['topic','tema','description','popis','subject'])||'');
+  v.obor=guessObor(v.title+' '+v.topic)||'chemie';v.chem=v.obor==='chemie'||v.obor==='biologie';v.per=Math.max(...LK.slice(0,4).map(k=>v.q[k].length),4);return v}
 $('fImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const d=JSON.parse(await f.text());let arr=Array.isArray(d)&&d.some(x=>x&&x.q)?d:d.hry||(d.q?[d]:[]);if(!arr.length){const fv=foreignVar(d,f.name);if(fv)arr=[fv]}if(!arr.length)throw new Error('V souboru nejsou žádné hry ani otázky ve známém tvaru.');
-    for(const raw of arr){const v=normVar(clone(raw));if(!v.id||VARS.some(x=>x.id===v.id)||DEMOS.some(x=>x.id===v.id))v.id=newId();delete v.demo;await Store.put(v)}
+  try{const d=readJSONloose(await f.text());let arr=Array.isArray(d)?(d.some(x=>x&&x.q&&!Array.isArray(x.q)&&typeof x.q==='object')?d:[]):d.hry||(d.q&&typeof d.q==='object'&&!Array.isArray(d.q)?[d]:[]);if(!arr.length){const fv=foreignVar(d,f.name);if(fv)arr=[fv]}if(!arr.length)throw new Error('V souboru nejsou žádné hry ani otázky ve známém tvaru.');
+    for(const raw of arr){const v=await storeImgs(normVar(clone(raw)));if(!v.id||VARS.some(x=>x.id===v.id)||DEMOS.some(x=>x.id===v.id))v.id=newId();delete v.demo;await Store.put(v)}
     say(arr.length===1?'Hra je naimportovaná.':`Naimportováno ${arr.length} ${plural(arr.length,'hra','hry','her')}.`);renderHome()}
   catch(err){say('Soubor se nepodařilo načíst: '+(err.message||err))}};
 
@@ -1151,6 +1188,18 @@ function renderEdit(){const v=ED.v;
   $('eBulkGo').onclick=()=>{try{const d=parseAI($('eBulk').value);const lv=d.levels||d.q||d;let n=0;LK.forEach(k=>{const arr=lv[k]||(k==='z'?lv.zebrik||lv.ladder:null);if(Array.isArray(arr)){const ok=arr.map(fixQ).filter(Boolean);if(ok.length){v.q[k]=ok;n+=ok.length}}});
       if(!n)throw new Error('Nenašel jsem žádné otázky.');if(d.title&&!v.title){v.title=d.title;$('eTitle').value=d.title}$('eBulk').value='';renderTabs();renderList();ch();est(`Načteno ${n} ${plural(n,'otázka','otázky','otázek')}.`,'ok')}catch(e){est('JSON se nepodařilo načíst: '+(e.message||e),'err')}};
   $('eList').addEventListener('input',onListInput);$('eList').addEventListener('change',onListInput);
+  const imgIn=document.createElement('input');imgIn.type='file';imgIn.accept='image/*';imgIn.hidden=true;$('eList').appendChild(imgIn);let imgTo=-1;
+  const putImg=async(i,file)=>{const q=ED.v.q[ED.lvl][i];if(!q||!file)return;est('Ukládám obrázek…','');
+    try{q.img=await prepImg(file);renderList();dirty();est('Obrázek je u otázky '+(i+1)+'.','ok')}catch(err){est(err.message||'Obrázek se nepodařilo uložit.','err')}};
+  imgIn.onchange=()=>{const f=imgIn.files[0];imgIn.value='';if(f&&imgTo>=0)putImg(imgTo,f)};
+  const dropT=e=>e.target.closest&&e.target.closest('.qi');
+  if(!window._dropGuard){window._dropGuard=1;for(const t of ['dragover','drop'])window.addEventListener(t,e=>{if(!e.defaultPrevented&&[...((e.dataTransfer||{}).types||[])].includes('Files')){e.preventDefault();if(t==='drop'&&ED&&$('eList'))est('Obrázek pusť přímo na otázku, ke které patří.','')}})}
+  $('eList').addEventListener('dragover',e=>{const qi=dropT(e);if(!qi||![...(e.dataTransfer.types||[])].includes('Files'))return;e.preventDefault();e.dataTransfer.dropEffect='copy';qsa('.qi.drop',$('eList')).forEach(x=>x!==qi&&x.classList.remove('drop'));qi.classList.add('drop')});
+  $('eList').addEventListener('dragleave',e=>{const qi=dropT(e);if(qi&&!qi.contains(e.relatedTarget))qi.classList.remove('drop')});
+  $('eList').addEventListener('drop',e=>{const qi=dropT(e);if(!qi)return;const f=[...(e.dataTransfer.files||[])].find(x=>x.type&&x.type.startsWith('image/'));qi.classList.remove('drop');if(!f&&!(e.dataTransfer.files||[]).length)return;e.preventDefault();if(!f){est('Přetáhni prosím obrázek (JPG, PNG…).','err');return}putImg(+qi.dataset.i,f)});
+  $('eList').addEventListener('paste',e=>{const qi=e.target.closest('.qi');if(!qi)return;const it=[...(e.clipboardData||{}).items||[]].find(x=>x.type&&x.type.startsWith('image/'));if(!it)return;e.preventDefault();putImg(+qi.dataset.i,it.getAsFile())});
+  $('eList').addEventListener('click',e=>{const a=e.target.closest('[data-imgadd]'),d=e.target.closest('[data-imgdel]');if(!a&&!d)return;e.preventDefault();const i=+e.target.closest('.qi').dataset.i;
+    if(a){imgTo=i;imgIn.click()}else{delete ED.v.q[ED.lvl][i].img;renderList();dirty()}});
   $('eList').addEventListener('click',async e=>{const vb=e.target.closest('[data-vz]');if(vb){e.preventDefault();const qi=vb.closest('.qi'),f=vb.dataset.vz,el=qi.querySelector(`[data-f="${f}"]`);
       openVzPicker(key=>{const t='{{'+key+'}}';if(f==='q'){const p=el.selectionStart??el.value.length;el.value=el.value.slice(0,p)+(p&&!/\s$/.test(el.value.slice(0,p))?' ':'')+t+el.value.slice(el.selectionEnd??p)}else el.value=(!el.value.trim()||onlyVz(el.value))?t:el.value.trim()+' '+t;el.dispatchEvent(new Event('input',{bubbles:true}))});return}
     const b=e.target.closest('[data-del],[data-unflag]');if(!b)return;const i=+b.closest('.qi').dataset.i;
@@ -1161,7 +1210,8 @@ function renderTabs(){const v=ED.v;$('eTabs').innerHTML=LK.map(k=>{const fl=v.q[
   qsa('#eTabs .ltab').forEach(b=>b.onclick=()=>{ED.lvl=b.dataset.k;renderTabs();renderList()});$('eDesc').textContent=nb(LDESC[ED.lvl])}
 function renderList(){const v=ED.v,arr=v.q[ED.lvl];
   $('eList').innerHTML=arr.length?arr.map((q,i)=>`<div class="qi ${q.flag?'flag':''}" data-i="${i}"><div class="qih"><b>${i+1}.</b>${q.flag?`<span class="fl">⚑ označeno ve hře k opravě</span><button class="btn sm" data-unflag>Opraveno</button>`:''}<button class="btn sm x" data-del title="Smazat otázku" aria-label="Smazat otázku">✕</button></div>
-    <div style="display:flex;gap:6px;align-items:flex-start"><textarea data-f="q" rows="2" placeholder="Otázka" style="flex:1">${esc(q.q)}</textarea>${vzOn()?`<button class="vzb" data-vz="q" title="Vložit strukturní vzorec do otázky" aria-label="Vložit strukturní vzorec do otázky">⌬</button>`:''}</div>
+    <div style="display:flex;gap:6px;align-items:flex-start"><textarea data-f="q" rows="2" placeholder="Otázka (obrázek sem můžeš přetáhnout nebo vložit ze schránky)" style="flex:1">${esc(q.q)}</textarea>${vzOn()?`<button class="vzb" data-vz="q" title="Vložit strukturní vzorec do otázky" aria-label="Vložit strukturní vzorec do otázky">⌬</button>`:''}<button class="vzb" data-imgadd title="${q.img?'Vyměnit obrázek':'Přidat obrázek k otázce'}" aria-label="${q.img?'Vyměnit obrázek':'Přidat obrázek k otázce'}">🖼</button></div>
+    ${safeImg(q.img)?`<div class="qimg"><img src="${esc(q.img)}" alt="Obrázek k otázce ${i+1}"><button class="btn sm" data-imgdel>✕ Odebrat obrázek</button></div>`:''}
     <div class="qo">${q.o.map((o,k)=>`<label class="oi ${q.a===k?'c':''}"><input type="radio" name="ca${i}" value="${k}" ${q.a===k?'checked':''} title="Správná odpověď"><span class="L">${'ABCD'[k]}</span><input type="text" data-f="o${k}" value="${esc(o)}" placeholder="${k===q.a?'správná odpověď':'špatná odpověď'}">${vzOn()?`<button class="vzb" data-vz="o${k}" title="Vložit strukturní vzorec" aria-label="Vložit strukturní vzorec jako možnost ${'ABCD'[k]}">⌬</button>`:''}</label>`).join('')}</div>
     <input type="text" class="qe" data-f="e" value="${esc(q.e)}" placeholder="Krátké vysvětlení správné odpovědi (nepovinné)">
     <div class="qpv" data-pv>${pv(q)}</div></div>`).join(''):`<div class="empty">${esc(nb(ED.lvl==='z'?'Žádné žebříkové otázky. Ve hře se místo nich použijí otázky z úrovně 3.':('V této úrovni zatím nejsou otázky. Přidej je ručně, nebo nech Vondryse.').replace('nech Vondryse.',INC?'nech Vondryse.':'je nech připravit AI.')))}</div>`}
@@ -1567,6 +1617,7 @@ function openQ(st){const p=curP(),q=G.q[st.src][st.i];
   m.innerHTML=`<div class="qcard" role="dialog" aria-modal="true" aria-label="Otázka"><div class="qhd">${figIcon(p.fig,50)}<div class="pn"><small>${L?'Žebříková otázka':'Odpovídá'}</small>${esc(p.name)}</div>
     <span class="lchip" style="background:${LV[L?'z':st.k].c}"><i>${L?'⇡':st.k}</i>${L?`správně → pole ${L.t}`:`${LV[st.k].n} · +${mv} ${plural(mv,'pole','pole','polí')}`}</span></div>
    <div class="qbd">${L?`<div class="ladhint">${esc(nb(`Stojíš u ${obOf(G.obor).ladG}. Odpověz správně a vyšplháš z pole ${L.b} rovnou na pole ${L.t}.`))}</div>`:''}
+    ${safeImg(q.img)?`<button class="qimgg" id="qImg" title="Zvětšit obrázek"><img src="${esc(q.img)}" alt="Obrázek k otázce"></button>`:''}
     <p class="qtx">${fmt(q.q.replace(/(\}\})\s*[?.!]\s*$/,"$1"),G.chem,1.35,190)}</p>
     <div class="opts" id="qOpts">${MQ.order.map((oi,pos)=>`<button class="opt ${onlyVz(q.o[oi])?'vo':''}" data-o="${oi}"><span class="L">${'ABCD'[pos]}</span><span>${fmt(q.o[oi],G.chem,1.35,150)}</span></button>`).join('')}</div>
     <div class="qft" id="qFt">${MQ.left?`<div class="tmr" id="qT"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="25" fill="none" stroke="#E3E5E9" stroke-width="6"/><circle id="qTr" cx="29" cy="29" r="25" fill="none" stroke="#1E8E4E" stroke-width="6" stroke-linecap="round" stroke-dasharray="157.1" stroke-dashoffset="0"/></svg><b id="qTn">${MQ.left}</b></div>`:''}
@@ -1574,6 +1625,7 @@ function openQ(st){const p=curP(),q=G.q[st.src][st.i];
      <span class="sp"></span><span class="kb"><kbd>A</kbd>–<kbd>D</kbd> odpověď</span><button class="btn sm" id="qSkip" title="Otázka je nevhodná – dát jinou ze stejné úrovně">Jiná otázka</button></div>
     <div id="qFb"></div></div></div>`;
   qsa('.opt',m).forEach(b=>b.onclick=()=>answer(+b.dataset.o));
+  const qi=$('qImg');if(qi)qi.onclick=()=>{const z=document.createElement('div');z.className='imgzoom';z.innerHTML=`<img src="${esc(q.img)}" alt="Obrázek k otázce">`;z.onclick=()=>z.remove();document.body.appendChild(z)};
   if($('qJok'))$('qJok').onclick=useJoker;
   $('qSkip').onclick=()=>{if(MQ.answered)return;stopTimer();const d=drawQ(MQ.src==='3'&&st.k==='z'?'z':MQ.src);openQ({...st,...d})};
   if(MQ.left)startTimer();
