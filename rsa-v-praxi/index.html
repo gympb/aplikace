@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>RSA v praxi</title>
+<meta name="description" content="Generátor páru klíčů RSA o síle 1024 až 4096 bitů ve formátu PEM, šifrování textu veřejným nebo soukromým klíčem a dešifrování druhým klíčem z páru. Vše probíhá jen v prohlížeči. Určeno zejména velké dotykové panely. Pro mobily nevhodné.">
+<meta name="author" content="Ivo Bešťák">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonty/fonty.css">
+<style>
+:root{
+--f-head:'Montserrat','Segoe UI',system-ui,sans-serif;
+--f-body:'Atkinson Hyperlegible Next','Segoe UI',system-ui,sans-serif;
+--f-mono:'Atkinson Hyperlegible Mono',ui-monospace,Consolas,monospace;
+--orange:#FF972E;--orange-t:#B85800;--orange-soft:#FFE6C8;
+--bg:#F4F1EA;--card:#FFFFFF;--ink:#17140F;--ink2:#5A5446;--line:#E2DBCC;--line2:#CFC7B5;
+--scope:#16130E;--grid:rgba(244,241,234,.08);--grid2:rgba(244,241,234,.2);
+--analog:#BDB6A7;--cream:#F4F1EA;--bad:#FF6A4D;--good:#5DB67F;
+--shadow:0 .06rem 0 rgba(60,40,10,.06),0 1.1rem 2.4rem -1.6rem rgba(60,40,10,.4);
+color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+--orange-t:#FFA94D;--orange-soft:#47311A;--bg:#12100C;--card:#1D1A14;--ink:#F4F1EA;--ink2:#B5AD9C;--line:#332F27;--line2:#463F34;
+--scope:#0A0907;--shadow:0 1.1rem 2.4rem -1.6rem rgba(0,0,0,.8);color-scheme:dark}}
+:root[data-theme=dark]{--orange-t:#FFA94D;--orange-soft:#47311A;--bg:#12100C;--card:#1D1A14;--ink:#F4F1EA;--ink2:#B5AD9C;--line:#332F27;--line2:#463F34;
+--scope:#0A0907;--shadow:0 1.1rem 2.4rem -1.6rem rgba(0,0,0,.8);color-scheme:dark}
+*{box-sizing:border-box}
+html{font-size:clamp(9px,min(calc(100vw/96),calc(100vh/54)),80px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.1rem/1.38 var(--f-body);overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:.2rem solid var(--orange);outline-offset:.15rem}
+b{font-weight:700}
+.app{height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+/* hlavička */
+.top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1.6rem;padding:.9rem 2rem .6rem}
+.brand{display:flex;flex-direction:column;gap:.15rem;min-width:15rem}
+.back{font:600 .82rem/1 var(--f-head);color:var(--ink2);text-decoration:none;letter-spacing:.02em}
+.back:hover{color:var(--orange-t)}
+.brand b{font:800 1.7rem/1 var(--f-head);letter-spacing:-.01em}
+.brand b span{background:linear-gradient(transparent 58%,var(--orange) 58%,var(--orange) 92%,transparent 92%);padding:0 .1rem}
+.brand small{font:700 .66rem/1 var(--f-head);letter-spacing:.22em;text-transform:uppercase;color:var(--orange-t)}
+.tabs{display:flex;gap:.2rem;justify-content:center;min-width:0}
+.tab-b{display:flex;flex-direction:column;align-items:flex-start;gap:.2rem;padding:.55rem .6rem .6rem;border-radius:1rem;min-width:0;flex:0 1 auto;min-height:3.6rem;transition:background .2s,color .2s}
+.tab-b .kap{font:700 .6rem/1 var(--f-head);letter-spacing:.2em;text-transform:uppercase;color:var(--orange-t)}
+.tab-b .nm{font:700 .94rem/1.1 var(--f-head);white-space:nowrap}
+.tab-b:hover{background:rgba(255,151,46,.14)}
+.tab-b[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tab-b[aria-selected=true] .kap{color:var(--orange)}
+.tools{display:flex;gap:.5rem}
+.ib{width:3.1rem;height:3.1rem;border-radius:50%;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center}
+.ib svg{width:1.5rem;height:1.5rem;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib[aria-pressed=false]{opacity:.55}
+.ib:hover{background:var(--orange);color:#17140F}
+.lang{display:grid;grid-auto-flow:column;gap:.2rem;background:var(--card);box-shadow:var(--shadow);border-radius:1.6rem;padding:.25rem;height:3.1rem;align-items:center}
+.lang button{height:2.6rem;padding:0 .8rem;border-radius:1.3rem;font:800 calc(.9rem*var(--z)) Montserrat,sans-serif;letter-spacing:.04em;color:var(--ink2)}
+.lang button.on{background:var(--ink);color:var(--bg)}
+.lang button:not(.on):hover{background:var(--orange);color:#17140F}
+#stage{padding:.3rem 2rem .5rem;min-height:0;overflow:hidden}
+.foot{display:flex;justify-content:space-between;padding:.2rem 2rem .7rem;font:500 calc(.8rem*var(--z))/1 var(--f-mono);color:var(--ink2)}
+/* rozvržení */
+.tab{height:100%;display:grid;gap:1rem;min-height:0}
+.tab[hidden]{display:none}
+.split{display:grid;grid-template-columns:minmax(0,1fr) var(--side,27rem);gap:1rem;min-height:0}
+.col{display:flex;flex-direction:column;gap:1rem;min-height:0;min-width:0}
+.col>.grow{flex:1;min-height:0}
+.card{background:var(--card);border-radius:1.2rem;padding:1rem 1.2rem;box-shadow:var(--shadow);min-width:0}
+.side{overflow:hidden}
+.side.card{display:flex;flex-direction:column;gap:.75rem}
+.lbl{font:700 calc(.68rem*var(--z))/1 var(--f-head);letter-spacing:.22em;text-transform:uppercase;color:var(--orange-t)}
+.ctl{display:flex;flex-direction:column;gap:.35rem}
+.ctl .hd{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem}
+.val{font:500 1.05rem/1 var(--f-mono);color:var(--ink)}
+.val b{font-weight:500;color:var(--orange-t)}
+h2.t{font:800 1.9rem/1.05 var(--f-head);margin:0;letter-spacing:-.01em}
+p.n{margin:0;color:var(--ink2);font-size:calc(.95rem*var(--z));line-height:1.35}
+/* scope */
+.scope{position:relative;border-radius:1.2rem;background:radial-gradient(120% 140% at 50% 0%,#241F17 0%,var(--scope) 62%);overflow:hidden;box-shadow:var(--shadow);min-height:0}
+:root[data-theme=dark] .scope,:root:not([data-theme=light]) .scope{outline:1px solid rgba(244,241,234,.07)}
+.scope canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tag{position:absolute;left:1rem;top:.8rem;font:700 .66rem/1 var(--f-head);letter-spacing:.2em;text-transform:uppercase;color:var(--cream);opacity:.8;pointer-events:none;display:flex;gap:.7rem;align-items:center}
+.tag i{display:inline-block;width:.9rem;height:.28rem;border-radius:.2rem;background:var(--orange)}
+.tag i.a{background:var(--analog)}
+.tag i.b{background:var(--bad)}
+.badge{position:absolute;right:1rem;top:.7rem;font:500 .95rem/1 var(--f-mono);color:var(--cream);opacity:.85;pointer-events:none;text-align:right}
+.scope .over{position:absolute;inset:0;overflow:hidden}
+/* ovládací prvky */
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chip{min-height:2.7rem;padding:.45rem .95rem;border-radius:1.4rem;background:var(--bg);box-shadow:inset 0 0 0 .13rem var(--line2);font:600 calc(.95rem*var(--z))/1.1 var(--f-head);transition:background .15s,color .15s,transform .1s;white-space:nowrap}
+.chip small{font:500 calc(.78rem*var(--z)) var(--f-body);opacity:.75;margin-left:.35rem}
+.chip:hover{box-shadow:inset 0 0 0 .13rem var(--orange)}
+.chip:active{transform:scale(.96)}
+.chip.on{background:var(--ink);color:var(--bg);box-shadow:none}
+.chips.g4{display:grid;grid-template-columns:repeat(4,1fr)}
+.chips.g4 .chip{padding:.45rem .2rem;text-align:center}
+.chips.g3{display:grid;grid-template-columns:repeat(3,1fr)}
+.chips.g3 .chip{padding:.45rem .3rem;text-align:center}
+.chips.g2{display:grid;grid-template-columns:repeat(2,1fr)}
+.chips.g2 .chip{text-align:center}
+.btn{min-height:3.3rem;padding:.6rem 1.4rem;border-radius:1.7rem;background:var(--orange);color:#17140F;font:700 1.05rem/1 var(--f-head);display:inline-flex;gap:.6rem;align-items:center;justify-content:center;box-shadow:0 .25rem 0 #C86D00;transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(.2rem);box-shadow:0 .05rem 0 #C86D00}
+.btn.sec{background:var(--bg);box-shadow:inset 0 0 0 .13rem var(--line2);color:var(--ink)}
+.btn.sec:active{transform:scale(.97)}
+.btn.sec:hover{box-shadow:inset 0 0 0 .13rem var(--orange)}
+.btn svg{width:1.1rem;height:1.1rem;fill:currentColor}
+.btn.on{background:var(--ink);color:var(--bg);box-shadow:none}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.row>.btn{flex:1}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:2.4rem;background:transparent;touch-action:pan-y;margin:0;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:.65rem;border-radius:.4rem;background:linear-gradient(90deg,var(--orange) var(--p),var(--line) var(--p))}
+input[type=range]::-moz-range-track{height:.65rem;border-radius:.4rem;background:var(--line)}
+input[type=range]::-moz-range-progress{height:.65rem;border-radius:.4rem;background:var(--orange)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--card);border:.28rem solid var(--orange);margin-top:-.78rem;box-shadow:0 .2rem .6rem rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:1.7rem;height:1.7rem;border-radius:50%;background:var(--card);border:.28rem solid var(--orange)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.25rem;background:var(--bg);padding:.25rem;border-radius:1.5rem;box-shadow:inset 0 0 0 .13rem var(--line2)}
+.seg .chip{box-shadow:none;background:transparent;border-radius:1.2rem;text-align:center}
+.seg .chip.on{background:var(--ink);color:var(--bg)}
+.callout{border-radius:.9rem;background:var(--bg);padding:.7rem .9rem;border-left:.3rem solid var(--orange);font-size:calc(.9rem*var(--z));line-height:1.35;color:var(--ink2)}
+.callout b.l{display:block;font:700 calc(.62rem*var(--z))/1 var(--f-head);letter-spacing:.2em;text-transform:uppercase;color:var(--orange-t);margin-bottom:.3rem}
+.status{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem;border-radius:1rem;font:700 1rem/1.15 var(--f-head);background:rgba(93,182,127,.18);color:var(--ink)}
+.status i{width:1rem;height:1rem;border-radius:50%;background:var(--good);flex:none}
+.status.bad{background:rgba(255,106,77,.18)}
+.status.bad i{background:var(--bad)}
+.big{font:800 3rem/1 var(--f-head);letter-spacing:-.02em}
+.big u{font:600 1rem var(--f-head);text-decoration:none;color:var(--ink2);margin-left:.4rem;letter-spacing:0}
+.or{color:var(--orange-t)}
+/* RSA */
+:root{--ali:#4DA3FF;--bob:#5DB67F;--eva:#FF6A4D}
+.side{overflow:auto}
+.side hr{border:0;border-top:1px solid var(--line);margin:.2rem 0;width:100%}
+.ta{width:100%;min-height:5.2rem;resize:vertical;font:500 calc(1.05rem*var(--z))/1.4 var(--f-body);border-radius:.8rem;border:.13rem solid var(--line2);background:var(--bg);color:var(--ink);padding:.5rem .8rem;user-select:text;-webkit-user-select:text}
+textarea.ta:focus{outline:.2rem solid var(--orange);outline-offset:.1rem}
+.num{font:500 calc(.95rem*var(--z))/1.45 var(--f-mono);word-break:break-all;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+.an{position:absolute;inset:0;overflow:auto;padding:2.8rem 1.4rem 1.2rem;color:var(--cream)}
+.an .num{color:var(--cream)}
+.an h4{margin:.2rem 0 .4rem;font:800 calc(1.25rem*var(--z))/1.2 var(--f-head);color:var(--cream)}
+.an p{margin:.3rem 0;font-size:calc(1rem*var(--z));line-height:1.45;opacity:.88}
+.bars{display:flex;flex-direction:column;gap:.45rem;margin:.2rem 0 1rem}
+.bar{display:grid;grid-template-columns:8.5rem 1fr 13.5rem;gap:.8rem;align-items:center;font:600 calc(.95rem*var(--z))/1.2 var(--f-head)}
+.bar .tr{height:1.1rem;border-radius:.4rem;background:rgba(244,241,234,.08);overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:.4rem;background:var(--c,var(--orange))}
+.bar .v{font:500 calc(.92rem*var(--z)) var(--f-mono);text-align:right;opacity:.85;white-space:nowrap}
+.bar.sel{color:var(--orange)}
+.keyc{display:flex;align-items:center;gap:.5rem;padding:.55rem .75rem;border-radius:.9rem;background:var(--bg);box-shadow:inset 0 0 0 .13rem var(--line2);font:700 calc(.92rem*var(--z))/1.2 var(--f-head);text-align:left;min-height:2.9rem}
+.keyc .dt{width:.9rem;height:.9rem;border-radius:50%;flex:none;background:var(--c)}
+.keyc .dt.o{background:transparent;box-shadow:inset 0 0 0 .22rem var(--c)}
+.keyc.on{background:var(--ink);color:var(--bg);box-shadow:none}
+.keyc.ok{box-shadow:inset 0 0 0 .22rem var(--good)}
+.keyc.no{box-shadow:inset 0 0 0 .22rem var(--bad)}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.out{background:var(--card);border-radius:1.2rem;padding:.9rem 1.2rem;box-shadow:var(--shadow);display:grid;grid-template-columns:1fr 1fr;gap:1rem;min-height:0}
+.out>div{min-width:0;display:flex;flex-direction:column;gap:.35rem}
+.box{background:var(--bg);border-radius:.8rem;padding:.55rem .8rem;max-height:9.5rem;overflow:auto}
+.box.ok{box-shadow:inset .3rem 0 0 var(--good)}
+.box.bad{box-shadow:inset .3rem 0 0 var(--bad)}
+.box .num{color:var(--ink)}
+.plain{font:500 calc(1.05rem*var(--z))/1.4 var(--f-body);word-break:break-word;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+.meta{font:500 calc(.85rem*var(--z))/1.3 var(--f-mono);color:var(--ink2)}
+.who{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;background:var(--c);margin-right:.35rem;vertical-align:-.05rem}
+.spin{display:inline-block;width:1rem;height:1rem;border-radius:50%;border:.18rem solid var(--line2);border-top-color:var(--orange);animation:sp 1s linear infinite;vertical-align:-.15rem;margin-right:.4rem}
+@keyframes sp{to{transform:rotate(360deg)}}
+.steps{display:flex;flex-direction:column;gap:.35rem}
+.stp{display:grid;grid-template-columns:2rem 1fr;gap:.6rem;align-items:start;padding:.45rem .6rem;border-radius:.8rem;text-align:left;font-size:calc(.95rem*var(--z));line-height:1.35;color:var(--ink2)}
+.stp b.n{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 .13rem var(--line2);font:800 .95rem/1 var(--f-head);color:var(--ink)}
+.stp.on{background:var(--orange-soft);color:var(--ink)}
+.stp.on b.n{background:var(--orange);box-shadow:none;color:#17140F}
+.stp.done b.n{background:var(--ink);color:var(--bg);box-shadow:none}
+.rule{border-radius:1rem;background:var(--ink);color:var(--bg);padding:.8rem 1rem;font:700 calc(1.05rem*var(--z))/1.35 var(--f-head)}
+.rule small{display:block;font:700 calc(.62rem*var(--z))/1 var(--f-head);letter-spacing:.2em;text-transform:uppercase;color:var(--orange);margin-bottom:.35rem}
+table.t{width:100%;border-collapse:collapse;font-size:calc(.95rem*var(--z));line-height:1.3}
+table.t th{text-align:left;font:700 calc(.85rem*var(--z))/1.2 var(--f-head);color:var(--ink2);padding:.35rem .45rem;border-bottom:2px solid var(--line2)}
+table.t td{padding:.35rem .45rem;border-bottom:1px solid var(--line);vertical-align:top}
+table.t td.r{text-align:right;font-family:var(--f-mono)}
+.plusb{display:inline-block;padding:.12rem .45rem;border-radius:.5rem;background:#1E3A6E;color:#fff;font:800 .7rem/1.2 var(--f-head);letter-spacing:.08em;vertical-align:.1rem}
+.chk{display:flex;gap:.5rem;align-items:baseline;font-size:calc(.95rem*var(--z));line-height:1.35}
+.chk i{font-style:normal;font-weight:800;color:var(--good)}
+.chk i.x{color:var(--bad)}
+.lxd ol{margin:.2rem 0;padding-left:1.4rem}.lxd ol li{margin:.2rem 0}
+.lxd code,#help code{font-family:var(--f-mono);background:var(--bg);padding:.05rem .3rem;border-radius:.3rem}
+@media (max-aspect-ratio:1/1){.col>.scope{flex:0 0 auto!important;height:26rem}.out{grid-template-columns:1fr}}
+@media (max-aspect-ratio:1/1){
+html{font-size:clamp(9px,1.9vw,22px)}body{overflow:auto}.app{height:auto;min-height:100vh}#stage{overflow:visible}
+.split{grid-template-columns:1fr}.scope{min-height:22rem}.top{grid-template-columns:1fr}.tabs{flex-wrap:wrap}}
+@media (max-width:520px){.tab-b .nm{white-space:normal}.keys{grid-template-columns:1fr}.bar{grid-template-columns:6rem 1fr 5.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+.pemw{position:relative}
+.pemw .num{background:rgba(244,241,234,.06);border-radius:.8rem;padding:.7rem .9rem;margin:.3rem 0 .2rem}
+.pemw.blur .num{filter:blur(.45rem);user-select:none;-webkit-user-select:none}
+.pemw .cov{position:absolute;inset:0;display:grid;place-items:center}
+.chip{min-height:2.8rem}
+table.t tr.cur td{background:var(--orange-soft)}
+table.t th.r{text-align:right}
+.card.io{display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:.9rem 1.1rem}
+.card.io>div{min-width:0;display:flex;flex-direction:column;gap:.35rem}
+.card.io .ta{min-height:9rem;flex:1}
+.ta.mono{font:500 calc(.85rem*var(--z))/1.35 var(--f-mono);word-break:break-all}
+.ta.key{font:500 calc(.8rem*var(--z))/1.35 var(--f-mono);white-space:pre;overflow:auto}
+.side .box{max-height:none}
+table.t td.bad{color:var(--bad);font-weight:700}
+.an h4 .k{font:600 calc(.85rem*var(--z))/1 var(--f-mono);opacity:.7;margin-left:.6rem}
+.warn{border-radius:1rem;padding:.7rem .9rem;background:var(--orange-soft);font-size:calc(.92rem*var(--z));line-height:1.4}
+.ib.q{font:800 1.4rem/1 var(--f-head)}
+#help{position:fixed;inset:0;z-index:50;background:rgba(10,9,7,.6);display:grid;place-items:center;padding:2rem}
+#help[hidden]{display:none}
+#help .dlg{width:min(62rem,100%);max-height:100%;overflow:auto;background:var(--card);color:var(--ink);border-radius:1.2rem;box-shadow:0 2rem 5rem rgba(0,0,0,.5);padding:1.6rem 2rem 1.8rem;user-select:text;-webkit-user-select:text}
+#help h2{margin:0 0 .2rem;font:800 1.6rem/1.15 var(--f-head)}
+#help .kap{font:700 .7rem/1 var(--f-head);letter-spacing:.2em;text-transform:uppercase;color:var(--orange-t)}
+#help h3{margin:1.1rem 0 .3rem;font:700 calc(.8rem*var(--z))/1 var(--f-head);letter-spacing:.14em;text-transform:uppercase;color:var(--orange-t)}
+#help p,#help li{font-size:1.02rem;line-height:1.45;color:var(--ink2);margin:.25rem 0}
+#help ul,#help ol{margin:.2rem 0;padding-left:1.3rem}
+#help b{color:var(--ink)}
+#help .x{float:right;margin:-.3rem -.6rem 0 1rem;width:2.8rem;height:2.8rem;border-radius:50%;background:var(--bg);font:700 1.2rem/1 var(--f-head)}
+#help .nav{display:flex;gap:.6rem;margin-top:1.2rem}
+#help .nav button{padding:.6rem 1rem;border-radius:.8rem;background:var(--bg);font:700 calc(.9rem*var(--z))/1 var(--f-head)}
+#toast{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:.7rem 1.2rem;border-radius:1rem;font:600 1rem/1.35 var(--f-head);box-shadow:0 1rem 2rem rgba(0,0,0,.35);max-width:min(48rem,90vw)}
+</style>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="gymplikace">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:title" content="RSA v praxi">
+<meta property="og:description" content="Generátor páru klíčů RSA o síle 1024 až 4096 bitů ve formátu PEM, šifrování textu veřejným nebo soukromým klíčem a dešifrování druhým klíčem z páru. Vše probíhá jen v prohlížeči. Určeno zejména velké dotykové panely. Pro mobily nevhodné.">
+<meta property="og:url" content="https://aplikace.gympb.cz/rsa-v-praxi/">
+<meta property="og:image" content="https://aplikace.gympb.cz/rsa-v-praxi/nahled.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style id="cr-css">
+.cr-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box}
+.cr-row>a{width:auto!important;flex:0 1 auto;min-width:0}
+.cr-row.cr-left{width:auto;justify-content:flex-start;gap:18px}
+.cr-btn{font:inherit;font-size:14px;line-height:1.2;color:inherit;opacity:.8;background:none;border:0;padding:0 4px;margin:0;min-height:40px;width:auto;cursor:pointer;text-decoration:underline;white-space:nowrap;flex:0 0 auto}
+.cr-btn:hover,.cr-btn:focus-visible{opacity:1}
+.cr-btn.cr-stack{display:block;text-align:left;padding:0;min-height:36px}
+dialog.cr{position:fixed;inset:0;margin:auto;height:fit-content;box-sizing:border-box;width:min(30rem,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;border:1px solid #cfc9bb;border-radius:14px;padding:20px 22px;background:#fff;color:#1b2230;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+dialog.cr::backdrop{background:rgba(10,14,22,.55)}
+dialog.cr h2{margin:0 0 12px;font:700 20px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1b2230;text-transform:none;letter-spacing:0}
+dialog.cr dl{margin:0 0 14px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:16px}
+dialog.cr dt{color:#5b6475;margin:0}
+dialog.cr dd{margin:0}
+dialog.cr a{color:#1d4ed8}
+dialog.cr>p{margin:0 0 10px;font-size:15px;color:#3b4556}
+dialog.cr .cr-note{margin:0 0 14px;font-size:14px;color:#3b4556}
+dialog.cr .cr-note p{margin:0 0 8px;font-size:14px;color:#3b4556}
+dialog.cr .cr-extra{margin:0 0 14px}
+dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;width:auto;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #cfc9bb;background:#fff;color:#1b2230;cursor:pointer;margin:0}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top">
+  <div class="brand"><span class="cr-row cr-left"><a class="back" href="../" id="tBack">← Všechny školní aplikace</a><button type="button" class="cr-btn" id="crBtn" data-credits aria-haspopup="dialog">Autor a licence</button></span><b><span>RSA v praxi</span></b><small id="tSub">Gymnázium Příbram · Informatika</small></div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Záložky"></nav>
+  <div class="tools">
+   <button class="ib q" id="bHelp" data-act="help"></button>
+   <div class="lang" role="group" aria-label="Jazyk / Language"><button data-act="lang" data-v="cs" lang="cs">CZ</button><button data-act="lang" data-v="en" lang="en">EN</button></div>
+   <button class="ib" id="bThm" data-act="theme" aria-label="Světlý nebo tmavý vzhled"></button>
+   <button class="ib" id="bFul" data-act="full" aria-label="Celá obrazovka"></button>
+  </div>
+ </header>
+ <main id="stage"></main>
+ <div id="help" hidden role="dialog" aria-modal="true"><div class="dlg"></div></div></div>
+ <div id="toast" role="status" hidden></div>
+ <dialog class="cr" id="credits" aria-labelledby="crH">
+<h2 id="crH">Autor a licence</h2>
+<p id="fL"></p>
+<p id="fR"></p>
+<button type="button" class="cr-x" id="cr-x">Zavřít</button>
+</dialog>
+<script>
+(function () {
+  var dlg = document.getElementById('credits'), opener = null;
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-credits]') : null;
+    if (b) { opener = b; if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); return; }
+    if (e.target === dlg || e.target.id === 'cr-x') dlg.close();
+  });
+  dlg.addEventListener('close', function () { if (opener && document.contains(opener)) opener.focus(); });
+})();
+</script>
+<script>
+'use strict';
+/* ========== pomocné funkce ========== */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+let LANG='cs';try{LANG=localStorage.getItem('rkg-lang')||''}catch(e){}
+if(LANG!=='cs'&&LANG!=='en')LANG=/^cs|^sk/i.test(navigator.language||'cs')?'cs':'en';
+const tx=(c,e)=>LANG==='en'?e:c;
+const nf=(n,d=0)=>(+n).toLocaleString(LANG==='en'?'en-US':'cs-CZ',{maximumFractionDigits:d,minimumFractionDigits:0});
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TAU=Math.PI*2;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function toast(s){const t=$('#toast');t.textContent=s;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,3800)}
+/* ========== barvy a plátno ========== */
+const C={};
+function readC(){const cs=getComputedStyle(document.documentElement);['orange','orange-t','bg','card','ink','ink2','line','line2','scope','grid','grid2','analog','cream','bad','good','ali','bob','eva'].forEach(k=>C[k]=cs.getPropertyValue('--'+k).trim())}
+const REM=()=>parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
+function setup(cv){
+ const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);
+ const w=Math.max(20,Math.round(r.width)),h=Math.max(20,Math.round(r.height));
+ if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+ const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
+ return{x,w,h,R:REM()};
+}
+let PZ=1;
+function T(x,s,px,py,size,col,al='left',font='Atkinson Hyperlegible Mono',wt=500){x.font=`${wt} ${size*PZ}px "${font}",monospace`;x.fillStyle=col;x.textAlign=al;x.textBaseline='middle';x.fillText(s,px,py)}
+function TH(x,s,px,py,size,col,al='left'){T(x,s,px,py,size,col,al,'Montserrat',700)}
+function TB(x,s,px,py,size,col,al='left'){T(x,s,px,py,size,col,al,'Atkinson Hyperlegible Next',500)}
+function line(x,x1,y1,x2,y2,col,w=1,dash){x.beginPath();x.strokeStyle=col;x.lineWidth=w*(PZ>1?1.4:1);x.setLineDash(dash||[]);x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.setLineDash([])}
+function dot(x,px,py,r,col){x.beginPath();x.fillStyle=col;x.arc(px,py,r,0,TAU);x.fill()}
+function rr(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
+/* osoba */
+function person(x,cx,cy,s,col,name,sub){
+ x.fillStyle=col;x.globalAlpha=.18;x.beginPath();x.arc(cx,cy,s*1.25,0,TAU);x.fill();x.globalAlpha=1;
+ dot(x,cx,cy-s*.42,s*.36,col);
+ x.beginPath();x.fillStyle=col;x.ellipse(cx,cy+s*.42,s*.62,s*.42,0,Math.PI,0);x.fill();
+ TH(x,name,cx,cy+s*1.55,s*.42,C.cream,'center');
+ if(sub)TB(x,sub,cx,cy+s*2.05,s*.3,'rgba(244,241,234,.75)','center');
+}
+/* klíč: plný = soukromý, obrys = veřejný */
+function keyI(x,cx,cy,s,col,priv){
+ x.save();x.translate(cx,cy);x.lineWidth=s*.16;x.strokeStyle=col;x.fillStyle=col;x.lineCap='round';
+ x.beginPath();x.arc(-s*.45,0,s*.32,0,TAU);priv?x.fill():x.stroke();
+ if(!priv){x.beginPath();x.arc(-s*.45,0,s*.1,0,TAU);x.fill()}
+ x.beginPath();x.moveTo(-s*.13,0);x.lineTo(s*.6,0);x.moveTo(s*.38,0);x.lineTo(s*.38,s*.26);x.moveTo(s*.58,0);x.lineTo(s*.58,s*.2);x.stroke();
+ x.restore();
+}
+/* visací zámek */
+function lockI(x,cx,cy,s,col,open){
+ x.save();x.translate(cx,cy);x.lineWidth=s*.14;x.strokeStyle=col;x.fillStyle=col;
+ x.beginPath();if(open){x.arc(-s*.02-s*.4,-s*.18,s*.28,Math.PI,0)}else{x.arc(0,-s*.18,s*.28,Math.PI,0)}x.stroke();
+ if(open){line(x,-s*.14,-s*.18,-s*.14,-s*.02,col,s*.14)}else{x.beginPath();x.moveTo(-s*.28,-s*.18);x.lineTo(-s*.28,0);x.moveTo(s*.28,-s*.18);x.lineTo(s*.28,0);x.stroke()}
+ rr(x,-s*.45,-s*.02,s*.9,s*.66,s*.1);x.fill();
+ dot(x,0,s*.26,s*.09,'#17140F');
+ x.restore();
+}
+/* krabička / dopis */
+function boxI(x,cx,cy,s,state,lockCol){
+ x.save();x.translate(cx,cy);
+ rr(x,-s*.7,-s*.45,s*1.4,s*.9,s*.12);x.fillStyle=state==='open'?'#F4F1EA':'#C9B48A';x.fill();x.strokeStyle='#6B5634';x.lineWidth=s*.06;x.stroke();
+ if(state==='open'){for(let i=0;i<3;i++)line(x,-s*.45,-s*.2+i*s*.2,s*.45-(i===2?s*.3:0),-s*.2+i*s*.2,'#5A5446',s*.05)}
+ else{line(x,-s*.7,-s*.1,s*.7,-s*.1,'#6B5634',s*.05);if(lockCol)lockI(x,0,s*.12,s*.62,lockCol,false)}
+ x.restore();
+}
+const PC=w=>w==='A'?C.ali:w==='B'?C.bob:C.eva;
+
+/* ========== stav ========== */
+const HOOK={},ACT={},OUT={};
+const S={tab:0,sc:'A',st:0,bits:2048,who:'A',comp:'n',pem:false,dir3:'AB',mode:'raw',dir4:'AB',fbits:48};
+function set(k,v){S[k]=v;HOOK[k]&&HOOK[k](v);refresh()}
+let _rq=0;
+function refresh(){if(_rq)return;_rq=requestAnimationFrame(()=>{_rq=0;sync();const t=TABS[S.tab];t&&t.render&&t.render()})}
+function sync(){
+ $$('[data-k][data-v]').forEach(el=>el.classList.toggle('on',String(S[el.dataset.k])===el.dataset.v));
+ $$('[data-o]').forEach(el=>{if(el.closest('.tab[hidden]'))return;const f=OUT[el.dataset.o];if(f){const h=f();if(el.innerHTML!==h)el.innerHTML=h}});
+}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-k][data-v],[data-act]');if(!el||el.disabled)return;
+ if(el.dataset.act){ACT[el.dataset.act]&&ACT[el.dataset.act](el.dataset.v,el,e);return}
+ let v=el.dataset.v;if(/^-?\d+(\.\d+)?$/.test(v))v=+v;else if(v==='true')v=true;else if(v==='false')v=false;set(el.dataset.k,v);
+});
+/* plynulý přesun (animace na plátně) */
+function tween(o,k,to,ms){
+ if(RM()||ms<=0){o[k]=to;refresh();return Promise.resolve()}
+ const from=o[k],t0=performance.now();
+ return new Promise(res=>{const f=t=>{const p=clamp((t-t0)/ms,0,1),q=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;o[k]=from+(to-from)*q;refresh();if(p<1)requestAnimationFrame(f);else res()};requestAnimationFrame(f)});
+}
+
+/* ================================================================
+   ČÍSLA A RSA (BigInt)
+   ================================================================ */
+const b64u2bytes=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const bytes2b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const bytes2hex=u=>[...u].map(b=>b.toString(16).padStart(2,'0')).join('');
+const bytes2big=u=>u.length?BigInt('0x'+bytes2hex(u)):0n;
+function big2bytes(n,len){let h=n.toString(16);if(h.length%2)h='0'+h;const u=new Uint8Array(len);const b=h.length/2;if(b>len)return null;for(let i=0;i<b;i++)u[len-b+i]=parseInt(h.substr(i*2,2),16);return u}
+const bitLen=n=>n===0n?0:n.toString(2).length;
+function modPow(b,e,m){let r=1n;b%=m;while(e>0n){if(e&1n)r=r*b%m;e>>=1n;b=b*b%m}return r}
+const mod=(a,m)=>((a%m)+m)%m;
+const gcd=(a,b)=>{while(b){[a,b]=[b,a%b]}return a};
+function inv(a,m){let [o,r]=[a,m],[s,t]=[1n,0n];while(r){const q=o/r;[o,r]=[r,o-q*r];[s,t]=[t,s-q*t]}return mod(s,m)}
+/* číslo jako text: desítkově po trojicích, zkrácené */
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+function dec(n,max){const s=n.toString();if(!max||s.length<=max)return grp(s);const h=Math.floor(max/2);return grp(s.slice(0,h))+' … '+grp(s.slice(-h).padStart(h,'0')).replace(/^ /,'')}
+const digits=n=>n.toString().length;
+const enc=new TextEncoder();
+function utf8(u){try{return{t:new TextDecoder('utf-8',{fatal:true}).decode(u),ok:true}}catch(e){return{t:new TextDecoder('utf-8').decode(u),ok:false}}}
+
+/* klíče: KEYS.A = {bits,n,e,d,p,q,dp,dq,qi,ms,pub,priv,spki,pkcs8} */
+
+/* ================================================================
+   GENERÁTOR KLÍČŮ
+   ================================================================ */
+const S2={key:null,busy:0,show:false};
+const BITS=[1024,2048,3072,4096];
+S.bits=2048;
+function pem(u,label){const b=bytes2b64(u).match(/.{1,64}/g).join('\n');return`-----BEGIN ${label}-----\n${b}\n-----END ${label}-----\n`}
+async function generate(){
+ if(S2.busy)return;if(!(window.crypto&&crypto.subtle)){toast(tx('Prohlížeč nenabízí šifrovací modul Web Crypto. Otevři aplikaci přes https.','The browser offers no Web Crypto module. Open the app over https.'));return}
+ const bits=S.bits;S2.busy=bits;S2.show=false;refresh();
+ try{
+  const t0=performance.now();
+  const kp=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:bits,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);
+  const ms=performance.now()-t0;
+  const spki=new Uint8Array(await crypto.subtle.exportKey('spki',kp.publicKey));
+  const pkcs8=new Uint8Array(await crypto.subtle.exportKey('pkcs8',kp.privateKey));
+  const j=await crypto.subtle.exportKey('jwk',kp.publicKey);const n=bytes2big(b64u2bytes(j.n));
+  S2.key={bits,ms,pub:pem(spki,'PUBLIC KEY'),priv:pem(pkcs8,'PRIVATE KEY'),n,at:new Date()};
+ }catch(err){toast(tx('Generování klíče selhalo: ','Key generation failed: ')+(err&&err.message||err))}
+ S2.busy=0;refresh();
+}
+ACT.gen=()=>generate();
+ACT.show=()=>{S2.show=!S2.show;refresh()};
+async function copy(t,what){
+ try{await navigator.clipboard.writeText(t);toast(tx(`${what} je ve schránce.`,`${what} copied to the clipboard.`))}
+ catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();toast(ok?tx(`${what} je ve schránce.`,`${what} copied to the clipboard.`):tx('Kopírování se nepodařilo, označ text a zkopíruj ho ručně.','Copying failed, select the text and copy it by hand.'))}
+}
+function save(t,name){const u=URL.createObjectURL(new Blob([t],{type:'application/x-pem-file'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+const PUBN=()=>tx('Veřejný klíč','The public key'),PRIVN=()=>tx('Soukromý klíč','The private key');
+ACT.cp=v=>{const k=S2.key;if(!k)return;if(v==='priv')copy(k.priv,PRIVN());else copy(k.pub,PUBN())};
+ACT.dl=v=>{const k=S2.key;if(!k)return;const f=`rsa-${k.bits}-${v==='priv'?'private':'public'}.pem`;save(v==='priv'?k.priv:k.pub,f);toast(tx(`Stahuji soubor ${f}.`,`Downloading ${f}.`))};
+
+const TABS=[];
+const SUBT=(id,a,b)=>{const t=$('#tag'+id),d=$('#bd'+id);if(t&&t.innerHTML!==a)t.innerHTML=a;if(d&&d.innerHTML!==b)d.innerHTML=b};
+TABS.push({kap:'1',name:tx('Generátor','Generator'),side:'27rem',
+ build(){return `<div class="split"><div class="col"><div class="scope grow"><div class="an" data-o="view"></div><div class="tag" id="tag1"></div><div class="badge" id="bd1"></div></div></div>
+ <aside class="side card">
+  <div class="lbl">${tx('Síla klíče (délka n v bitech)','Key strength (length of n in bits)')}</div>
+  <div class="chips g4">${BITS.map(b=>`<button class="chip" data-k="bits" data-v="${b}">${b}</button>`).join('')}</div>
+  <div data-o="note"></div>
+  <button class="btn" data-act="gen" data-o="genb"></button>
+  <div data-o="st"></div><hr>
+  <div class="lbl">${tx('Veřejný klíč','Public key')}</div>
+  <div class="row"><button class="btn sec" data-act="cp" data-v="pub">${tx('Kopírovat','Copy')}</button><button class="btn sec" data-act="dl" data-v="pub">${tx('Stáhnout .pem','Download .pem')}</button></div>
+  <div class="lbl">${tx('Soukromý klíč','Private key')}</div>
+  <div class="row"><button class="btn sec" data-act="cp" data-v="priv">${tx('Kopírovat','Copy')}</button><button class="btn sec" data-act="dl" data-v="priv">${tx('Stáhnout .pem','Download .pem')}</button></div>
+  <div class="warn">${tx('Soukromý klíč nikomu nedávej. Soubor není chráněný heslem. Klíče vznikají jen v tomto prohlížeči, nikam se neodesílají ani neukládají.','Never give the private key to anyone. The file is not password-protected. The keys are made only in this browser and are neither sent nor stored anywhere.')}</div>
+  <div data-o="names"></div>
+ </aside></div>`},
+ render(){const k=S2.key;SUBT(1,`<i></i>${tx('Pár klíčů RSA','RSA key pair')}`,k?`RSA ${k.bits} · e = 65 537 · ${nf(k.ms)} ms`:'')}});
+const NAMES=[[512,'RSA-512','—',tx('slabý, prolomený','weak, broken')],[1024,'RSA-1024','80',tx('zastaralý','deprecated')],[2048,'RSA-2048','112',tx('dnešní minimum','today’s minimum')],[3072,'RSA-3072','128',tx('doporučený','recommended')],[4096,'RSA-4096',tx('víc než 128','over 128'),tx('silný','strong')]];
+OUT.names=()=>`<div class="lbl">${tx('Názvy podle délky klíče','Names by key length')}</div>
+ <table class="t"><tr><th>${tx('Název','Name')}</th><th class="r">${tx('Síla*','Strength*')}</th><th>${tx('Stav','Status')}</th></tr>
+ ${NAMES.map(r=>`<tr${r[0]===S.bits?' class="cur"':''}><td style="white-space:nowrap"><b>${r[1]}</b></td><td class="r">${r[2]}</td><td${r[0]===512?' class="bad"':''}>${r[3]}</td></tr>`).join('')}</table>
+ <p class="n">${tx('Klíč 512 bitů je už slabý: první byl rozložen v roce 1999 a dnes to zvládne pronajatý výpočetní výkon za pár hodin. Proto ho generátor nenabízí. Názvy se píšou i bez pomlčky, například RSA 2048.<br>* Síla podle NIST (SP 800-57): délka symetrického klíče, který je stejně těžké prolomit.','A 512-bit key is already weak: the first one was factored in 1999 and today rented computing power manages it in a few hours. That is why the generator does not offer it. The names are also written without a hyphen, for example RSA 2048.<br>* Strength per NIST (SP 800-57): the length of a symmetric key that is equally hard to break.')}</p>`;
+OUT.note=()=>{const b=S.bits;const t={1024:tx('Dnes slabý, jen na zkoušku.','Weak today, for trying out only.'),2048:tx('Běžně používaná délka, dnešní minimum.','The common length, today’s minimum.'),3072:tx('Doporučovaný pro delší ochranu dat.','Recommended for longer data protection.'),4096:tx('Silný, generování může chvíli trvat.','Strong, generating may take a while.')}[b];return `<p class="n">${t}</p>`};
+OUT.genb=()=>S2.key&&S2.key.bits===S.bits?tx('Vygenerovat nový pár','Generate a new pair'):tx(`Vygenerovat pár ${S.bits} bitů`,`Generate a ${S.bits}-bit pair`);
+OUT.st=()=>{if(S2.busy)return `<p class="msg"><span class="spin"></span>${tx(`Hledám dvě prvočísla o ${S2.busy/2} bitech…`,`Looking for two ${S2.busy/2}-bit primes…`)}</p>`;
+ const k=S2.key;if(!k)return '';return `<p class="n">${tx(`Pár ${k.bits} bitů vygenerován za <b>${nf(k.ms)} ms</b> (${k.at.toLocaleTimeString('cs-CZ')}).`,`A ${k.bits}-bit pair generated in <b>${nf(k.ms)} ms</b> (${k.at.toLocaleTimeString('en-GB')}).`)}</p>`};
+OUT.view=()=>{
+ if(!S2.key)return `<h4>${S2.busy?'<span class="spin"></span>'+tx('Generuji pár klíčů…','Generating a key pair…'):tx('Zvol sílu klíče a vygeneruj pár.','Choose the key strength and generate a pair.')}</h4>`;
+ const k=S2.key;
+ return `<h4>${tx('Veřejný klíč','Public key')}<span class="k">SPKI · PEM</span></h4>
+ <div class="pemw"><div class="num">${esc(k.pub)}</div></div>
+ <p>${tx(`Obsahuje modul n (${nf(digits(k.n))} číslic) a exponent e = 65 537. Smí ho dostat kdokoli.`,`Holds the modulus n (${nf(digits(k.n))} digits) and the exponent e = 65,537. Anyone may have it.`)}</p>
+ <h4 style="margin-top:1.1rem">${tx('Soukromý klíč','Private key')}<span class="k">PKCS #8 · PEM</span></h4>
+ <div class="pemw${S2.show?'':' blur'}"><div class="num" aria-hidden="${S2.show?'false':'true'}">${esc(S2.show?k.priv:k.priv.slice(0,560))}</div>${S2.show?'':`<div class="cov"><button class="btn" data-act="show">${tx('Ukázat soukromý klíč','Show the private key')}</button></div>`}</div>
+ ${S2.show?`<div class="row" style="margin-top:.5rem"><button class="btn sec" data-act="show">${tx('Skrýt soukromý klíč','Hide the private key')}</button></div>`:''}
+ <p>${tx('Obsahuje d, prvočísla p a q a další pomocná čísla. Na projekci je skrytý, aby ho třída neviděla.','Holds d, the primes p and q and further helper numbers. It is hidden on the projector so the class does not see it.')}</p>`};
+</script>
+<script>
+/* ================================================================
+   ŠIFROVÁNÍ A DEŠIFROVÁNÍ
+   ================================================================ */
+const KC=new Map();
+function pemParse(t){
+ const m=/-----BEGIN ([A-Z ]+)-----([\s\S]*?)-----END \1-----/.exec(t||'');if(!m)return null;
+ try{return{label:m[1],der:b64u2bytes(m[2].replace(/\s+/g,''))}}catch(e){return null}
+}
+async function loadKey(t){
+ const s=(t||'').trim();if(!s)return{err:'empty'};
+ if(KC.has(s))return KC.get(s);
+ const p=pemParse(s);let r;
+ if(!p)r={err:tx('Tohle není klíč ve formátu PEM. Vlož celý text včetně řádků BEGIN a END.','This is not a PEM key. Paste the whole text including the BEGIN and END lines.')};
+ else if(p.label==='RSA PUBLIC KEY'||p.label==='RSA PRIVATE KEY')r={err:tx('Klíč je ve starším tvaru PKCS #1. Aplikace čte tvary PUBLIC KEY a PRIVATE KEY, jaké vytváří kapitola 1.','The key uses the older PKCS #1 form. The app reads the PUBLIC KEY and PRIVATE KEY forms that chapter 1 creates.')};
+ else if(p.label!=='PUBLIC KEY'&&p.label!=='PRIVATE KEY')r={err:tx(`Neznámý typ „${p.label}“. Očekávám PUBLIC KEY nebo PRIVATE KEY.`,`Unknown type “${p.label}”. PUBLIC KEY or PRIVATE KEY expected.`)};
+ else try{
+  const pub=p.label==='PUBLIC KEY';
+  const ck=await crypto.subtle.importKey(pub?'spki':'pkcs8',p.der,{name:'RSA-OAEP',hash:'SHA-256'},true,[pub?'encrypt':'decrypt']);
+  const j=await crypto.subtle.exportKey('jwk',ck),g=k=>j[k]?bytes2big(b64u2bytes(j[k])):null;
+  r={type:pub?'pub':'priv',ck,n:g('n'),e:g('e'),d:g('d'),p:g('p'),q:g('q'),dp:g('dp'),dq:g('dq'),qi:g('qi')};r.k=Math.ceil(bitLen(r.n)/8);r.bits=bitLen(r.n);
+ }catch(e){r={err:tx('Klíč se nepodařilo načíst. Není to klíč RSA, nebo je text poškozený.','The key could not be loaded. It is not an RSA key or the text is damaged.')}}
+ KC.set(s,r);return r;
+}
+function privOp(K,m){const m1=modPow(m%K.p,K.dp,K.p),m2=modPow(m%K.q,K.dq,K.q),h=mod(K.qi*(m1-m2),K.p);return m2+h*K.q}
+const concat=a=>{const n=a.reduce((s,b)=>s+b.length,0),u=new Uint8Array(n);let o=0;a.forEach(b=>{u.set(b,o);o+=b.length});return u};
+async function rsaEncrypt(K,bytes){
+ const out=[];
+ if(K.type==='pub'){const ch=K.k-66;for(let i=0;i<Math.max(1,bytes.length);i+=ch)out.push(new Uint8Array(await crypto.subtle.encrypt({name:'RSA-OAEP'},K.ck,bytes.subarray(i,i+ch))))}
+ else{const ch=K.k-11;for(let i=0;i<Math.max(1,bytes.length);i+=ch){const d=bytes.subarray(i,i+ch),em=new Uint8Array(K.k);em[1]=1;em.fill(255,2,K.k-d.length-1);em[K.k-d.length-1]=0;em.set(d,K.k-d.length);out.push(big2bytes(privOp(K,bytes2big(em)),K.k))}}
+ return{u:concat(out),blocks:out.length};
+}
+async function rsaDecrypt(K,u){
+ if(u.length%K.k)return{err:tx(`Délka šifry (${u.length} B) neodpovídá klíči, který má bloky po ${K.k} B. Klíč nepatří k šifře, nebo šifra není celá.`,`The ciphertext length (${u.length} B) does not fit the key, which uses ${K.k}-byte blocks. The key does not belong to the ciphertext, or the ciphertext is incomplete.`)};
+ const parts=[];
+ if(K.type==='priv'){
+  try{for(let i=0;i<u.length;i+=K.k)parts.push(new Uint8Array(await crypto.subtle.decrypt({name:'RSA-OAEP'},K.ck,u.subarray(i,i+K.k))))}
+  catch(e){return{err:tx('Dešifrování selhalo. Šifra nevznikla veřejným klíčem z tohoto páru. Šifra vytvořená soukromým klíčem se dešifruje veřejným klíčem.','Decryption failed. The ciphertext was not made with the public key of this pair. A ciphertext made with a private key is decrypted with the public key.')}}
+ }else{
+  for(let i=0;i<u.length;i+=K.k){const c=bytes2big(u.subarray(i,i+K.k));if(c>=K.n)return{err:tx('Šifra nepatří k tomuto klíči.','The ciphertext does not belong to this key.')};
+   const em=big2bytes(modPow(c,K.e,K.n),K.k);let j=2;while(j<em.length&&em[j]===255)j++;
+   if(em[0]!==0||em[1]!==1||j<10||em[j]!==0)return{err:tx('Dešifrování selhalo. Šifra nevznikla soukromým klíčem z tohoto páru. Šifra vytvořená veřejným klíčem se dešifruje soukromým klíčem.','Decryption failed. The ciphertext was not made with the private key of this pair. A ciphertext made with a public key is decrypted with the private key.')};
+   parts.push(em.subarray(j+1))}
+ }
+ const r=utf8(concat(parts));return{text:r.t,ok:r.ok,len:concat(parts).length};
+}
+const keyLabel=K=>K.type==='pub'?tx('veřejný klíč','public key'):tx('soukromý klíč','private key');
+const schemeOf=(K,enc)=>K.type==='pub'?(enc?'RSA-OAEP (SHA-256)':'RSA PKCS #1 v1.5'):(enc?'RSA PKCS #1 v1.5':'RSA-OAEP (SHA-256)');
+
+/* stav kapitol 2 a 3 */
+const E2={key:'',text:tx('Ahoj, tohle je tajná zpráva pro informatiku.','Hello, this is a secret message for computer science.'),K:null,res:null,err:null,busy:false};
+const D3={key:'',c:'',K:null,res:null,err:null,busy:false};
+async function checkKey(o){const r=await loadKey(o.key);o.K=r&&!r.err?r:null;o.kerr=r&&r.err&&r.err!=='empty'?r.err:null;refresh()}
+function setTA(id,v){const t=$('#'+id);if(t)t.value=v}
+ACT.k1=(v,el)=>{const o=el.dataset.m==='3'?D3:E2,id=el.dataset.m==='3'?'d3k':'e2k';if(!S2.key){toast(tx('V kapitole 1 zatím není vygenerovaný klíč.','No key has been generated in chapter 1 yet.'));return}
+ o.key=v==='priv'?S2.key.priv:S2.key.pub;setTA(id,o.key);o.res=null;o.err=null;checkKey(o)};
+ACT.enc2=async()=>{const o=E2;if(o.busy)return;o.err=null;o.res=null;
+ const K=await loadKey(o.key);if(!K||K.err){o.err=K&&K.err!=='empty'?K.err:tx('Nejdřív vlož klíč.','Paste a key first.');refresh();return}
+ o.busy=true;refresh();try{const bytes=enc.encode(o.text);const r=await rsaEncrypt(K,bytes);o.res={b64:bytes2b64(r.u),blocks:r.blocks,len:bytes.length,cl:r.u.length,type:K.type,bits:K.bits,scheme:schemeOf(K,true)}}
+ catch(e){o.err=tx('Šifrování selhalo: ','Encryption failed: ')+(e&&e.message||e)}o.busy=false;refresh()};
+ACT.cp2=()=>{if(E2.res)copy(E2.res.b64,tx('Šifra','The ciphertext'))};
+ACT.to3=()=>{if(!E2.res)return;D3.c=E2.res.b64;D3.res=null;D3.err=null;go(2);setTA('d3c',D3.c);toast(tx('Šifra je vložená. Teď vlož klíč, kterým se má dešifrovat.','The ciphertext is pasted. Now paste the key to decrypt with.'))};
+ACT.dec3=async()=>{const o=D3;if(o.busy)return;o.err=null;o.res=null;
+ const K=await loadKey(o.key);if(!K||K.err){o.err=K&&K.err!=='empty'?K.err:tx('Nejdřív vlož klíč.','Paste a key first.');refresh();return}
+ let u;try{u=b64u2bytes(o.c.replace(/\s+/g,''));if(!u.length)throw 0}catch(e){o.err=tx('Šifra musí být text v Base64, jak ho vytvoří kapitola 2.','The ciphertext must be Base64 text as chapter 2 creates it.');refresh();return}
+ o.busy=true;refresh();const r=await rsaDecrypt(K,u);o.busy=false;
+ if(r.err)o.err=r.err;else o.res={...r,type:K.type,bits:K.bits,scheme:schemeOf(K,false)};refresh()};
+ACT.cp3=()=>{if(D3.res)copy(D3.res.text,tx('Text','The text'))};
+ACT.clr=v=>{if(v==='2'){E2.key='';E2.K=null;E2.kerr=null;E2.res=null;E2.err=null;setTA('e2k','')}else{D3.key='';D3.c='';D3.K=null;D3.kerr=null;D3.res=null;D3.err=null;setTA('d3k','');setTA('d3c','')}refresh()};
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='e2k'){E2.key=t.value;E2.res=null;checkKey(E2)}if(t.id==='e2t'){E2.text=t.value;E2.res=null;refresh()}
+ if(t.id==='d3k'){D3.key=t.value;D3.res=null;checkKey(D3)}if(t.id==='d3c'){D3.c=t.value;D3.res=null;refresh()}});
+const kinfo=o=>{if(o.kerr)return `<div class="box bad"><p class="n">${o.kerr}</p></div>`;if(!o.K)return `<p class="n">${tx('Vlož klíč PEM, nebo ho převezmi z kapitoly 1.','Paste a PEM key or take it from chapter 1.')}</p>`;
+ return `<div class="box ok"><p class="n"><b>${keyLabel(o.K)}</b> · RSA ${o.K.bits}</p></div>`};
+const take1=n=>`<div class="lbl">${tx('Převzít z kapitoly 1','Take from chapter 1')}</div><div class="row"><button class="btn sec" data-act="k1" data-m="${n}" data-v="pub">${tx('Veřejný klíč','Public key')}</button><button class="btn sec" data-act="k1" data-m="${n}" data-v="priv">${tx('Soukromý klíč','Private key')}</button></div>`;
+const KEYPH=tx('-----BEGIN PUBLIC KEY-----\n…\n-----END PUBLIC KEY-----','-----BEGIN PUBLIC KEY-----\n…\n-----END PUBLIC KEY-----');
+TABS.push({kap:'2',name:tx('Šifrování','Encryption'),side:'27rem',
+ build(){return `<div class="split"><div class="col">
+  <div class="card io"><div><div class="lbl">${tx('Otevřený text','Plain text')}</div><textarea class="ta" id="e2t" maxlength="2000" spellcheck="false">${esc(E2.text)}</textarea></div>
+   <div><div class="lbl">${tx('Klíč (PEM)','Key (PEM)')}</div><textarea class="ta key" id="e2k" spellcheck="false" placeholder="${esc(KEYPH)}"></textarea></div></div>
+  <div class="scope grow"><div class="an" data-o="v2"></div><div class="tag" id="tag2"></div><div class="badge" id="bd2"></div></div></div>
+ <aside class="side card">
+  ${take1(2)}<div data-o="ki2"></div>
+  <button class="btn" data-act="enc2">${tx('Zašifrovat','Encrypt')}</button>
+  <div class="row"><button class="btn sec" data-act="cp2">${tx('Kopírovat šifru','Copy ciphertext')}</button><button class="btn sec" data-act="to3">${tx('Do kapitoly 3','To chapter 3')} →</button></div>
+  <button class="btn sec" data-act="clr" data-v="2">${tx('Vymazat klíč','Clear the key')}</button>
+  <div data-o="sch2"></div>
+ </aside></div>`},
+ render(){SUBT(2,`<i></i>${tx('Šifrování','Encryption')}`,E2.res?`${E2.res.scheme} · RSA ${E2.res.bits}`:'')}});
+TABS.push({kap:'3',name:tx('Dešifrování','Decryption'),side:'27rem',
+ build(){return `<div class="split"><div class="col">
+  <div class="card io"><div><div class="lbl">${tx('Šifra (Base64)','Ciphertext (Base64)')}</div><textarea class="ta mono" id="d3c" spellcheck="false" placeholder="${tx('Vlož šifru z kapitoly 2','Paste the ciphertext from chapter 2')}"></textarea></div>
+   <div><div class="lbl">${tx('Klíč (PEM)','Key (PEM)')}</div><textarea class="ta key" id="d3k" spellcheck="false" placeholder="${esc(KEYPH)}"></textarea></div></div>
+  <div class="scope grow"><div class="an" data-o="v3"></div><div class="tag" id="tag3"></div><div class="badge" id="bd3"></div></div></div>
+ <aside class="side card">
+  ${take1(3)}<div data-o="ki3"></div>
+  <button class="btn" data-act="dec3">${tx('Dešifrovat','Decrypt')}</button>
+  <button class="btn sec" data-act="cp3">${tx('Kopírovat text','Copy text')}</button>
+  <button class="btn sec" data-act="clr" data-v="3">${tx('Vymazat','Clear')}</button>
+  <div data-o="sch3"></div>
+ </aside></div>`},
+ render(){SUBT(3,`<i></i>${tx('Dešifrování','Decryption')}`,D3.res?`${D3.res.scheme} · RSA ${D3.res.bits}`:'')}});
+OUT.ki2=()=>kinfo(E2);OUT.ki3=()=>kinfo(D3);
+OUT.sch2=()=>`<div class="warn">${E2.K?(E2.K.type==='pub'?tx('<b>Veřejným klíčem</b> vznikne tajná zpráva. Přečte ji jen majitel soukromého klíče. Použije se RSA-OAEP s náhodným doplněním, proto je šifra pokaždé jiná.','A <b>public key</b> makes a secret message. Only the private key owner can read it. RSA-OAEP with random padding is used, so the ciphertext differs every time.'):tx('<b>Soukromým klíčem</b> vznikne zpráva, kterou přečte kdokoli s veřejným klíčem. Prokazuje ale, kdo ji vytvořil. Použije se doplnění PKCS #1 v1.5, šifra je pokaždé stejná.','A <b>private key</b> makes a message anyone with the public key can read. But it proves who made it. PKCS #1 v1.5 padding is used, the ciphertext is the same every time.')):tx('Šifruje se tím klíčem, který vložíš: veřejným, nebo soukromým.','Encryption uses the key you paste: public or private.')}</div>`;
+OUT.sch3=()=>`<div class="warn">${tx('Dešifruje se druhým klíčem z páru. Šifru vytvořenou veřejným klíčem otevře soukromý, šifru vytvořenou soukromým otevře veřejný.','Decrypt with the other key of the pair. A ciphertext made with the public key opens with the private one, a ciphertext made with the private key opens with the public one.')}</div>`;
+OUT.v2=()=>{const o=E2;if(o.busy)return `<h4><span class="spin"></span>${tx('Šifruji…','Encrypting…')}</h4>`;
+ if(o.err)return `<h4>${tx('Nelze zašifrovat','Cannot encrypt')}</h4><p>${o.err}</p>`;
+ if(!o.res)return `<h4>${tx('Šifra','Ciphertext')}</h4><p>${tx('Napiš text, vlož klíč a klepni na Zašifrovat.','Write the text, paste a key and tap Encrypt.')}</p>`;
+ const r=o.res;return `<h4>${tx('Šifra','Ciphertext')}<span class="k">Base64 · ${r.scheme}</span></h4><div class="pemw"><div class="num">${r.b64}</div></div>
+ <p>${tx(`${nf(r.len)} B textu → ${nf(r.cl)} B šifry (${r.blocks} ${r.blocks===1?'blok':r.blocks<5?'bloky':'bloků'}), zašifrováno: ${r.type==='pub'?'veřejný klíč':'soukromý klíč'}.`,`${nf(r.len)} B of text → ${nf(r.cl)} B of ciphertext (${r.blocks} block${r.blocks===1?'':'s'}), encrypted with the ${r.type==='pub'?'public':'private'} key.`)}</p>`};
+OUT.v3=()=>{const o=D3;if(o.busy)return `<h4><span class="spin"></span>${tx('Dešifruji…','Decrypting…')}</h4>`;
+ if(o.err)return `<h4 style="color:var(--eva)">✗ ${tx('Nelze dešifrovat','Cannot decrypt')}</h4><p>${o.err}</p>`;
+ if(!o.res)return `<h4>${tx('Otevřený text','Plain text')}</h4><p>${tx('Vlož šifru a klíč a klepni na Dešifrovat.','Paste the ciphertext and a key and tap Decrypt.')}</p>`;
+ const r=o.res;return `<h4 style="color:#8FD3A8">✓ ${tx('Otevřený text','Plain text')}<span class="k">${r.scheme}</span></h4><div class="pemw"><div class="num" style="font-family:var(--f-body);font-size:calc(1.3rem*var(--z));word-break:normal;overflow-wrap:anywhere">${esc(r.text)||'∅'}</div></div>
+ <p>${tx(`Dešifrováno: ${r.type==='pub'?'veřejný klíč':'soukromý klíč'}, RSA ${r.bits}, ${nf(r.len)} B textu.`,`Decrypted with the ${r.type==='pub'?'public':'private'} key, RSA ${r.bits}, ${nf(r.len)} B of text.`)}</p>`};
+</script>
+<script>
+/* ========== záložky, start ========== */
+const ICON={
+ theme:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg>',
+ full:'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+};
+function go(i){
+ S.tab=i;
+ $$('#stage>.tab').forEach((s,j)=>s.hidden=j!==i);
+ $$('#tabs .tab-b').forEach((b,j)=>b.setAttribute('aria-selected',j===i));
+ if(location.hash!=='#'+(i+1))history.replaceState(null,'','#'+(i+1));
+ const t=TABS[i];if(t.enter)t.enter();
+ sync();requestAnimationFrame(()=>{sync();t.render&&t.render()});
+}
+ACT.theme=()=>{const d=document.documentElement;const dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;d.dataset.theme=dark?'light':'dark';try{localStorage.setItem('rkg-theme',d.dataset.theme)}catch(e){}readC();refresh()};
+ACT.lang=v=>{if(v===LANG)return;try{localStorage.setItem('rkg-lang',v)}catch(e){}location.reload()};
+ACT.full=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
+function boot(){
+ try{const th=localStorage.getItem('rkg-theme');if(th==='dark'||th==='light')document.documentElement.dataset.theme=th}catch(e){}
+ document.documentElement.lang=LANG;document.title=tx('RSA v praxi','RSA in Practice');{const bs=$('.brand b span');if(bs)bs.textContent=tx('RSA v praxi','RSA in Practice')}
+ $('meta[name=description]').content=tx('Generátor páru klíčů RSA o síle 1024 až 4096 bitů ve formátu PEM, šifrování textu veřejným nebo soukromým klíčem a dešifrování druhým klíčem z páru. Vše probíhá jen v prohlížeči. Určeno zejména velké dotykové panely. Pro mobily nevhodné.','RSA key pair generator of 1024 to 4096 bits in PEM format, encrypting text with the public or the private key and decrypting with the other key of the pair. Everything happens only in the browser. Made for large touch panels. Not suitable for phones.');
+ {const hb=$('#bHelp');hb.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 5h16v11H4zM8 20h8M12 16v4M8 9h8M8 12h5"/></svg>';hb.setAttribute('aria-label',tx('Vysvětlení k této kapitole','Explanation of this chapter'));hb.title=hb.getAttribute('aria-label')}
+ $('#tBack').textContent=tx('← Všechny školní aplikace','← All school apps');$('#tSub').textContent=tx('Gymnázium Příbram · Informatika','Gymnázium Příbram · Computer science');
+ $('#tabs').setAttribute('aria-label',tx('Záložky','Tabs'));
+ $('#bThm').setAttribute('aria-label',tx('Světlý nebo tmavý vzhled','Light or dark theme'));$('#bFul').setAttribute('aria-label',tx('Celá obrazovka','Fullscreen'));
+ $$('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.v===LANG));
+ $('#crH').textContent=tx('Autor a licence','Author and license');$('#crBtn').textContent=tx('Autor a licence','Author and license');$('#cr-x').textContent=tx('Zavřít','Close');
+ $('#fL').textContent=tx('Autor: Ivo Bešťák · Licence CC BY 4.0 · Aktualizace: 13. 12. 2026','Author: Ivo Bešťák · License CC BY 4.0 · Updated: 13 Dec 2026');
+ $('#fR').textContent=tx('Klíče generuje šifrovací modul prohlížeče (Web Crypto). Nikam se neodesílají ani neukládají, po zavření okna zmizí. Pro důležité použití generuj klíče na vlastním počítači.','Keys are generated by the browser’s crypto module (Web Crypto). They are neither sent nor stored anywhere and vanish when the window closes. For important use, generate keys on your own computer.');
+ readC();$('#bThm').innerHTML=ICON.theme;$('#bFul').innerHTML=ICON.full;
+ const nav=$('#tabs'),st=$('#stage');
+ TABS.forEach((t,i)=>{
+  nav.insertAdjacentHTML('beforeend',`<button class="tab-b" role="tab" aria-selected="false" data-act="tab" data-v="${i}"><span class="kap">${tx('kap.','ch.')} ${t.kap}${t.plus?' · PLUS':''}</span><span class="nm">${t.name}</span></button>`);
+  st.insertAdjacentHTML('beforeend',`<section class="tab" hidden data-t="${i}" style="${t.side?'--side:'+t.side+';':''}">${t.build()}</section>`);
+ });
+ ACT.tab=v=>go(+v);
+ TABS.forEach(t=>t.init&&t.init());
+ document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!$('#help').hidden||$$('.lxd').some(d=>!d.hidden))return;if(e.key==='ArrowRight')go((S.tab+1)%TABS.length);if(e.key==='ArrowLeft')go((S.tab+TABS.length-1)%TABS.length)});
+ new ResizeObserver(()=>refresh()).observe(st);
+ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{readC();refresh()});
+ window.addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1));if(n>=1&&n<=TABS.length&&n-1!==S.tab)go(n-1)});
+ const h=parseInt(location.hash.slice(1));go(h>=1&&h<=TABS.length?h-1:0);
+ document.fonts&&document.fonts.ready.then(()=>{readC();refresh()});
+ generate();
+}
+
+/* ===== nápověda ===== */
+(function(){
+const U=(a)=>'<ul>'+a.map(s=>'<li>'+s+'</li>').join('')+'</ul>';
+const TIT=[['Generátor páru klíčů RSA','RSA key pair generator'],['Šifrování veřejným nebo soukromým klíčem','Encrypting with the public or the private key'],['Dešifrování druhým klíčem z páru','Decrypting with the other key of the pair']];
+const CH=[
+ {a:tx('<p>Aplikace vytvoří skutečný pár klíčů RSA: <b>veřejný klíč</b>, který smíš rozdat komukoli, a <b>soukromý klíč</b>, který si necháš. Generuje je šifrovací modul prohlížeče (Web Crypto), stejně kvalitní jako v běžných programech. Klíče se nikam neodesílají.</p>','<p>The app creates a real RSA key pair: a <b>public key</b> you may hand to anyone and a <b>private key</b> you keep. The browser’s crypto module (Web Crypto) generates them, as good as in common software. The keys are not sent anywhere.</p>'),
+  x:[[['Co se děje při generování','What happens during generation'],tx('<p>Počítač najde dvě náhodná velká prvočísla p a q, každé o polovině zvolené délky <b>v bitech</b>. U RSA 1024 má tedy každé prvočíslo 512 bitů, což je asi 155 desítkových číslic, a modul n 1024 bitů, asi 309 číslic. (Jeden bit odpovídá zhruba 0,3 desítkové číslice, protože log₁₀ 2 ≈ 0,301.) Pak spočítá modul n = p · q, zvolí veřejný exponent e = 65 537 a dopočítá soukromý exponent d. Hledání prvočísel trvá pokaždé jinak dlouho.</p>','<p>The computer finds two random large primes p and q, each half the chosen length <b>in bits</b>. For RSA 1024 each prime has 512 bits, about 155 decimal digits, and the modulus n has 1024 bits, about 309 digits. (One bit is roughly 0.3 decimal digits, because log₁₀ 2 ≈ 0.301.) It then computes the modulus n = p · q, chooses the public exponent e = 65,537 and computes the private exponent d. Finding the primes takes a different time each run.</p>')],
+     [['Co jsou exponenty e a d','What the exponents e and d are'],tx('<p><b>Exponent</b> je mocnitel, tedy číslo, na které se umocňuje (ve 5³ je exponentem 3). RSA šifruje a dešifruje umocňováním se zbytkem po dělení modulem n:</p><ul><li><b>Veřejný exponent e</b> je součástí veřejného klíče (n, e). Šifruje se výpočtem c = m<sup>e</sup> mod n, kde m je zpráva převedená na číslo. Skoro všechny klíče mají e = 65 537 = 2<sup>16</sup> + 1: je to prvočíslo a má ve dvojkové soustavě jen dvě jedničky, takže výpočet je rychlý. Tajné na něm nic není.</li><li><b>Soukromý exponent d</b> je součástí soukromého klíče (n, d). Dešifruje se výpočtem m = c<sup>d</sup> mod n. Číslo d je zhruba stejně dlouhé jako n (u klíče 2048 bitů má kolem 617 číslic) a je tajné.</li></ul><p>Exponenty jsou spárované: d se spočítá tak, aby e · d dávalo po dělení číslem λ(n) (nebo φ(n) = (p − 1)(q − 1)) zbytek 1. Díky tomu se umocnění na e a na d navzájem ruší: (m<sup>e</sup>)<sup>d</sup> mod n = m. Bez znalosti p a q nelze d z veřejných n a e v rozumném čase spočítat.</p><p><b>Malý příklad:</b> p = 61, q = 53, n = 3 233, φ(n) = 3 120, e = 17, d = 2 753 (17 · 2 753 = 15 · 3 120 + 1). Zpráva 65 → 65<sup>17</sup> mod 3 233 = 2 790 → 2 790<sup>2 753</sup> mod 3 233 = 65.</p>','<p>An <b>exponent</b> is the power a number is raised to (in 5³ the exponent is 3). RSA encrypts and decrypts by raising to a power with the remainder after dividing by the modulus n:</p><ul><li>The <b>public exponent e</b> is part of the public key (n, e). Encryption computes c = m<sup>e</sup> mod n, where m is the message turned into a number. Almost all keys use e = 65,537 = 2<sup>16</sup> + 1: it is a prime with only two ones in binary, so computing is fast. Nothing about it is secret.</li><li>The <b>private exponent d</b> is part of the private key (n, d). Decryption computes m = c<sup>d</sup> mod n. The number d is about as long as n (around 617 digits for a 2048-bit key) and it is secret.</li></ul><p>The exponents form a pair: d is computed so that e · d leaves remainder 1 when divided by λ(n) (or φ(n) = (p − 1)(q − 1)). That is why raising to e and to d cancel each other out: (m<sup>e</sup>)<sup>d</sup> mod n = m. Without knowing p and q, d cannot be computed from the public n and e in reasonable time.</p><p><b>A small example:</b> p = 61, q = 53, n = 3,233, φ(n) = 3,120, e = 17, d = 2,753 (17 · 2,753 = 15 · 3,120 + 1). Message 65 → 65<sup>17</sup> mod 3,233 = 2,790 → 2,790<sup>2,753</sup> mod 3,233 = 65.</p>')],
+     [['Formát PEM','The PEM format'],tx('<p>Klíče jsou textové soubory PEM: binární data zapsaná v Base64 mezi řádky BEGIN a END. Veřejný klíč je ve tvaru <code>PUBLIC KEY</code> (SPKI), soukromý <code>PRIVATE KEY</code> (PKCS #8). Tyto soubory přečte například OpenSSL, programovací jazyky i šifrovací knihovny.</p>','<p>The keys are PEM text files: binary data written in Base64 between BEGIN and END lines. The public key uses <code>PUBLIC KEY</code> (SPKI), the private key <code>PRIVATE KEY</code> (PKCS #8). OpenSSL, programming languages and crypto libraries read these files.</p>')],
+     [['Jak klíč prohlédnout','How to inspect a key'],tx('<p>Uložené klíče si můžeš rozepsat v OpenSSL: <code>openssl pkey -in rsa-2048-private.pem -text -noout</code> ukáže n, e, d, p a q, <code>openssl pkey -pubin -in rsa-2048-public.pem -text -noout</code> jen veřejnou část.</p>','<p>You can dump saved keys with OpenSSL: <code>openssl pkey -in rsa-2048-private.pem -text -noout</code> shows n, e, d, p and q, <code>openssl pkey -pubin -in rsa-2048-public.pem -text -noout</code> only the public part.</p>')],
+     [['Bezpečnost','Security'],tx('<p>Soukromý klíč nikomu neposílej a neukazuj. Stažený soubor není chráněný heslem, ulož ho tam, kam se nikdo jiný nedostane. Pro výuku stačí 2048 bitů. Klíče z této stránky slouží k výuce a zkouškám.</p>','<p>Never send or show the private key to anyone. The downloaded file is not password-protected, keep it where no one else can reach it. 2048 bits is enough for teaching. Keys from this page are for teaching and experiments.</p>')]],
+  c:U([tx('Vygeneruj pár 1024 a 4096 bitů a porovnej dobu i délku textu PEM.','Generate a 1024-bit and a 4096-bit pair and compare the time and the length of the PEM text.'),tx('Stáhni oba klíče a prohlédni je v OpenSSL.','Download both keys and inspect them in OpenSSL.')]),
+  d:tx('Pár klíčů RSA tvoří veřejný a soukromý klíč. Veřejný rozdáváš, soukromý chráníš.','An RSA key pair is a public and a private key. You hand out the public one and protect the private one.')},
+ {a:tx('<p>Kapitola zašifruje otevřený text klíčem, který vložíš. Klíč převezmeš z kapitoly 1 tlačítkem, nebo vložíš libovolný klíč PEM (například od spolužáka). Podle záhlaví PEM aplikace pozná, zda jde o veřejný, nebo soukromý klíč.</p>','<p>This chapter encrypts the plain text with the key you paste. Take the key from chapter 1 with a button, or paste any PEM key (for example a classmate’s). The app tells from the PEM header whether it is a public or a private key.</p>'),
+  x:[[['Veřejným klíčem','With the public key'],tx('<p>Tajná zpráva pro majitele klíče. Použije se standard <b>RSA-OAEP</b> s hashovací funkcí SHA-256: ke zprávě se přidá náhodné doplnění, a proto je šifra stejného textu pokaždé jiná. Dešifrovat ji jde jen soukromým klíčem.</p>','<p>A secret message for the key owner. The <b>RSA-OAEP</b> standard with SHA-256 is used: random padding is added to the message, so the same text gives a different ciphertext each time. Only the private key decrypts it.</p>')],
+     [['Soukromým klíčem','With the private key'],tx('<p>Zprávu přečte každý, kdo má veřejný klíč, ale vytvořit ji mohl jen majitel soukromého klíče. Použije se doplnění <b>PKCS #1 v1.5</b> (typ 1), šifra je pro stejný text vždy stejná. Odpovídá příkazu <code>openssl pkeyutl -sign</code> nad krátkým textem.</p>','<p>Anyone with the public key can read the message, but only the private key owner could make it. <b>PKCS #1 v1.5</b> padding (type 1) is used, the ciphertext is always the same for the same text. It matches <code>openssl pkeyutl -sign</code> on a short text.</p>')],
+     [['Délka textu','Text length'],tx('<p>RSA zašifruje najednou jen pár set bajtů (u RSA 2048 nejvýš 190 B s OAEP a 245 B s PKCS #1 v1.5). Delší text aplikace rozdělí na bloky a šifry bloků spojí. V praxi se dlouhé zprávy šifrují rychlou symetrickou šifrou a RSA chrání jen její klíč.</p>','<p>RSA encrypts only a few hundred bytes at once (for RSA 2048 at most 190 B with OAEP and 245 B with PKCS #1 v1.5). The app splits longer text into blocks and joins the block ciphertexts. In practice long messages are encrypted with a fast symmetric cipher and RSA protects only its key.</p>')]],
+  c:U([tx('Zašifruj stejný text dvakrát veřejným klíčem a porovnej šifry. Pak totéž soukromým.','Encrypt the same text twice with the public key and compare. Then do the same with the private key.'),tx('Vyměňte si se spolužákem veřejné klíče a pošlete si tajnou zprávu.','Swap public keys with a classmate and send each other a secret message.')]),
+  d:tx('Veřejným klíčem šifruješ tajnou zprávu, soukromým klíčem zprávu, která prokazuje odesílatele.','You encrypt a secret message with the public key and a message proving the sender with the private key.')},
+ {a:tx('<p>Kapitola dešifruje šifru v Base64 klíčem, který vložíš. Šifru převezmeš z kapitoly 2 tlačítkem Do kapitoly 3, nebo ji vložíš ze schránky.</p>','<p>This chapter decrypts a Base64 ciphertext with the key you paste. Take the ciphertext from chapter 2 with the To chapter 3 button, or paste it from the clipboard.</p>'),
+  x:[[['Který klíč','Which key'],tx('<p>Dešifruje se vždy <b>druhým klíčem z téhož páru</b>. Šifru vytvořenou veřejným klíčem otevře jen soukromý klíč (RSA-OAEP). Šifru vytvořenou soukromým klíčem otevře veřejný klíč (PKCS #1 v1.5).</p>','<p>Always decrypt with <b>the other key of the same pair</b>. A ciphertext made with the public key opens only with the private key (RSA-OAEP). A ciphertext made with the private key opens with the public key (PKCS #1 v1.5).</p>')],
+     [['Když to nejde','When it fails'],tx('<p>Se špatným klíčem nevyjde nesmysl, ale chyba: doplnění (OAEP nebo PKCS #1) po dešifrování nesedí, a tak program pozná, že klíč k šifře nepatří. Stejně se pozná i změna jediného znaku šifry.</p>','<p>A wrong key gives an error, not nonsense: the padding (OAEP or PKCS #1) does not match after decryption, so the program knows the key does not belong to the ciphertext. Changing a single character of the ciphertext is detected the same way.</p>')]],
+  c:U([tx('Dešifruj šifru z kapitoly 2 správným klíčem a pak tím druhým.','Decrypt the chapter 2 ciphertext with the right key and then with the other one.'),tx('Změň v šifře jeden znak a zkus to znovu.','Change one character of the ciphertext and try again.'),tx('Vygeneruj v kapitole 1 nový pár a zkus starou šifru otevřít novým klíčem.','Generate a new pair in chapter 1 and try to open the old ciphertext with the new key.')]),
+  d:tx('Co zašifruje jeden klíč z páru, odemkne jen ten druhý.','What one key of the pair locks, only the other one unlocks.')}];
+let open=false;
+function render(){
+ const n=S.tab,c=CH[n],t=TIT[n];
+ let h=`<button class="x" data-act="help" aria-label="${tx('Zavřít','Close')}">✕</button><div class="kap">${tx('kap.','ch.')} ${TABS[n].kap}${TABS[n].plus?' · PLUS':''} · ${tx('vysvětlení','explanation')}</div><h2>${tx(t[0],t[1])}</h2>`;
+ if(TABS[n].plus)h+=`<p><span class="plusb">PLUS</span> ${tx('Tato kapitola jde nad rámec učiva. Lze ji vynechat.','This chapter goes beyond the curriculum. It can be skipped.')}</p>`;
+ h+=`<h3>${tx('Co to je','What it is')}</h3>${c.a}`;
+ h+=c.x.map(s=>`<h3>${tx(s[0][0],s[0][1])}</h3>`+s[1]).join('');
+ h+=`<h3>${tx('Co zkusit','What to try')}</h3>${c.c}<h3>${tx('Co si odnést','Takeaway')}</h3><p><b>${c.d}</b></p>`+(CH.length>1?`<div class="nav"><button data-act="hnav" data-v="-1">← ${tx('Předchozí kapitola','Previous chapter')}</button><button data-act="hnav" data-v="1">${tx('Další kapitola','Next chapter')} →</button></div>`:``)+``;
+ $('#help .dlg').innerHTML=h;
+}
+ACT.help=()=>{open=!open;const e=$('#help');e.hidden=!open;if(open){render();$('#help .dlg').scrollTop=0;$('#help .x').focus()}else $('#bHelp').focus()};
+ACT.hnav=v=>{go((S.tab+ +v+CH.length)%CH.length);render();$('#help .dlg').scrollTop=0};
+document.addEventListener('keydown',e=>{if(open&&e.key==='Escape')ACT.help()});
+document.addEventListener('click',e=>{if(open&&e.target.id==='help')ACT.help()});
+})();
+</script>
+<script>
+const A=(u,t)=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+window.LXC={ns:'rkg',num:false,min:tx('asi 25 minut','about 25 minutes'),
+PRE:[
+ {t:tx('Tajná zpráva veřejným klíčem','Secret message with the public key'),d:tx('Kapitola 2: převezme veřejný klíč z kapitoly 1 a zašifruje ukázkový text.','Chapter 2: takes the public key from chapter 1 and encrypts the sample text.'),f:async()=>{go(1);const b=document.querySelector('[data-act=k1][data-m="2"][data-v=pub]');b&&b.click();await sleep(300);ACT.enc2()}},
+ {t:tx('Pár 2048 bitů','A 2048-bit pair'),d:tx('Vygeneruje nový pár o běžné délce 2048 bitů.','Generates a new pair of the common length of 2048 bits.'),f:()=>{S.bits=2048;generate()}},
+ {t:tx('Pár 4096 bitů','A 4096-bit pair'),d:tx('Vygeneruje silný pár 4096 bitů, generování trvá déle.','Generates a strong 4096-bit pair, generation takes longer.'),f:()=>{S.bits=4096;generate()}}],
+PLAN:[
+ [tx('Vygenerovat pár','Generate a pair'),'3 min',tx('Zvolit sílu klíče a vygenerovat. Porovnat délku veřejného a soukromého klíče.','Choose the key strength and generate. Compare the length of the public and the private key.')],
+ [tx('Uložit a prohlédnout','Save and inspect'),'7 min',tx('Stáhnout oba soubory a rozepsat je v OpenSSL (příkazy v nápovědě).','Download both files and dump them in OpenSSL (commands in the help).')]],
+NOTES:[tx('Soukromý klíč je na projekci skrytý, dokud ho neukážeš.','The private key is hidden on the projector until you show it.'),tx('Princip RSA a šifrování zpráv ukazuje aplikace RSA Lab Pro.','RSA Lab Pro shows the principle of RSA and message encryption.')],
+F:[[['n','n = p · q'],[tx('Exponenty','Exponents'),tx('e = 65 537\ne · d ≡ 1 (mod λ(n))','e = 65,537\ne · d ≡ 1 (mod λ(n))')]],[[tx('Veřejným klíčem','With the public key'),'c = mᵉ mod n'],[tx('Soukromým klíčem','With the private key'),'c = mᵈ mod n']],[[tx('Soukromým klíčem','With the private key'),'m = cᵈ mod n'],[tx('Veřejným klíčem','With the public key'),'m = cᵉ mod n']]],
+GL:[
+ ['OAEP',tx('Optimal Asymmetric Encryption Padding: náhodné doplnění zprávy před šifrováním veřejným klíčem.','Optimal Asymmetric Encryption Padding: random padding before public-key encryption.'),[1,2]],
+ ['PKCS #1 v1.5',tx('Starší pevné doplnění; typ 1 se používá při šifrování soukromým klíčem.','An older fixed padding; type 1 is used when encrypting with the private key.'),[1,2]],
+ ['Base64',tx('Zápis bajtů tisknutelnými znaky. Tak se šifra dá zkopírovat jako text.','Writing bytes with printable characters. This lets a ciphertext be copied as text.'),[1,2]],
+ [tx('Veřejný klíč','Public key'),tx('Dvojice (n, e). Smí ji znát kdokoli.','The pair (n, e). Anyone may know it.'),[0]],
+ [tx('Soukromý klíč','Private key'),tx('Dvojice (n, d), uložená i s p a q. Zná ji jen majitel.','The pair (n, d), stored with p and q. Only the owner knows it.'),[0]],
+ ['PEM',tx('Textový zápis klíče: Base64 mezi řádky BEGIN a END.','A text form of a key: Base64 between BEGIN and END lines.'),[0]],
+ ['SPKI',tx('SubjectPublicKeyInfo, standardní tvar veřejného klíče.','SubjectPublicKeyInfo, the standard form of a public key.'),[0]],
+ ['PKCS #8',tx('Standardní tvar soukromého klíče.','The standard form of a private key.'),[0,1,2]],
+ [tx('Exponent','Exponent'),tx('Mocnitel. V RSA veřejný exponent e (šifruje) a soukromý exponent d (dešifruje).','The power. In RSA the public exponent e (encrypts) and the private exponent d (decrypts).'),[0]]],
+SRC:[[A('https://www.rfc-editor.org/rfc/rfc8017','RFC 8017: PKCS #1 v2.2, RSA Cryptography Specifications'),A('https://www.rfc-editor.org/rfc/rfc7468','RFC 7468: Textual Encodings (PEM)'),A('https://www.w3.org/TR/WebCryptoAPI/','W3C: Web Cryptography API')],[A('https://www.rfc-editor.org/rfc/rfc8017','RFC 8017: RSAES-OAEP, EMSA-PKCS1-v1_5')],[A('https://www.rfc-editor.org/rfc/rfc8017','RFC 8017: RSAES-OAEP, EMSA-PKCS1-v1_5')]],
+D:{}};
+</script>
+<script>
+/* ===== Lab Pro: profil obrazovky, projekční režim, strukturovaná nápověda, okno Pro učitele, popisy grafů ===== */
+(function(){
+const C=window.LXC,NS=C.ns;
+/* ---- styly ---- */
+const st=document.createElement('style');st.textContent=`
+.lxd{position:fixed;inset:0;z-index:50;background:rgba(10,9,7,.6);display:grid;place-items:center;padding:2rem}
+.lxd[hidden]{display:none}
+.lxd .dlg{width:min(54rem,100%);max-height:100%;overflow:auto;background:var(--card);color:var(--ink);border-radius:1.2rem;box-shadow:0 2rem 5rem rgba(0,0,0,.5);padding:1.6rem 2rem 1.8rem;user-select:text;-webkit-user-select:text}
+.lxd h2{margin:0 0 .2rem;font:800 1.6rem/1.15 var(--f-head)}
+.lxd .kap{font:700 .7rem/1 var(--f-head);letter-spacing:.2em;text-transform:uppercase;color:var(--orange-t)}
+.lxd h3{margin:1.1rem 0 .3rem;font:700 .8rem/1 var(--f-head);letter-spacing:.14em;text-transform:uppercase;color:var(--orange-t)}
+.lxd p,.lxd li{font-size:1.02rem;line-height:1.45;color:var(--ink2);margin:.25rem 0}
+.lxd ul{margin:.2rem 0;padding-left:1.3rem}.lxd b{color:var(--ink)}
+.lxd .x{float:right;margin:-.3rem -.6rem 0 1rem;width:2.8rem;height:2.8rem;border-radius:50%;background:var(--bg);font:700 1.2rem/1 var(--f-head)}
+.lxd .opt{display:block;width:100%;text-align:left;margin:.4rem 0;padding:.65rem 1rem;border-radius:.9rem;background:var(--bg);box-shadow:inset 0 0 0 .13rem var(--line2)}
+.lxd .opt.on{box-shadow:inset 0 0 0 .2rem var(--orange);background:var(--orange-soft)}
+.lxd .opt b{display:block;font:700 1.05rem/1.2 var(--f-head)}
+.lxd .opt span{display:block;margin-top:.15rem;font-size:.92rem;line-height:1.35;color:var(--ink2)}
+.lxd .chp{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.3rem 0}
+.lxd .chp button{padding:.6rem .8rem;border-radius:.9rem;background:var(--bg);box-shadow:inset 0 0 0 .13rem var(--line2);font:700 .95rem/1.1 var(--f-head)}
+.lxd .chp button.on{background:var(--ink);color:var(--card);box-shadow:none}
+.lxd .det{margin-top:.8rem;padding:.7rem .9rem;border-radius:.9rem;background:var(--bg);font-size:.92rem;line-height:1.4;color:var(--ink2)}
+.lxd table{width:100%;border-collapse:collapse;margin:.3rem 0;font-size:.95rem}
+.lxd td,.lxd th{padding:.4rem .5rem;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top;color:var(--ink2)}
+.lxd th{font:700 .8rem/1.2 var(--f-head);color:var(--ink)}
+.lxh{margin:1.2rem 0 .2rem!important;font:700 1.12rem/1.25 var(--f-head)!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink)!important;scroll-margin-top:.5rem}
+.fb{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:.5rem;margin:.7rem 0 .2rem}
+.fbox{padding:.55rem .8rem;border-radius:.8rem;background:var(--bg);font:500 .9rem/1.4 var(--f-mono);color:var(--ink);border-left:.25rem solid var(--orange)}
+.fbox b{display:block;font:700 .66rem/1.2 var(--f-head);letter-spacing:.14em;text-transform:uppercase;color:var(--orange-t);margin-bottom:.2rem}
+.toc{display:flex;flex-wrap:wrap;gap:.35rem .45rem;margin:.6rem 0 .1rem}
+.toc button,.lnk{padding:.35rem .75rem;border-radius:1rem;background:var(--bg);font:600 .85rem/1 var(--f-head)}
+.lnk{margin-top:.2rem}
+.gl{margin:.3rem 0}.gl dt{font-weight:700;color:var(--ink);font-size:1rem}.gl dd{margin:0 0 .4rem;color:var(--ink2);font-size:.98rem;line-height:1.4}
+.srcl{font-size:.92rem}.srcl a{color:var(--orange-t);text-decoration:underline}.srcn{font-size:.85rem}
+/* hlavička: dvě tlačítka navíc */
+.top{gap:1rem}.tab-b{padding:.5rem .4rem .55rem}.tab-b .nm{font-size:.88rem}.ib{width:2.8rem;height:2.8rem}.lang{height:2.8rem}.lang button{height:2.3rem;padding:0 .65rem}
+html{--z:1}html[data-proj]{--z:1.15;--grid:rgba(244,241,234,.16);--grid2:rgba(244,241,234,.34)}
+`;document.head.appendChild(st);
+/* ---- profil a projekční režim ---- */
+const PROF={panel:{proj:true},monitor:{proj:false}};
+const PN={panel:{n:tx('Panel ve třídě','Classroom panel'),s:tx('Zrcadlení z počítače na interaktivní panel 4K, světlá třída, diváci 6 až 8 m daleko. Větší písmo a výraznější čáry. Výchozí volba.','Mirrored from a computer to a 4K interactive panel, bright classroom, viewers 6 to 8 m away. Larger text and stronger lines. Default.')},
+ monitor:{n:tx('Monitor','Monitor'),s:tx('Běžný monitor (například 24 palců) nebo notebook, práce zblízka.','An ordinary monitor (for example 24 inch) or a laptop, working up close.')}};
+S.prof='panel';S.proj=false;
+function applyProj(on){S.proj=!!on;document.documentElement.toggleAttribute('data-proj',!!on);PZ=on?1.12:1;try{readC()}catch(e){}}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(NS+'-'+k);if(v===null)localStorage.removeItem(NS+'-'+k);else localStorage.setItem(NS+'-'+k,v)}catch(e){return null}}
+function applyProfile(id,explicit){if(!PROF[id])id='panel';S.prof=id;ls('prof',id);if(explicit)ls('proj',null);applyProj(PROF[id].proj)}
+function detect(){const d=window.devicePixelRatio||1;return{w:Math.round((screen.width||0)*d),h:Math.round((screen.height||0)*d),dpr:d}}
+{const p=ls('prof'),j=ls('proj');applyProfile(PROF[p]?p:'panel',false);if(j==='1'||j==='0')applyProj(j==='1')}
+/* ---- dialogy ---- */
+const $0=document.querySelector.bind(document);
+function mk(id){const d=document.createElement('div');d.id=id;d.className='lxd';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML='<div class="dlg"></div>';($0('.app')||document.body).appendChild(d);return d}
+const dP=mk('lxprof'),dT=mk('lxtch');
+const helpEl=()=>$0('#hlp')||$0('#help');
+function closeHelp(){const h=helpEl();if(h&&!h.hidden)ACT.help()}
+const nfx=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+function renderProf(){
+ const d=detect();
+ dP.firstChild.innerHTML=`<button class="x" data-act="lxprof" aria-label="${tx('Zavřít','Close')}">✕</button>
+ <div class="kap">${tx('nastavení','settings')}</div><h2>${tx('Obrazovka a promítání','Screen and projection')}</h2>
+ <h3>${tx('Kde se aplikace promítá','Where the app is shown')}</h3>
+ ${Object.keys(PROF).map(id=>`<button class="opt${S.prof===id?' on':''}" data-act="lxprofset" data-v="${id}"><b>${PN[id].n}</b><span>${PN[id].s}</span></button>`).join('')}
+ <h3>${tx('Projekční režim','Projection mode')}</h3>
+ <div class="chp"><button class="${S.proj?'on':''}" data-act="lxproj" data-v="1">${tx('Zapnuto: větší písmo a čáry','On: larger text and lines')}</button><button class="${S.proj?'':'on'}" data-act="lxproj" data-v="0">${tx('Vypnuto','Off')}</button></div>
+ <div class="det">${tx(`Prohlížeč hlásí: ${nfx(d.w)}×${nfx(d.h)} bodů · zvětšení ${String(Math.round(d.dpr*100)/100).replace('.',',')}×. Aplikace se přizpůsobí velikosti okna v poměru 16:9, na 4K i Full HD.`,`The browser reports: ${nfx(d.w)}×${nfx(d.h)} dots · scaling ${Math.round(d.dpr*100)/100}×. The app adapts to the window size at 16:9, on 4K and Full HD alike.`)}</div>`;
+}
+function renderTch(){
+ dT.firstChild.innerHTML=`<button class="x" data-act="lxtch" aria-label="${tx('Zavřít','Close')}">✕</button>
+ <div class="kap">${tx('pro učitele','for teachers')}</div><h2>${tx('Předvolby a postup hodiny','Presets and lesson flow')}</h2>
+ <h3>${tx('Předvolby jedním klepnutím','One-tap presets')}</h3>
+ ${C.PRE.map((p,i)=>`<button class="opt" data-act="lxtchgo" data-v="${i}"><b>${p.t}</b><span>${p.d}</span></button>`).join('')}
+ <h3>${tx('Doporučený postup','Suggested flow')} (${C.min})</h3>
+ <table><tr><th>#</th><th>${tx('Téma','Topic')}</th><th>${tx('Čas','Time')}</th><th>${tx('Co ukázat','What to show')}</th></tr>${C.PLAN.map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
+ <h3>${tx('Poznámky','Notes')}</h3><ul>${C.NOTES.map(n=>`<li>${n}</li>`).join('')}<li>${tx('Ovládání: klávesy ← a → přepínají kapitoly, tlačítko ? otevře vysvětlení, tlačítko obrazovky nastaví promítání.','Controls: the ← and → keys switch chapters, the ? button opens the explanation, the screen button sets projection.')}</li></ul>`;
+}
+let oP=false,oT=false;
+function setP(v){oP=v;dP.hidden=!v;if(v){closeHelp();if(oT)setT(false);renderProf();dP.querySelector('.x').focus()}else $0('#bProf').focus()}
+function setT(v){oT=v;dT.hidden=!v;if(v){closeHelp();if(oP)setP(false);renderTch();dT.querySelector('.x').focus()}else $0('#bTch').focus()}
+ACT.lxprof=()=>setP(!oP);ACT.lxtch=()=>setT(!oT);
+ACT.lxprofset=v=>{applyProfile(v,true);renderProf();refresh()};
+ACT.lxproj=v=>{applyProj(v==='1');ls('proj',v==='1'?'1':'0');renderProf();refresh()};
+ACT.lxtchgo=v=>{C.PRE[+v].f();setT(false);refresh()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(oP)setP(false);if(oT)setT(false)}});
+[dP,dT].forEach(d=>d.addEventListener('click',e=>{if(e.target===d){oP&&setP(false);oT&&setT(false)}}));
+window.addEventListener('keydown',e=>{if((oP||oT)&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))e.stopPropagation()},true);
+/* tlačítka v záhlaví */
+{const tools=$0('.tools'),h=$0('#bHelp')||$0('#bHlp');
+ const mkb=(id,act,svg,t)=>{const b=document.createElement('button');b.className='ib';b.id=id;b.dataset.act=act;b.innerHTML='<svg viewBox="0 0 24 24">'+svg+'</svg>';b.title=t;b.setAttribute('aria-label',t);tools.insertBefore(b,h||tools.firstChild)};
+ mkb('bTch','lxtch','<path d="M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5M22 9v6"/>',tx('Pro učitele: předvolby a postup','For teachers: presets and flow'));
+ mkb('bProf','lxprof','<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/>',tx('Obrazovka a promítání','Screen and projection'));{const hp=$0('#bHelp')||$0('#bHlp'),tc=$0('#bTch'),pr=$0('#bProf');if(hp&&tc&&pr){tools.insertBefore(hp,tc);pr.after(tc)}}}
+/* ---- strukturovaná nápověda: úprava hotového okna ---- */
+let allGl=false;
+const hc=()=>$0('#hlp .box')||$0('#help .dlg');
+function enhance(){
+ const c=hc();if(!c||!c.parentElement||c.parentElement.hidden||c.querySelector('.toc'))return;
+ const n=S.tab,h2=c.querySelector('h2');if(!h2)return;
+ const hs=[...c.querySelectorAll('h3')].filter(h=>!h.closest('.fb'));
+ hs.forEach((h,k)=>{h.id='lxs'+k;h.classList.add('lxh');h.textContent=(C.num?(n+1)+'.'+(k+1):(k+1)+'.')+' '+h.textContent});
+ const toc=hs.map(h=>`<button data-act="lxgo" data-v="${h.id}">${h.textContent.replace(/^[\d.]+\s/,'')}</button>`).join('')+`<button data-act="lxgo" data-v="lxG">${tx('Slovníček','Glossary')}</button>`+((C.SRC[n]||[]).length?`<button data-act="lxgo" data-v="lxS">${tx('Zdroje','Sources')}</button>`:'');
+ const fb=(C.F[n]||[]).map(f=>`<div class="fbox"><b>${f[0]}</b>${f[1].replace(/\n/g,'<br>')}</div>`).join('');
+ h2.insertAdjacentHTML('afterend',`<div class="toc" aria-label="${tx('Obsah','Contents')}">${toc}</div>${fb?`<div class="fb">${fb}</div>`:''}`);
+ const gl=C.GL.filter(g=>allGl||g[2].includes(n)),src=C.SRC[n]||[];
+ const anchor=c.querySelector('.pl')||c.querySelector('.nav');
+ const html=`<h3 id="lxG" class="lxh">${tx('Slovníček','Glossary')}${allGl?'':' · '+tx('této kapitoly','of this chapter')}</h3><dl class="gl">${gl.map(g=>`<dt>${g[0]}</dt><dd>${g[1]}</dd>`).join('')}</dl><button class="lnk" data-act="lxgl">${allGl?tx('Jen pojmy této kapitoly','Only this chapter\'s terms'):tx('Zobrazit celý slovníček','Show the whole glossary')}</button>`+(src.length?`<h3 id="lxS" class="lxh">${tx('Zdroje','Sources')}</h3><ul class="srcl">${src.map(s=>`<li>${s}</li>`).join('')}</ul><p class="srcn">${tx('Obsah vychází z těchto zdrojů, nebyl znovu porovnán s jejich textem.','The content is based on these sources and was not re-checked against their text.')}</p>`:'');
+ anchor?anchor.insertAdjacentHTML('beforebegin',html):c.insertAdjacentHTML('beforeend',html);
+}
+ACT.lxgo=v=>{const e=document.getElementById(v);e&&e.scrollIntoView({block:'start'})};
+ACT.lxgl=()=>{allGl=!allGl;ACT.hnav('0');requestAnimationFrame(()=>ACT.lxgo('lxG'))};
+['help','hnav'].forEach(k=>{const f=ACT[k];ACT[k]=function(){const r=f.apply(this,arguments);enhance();return r}});
+/* ---- popisy grafů pro čtečky ---- */
+function a11y(){
+ Object.keys(C.D).forEach(id=>{const c=document.getElementById(id);if(c){c.setAttribute('role','img');try{c.setAttribute('aria-label',C.D[id]())}catch(e){}}});
+}
+const _sync=window.sync;window.sync=sync=function(){_sync();a11y()};
+/* GL má u pojmu [cs,en] jako tx() texty, v lang už je rozhodnuto */
+})();
+</script>
+<script>boot();</script>
+</body>
+</html>
