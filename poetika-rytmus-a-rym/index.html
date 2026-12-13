@@ -1,0 +1,2450 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta name="description" content="Procvič si rozpoznávání básnických stop (trochej, daktyl, jamb, daktylotrochej) a druhů rýmu na ukázkách z literatury. Aplikace ihned ukazuje barevný rozbor veršů a rýmového schématu.">
+<meta name="author" content="Václav Havlíček">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="gymplikace">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:title" content="Poetika – rytmus a rým">
+<meta property="og:description" content="Procvič si rozpoznávání básnických stop (trochej, daktyl, jamb, daktylotrochej) a druhů rýmu na ukázkách z literatury. Aplikace ihned ukazuje barevný rozbor veršů a rýmového schématu.">
+<meta property="og:url" content="https://aplikace.gympb.cz/poetika-rytmus-a-rym/">
+<meta property="og:image" content="https://aplikace.gympb.cz/poetika-rytmus-a-rym/nahled.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poetika – Procvičování rytmu a rýmu</title>
+    <style>
+        /* =====================================================================
+           SAMOSTATNÉ OFFLINE CSS (SYSTÉMOVÉ PÍSMO, BEZ EXTERNÍCH ZDROJŮ)
+           ===================================================================== */
+        :root {
+            --bg-page: #f4efe6;
+            --bg-card: #fcfaf5;
+            --bg-muted: #ebe4d5;
+            --navy: #122236;
+            --navy-soft: #1d3552;
+            --wine: #881337;
+            --wine-hover: #6b0e2a;
+            --wine-soft: #fce7f0;
+            --gold: #f6c945;
+            --text: #151e28;
+            --muted: #556273;
+            --border: #d9ceba;
+            --ok-bg: #ecfdf5;
+            --ok-border: #10b981;
+            --ok-text: #065f46;
+            --err-bg: #fff1f2;
+            --err-border: #f43f5e;
+            --err-text: #9f1239;
+            --warn-bg: #fffbeb;
+            --warn-border: #f59e0b;
+            --warn-text: #78350f;
+            --r-sm: 10px;
+            --r-md: 16px;
+            --r-lg: 22px;
+            --shadow-sm: 0 2px 8px rgba(18, 34, 54, 0.05);
+            --shadow-md: 0 8px 24px rgba(18, 34, 54, 0.08);
+            --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-poem: Georgia, Cambria, "Times New Roman", Times, serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-ui);
+            background-color: var(--bg-page);
+            color: var(--text);
+            line-height: 1.55;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Hlavička a navigace */
+        header {
+            background-color: var(--navy);
+            color: #ffffff;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-top {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background-color: var(--wine);
+            color: #ffffff;
+            font-family: var(--font-poem);
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-family: var(--font-poem);
+            font-size: 22px;
+            line-height: 1.2;
+        }
+
+        .brand p {
+            margin: 2px 0 0;
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+
+        .stats-panel {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background-color: var(--navy-soft);
+            padding: 8px 16px;
+            border-radius: var(--r-md);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .stat-box {
+            text-align: center;
+        }
+
+        .stat-caption {
+            display: block;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #cbd5e1;
+        }
+
+        .stat-num {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .stat-num.ok {
+            color: #34d399;
+        }
+
+        .stat-num.streak {
+            color: var(--gold);
+        }
+
+        .stat-sep {
+            width: 1px;
+            height: 28px;
+            background-color: rgba(255, 255, 255, 0.18);
+        }
+
+        .btn-reset-stats {
+            background-color: var(--navy);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: var(--r-sm);
+            padding: 7px 11px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .btn-reset-stats:hover {
+            background-color: var(--wine);
+            border-color: var(--wine);
+            color: #ffffff;
+        }
+
+        nav {
+            background-color: var(--navy-soft);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-inner {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 8px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tab-btn {
+            border: none;
+            background: transparent;
+            color: #e2e8f0;
+            padding: 10px 18px;
+            border-radius: var(--r-sm);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .tab-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-btn.active {
+            background-color: var(--wine);
+            color: #ffffff;
+        }
+
+        /* Hlavní obsah */
+        main {
+            flex: 1;
+            max-width: 1000px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 24px 20px 36px;
+        }
+
+        .stack {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* Ovládací lišta */
+        .toolbar {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-md);
+            padding: 14px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .toolbar-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 999px;
+        }
+
+        .badge-wine {
+            background-color: var(--wine-soft);
+            color: var(--wine);
+        }
+
+        .badge-doc {
+            background-color: var(--navy);
+            color: var(--gold);
+        }
+
+        .btn-shuffle {
+            background-color: var(--wine);
+            color: #ffffff;
+            border: none;
+            border-radius: var(--r-sm);
+            padding: 9px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: background-color 0.15s ease;
+        }
+
+        .btn-shuffle:hover {
+            background-color: var(--wine-hover);
+        }
+
+        /* Filtr rytmu */
+        .filter-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-md);
+            padding: 14px 18px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .filter-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--navy);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .filter-btn {
+            border: 1px solid var(--border);
+            background-color: var(--bg-muted);
+            color: var(--text);
+            border-radius: var(--r-sm);
+            padding: 7px 13px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .filter-btn:hover {
+            background-color: var(--border);
+        }
+
+        .filter-btn.active {
+            background-color: var(--navy);
+            color: #ffffff;
+            border-color: var(--navy);
+        }
+
+        /* Karta s ukázkou */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .poem-author {
+            margin: 0;
+            font-family: var(--font-poem);
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--navy);
+        }
+
+        .poem-work {
+            font-size: 14px;
+            font-style: italic;
+            color: var(--muted);
+        }
+
+        .verse-box {
+            background-color: #ffffff;
+            border: 1px solid var(--bg-muted);
+            border-radius: var(--r-md);
+            padding: 18px 20px;
+            font-family: var(--font-poem);
+            font-size: 19px;
+            line-height: 1.65;
+            white-space: pre-line;
+            color: var(--text);
+        }
+
+        /* Barevné vyznačení stop ve dvou verších po odpovědi */
+        .scansion-box {
+            margin-top: 16px;
+            background-color: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: var(--r-md);
+            padding: 16px 18px;
+        }
+
+        .scansion-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--bg-muted);
+        }
+
+        .scansion-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--navy);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .scansion-legend {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .legend-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 600;
+        }
+
+        .legend-stressed {
+            background-color: var(--wine-soft);
+            color: var(--wine);
+            border: 1px solid #f9a8d4;
+            border-radius: 5px;
+            padding: 1px 6px;
+            font-weight: 700;
+        }
+
+        .legend-unstressed {
+            background-color: #eef2ff;
+            color: #3730a3;
+            border: 1px solid #c7d2fe;
+            border-radius: 5px;
+            padding: 1px 6px;
+        }
+
+        .scansion-lines {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .scansion-line {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-poem);
+            font-size: 17px;
+            line-height: 1.5;
+        }
+
+        .foot-chip {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 2px;
+            padding: 4px 8px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background-color: var(--bg-card);
+        }
+
+        .foot-chip.foot-alt {
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        .syl-stressed {
+            background-color: var(--wine-soft);
+            color: var(--wine);
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 5px;
+            border-bottom: 2px solid var(--wine);
+        }
+
+        .syl-unstressed {
+            background-color: #eef2ff;
+            color: #3730a3;
+            padding: 1px 5px;
+            border-radius: 5px;
+            border-bottom: 1px dashed #818cf8;
+        }
+
+        /* Interaktivní značky A, B, C, D u veršů rýmu */
+        .rhyme-helper {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .btn-clear {
+            background: none;
+            border: 1px solid var(--border);
+            background-color: var(--bg-muted);
+            color: var(--text);
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-clear:hover {
+            background-color: var(--border);
+        }
+
+        .rhyme-list {
+            background-color: #ffffff;
+            border: 1px solid var(--bg-muted);
+            border-radius: var(--r-md);
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .rhyme-row {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 10px 14px;
+            border-radius: var(--r-sm);
+            border: 1px solid var(--bg-muted);
+            background-color: var(--bg-card);
+            text-align: left;
+            font-family: var(--font-poem);
+            font-size: 18px;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .rhyme-row:hover:not(:disabled) {
+            background-color: var(--bg-muted);
+            border-color: var(--border);
+        }
+
+        .rhyme-row:disabled {
+            cursor: default;
+        }
+
+        .rhyme-tag {
+            flex-shrink: 0;
+            min-width: 38px;
+            height: 36px;
+            padding: 0 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background-color: var(--bg-muted);
+            color: var(--muted);
+            font-family: var(--font-mono);
+            font-size: 14px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rhyme-tag.tag-A {
+            background-color: var(--wine-soft);
+            color: var(--wine);
+            border-color: #f9a8d4;
+        }
+
+        .rhyme-tag.tag-B {
+            background-color: #dbeafe;
+            color: #1e3a8a;
+            border-color: #93c5fd;
+        }
+
+        .rhyme-tag.tag-C {
+            background-color: #fef3c7;
+            color: #92400e;
+            border-color: #fcd34d;
+        }
+
+        .rhyme-tag.tag-D {
+            background-color: #d1fae5;
+            color: #065f46;
+            border-color: #6ee7b7;
+        }
+
+        /* Barevné vyznačení rýmového schématu u jedné strofy po odpovědi */
+        .rhyme-schema-box {
+            margin-top: 16px;
+            background-color: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: var(--r-md);
+            padding: 16px 18px;
+        }
+
+        .rhyme-schema-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--bg-muted);
+        }
+
+        .rhyme-schema-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--navy);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .rhyme-schema-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .rhyme-schema-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 12px;
+            border-radius: var(--r-sm);
+            font-family: var(--font-poem);
+            font-size: 17px;
+            border: 1px solid var(--bg-muted);
+            background-color: var(--bg-card);
+        }
+
+        .rhyme-schema-row.scheme-a {
+            background-color: #fff1f2;
+            border-color: #fda4af;
+        }
+
+        .rhyme-schema-row.scheme-b {
+            background-color: #eff6ff;
+            border-color: #93c5fd;
+        }
+
+        .rhyme-schema-row.scheme-c {
+            background-color: #fefce8;
+            border-color: #fde047;
+        }
+
+        .rhyme-ending {
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .rhyme-letter {
+            flex-shrink: 0;
+            min-width: 34px;
+            height: 30px;
+            padding: 0 8px;
+            border-radius: 7px;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rhyme-letter.scheme-a {
+            background-color: var(--wine);
+            color: #ffffff;
+        }
+
+        .rhyme-letter.scheme-b {
+            background-color: #1d4ed8;
+            color: #ffffff;
+        }
+
+        .rhyme-letter.scheme-c {
+            background-color: #b45309;
+            color: #ffffff;
+        }
+
+        /* Mřížka 4 voleb */
+        .prompt-title {
+            text-align: center;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--navy);
+            margin: 0 0 10px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: #ffffff;
+            color: var(--text);
+            border: 2px solid var(--border);
+            border-radius: var(--r-md);
+            padding: 16px;
+            text-align: left;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.15s ease;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: var(--navy);
+            color: #ffffff;
+            border-color: var(--navy);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .option-label {
+            font-size: 16px;
+            font-weight: 700;
+            display: block;
+        }
+
+        .option-btn.correct {
+            background-color: var(--ok-bg);
+            border-color: var(--ok-border);
+            color: var(--ok-text);
+        }
+
+        .option-btn.wrong {
+            background-color: var(--err-bg);
+            border-color: var(--err-border);
+            color: var(--err-text);
+        }
+
+        .option-btn.dimmed {
+            opacity: 0.55;
+        }
+
+        /* Zpětná vazba a rozbor */
+        .feedback {
+            border-radius: var(--r-md);
+            padding: 18px 20px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .feedback.correct {
+            background-color: var(--ok-bg);
+            border-color: #6ee7b7;
+            color: var(--ok-text);
+        }
+
+        .feedback.wrong {
+            background-color: var(--err-bg);
+            border-color: #fda4af;
+            color: var(--err-text);
+        }
+
+        .feedback-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .feedback-heading {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .feedback-detail {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.55;
+        }
+
+        .feedback-source {
+            margin: 0;
+            font-size: 12px;
+            font-weight: 600;
+            opacity: 0.85;
+        }
+
+        .btn-next {
+            background-color: var(--navy);
+            color: #ffffff;
+            border: none;
+            border-radius: var(--r-sm);
+            padding: 11px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .btn-next:hover {
+            background-color: var(--wine);
+        }
+
+        /* Záložka Vysvětlení */
+        .banner {
+            border-radius: var(--r-lg);
+            padding: 22px 24px;
+            color: #ffffff;
+            box-shadow: var(--shadow-md);
+        }
+
+        .banner.rhythm {
+            background-color: var(--navy);
+        }
+
+        .banner.rhyme {
+            background-color: var(--wine);
+        }
+
+        .banner-kicker {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--gold);
+        }
+
+        .banner h2 {
+            margin: 4px 0 6px;
+            font-family: var(--font-poem);
+            font-size: 23px;
+        }
+
+        .banner p {
+            margin: 0;
+            font-size: 14px;
+            opacity: 0.92;
+        }
+
+        .theory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        .theory-item {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-md);
+            padding: 18px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .theory-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .theory-head h3 {
+            margin: 0;
+            font-size: 17px;
+            color: var(--navy);
+        }
+
+        .schema-pill {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 700;
+            background-color: var(--navy);
+            color: var(--gold);
+            padding: 3px 9px;
+            border-radius: 7px;
+        }
+
+        .theory-item p {
+            margin: 0;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        footer {
+            background-color: var(--bg-muted);
+            border-top: 1px solid var(--border);
+            padding: 14px 20px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+<a href="../" style="display:inline-block;margin:12px 16px;font:600 14px system-ui,sans-serif;color:#555555;text-decoration:none">← Všechny školní aplikace</a>
+
+    <!-- Hlavička se statistikami a hlavními záložkami -->
+    <header>
+        <div class="header-top">
+            <div class="brand">
+                <div class="brand-badge" aria-hidden="true">P</div>
+                <div>
+                    <h1>Poetika</h1>
+                    <p>Procvičování rytmu a rýmu podle dodaných textů</p>
+                </div>
+            </div>
+
+            <div class="stats-panel">
+                <div class="stat-box">
+                    <span class="stat-caption">Skóre</span>
+                    <span id="stat-score" class="stat-num ok">0 / 0</span>
+                </div>
+                <div class="stat-sep"></div>
+                <div class="stat-box">
+                    <span class="stat-caption">Série</span>
+                    <span id="stat-streak" class="stat-num streak">0</span>
+                </div>
+                <div class="stat-sep"></div>
+                <button type="button" onclick="resetStats()" class="btn-reset-stats">
+                    Vynulovat
+                </button>
+            </div>
+        </div>
+
+        <nav aria-label="Hlavní záložky">
+            <div class="nav-inner">
+                <button type="button" id="tab-rhythm" onclick="switchTab('rhythm')" class="tab-btn active">
+                    Rytmus
+                </button>
+                <button type="button" id="tab-rhyme" onclick="switchTab('rhyme')" class="tab-btn">
+                    Rým
+                </button>
+                <button type="button" id="tab-theory" onclick="switchTab('theory')" class="tab-btn">
+                    Vysvětlení
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hlavní obsah -->
+    <main>
+
+        <!-- ZÁLOŽKA 1: RYTMUS -->
+        <section id="section-rhythm" class="stack">
+            <div class="toolbar">
+                <div class="toolbar-group">
+                    <span class="badge badge-wine">
+                        Ukázka <span id="rhythm-counter">1 / 20</span>
+                    </span>
+                </div>
+                <button type="button" onclick="shuffleRhythmTasks()" class="btn-shuffle">
+                    Promíchat ukázky
+                </button>
+            </div>
+
+            <!-- Filtr podle stopy -->
+            <div class="filter-card">
+                <span class="filter-label">Filtr podle stopy:</span>
+                <div class="filter-group" id="rhythm-filters">
+                    <button type="button" onclick="setRhythmFilter('all')" data-filter="all" class="filter-btn active">
+                        Vše
+                    </button>
+                    <button type="button" onclick="setRhythmFilter('trochej')" data-filter="trochej" class="filter-btn">
+                        Trochej
+                    </button>
+                    <button type="button" onclick="setRhythmFilter('daktyl')" data-filter="daktyl" class="filter-btn">
+                        Daktyl
+                    </button>
+                    <button type="button" onclick="setRhythmFilter('jamb')" data-filter="jamb" class="filter-btn">
+                        Jamb
+                    </button>
+                    <button type="button" onclick="setRhythmFilter('daktylotrochej')" data-filter="daktylotrochej" class="filter-btn">
+                        Daktylotrochej
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ukázka verše (bez lehké/těžké doby, bez předčasného názvu stopy) -->
+            <div class="card">
+                <div class="card-meta">
+                    <h2 id="rhythm-author" class="poem-author">Autor</h2>
+                    <span id="rhythm-work" class="poem-work">Dílo</span>
+                </div>
+                <div id="rhythm-verse" class="verse-box"></div>
+
+                <!-- Barevné vyznačení stop ve dvou verších (zobrazí se až po odpovědi) -->
+                <div id="rhythm-scansion" class="scansion-box hidden">
+                    <div class="scansion-header">
+                        <span class="scansion-title">Barevný rozbor stop (první 2 verše)</span>
+                        <div class="scansion-legend">
+                            <span class="legend-badge"><span class="legend-stressed">—</span> přízvučná slabika</span>
+                            <span class="legend-badge"><span class="legend-unstressed">U</span> nepřízvučná slabika</span>
+                            <span>| jednotlivé stopy jsou odděleny rámečkem</span>
+                        </div>
+                    </div>
+                    <div id="rhythm-scansion-lines" class="scansion-lines"></div>
+                </div>
+            </div>
+
+            <!-- 4 zamíchané volby stopy -->
+            <div>
+                <p class="prompt-title">Jaký rytmus / stopu ukázka využívá?</p>
+                <div id="rhythm-options" class="options-grid"></div>
+            </div>
+
+            <!-- Okamžitá zpětná vazba a podrobný rozbor -->
+            <div id="rhythm-feedback" class="feedback hidden">
+                <div class="feedback-top">
+                    <h3 id="rhythm-feedback-heading" class="feedback-heading"></h3>
+                    <button type="button" onclick="nextRhythm()" class="btn-next">
+                        Další ukázka →
+                    </button>
+                </div>
+                <p id="rhythm-feedback-detail" class="feedback-detail"></p>
+                <p id="rhythm-feedback-source" class="feedback-source"></p>
+            </div>
+        </section>
+
+        <!-- ZÁLOŽKA 2: RÝM -->
+        <section id="section-rhyme" class="stack hidden">
+            <div class="toolbar">
+                <div class="toolbar-group">
+                    <span class="badge badge-wine">
+                        Ukázka <span id="rhyme-counter">1 / 20</span>
+                    </span>
+                </div>
+                <button type="button" onclick="shuffleRhymeTasks()" class="btn-shuffle">
+                    Promíchat ukázky
+                </button>
+            </div>
+
+            <!-- Sloka s interaktivními značkami A, B, C, D -->
+            <div class="card">
+                <div class="card-meta">
+                    <h2 id="rhyme-author" class="poem-author">Autor</h2>
+                    <span id="rhyme-work" class="poem-work">Dílo</span>
+                </div>
+
+                <div class="rhyme-helper">
+                    <span>Kliknutím na verš přiřaď značku <strong>A</strong>, <strong>B</strong>, <strong>C</strong> nebo <strong>D</strong> rýmujícím se koncům.</span>
+                    <button type="button" onclick="clearRhymeMarks()" class="btn-clear">
+                        Vymazat značky
+                    </button>
+                </div>
+
+                <div id="rhyme-lines" class="rhyme-list"></div>
+
+                <!-- Barevné vyznačení rýmového schématu jedné strofy po odpovědi -->
+                <div id="rhyme-schema-box" class="rhyme-schema-box hidden">
+                    <div class="rhyme-schema-header">
+                        <span class="rhyme-schema-title">Rozbor rýmového schématu (1. strofa)</span>
+                        <span id="rhyme-schema-summary" class="badge badge-doc">Schéma: —</span>
+                    </div>
+                    <div id="rhyme-schema-rows" class="rhyme-schema-rows"></div>
+                </div>
+            </div>
+
+            <!-- 4 zamíchané volby druhu rýmu -->
+            <div>
+                <p class="prompt-title">O jaký druh rýmu jde?</p>
+                <div id="rhyme-options" class="options-grid"></div>
+            </div>
+
+            <!-- Okamžitá zpětná vazba a podrobný rozbor -->
+            <div id="rhyme-feedback" class="feedback hidden">
+                <div class="feedback-top">
+                    <h3 id="rhyme-feedback-heading" class="feedback-heading"></h3>
+                    <button type="button" onclick="nextRhyme()" class="btn-next">
+                        Další ukázka →
+                    </button>
+                </div>
+                <p id="rhyme-feedback-detail" class="feedback-detail"></p>
+                <p id="rhyme-feedback-source" class="feedback-source"></p>
+            </div>
+        </section>
+
+        <!-- ZÁLOŽKA 3: VYSVĚTLENÍ (POUZE POŽADOVANÉ POJMY) -->
+        <section id="section-theory" class="stack hidden">
+            <div class="banner rhythm">
+                <span class="banner-kicker">Rytmus v poezii</span>
+                <h2>Trochej, daktyl, jamb a daktylotrochej</h2>
+                <p>Základní stopy tvořené přízvučnými (—) a nepřízvučnými (U) slabikami.</p>
+            </div>
+
+            <div class="theory-grid">
+                <div class="theory-item">
+                    <div class="theory-head">
+                        <h3>Trochej</h3>
+                        <span class="schema-pill">— U</span>
+                    </div>
+                    <p>Dvouslabičná sestupná stopa: první slabika je přízvučná (—) a druhá nepřízvučná (U).</p>
+                </div>
+
+                <div class="theory-item">
+                    <div class="theory-head">
+                        <h3>Daktyl</h3>
+                        <span class="schema-pill">— U U</span>
+                    </div>
+                    <p>Trojslabičná sestupná stopa: první slabika je přízvučná (—) a následující dvě jsou nepřízvučné (U U).</p>
+                </div>
+
+                <div class="theory-item">
+                    <div class="theory-head">
+                        <h3>Jamb</h3>
+                        <span class="schema-pill">U —</span>
+                    </div>
+                    <p>Dvouslabičná vzestupná stopa: první slabika je nepřízvučná (U) a druhá přízvučná (—).</p>
+                </div>
+
+                <div class="theory-item">
+                    <div class="theory-head">
+                        <h3>Daktylotrochej</h3>
+                        <span class="schema-pill">—UU / —U</span>
+                    </div>
+                    <p>Rytmické střídání trojslabičného daktylu (— U U) a dvouslabičného trocheje (— U) ve verších.</p>
+                </div>
+            </div>
+
+            <div class="banner rhyme">
+                <span class="banner-kicker">Rým</span>
+                <h2>Obkročný, střídavý, přerývavý a sdružený</h2>
+                <p>Zvuková shoda na konci veršů podle jejich vzájemného uspořádání ve sloce.</p>
+            </div>
+
+            <div class="theory-grid">
+                <div class="theory-item">
+                    <div class="theory-head">
+                        <h3>Obkročný rým</h3>
+                        <span class="schema-pill">a b b a</span>
+                    </div>
+                    <p>Krajní verše (1. a 4.) se rýmují spolu a obkročují vnitřní rýmovou dvojici (2. a 3. verš).</p>
+                </div>
+
+                <div class="theory-item">
+                    <div class="theory-head">
+                        <h3>Střídavý rým</h3>
+                        <span class="schema-pill">a b a b</span>
+                    </div>
+                    <p>Rýmují se liché verše (1. a 3.) a zvlášť sudé verše (2. a 4.).</p>
+                </div>
+
+                <div class="theory-item">
+                    <div class="theory-head">
+                        <h3>Přerývavý rým</h3>
+                        <span class="schema-pill">a b c b / x a x a</span>
+                    </div>
+                    <p>Rýmují se pouze sudé verše (2. a 4.), zatímco liché verše (1. a 3.) se nerýmují.</p>
+                </div>
+
+                <div class="theory-item">
+                    <div class="theory-head">
+                        <h3>Sdružený rým</h3>
+                        <span class="schema-pill">a a b b</span>
+                    </div>
+                    <p>Rýmují se sousední verše po dvojicích: první s druhým a třetí se čtvrtým.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        Poetika – Offline výuková aplikace pro studenty
+    </footer>
+
+    <script>
+        /* =====================================================================
+           DATA Z DOKUMENTŮ – RYTMUS (DOSLOVNÉ UKÁZKY BEZ ODKAZŮ NA SOUBORY)
+           ===================================================================== */
+        const RHYTHM_ITEMS = [
+            // Daktyl
+            {
+                id: 'r-dak-1',
+                type: 'daktyl',
+                label: 'Daktyl',
+                author: 'Josef Kainar',
+                work: 'Stříhali dohola malého chlapečka',
+                verse: 'Stříhali dohola malého chlapečka\nkadeře padaly k zemi a zmíraly\nkadeře padaly jak růže do hrobu\n(…)\nŠedaví pánové v zrcadlech kolem stěn\nJenom se dívali Jenom se dívali\nŽe už je chlapeček chycen a obelstěn',
+                scansion: [
+                    [['Stří', 1], ['ha', 0], ['li', 0]], [['do', 1], ['ho', 0], ['la', 0]], [['ma', 1], ['lé', 0], ['ho', 0]], [['chla', 1], ['peč', 0], ['ka', 0]],
+                    null,
+                    [['ka', 1], ['de', 0], ['ře', 0]], [['pa', 1], ['da', 0], ['ly', 0]], [['k ze', 1], ['mi a', 0], ['zmí', 0]], [['ra', 1], ['ly', 0]]
+                ],
+                analysis: 'Verše jsou tvořené trojslabičnými stopami — U U (daktyl): na začátku každé trojice je přízvučná slabika a následují dvě nepřízvučné (např. „Stří-ha-li do-ho-la ma-lé-ho chla-peč-ka“).'
+            },
+            {
+                id: 'r-dak-2',
+                type: 'daktyl',
+                label: 'Daktyl',
+                author: 'František Ladislav Čelakovský',
+                work: 'Pražská (Ohlas písní českých)',
+                verse: 'Slečinko spanilá,\npovězte, co dělá\nváš jemnost-pantáta?\n"Vydal se na cesty,\nchodí po předměstí,\nprodává košťata."',
+                scansion: [
+                    [['Sle', 1], ['čin', 0], ['ko', 0]], [['spa', 1], ['ni', 0], ['lá,', 0]],
+                    null,
+                    [['po', 1], ['věz', 0], ['te,', 0]], [['co', 1], ['dě', 0], ['lá', 0]]
+                ],
+                analysis: 'Ukázka má daktylský rytmus (— U U): přízvučná slabika otevírá trojslabičné úseky a dvě nepřízvučné slabiky za ní klesají (např. „Sle-čin-ko spa-ni-lá“).'
+            },
+            {
+                id: 'r-dak-3',
+                type: 'daktyl',
+                label: 'Daktyl',
+                author: 'Jan Neruda',
+                work: 'Láska (Zpěvy páteční)',
+                verse: 'Koho bych miloval širém tom na světě!?\nsrdce je vždycky ach srdcem jen dítěte -\ndo stáří, do skonu volá si po matce.\nPřežil jsem matku svou, žiju jen památce,\npřežil jsem lásku svou, měl ji tak na krátce -\nvšechno jsem oplakal, zase se osvěžil -\nTebe bych, národe, Tebe bych nepřežil!',
+                scansion: [
+                    [['Ko', 1], ['ho bych', 0], ['mi', 0]], [['lo', 1], ['val', 0], ['ši', 0]], [['rém', 1], ['tom na', 0], ['svě', 0]], [['tě!?', 1]],
+                    null,
+                    [['srd', 1], ['ce je', 0], ['vždyc', 0]], [['ky ach', 1], ['srd', 0], ['cem jen', 0]], [['dí', 1], ['tě', 0], ['te -', 0]]
+                ],
+                analysis: 'V ukázce převažuje daktyl (— U U) – trojslabičné stopy se silnou první slabikou a dvěma slabikami nepřízvučnými (např. „Ko-ho bych mi-lo-val“).'
+            },
+            {
+                id: 'r-dak-4',
+                type: 'daktyl',
+                label: 'Daktyl',
+                author: 'Jan Neruda',
+                work: 'Matičce (Kniha veršů)',
+                verse: 'Proto mně draha tak\nmilá má matička,\nže je tak malička,\nže je tak chudička.\nA kdyby byla snad\nchudší než oblázek,\npředc bych ji v srdci svém\nchoval co obrázek.',
+                scansion: [
+                    [['Pro', 1], ['to mně', 0], ['dra', 0]], [['ha', 1], ['tak', 0]],
+                    null,
+                    [['mi', 1], ['lá má', 0], ['ma', 0]], [['tič', 1], ['ka,', 0]]
+                ],
+                analysis: 'Krátké verše se člení na daktylské stopy — U U (přízvučná slabika následovaná dvěma nepřízvučnými, např. „Pro-to mně dra-ha tak“, „mi-lá má ma-tič-ka“).'
+            },
+            {
+                id: 'r-dak-5',
+                type: 'daktyl',
+                label: 'Daktyl',
+                author: 'Josef Václav Sládek',
+                work: 'Domov (Skřivánčí písně)',
+                verse: 'Domove, domove\ndrahý a jediný,\nnejdražší, nejsladší\nnad světa končiny.\n\nNejdražší, nejsladší\nna světe ze všeho,\ndaný mi v kolébce\nod Boha samého.\n\nA kdybych ve světě\nbyl i ten nejchudší,\ntys mi dán za poklad\nv matčině náručí.',
+                scansion: [
+                    [['Do', 1], ['mo', 0], ['ve,', 0]], [['do', 1], ['mo', 0], ['ve', 0]],
+                    null,
+                    [['dra', 1], ['hý a', 0], ['je', 0]], [['di', 1], ['ný,', 0]]
+                ],
+                analysis: 'Verše mají daktylský spád — U U: každá trojslabičná stopa začíná přízvučnou slabikou a pokračuje dvěma nepřízvučnými (např. „Do-mo-ve, do-mo-ve“).'
+            },
+
+            // Trochej
+            {
+                id: 'r-tro-1',
+                type: 'trochej',
+                label: 'Trochej',
+                author: 'Josef Václav Sládek',
+                work: 'Velké, širé, rodné lány (Selské písně a České znělky)',
+                verse: 'Velké, širé, rodné lány,\njak jste krásny na vše strany,\nod souvratě ku souvrati\njak vás dnes to slunko zlatí!\nVlavé žito jako břehy,\nkvětná luka plná něhy,\nna úhoru, v žírné kráse,\npokojně se stádo pase.',
+                scansion: [
+                    [['Vel', 1], ['ké,', 0]], [['ši', 1], ['ré,', 0]], [['rod', 1], ['né', 0]], [['lá', 1], ['ny,', 0]],
+                    null,
+                    [['jak', 1], ['jste', 0]], [['krás', 1], ['ny', 0]], [['na', 1], ['vše', 0]], [['stra', 1], ['ny,', 0]]
+                ],
+                analysis: 'Verše jsou psány v trocheji (— U): pravidelně se střídají dvouslabičné stopy, kde je první slabika přízvučná a druhá nepřízvučná (např. „Vel-ké, ši-ré, rod-né lá-ny“).'
+            },
+            {
+                id: 'r-tro-2',
+                type: 'trochej',
+                label: 'Trochej',
+                author: 'Jan Neruda',
+                work: 'Balada rajská (Balady a romance)',
+                verse: 'Šla Maria, šla do ráje,\nkdo ji potkal, pěkně klekl,\nuklonil se, "Zdrávas!" řekl.\nJenom svatá Eližběta\nNepoklekla, nezdravila;\nMaria se zastavila.\n"Poslouchej ty, copak je to?\nVypadáš jak neduživá -\ni tvá záře celá křivá -\noko mdlé a chůze líná -\nvždyť jsi jako umučení,\ncož ti v nebi zdrávo není?"',
+                scansion: [
+                    [['Šla', 1], ['Ma', 0]], [['ri', 1], ['a,', 0]], [['šla', 1], ['do', 0]], [['rá', 1], ['je,', 0]],
+                    null,
+                    [['kdo', 1], ['ji', 0]], [['pot', 1], ['kal,', 0]], [['pěk', 1], ['ně', 0]], [['klekl,', 1]]
+                ],
+                analysis: 'V ukázce se uplatňuje trochejský rytmus (— U) – dvouslabičné stopy s přízvukem na první slabice a nepřízvukem na druhé.'
+            },
+            {
+                id: 'r-tro-3',
+                type: 'trochej',
+                label: 'Trochej',
+                author: 'Karel Jaromír Erben',
+                work: 'Poklad (Kytice)',
+                verse: 'Na pahorku mezi buky\nkostelíček s věží nízkou;\nz věže pak slyšeti zvuky\nhájem a sousední vískou.\nNení zvuk to zvonka jemný,\ntratící se v blízké stráně:\ndřevatě to rachot temný,\nzvoucí lid do chrámu Páně.',
+                scansion: [
+                    [['Na', 1], ['pa', 0]], [['hor', 1], ['ku', 0]], [['me', 1], ['zi', 0]], [['bu', 1], ['ky', 0]],
+                    null,
+                    [['kos', 1], ['te', 0]], [['lí', 1], ['ček', 0]], [['s vě', 1], ['ží', 0]], [['níz', 1], ['kou;', 0]]
+                ],
+                analysis: 'Jde o trochej (— U): verše se skládají z dvouslabičných sestupných stop se střídáním přízvučné a nepřízvučné slabiky.'
+            },
+            {
+                id: 'r-tro-4',
+                type: 'trochej',
+                label: 'Trochej',
+                author: 'František Ladislav Čelakovský',
+                work: 'Pocestný (Ohlas písní českých)',
+                verse: 'Je to chůze po tom světě -\nkam se noha šine:\nsotva přejdeš jedny hory,\nhned se najdou jiné.\n\nJe to život na tom světě -\nže by člověk utek:\nještě nezažil jsi jeden,\nmáš tu druhý smutek.',
+                scansion: [
+                    [['Je', 1], ['to', 0]], [['chů', 1], ['ze', 0]], [['po', 1], ['tom', 0]], [['svě', 1], ['tě -', 0]],
+                    null,
+                    [['kam', 1], ['se', 0]], [['no', 1], ['ha', 0]], [['ši', 1], ['ne:', 0]]
+                ],
+                analysis: 'Verše mají trochejský rytmus (— U): v každé dvouslabičné stopě je první slabika přízvučná a druhá nepřízvučná (např. „Je to chů-ze po tom svě-tě“).'
+            },
+            {
+                id: 'r-tro-5',
+                type: 'trochej',
+                label: 'Trochej',
+                author: 'Karel Havlíček Borovský',
+                work: 'Křest sv. Vladimíra',
+                verse: 'Vladimír cár na svůj svátek,\nkdyž seděl na trůnu,\nposlal drába s vyřízením\nk bohovi Perunu.\n\n"Hřmi, Perune! na můj svátek\nmísto kanonády,\nškoda prachu, dost ho padne\nv bitvách u armády.',
+                scansion: [
+                    [['Vla', 1], ['di', 0]], [['mír', 1], ['cár', 0]], [['na', 1], ['svůj', 0]], [['svá', 1], ['tek,', 0]],
+                    null,
+                    [['když', 1], ['se', 0]], [['děl', 1], ['na', 0]], [['trů', 1], ['nu,', 0]]
+                ],
+                analysis: 'Ukázka je v trocheji (— U) – pravidelné dvouslabičné sestupné stopy s přízvučnou první a nepřízvučnou druhou slabikou.'
+            },
+
+            // Jamb
+            {
+                id: 'r-jam-1',
+                type: 'jamb',
+                label: 'Jamb',
+                author: 'Karel Hynek Mácha',
+                work: 'Máj',
+                verse: 'Byl pozdní večer - první máj -\nvečerní máj - byl lásky čas.\nHrdliččin zval ku lásce hlas,\nkde borový zaváněl háj.\nO lásce šeptal tichý mech;\nkvětoucí strom lhal lásky žel,\nsvou lásku slavík růži pěl,\nrůžinu jevil vonný vzdech.',
+                scansion: [
+                    [['Byl', 0], ['poz', 1]], [['dní', 0], ['ve', 1]], [['čer -', 0], ['prv', 1]], [['ní', 0], ['máj -', 1]],
+                    null,
+                    [['ve', 0], ['čer', 1]], [['ní', 0], ['máj -', 1]], [['byl', 0], ['lás', 1]], [['ky', 0], ['čas.', 1]]
+                ],
+                analysis: 'Verše využívají jamb (U —): dvouslabičnou vzestupnou stopu, kde je první slabika nepřízvučná a druhá přízvučná (např. „Byl poz-dní ve-čer“).'
+            },
+            {
+                id: 'r-jam-2',
+                type: 'jamb',
+                label: 'Jamb',
+                author: 'Jaroslav Vrchlický',
+                work: 'Za trochu lásky (Okna v bouři)',
+                verse: 'Za trochu lásky šel bych světa kraj\nšel s hlavou odkrytou a šel bych bosý\nšel v lednu, ale v duši věčný máj\nšel vichřicí, však slyšel zpívat kosy\nšel pouští a měl v srdci perly rosy\nza trochu lásky šel bych světa kraj.\nJak ten, kdo zpívá u dveří a prosí.',
+                scansion: [
+                    [['Za', 0], ['tro', 1]], [['chu', 0], ['lás', 1]], [['ky', 0], ['šel', 1]], [['bych', 0], ['svě', 1]], [['ta', 0], ['kraj', 1]],
+                    null,
+                    [['šel', 0], ['s hla', 1]], [['vou', 0], ['od', 1]], [['kry', 0], ['tou', 1]], [['a', 0], ['šel', 1]], [['bych', 0], ['bo', 1]], [['sý', 0]]
+                ],
+                analysis: 'Ukázka je psána v jambu (U —): verše mají vzestupný spád dvouslabičných stop s nepřízvučnou první a přízvučnou druhou slabikou.'
+            },
+            {
+                id: 'r-jam-3',
+                type: 'jamb',
+                label: 'Jamb',
+                author: 'Svatopluk Čech',
+                work: 'Slavie',
+                verse: 'Buď pozdravena hromným syna plesem,\nSlavie máti! Ret se chví a třese -\nJak lupen, poháněný bouře děsem,\nuchvácen duch můj k nohám tvým se nese.\nTím větší láskou srdce hárá k tobě,\nže tak jsi chudá v listů prosté zdobě,\nkde koruna tvým sestrám svítí zlatá\n(leč v ňader úkrytu jsi přebohatá!),\nže tolikeré hněvu, záště lání\nvstříc burácí ti se všech konců světa,\nže slinu svou ti plemen pohrdání\ns potupným jekem v roucho jasné metá,\njak mořská tůň, jež na tvé nohy něžné\ns rachotem stříká chumle pěny sněžné.',
+                scansion: [
+                    [['Buď', 0], ['poz', 1]], [['dra', 0], ['ve', 1]], [['na', 0], ['hrom', 1]], [['ným', 0], ['sy', 1]], [['na', 0], ['ple', 1]], [['sem,', 0]],
+                    null,
+                    [['Sla', 0], ['vi', 1]], [['e', 0], ['má', 1]], [['ti!', 0], ['Ret', 1]], [['se', 0], ['chví', 1]], [['a', 0], ['tře', 1]], [['se -', 0]]
+                ],
+                analysis: 'V ukázce převažuje jamb (U —) – dvouslabičné vzestupné stopy (nepřízvučná slabika následovaná přízvučnou).'
+            },
+            {
+                id: 'r-jam-4',
+                type: 'jamb',
+                label: 'Jamb',
+                author: 'Jan Neruda',
+                work: 'Romance o Karlu IV. (Balady a romance)',
+                verse: 'Král Karel s Buškem z Vilhartic\nteď zasedli si k dubovému stolu -\nti dva už pili mnohou číši spolu\na zapěli si z plných plic.\n"Nuž dej sem zlaté číše, páže,\na nalej vína - dolej výš -\ndnes, pane Bušku, cosi zvíš!"\nkrál Karel vesel káže.',
+                scansion: [
+                    [['Král', 0], ['Ka', 1]], [['rel', 0], ['s Buš', 1]], [['kem', 0], ['z Vil', 1]], [['har', 0], ['tic', 1]],
+                    null,
+                    [['teď', 0], ['za', 1]], [['sed', 0], ['li', 1]], [['si', 0], ['k du', 1]], [['bo', 0], ['vé', 1]], [['mu', 0], ['sto', 1]], [['lu -', 0]]
+                ],
+                analysis: 'Verše jsou jambické (U —): střídají nepřízvučnou a přízvučnou slabiku ve vzestupném dvouslabičném rytmu.'
+            },
+            {
+                id: 'r-jam-5',
+                type: 'jamb',
+                label: 'Jamb',
+                author: 'Josef Svatopluk Machar',
+                work: 'Sonet úvodní (Čtyři knihy sonetů)',
+                verse: 'V těch dnech, kdy blankyt žhavý, modravý\nzem celou na prach šedý pálí skorem,\nkdy tělo klesá tíhou únavy\na myšlenky už není v mozku chorém,\n\nten sonet krátký, ostrý, míhavý\njest jedinou z těch poetických forem,\njíž možno chytit nápad prchavý,\njak dobří mistři jsou nám toho vzorem.',
+                scansion: [
+                    [['V těch', 0], ['dnech,', 1]], [['kdy', 0], ['blan', 1]], [['kyt', 0], ['žha', 1]], [['vý,', 0], ['mod', 1]], [['ra', 0], ['vý', 1]],
+                    null,
+                    [['zem', 0], ['ce', 1]], [['lou', 0], ['na', 1]], [['prach', 0], ['še', 1]], [['dý', 0], ['pá', 1]], [['lí', 0], ['sko', 1]], [['rem,', 0]]
+                ],
+                analysis: 'Ukázka využívá jamb (U —) – vzestupné dvouslabičné stopy se zdůrazněnou druhou slabikou.'
+            },
+
+            // Daktylotrochej
+            {
+                id: 'r-dt-1',
+                type: 'daktylotrochej',
+                label: 'Daktylotrochej',
+                author: 'Jan Neruda',
+                work: 'Letní ty noci zářivá (Písně kosmické)',
+                verse: 'Letní ty noci zářivá,\njakž tebou srdce okřívá –\n(…)\nZ oblohy bílý měsíček,\nstarobný nebes tatíček,\n(…)\nDokola jeho dětičky,\ndrobounké, smavé hvězdičky\n(...)',
+                scansion: [
+                    [['Let', 1], ['ní', 0], ['ty', 0]], [['no', 1], ['ci', 0]], [['zá', 1], ['ři', 0], ['vá,', 0]],
+                    null,
+                    [['jakž', 1], ['te', 0], ['bou', 0]], [['srd', 1], ['ce', 0]], [['o', 1], ['kří', 0], ['vá –', 0]]
+                ],
+                analysis: 'Jde o daktylotrochej – střídání trojslabičného daktylu (— U U) a dvouslabičného trocheje (— U) ve verších (např. „Let-ní ty no-ci zá-ři-vá“).'
+            },
+            {
+                id: 'r-dt-2',
+                type: 'daktylotrochej',
+                label: 'Daktylotrochej',
+                author: 'Jiří Žáček',
+                work: 'Ostrov pokladů',
+                verse: 'Zvedněte kotvy! Kupředu!\nNeznámá země v dohledu! \n(…)\nprérií pádí bizoni,\nIndián cválá na koni. \n(…)\nvítr mi hvízdá nad hlavou,\ndálka má barvu modravou. \n(...)',
+                scansion: [
+                    [['Zved', 1], ['ně', 0], ['te', 0]], [['kot', 1], ['vy!', 0]], [['Ku', 1], ['pře', 0], ['du!', 0]],
+                    null,
+                    [['Ne', 1], ['zná', 0], ['má', 0]], [['ze', 1], ['mě', 0]], [['v do', 1], ['hle', 0], ['du!', 0]]
+                ],
+                analysis: 'Ukázka je daktylotrochejská: ve verších se střídají stopy daktylu (— U U) a trocheje (— U).'
+            },
+            {
+                id: 'r-dt-3',
+                type: 'daktylotrochej',
+                label: 'Daktylotrochej',
+                author: 'Jaroslav Seifert',
+                work: 'Cukrářský krámek (Maminka)',
+                verse: 'Když přinesli tam před chvílí\n(…)\noči se smutně sklonily\n(…)\nPišingr, mokka, malakov,\n(…)\nTěchto pár cizích jmen a slov,\n(…)\ntehdy jsem slýchal jedině,\n(…)\nkdyž jsem stál skromně u skříně,\n(…)',
+                scansion: [
+                    [['Když', 1], ['při', 0], ['nes', 0]], [['li', 1], ['tam', 0]], [['před', 1], ['chví', 0], ['lí', 0]],
+                    null,
+                    [['o', 1], ['či', 0], ['se', 0]], [['smut', 1], ['ně', 0]], [['sklo', 1], ['ni', 0], ['ly', 0]]
+                ],
+                analysis: 'Verše mají daktylotrochejský rytmus – střídání trojslabičného daktylu (— U U) a dvouslabičného trocheje (— U).'
+            },
+            {
+                id: 'r-dt-4',
+                type: 'daktylotrochej',
+                label: 'Daktylotrochej',
+                author: 'Josef Václav Sládek',
+                work: 'Na oceánu (Básně)',
+                verse: 'Polšeré noci, mlhavé noci\nna oceánu, na oceánu;\nz večera k ránu, mlhavé noci,\nhleděl bych do vás na oceánu.',
+                scansion: [
+                    [['Pol', 1], ['še', 0], ['ré', 0]], [['no', 1], ['ci,', 0]], [['ml', 1], ['ha', 0], ['vé', 0]], [['no', 1], ['ci', 0]],
+                    null,
+                    [['na', 1], ['o', 0], ['ce', 0]], [['á', 1], ['nu,', 0]], [['na', 1], ['o', 0], ['ce', 0]], [['á', 1], ['nu;', 0]]
+                ],
+                analysis: 'Jde o daktylotrochej – rytmické střídání daktylu (— U U) a trocheje (— U) v jednotlivých verších.'
+            },
+            {
+                id: 'r-dt-5',
+                type: 'daktylotrochej',
+                label: 'Daktylotrochej',
+                author: 'Vítězslav Hálek',
+                work: 'Večerní písně',
+                verse: 'Přilítlo jaro z daleka,\na všude plno touhy,\nvše tlačilo se k slunci ven,\nže snilo sen tak dlouhý.\n\nVylítly z hnízda pěnkavy\na drobné děti z chýše,\na pestré kvítí na lukách\npřesladkou vůni dýše.',
+                scansion: [
+                    [['Při', 1], ['lít', 0], ['lo', 0]], [['ja', 1], ['ro', 0]], [['z da', 1], ['le', 0], ['ka,', 0]],
+                    null,
+                    [['a', 1], ['všu', 0], ['de', 0]], [['pl', 1], ['no', 0]], [['tou', 1], ['hy,', 0]]
+                ],
+                analysis: 'Ukázka využívá daktylotrochej, tedy střídání trojslabičného daktylu (— U U) a dvouslabičného trocheje (— U).'
+            }
+        ];
+
+        /* =====================================================================
+           DATA Z DOKUMENTŮ – RÝM (PŘESNĚ 20 UKÁZEK: 5 PRO KAŽDÝ DRUH RÝMU)
+           ===================================================================== */
+        const RHYME_ITEMS = [
+            // Obkročný (5 ukázek: abba)
+            {
+                id: 'm-obk-1',
+                type: 'obkrocny',
+                label: 'Obkročný rým',
+                pattern: 'a b b a',
+                author: 'Josef Svatopluk Machar',
+                work: 'Idyla (Zde by měly kvést růže)',
+                lines: [
+                    '(…)tak dojemný, tak plný resignace',
+                    'jak svit, jenž tlumen thuje zelení',
+                    'po náhrobním se kmitá kameni',
+                    'a pod nímž klam a bolest tlí už sladce.',
+                    '(…)dvě knížky, které dobře schovávala',
+                    'a často si je vzala na balkon,',
+                    'když dům byl pust a skončen denní shon',
+                    'a rudá koule slunce zapadala.',
+                    '(…)ty jedny hedvábné a vyzlacené',
+                    'se líbily nám z dálky nadmíru,',
+                    'ty druhé z růžového papíru',
+                    'už byly jaksi chudé, zubožené.'
+                ],
+                stanzaScheme: [
+                    { text: '(…)tak dojemný, tak plný ', end: 'resignace', letter: 'a' },
+                    { text: 'jak svit, jenž tlumen thuje ', end: 'zelení', letter: 'b' },
+                    { text: 'po náhrobním se kmitá ', end: 'kameni', letter: 'b' },
+                    { text: 'a pod nímž klam a bolest tlí už ', end: 'sladce.', letter: 'a' }
+                ],
+                analysis: 'Krajní verše každé strofy (1. a 4.: „resignace – sladce“, a) obkročují vnitřní verše (2. a 3.: „zelení – kameni“, b). Schéma a b b a odpovídá obkročnému rýmu.'
+            },
+            {
+                id: 'm-obk-2',
+                type: 'obkrocny',
+                label: 'Obkročný rým',
+                pattern: 'a b b a',
+                author: 'Karel Hynek Mácha',
+                work: 'Máj',
+                lines: [
+                    'Byl pozdní večer - první máj -',
+                    'večerní máj - byl lásky čas.',
+                    'Hrdliččin zval ku lásce hlas,',
+                    'kde borový zaváněl háj.',
+                    'O lásce šeptal tichý mech;',
+                    'květoucí strom lhal lásky žel,',
+                    'svou lásku slavík růži pěl,',
+                    'růžinu jevil vonný vzdech.',
+                    'Jezero hladké v křovích stinných',
+                    'zvučelo temně tajný bol,',
+                    'břeh je objímal kol a kol;',
+                    'a slunce jasná světů jiných…'
+                ],
+                stanzaScheme: [
+                    { text: 'Byl pozdní večer - první ', end: 'máj -', letter: 'a' },
+                    { text: 'večerní máj - byl lásky ', end: 'čas.', letter: 'b' },
+                    { text: 'Hrdliččin zval ku lásce ', end: 'hlas,', letter: 'b' },
+                    { text: 'kde borový zaváněl ', end: 'háj.', letter: 'a' }
+                ],
+                analysis: 'Krajní verše čtyřverší (1. a 4.: „máj – háj“, a) obkročují vnitřní dvojici (2. a 3.: „čas – hlas“, b). Schéma a b b a je obkročný rým.'
+            },
+            {
+                id: 'm-obk-3',
+                type: 'obkrocny',
+                label: 'Obkročný rým',
+                pattern: 'a b b a',
+                author: 'Karel Jaromír Erben',
+                work: 'Poklad (Kytice)',
+                lines: [
+                    'A tu z vísky k boží slávě',
+                    'vzhůru běží zástup hojný:',
+                    'veský lid to bohabojný,',
+                    'a dnes Velký pátek právě.',
+                    '(…)',
+                    'Běží žena, dolů běží,',
+                    'pospíchá do chrámu Páně:',
+                    'tu nablízku lesní stráně',
+                    'kostel na pahorku leží.',
+                    '(…)',
+                    'I vidouc to žena žasne',
+                    'a ke vchodu až pokročí,',
+                    'a zastíníc dlaní oči,',
+                    'hledí v ono místo jasné.'
+                ],
+                stanzaScheme: [
+                    { text: 'A tu z vísky k boží ', end: 'slávě', letter: 'a' },
+                    { text: 'vzhůru běží zástup ', end: 'hojný:', letter: 'b' },
+                    { text: 'veský lid to ', end: 'bohabojný,', letter: 'b' },
+                    { text: 'a dnes Velký pátek ', end: 'právě.', letter: 'a' }
+                ],
+                analysis: 'Krajní verše každé strofy (1. a 4.: „slávě – právě“, a) obkročují vnitřní verše (2. a 3.: „hojný – bohabojný“, b). Schéma a b b a znamená obkročný rým.'
+            },
+            {
+                id: 'm-obk-4',
+                type: 'obkrocny',
+                label: 'Obkročný rým',
+                pattern: 'a b b a',
+                author: 'Jaroslav Seifert',
+                work: 'Píseň o Viktorce',
+                lines: [
+                    'Jde každému smrt mlčky vstříc,',
+                    'nemilosrdná pilná žnečka.',
+                    'Neodpočine, neposečká',
+                    'a jde zas dál jakoby nic.',
+                    'Ve strachu člověk propotí',
+                    'na horkém lůžku prostěradla,',
+                    'zatím co ona se již vkradla',
+                    'a jde mu rychle naproti.',
+                    'Co tenkráte však za živa',
+                    'Viktorce v bouři pověděla,',
+                    'že líce její uzardělá',
+                    'se ještě dneska usmívá?'
+                ],
+                stanzaScheme: [
+                    { text: 'Jde každému smrt mlčky ', end: 'vstříc,', letter: 'a' },
+                    { text: 'nemilosrdná pilná ', end: 'žnečka.', letter: 'b' },
+                    { text: 'Neodpočine, ', end: 'neposečká', letter: 'b' },
+                    { text: 'a jde zas dál jakoby ', end: 'nic.', letter: 'a' }
+                ],
+                analysis: 'Krajní verše strofy („vstříc – nic“, a) obkročují vnitřní dvojici („žnečka – neposečká“, b). Schéma a b b a je obkročný rým.'
+            },
+            {
+                id: 'm-obk-5',
+                type: 'obkrocny',
+                label: 'Obkročný rým',
+                pattern: 'a b b a',
+                author: 'Jan Neruda',
+                work: 'Romance o Karlu IV. (Balady a romance)',
+                lines: [
+                    '"Zde po tom víně, Bušku, slyš,',
+                    'domácí slunce naše v loni hrálo -',
+                    'toť první víno, které v Čechách zrálo -',
+                    'aj tedy vzhůru, pijme již!"',
+                    'A pili - král však náhle prsknul -',
+                    '"To že je víno? tenhle kvas?',
+                    'vždyť ústa křiví, láme vaz!"',
+                    'a zlostně rukou mrsknul.'
+                ],
+                stanzaScheme: [
+                    { text: '"Zde po tom víně, Bušku, ', end: 'slyš,', letter: 'a' },
+                    { text: 'domácí slunce naše v loni ', end: 'hrálo -', letter: 'b' },
+                    { text: 'toť první víno, které v Čechách ', end: 'zrálo -', letter: 'b' },
+                    { text: 'aj tedy vzhůru, pijme ', end: 'již!"', letter: 'a' }
+                ],
+                analysis: 'První a čtvrtý verš („slyš – již“, a) obkročují druhý a třetí verš („hrálo – zrálo“, b). Schéma a b b a odpovídá obkročnému rýmu.'
+            },
+
+            // Střídavý (5 ukázek: abab)
+            {
+                id: 'm-str-1',
+                type: 'stridavy',
+                label: 'Střídavý rým',
+                pattern: 'a b a b',
+                author: 'Otokar Březina',
+                work: 'Moje matka (Tajemné dálky)',
+                lines: [
+                    'Šla žitím matka má, jak kajícnice smutná,',
+                    'den její neměl vůně, barev, květů, jasu;',
+                    'plod žití suchý jen, jenž jako popel chutná,',
+                    'bez osvěžení trhala se stromu času.',
+                    'Prach ostrý chudoby jí v tváří krásu šlehal',
+                    'a řezal do očí a v slzách zánět hasil,',
+                    'jak samum v závějích se v její cesty sléhal',
+                    'a ve svých vlnách umdlené ji sklenul asyl.'
+                ],
+                stanzaScheme: [
+                    { text: 'Šla žitím matka má, jak kajícnice ', end: 'smutná,', letter: 'a' },
+                    { text: 'den její neměl vůně, barev, květů, ', end: 'jasu;', letter: 'b' },
+                    { text: 'plod žití suchý jen, jenž jako popel ', end: 'chutná,', letter: 'a' },
+                    { text: 'bez osvěžení trhala se stromu ', end: 'času.', letter: 'b' }
+                ],
+                analysis: 'Liché verše (1. a 3.: „smutná – chutná“, a) se střídají se sudými verši (2. a 4.: „jasu – času“, b). Schéma a b a b je střídavý rým.'
+            },
+            {
+                id: 'm-str-2',
+                type: 'stridavy',
+                label: 'Střídavý rým',
+                pattern: 'a b a b',
+                author: 'Viktor Dyk',
+                work: 'Píseň (Lehké a těžké kroky)',
+                lines: [
+                    'Já nevím, zda jsem ublížil.',
+                    'Je temný pojem ctnost a vina.',
+                    'Já vím jen, že jsem smutný byl',
+                    'pro ďáblův hřích, ctnost cherubína.',
+                    'A temný pojem je též cíl.',
+                    'Den každý jinak slunce svítí.',
+                    'Já nevím, zda jsem zabloudil.',
+                    'Já vím jen, že jsem musil jíti.'
+                ],
+                stanzaScheme: [
+                    { text: 'Já nevím, zda jsem ', end: 'ublížil.', letter: 'a' },
+                    { text: 'Je temný pojem ctnost a ', end: 'vina.', letter: 'b' },
+                    { text: 'Já vím jen, že jsem smutný ', end: 'byl', letter: 'a' },
+                    { text: 'pro ďáblův hřích, ctnost ', end: 'cherubína.', letter: 'b' }
+                ],
+                analysis: 'Rýmují se liché verše („ublížil – byl“, a) i sudé verše („vina – cherubína“, b). Schéma a b a b je střídavý rým.'
+            },
+            {
+                id: 'm-str-3',
+                type: 'stridavy',
+                label: 'Střídavý rým',
+                pattern: 'a b a b',
+                author: 'Karel Jaromír Erben',
+                work: 'Kytice (Kytice)',
+                lines: [
+                    'Zemřela matka a do hrobu dána,',
+                    'siroty po ní zůstaly;',
+                    'i přicházely každičkého rána',
+                    'a matičku svou hledaly.',
+                    'I zželelo se matce milých dítek;',
+                    'duše její se vrátila',
+                    'a vtělila se v drobnolistý kvítek,',
+                    'jímž mohylu svou pokryla.'
+                ],
+                stanzaScheme: [
+                    { text: 'Zemřela matka a do hrobu ', end: 'dána,', letter: 'a' },
+                    { text: 'siroty po ní ', end: 'zůstaly;', letter: 'b' },
+                    { text: 'i přicházely každičkého ', end: 'rána', letter: 'a' },
+                    { text: 'a matičku svou ', end: 'hledaly.', letter: 'b' }
+                ],
+                analysis: 'Liché verše („dána – rána“, a) a sudé verše („zůstaly – hledaly“, b) se pravidelně střídají ve schématu a b a b – jde o střídavý rým.'
+            },
+            {
+                id: 'm-str-4',
+                type: 'stridavy',
+                label: 'Střídavý rým',
+                pattern: 'a b a b',
+                author: 'František Gellner',
+                work: 'Drobky pod stůl hází nám osud (Radosti života)',
+                lines: [
+                    'Jsem smutný mládenec, rouhavý cynik,',
+                    'v rozpuku mládí zhořkl mi svět,',
+                    'v ovzduší krčem a v zápachu klinik',
+                    'vypučel písně mé jedový květ.',
+                    'Děkuju bohu a děkuju čertu',
+                    'za plaché chvíle prchavý dar.',
+                    'Života číši jsem naklonil ke rtu,',
+                    'piju z ní smutek a bolest a zmar.'
+                ],
+                stanzaScheme: [
+                    { text: 'Jsem smutný mládenec, rouhavý ', end: 'cynik,', letter: 'a' },
+                    { text: 'v rozpuku mládí zhořkl mi ', end: 'svět,', letter: 'b' },
+                    { text: 'v ovzduší krčem a v zápachu ', end: 'klinik', letter: 'a' },
+                    { text: 'vypučel písně mé jedový ', end: 'květ.', letter: 'b' }
+                ],
+                analysis: 'Liché verše („cynik – klinik“, a) a sudé verše („svět – květ“, b) tvoří schéma a b a b – střídavý rým.'
+            },
+            {
+                id: 'm-str-5',
+                type: 'stridavy',
+                label: 'Střídavý rým',
+                pattern: 'a b a b',
+                author: 'Václav Hrabě',
+                work: 'Déšť (Blues pro bláznivou holku)',
+                lines: [
+                    'Na horkých střechách zasyčel déšť',
+                    'jako když hoří suchá tráva',
+                    'Promoklá tramvaj odbíjí šest',
+                    'Na město tiše poprchává',
+                    'Jdu sama v dešti Za řekou hřmí',
+                    'Ne nevadí mi zmoklá hlava',
+                    'Jen se mi zdají bláznivé sny',
+                    'že prší na město voňavá tráva'
+                ],
+                stanzaScheme: [
+                    { text: 'Na horkých střechách zasyčel ', end: 'déšť', letter: 'a' },
+                    { text: 'jako když hoří suchá ', end: 'tráva', letter: 'b' },
+                    { text: 'Promoklá tramvaj odbíjí ', end: 'šest', letter: 'a' },
+                    { text: 'Na město tiše ', end: 'poprchává', letter: 'b' }
+                ],
+                analysis: 'Liché verše („déšť – šest“, a) a sudé verše („tráva – poprchává“, b) se střídají ve schématu a b a b – jde o střídavý rým.'
+            },
+
+            // Přerývavý (5 ukázek: abcb / xaxa)
+            {
+                id: 'm-pre-1',
+                type: 'preryvavy',
+                label: 'Přerývavý rým',
+                pattern: 'a b c b (x a x a)',
+                author: 'Petr Bezruč',
+                work: 'Kantor Halfar (Slezské písně)',
+                lines: [
+                    'Kantor Halfar byl hoch dobrý,',
+                    'byl hoch tichý, byl hoch hezký,',
+                    'ale škaredou měl chybu:',
+                    'i v Těšíně mluvil česky.',
+                    'Byl to synek jako jedle,',
+                    'byla na něj pyšná máti,',
+                    'ale škaredou měl chybu:',
+                    'tu, že nechtěl poslouchati.'
+                ],
+                stanzaScheme: [
+                    { text: 'Kantor Halfar byl hoch ', end: 'dobrý,', letter: 'a' },
+                    { text: 'byl hoch tichý, byl hoch ', end: 'hezký,', letter: 'b' },
+                    { text: 'ale škaredou měl ', end: 'chybu:', letter: 'c' },
+                    { text: 'i v Těšíně mluvil ', end: 'česky.', letter: 'b' }
+                ],
+                analysis: 'Rýmují se pouze sudé verše (2. a 4.: „hezký – česky“), zatímco liché verše (1. a 3.: „dobrý“, „chybu“) se nerýmují. Schéma a b c b (x a x a) je přerývavý rým.'
+            },
+            {
+                id: 'm-pre-2',
+                type: 'preryvavy',
+                label: 'Přerývavý rým',
+                pattern: 'a b c b (x a x a)',
+                author: 'František Ladislav Čelakovský',
+                work: 'Zmizelá radost (Ohlas písní českých)',
+                lines: [
+                    'Proč jsi, doubravo, za jitra',
+                    'mlhou šerou se oděla?',
+                    'Bývalá ty má radosti,',
+                    'kam jsi ty se poděla?',
+                    'Zdali k zemi padši, dáváš',
+                    'krásu jarním poupatům?',
+                    'Aneb k nebi vystoupivši,',
+                    'barvu letním oblakům?',
+                    'Není, není mezi kvítím,',
+                    'ani mezi hvězdami:',
+                    'Větrové ji odvanuli,',
+                    'odplynula s řekami.'
+                ],
+                stanzaScheme: [
+                    { text: 'Proč jsi, doubravo, za ', end: 'jitra', letter: 'a' },
+                    { text: 'mlhou šerou se ', end: 'oděla?', letter: 'b' },
+                    { text: 'Bývalá ty má ', end: 'radosti,', letter: 'c' },
+                    { text: 'kam jsi ty se ', end: 'poděla?', letter: 'b' }
+                ],
+                analysis: 'Rýmují se sudé verše („oděla – poděla“), liché verše („jitra“, „radosti“) zůstávají bez rýmu. Schéma a b c b (x a x a) je přerývavý rým.'
+            },
+            {
+                id: 'm-pre-3',
+                type: 'preryvavy',
+                label: 'Přerývavý rým',
+                pattern: 'a b c b (x a x a)',
+                author: 'Karel Havlíček Borovský',
+                work: 'Tyrolské elegie',
+                lines: [
+                    'Ó, měsíčku, však ty ženské',
+                    'dobře znáš a víš,',
+                    'jaký s nimi člověk na tom světě',
+                    'často mívá kříž!',
+                    'Také\'s mnohého loučení',
+                    'tajným svědkem byl,',
+                    'ty znáš líp než každý novelista',
+                    'hořkost těchto chvil.',
+                    'Matka, žena, sestra, dcerka,',
+                    'malá Zdenčinka,',
+                    'stály okolo mne v tichém pláči:',
+                    'hořká chvilinka!'
+                ],
+                stanzaScheme: [
+                    { text: 'Ó, měsíčku, však ty ', end: 'ženské', letter: 'a' },
+                    { text: 'dobře znáš a ', end: 'víš,', letter: 'b' },
+                    { text: 'jaký s nimi člověk na tom ', end: 'světě', letter: 'c' },
+                    { text: 'často mívá ', end: 'kříž!', letter: 'b' }
+                ],
+                analysis: 'Rýmují se pouze sudé verše (2. a 4.: „víš – kříž“), liché verše („ženské“, „světě“) se nerýmují. Schéma a b c b (x a x a) je přerývavý rým.'
+            },
+            {
+                id: 'm-pre-4',
+                type: 'preryvavy',
+                label: 'Přerývavý rým',
+                pattern: 'a b c b (x a x a)',
+                author: 'Vítězslav Hálek',
+                work: 'Večerní písně',
+                lines: [
+                    'Byly dvě boží myšlénky',
+                    'co hvězdy vedlé sebe,',
+                    'a ty jsou se milovaly',
+                    'nejvíc z celého nebe.',
+                    'I spadla s nebe jedna z nich',
+                    'a druhá mřela v bolu,',
+                    'až Bůh se nad ní smiloval',
+                    'a poslal též ji dolů.',
+                    'Mnohou zde noc protoužily',
+                    'od večera do rána,',
+                    'až pak se jednou potkaly',
+                    'co mládenec a panna.'
+                ],
+                stanzaScheme: [
+                    { text: 'Byly dvě boží ', end: 'myšlénky', letter: 'a' },
+                    { text: 'co hvězdy vedlé ', end: 'sebe,', letter: 'b' },
+                    { text: 'a ty jsou se ', end: 'milovaly', letter: 'c' },
+                    { text: 'nejvíc z celého ', end: 'nebe.', letter: 'b' }
+                ],
+                analysis: 'Rýmují se jen sudé verše (2. a 4.: „sebe – nebe“), liché verše („myšlénky“, „milovaly“) jsou bez rýmu. Schéma a b c b (x a x a) je přerývavý rým.'
+            },
+            {
+                id: 'm-pre-5',
+                type: 'preryvavy',
+                label: 'Přerývavý rým',
+                pattern: 'a b c b (x a x a)',
+                author: 'Jan Neruda',
+                work: 'Seděly žáby v kaluži (Písně kosmické)',
+                lines: [
+                    'Seděly žáby v kaluži,',
+                    'hleděly vzhůru k nebi,',
+                    'starý jim žabák učený',
+                    'odvíral tvrdé lebi.',
+                    'Vysvětloval jim oblohu,',
+                    'líčil ty světlé krtky,',
+                    'mluvil o pánech hvězdářích',
+                    'zove je "Světa krtky".',
+                    'Pravil, že jejich hvězdný zkum',
+                    'zvláštní je mírou veden,',
+                    'dvacet že milionů mil',
+                    'teprv jim loket jeden.'
+                ],
+                stanzaScheme: [
+                    { text: 'Seděly žáby v ', end: 'kaluži,', letter: 'a' },
+                    { text: 'hleděly vzhůru k ', end: 'nebi,', letter: 'b' },
+                    { text: 'starý jim žabák ', end: 'učený', letter: 'c' },
+                    { text: 'odvíral tvrdé ', end: 'lebi.', letter: 'b' }
+                ],
+                analysis: 'Rýmují se pouze sudé verše (2. a 4.: „nebi – lebi“), zatímco liché verše (1. a 3.: „kaluži“, „učený“) se nerýmují. Schéma a b c b (x a x a) je přerývavý rým.'
+            },
+
+            // Sdružený (5 ukázek: aabb)
+            {
+                id: 'm-sdr-1',
+                type: 'sdruzeny',
+                label: 'Sdružený rým',
+                pattern: 'a a b b',
+                author: 'Adolf Heyduk',
+                work: 'Zvony pláčí (Černé růže)',
+                lines: [
+                    'Zvony pláčí; proč že pláčí asi?',
+                    'Kmetu-li či dítku osud hlásí?',
+                    'Pláčí k žití výkřiku či stonu?...',
+                    'Jedno vše; vždy stejný pláč těch zvonů.',
+                    'Želí kmeta smutném při odchodu,',
+                    'želí jeho píle, želí rodu,',
+                    'jenž se v slzách loučí s mrtvým spáčem?',
+                    'Či snad dítka, že přichází s pláčem?',
+                    'Všude pláč - toť dvojí mez je žití,',
+                    'ať si život hasne, ať se nítí,',
+                    'k věčnu ten a z věčna ten ať kráčí,',
+                    'vždycky nářek... Víš, proč zvony pláčí?'
+                ],
+                stanzaScheme: [
+                    { text: 'Zvony pláčí; proč že pláčí ', end: 'asi?', letter: 'a' },
+                    { text: 'Kmetu-li či dítku osud ', end: 'hlásí?', letter: 'a' },
+                    { text: 'Pláčí k žití výkřiku či ', end: 'stonu?...', letter: 'b' },
+                    { text: 'Jedno vše; vždy stejný pláč těch ', end: 'zvonů.', letter: 'b' }
+                ],
+                analysis: 'Sousední verše se rýmují po dvojicích: 1. a 2. („asi – hlásí“, a a) a 3. a 4. („stonu – zvonů“, b b). Schéma a a b b je sdružený rým.'
+            },
+            {
+                id: 'm-sdr-2',
+                type: 'sdruzeny',
+                label: 'Sdružený rým',
+                pattern: 'a a b b',
+                author: 'Karel Hlaváček',
+                work: 'Rozkvetlý smutek (Pozdě k ránu)',
+                lines: [
+                    'Do říše mořských pralesů',
+                    'svůj černý smutek zanesu -',
+                    'a sémě jeho dědičné',
+                    'rozhodím v proudy měsíčné,',
+                    've věčný led, ve věčný sníh,',
+                    'v nárazy větrů polárních.',
+                    'Ty do truchlících lilií',
+                    'až jeho sémě zasijí,',
+                    'snad v lijáku slz palčivých',
+                    'tam v sopránový vzkvete smích.'
+                ],
+                stanzaScheme: [
+                    { text: 'Do říše mořských ', end: 'pralesů', letter: 'a' },
+                    { text: 'svůj černý smutek ', end: 'zanesu -', letter: 'a' },
+                    { text: 'a sémě jeho ', end: 'dědičné', letter: 'b' },
+                    { text: 'rozhodím v proudy ', end: 'měsíčné,', letter: 'b' }
+                ],
+                analysis: 'Sousední verše se rýmují po dvojicích: „pralesů – zanesu“ (a a) a „dědičné – měsíčné“ (b b). Schéma a a b b je sdružený rým.'
+            },
+            {
+                id: 'm-sdr-3',
+                type: 'sdruzeny',
+                label: 'Sdružený rým',
+                pattern: 'a a b b',
+                author: 'František Hrubín',
+                work: 'Kuřátko a obilí',
+                lines: [
+                    'Jak to bylo, pohádko?',
+                    'Zabloudilo kuřátko',
+                    'za zahradou, mezi poli,',
+                    'pípá, pípá, nožky bolí.',
+                    'Ve vysokém obilí',
+                    'bude večer za chvíli.',
+                    '"Povězte mi, bílé ovsy,',
+                    'kudy vede cesta do vsi?"',
+                    '"Jen se zeptej ječmene,',
+                    'snad si na to vzpomene."'
+                ],
+                stanzaScheme: [
+                    { text: 'Jak to bylo, ', end: 'pohádko?', letter: 'a' },
+                    { text: 'Zabloudilo ', end: 'kuřátko', letter: 'a' },
+                    { text: 'za zahradou, mezi ', end: 'poli,', letter: 'b' },
+                    { text: 'pípá, pípá, nožky ', end: 'bolí.', letter: 'b' }
+                ],
+                analysis: 'Rýmují se sousední dvojice veršů: „pohádko – kuřátko“ (a a) a „poli – bolí“ (b b). Schéma a a b b značí sdružený rým.'
+            },
+            {
+                id: 'm-sdr-4',
+                type: 'sdruzeny',
+                label: 'Sdružený rým',
+                pattern: 'a a b b',
+                author: 'Jan Neruda',
+                work: 'Balada česká (Balady a romance)',
+                lines: [
+                    'Žil jednou v Čechách smavý rek,',
+                    'Vám známý rytíř Paleček;',
+                    'on samý šprým a nápad byl,',
+                    'rád dobře jed\' a dobře pil,',
+                    '(…)',
+                    'Rád jed\' a pil, jak povídám,',
+                    'však ještě něco dodat mám:',
+                    'on též rád bloudil po Čechách -',
+                    'a pak byl vždy jak v mátohách',
+                    '(…)'
+                ],
+                stanzaScheme: [
+                    { text: 'Žil jednou v Čechách smavý ', end: 'rek,', letter: 'a' },
+                    { text: 'Vám známý rytíř ', end: 'Paleček;', letter: 'a' },
+                    { text: 'on samý šprým a nápad ', end: 'byl,', letter: 'b' },
+                    { text: 'rád dobře jed\' a dobře ', end: 'pil,', letter: 'b' }
+                ],
+                analysis: 'Sousední verše tvoří rýmové dvojice „rek – Paleček“ (a a) a „byl – pil“ (b b). Schéma a a b b je sdružený rým.'
+            },
+            {
+                id: 'm-sdr-5',
+                type: 'sdruzeny',
+                label: 'Sdružený rým',
+                pattern: 'a a b b',
+                author: 'Vítězslav Nezval',
+                work: 'Manon Lescaut',
+                lines: [
+                    'Manon je můj osud, Manon je můj osud.',
+                    'Manon je všecko, co neznal jsem dosud.',
+                    'Manon je první a poslední můj hřích,',
+                    'nepoznat Manon, nemiloval bych.',
+                    'Manon je motýl. Manon je včela.',
+                    'Manon je růže, hozená do kostela.',
+                    'Manon je všecko, co neztratí nikdy svůj pel.',
+                    'Manon je rozum, který mi uletěl!',
+                    'Manon je dítě. Manon je plavovláska.',
+                    'Manon je první a poslední má láska.',
+                    'Manon, ach Manon, Manon z Arrasu!',
+                    'Manon je moje, umřít pro krásu...'
+                ],
+                stanzaScheme: [
+                    { text: 'Manon je můj osud, Manon je můj ', end: 'osud.', letter: 'a' },
+                    { text: 'Manon je všecko, co neznal jsem ', end: 'dosud.', letter: 'a' },
+                    { text: 'Manon je první a poslední můj ', end: 'hřích,', letter: 'b' },
+                    { text: 'nepoznat Manon, nemiloval ', end: 'bych.', letter: 'b' }
+                ],
+                analysis: 'Sousední verše se rýmují po dvojicích: „osud – dosud“ (a a) a „hřích – bych“ (b b). Schéma a a b b je sdružený rým.'
+            }
+        ];
+
+        const RHYTHM_CHOICES = [
+            { type: 'trochej', label: 'Trochej' },
+            { type: 'daktyl', label: 'Daktyl' },
+            { type: 'jamb', label: 'Jamb' },
+            { type: 'daktylotrochej', label: 'Daktylotrochej' }
+        ];
+
+        const RHYME_CHOICES = [
+            { type: 'obkrocny', label: 'Obkročný' },
+            { type: 'stridavy', label: 'Střídavý' },
+            { type: 'preryvavy', label: 'Přerývavý' },
+            { type: 'sdruzeny', label: 'Sdružený' }
+        ];
+
+        const RHYME_MARK_CYCLE = ['', 'A', 'B', 'C', 'D'];
+
+        /* =====================================================================
+           STAV APLIKACE A FISHER-YATESOVO MÍCHÁNÍ
+           ===================================================================== */
+        let activeFilter = 'all';
+        let rhythmQueue = [];
+        let rhythmIdx = 0;
+        let rhythmAnswered = false;
+
+        let rhymeQueue = [];
+        let rhymeIdx = 0;
+        let rhymeAnswered = false;
+        let userRhymeMarks = [];
+
+        let correctCount = 0;
+        let totalCount = 0;
+        let currentStreak = 0;
+
+        /**
+         * Fisher-Yatesův algoritmus náhodného zamíchání pole.
+         * Zaručuje rovnoměrné náhodné pořadí a u polí o délce >= 2
+         * zabrání náhodnému ponechání zcela identického pořadí.
+         */
+        function fisherYates(items) {
+            const arr = [...items];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            if (arr.length > 1 && arr.every((val, idx) => val === items[idx])) {
+                const first = arr.shift();
+                arr.push(first);
+            }
+            return arr;
+        }
+
+        window.onload = function () {
+            rhythmQueue = fisherYates(RHYTHM_ITEMS);
+            rhymeQueue = fisherYates(RHYME_ITEMS);
+            rhythmIdx = 0;
+            rhymeIdx = 0;
+            renderRhythmTask();
+            renderRhymeTask();
+            renderStats();
+        };
+
+        function switchTab(tab) {
+            ['rhythm', 'rhyme', 'theory'].forEach(name => {
+                document.getElementById(`section-${name}`).classList.toggle('hidden', name !== tab);
+                document.getElementById(`tab-${name}`).classList.toggle('active', name === tab);
+            });
+            if (tab === 'rhythm') {
+                shuffleRhythmTasks();
+            } else if (tab === 'rhyme') {
+                shuffleRhymeTasks();
+            }
+        }
+
+        function recordAnswer(isCorrect) {
+            totalCount++;
+            if (isCorrect) {
+                correctCount++;
+                currentStreak++;
+            } else {
+                currentStreak = 0;
+            }
+            renderStats();
+        }
+
+        function resetStats() {
+            correctCount = 0;
+            totalCount = 0;
+            currentStreak = 0;
+            renderStats();
+        }
+
+        function renderStats() {
+            document.getElementById('stat-score').textContent = `${correctCount} / ${totalCount}`;
+            document.getElementById('stat-streak').textContent = `${currentStreak}`;
+        }
+
+        /* =====================================================================
+           LOGIKA ZÁLOŽKY RYTMUS
+           ===================================================================== */
+        function setRhythmFilter(filter) {
+            activeFilter = filter;
+            document.querySelectorAll('#rhythm-filters .filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-filter') === filter);
+            });
+
+            const pool = filter === 'all'
+                ? RHYTHM_ITEMS
+                : RHYTHM_ITEMS.filter(item => item.type === filter);
+
+            rhythmQueue = fisherYates(pool);
+            rhythmIdx = 0;
+            renderRhythmTask();
+        }
+
+        function shuffleRhythmTasks() {
+            const pool = activeFilter === 'all'
+                ? RHYTHM_ITEMS
+                : RHYTHM_ITEMS.filter(item => item.type === activeFilter);
+            rhythmQueue = fisherYates(pool);
+            rhythmIdx = 0;
+            renderRhythmTask();
+        }
+
+        function renderRhythmTask() {
+            const item = rhythmQueue[rhythmIdx];
+            rhythmAnswered = false;
+
+            document.getElementById('rhythm-counter').textContent = `${rhythmIdx + 1} / ${rhythmQueue.length}`;
+            document.getElementById('rhythm-author').textContent = item.author;
+            document.getElementById('rhythm-work').textContent = item.work;
+            document.getElementById('rhythm-verse').textContent = item.verse;
+
+            const scansionBox = document.getElementById('rhythm-scansion');
+            scansionBox.classList.add('hidden');
+            document.getElementById('rhythm-scansion-lines').innerHTML = '';
+
+            const fb = document.getElementById('rhythm-feedback');
+            fb.classList.add('hidden');
+            fb.classList.remove('correct', 'wrong');
+
+            const optionsContainer = document.getElementById('rhythm-options');
+            optionsContainer.innerHTML = '';
+
+            // Zamíchání 4 možností při každém zobrazení
+            const shuffledOptions = fisherYates(RHYTHM_CHOICES);
+            shuffledOptions.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'option-btn';
+                btn.setAttribute('data-type', opt.type);
+                btn.onclick = () => selectRhythmAnswer(opt.type);
+
+                const span = document.createElement('span');
+                span.className = 'option-label';
+                span.textContent = opt.label;
+                btn.appendChild(span);
+
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectRhythmAnswer(selectedType) {
+            if (rhythmAnswered) return;
+            rhythmAnswered = true;
+
+            const item = rhythmQueue[rhythmIdx];
+            const isCorrect = selectedType === item.type;
+            recordAnswer(isCorrect);
+
+            document.querySelectorAll('#rhythm-options .option-btn').forEach(btn => {
+                btn.disabled = true;
+                const btnType = btn.getAttribute('data-type');
+                if (btnType === item.type) {
+                    btn.classList.add('correct');
+                } else if (btnType === selectedType && !isCorrect) {
+                    btn.classList.add('wrong');
+                } else {
+                    btn.classList.add('dimmed');
+                }
+            });
+
+            const fb = document.getElementById('rhythm-feedback');
+            fb.classList.remove('hidden', 'correct', 'wrong');
+            fb.classList.add(isCorrect ? 'correct' : 'wrong');
+
+            renderRhythmScansion(item);
+
+            document.getElementById('rhythm-feedback-heading').textContent = isCorrect
+                ? `Správně – jde o stopu: ${item.label.toLowerCase()}.`
+                : `Nesprávně – správná stopa je: ${item.label.toLowerCase()}.`;
+            document.getElementById('rhythm-feedback-detail').textContent = item.analysis;
+            document.getElementById('rhythm-feedback-source').textContent = `Ukázka: ${item.author} – ${item.work}`;
+        }
+
+        function renderRhythmScansion(item) {
+            if (!item.scansion) return;
+            const scansionBox = document.getElementById('rhythm-scansion');
+            const container = document.getElementById('rhythm-scansion-lines');
+            container.innerHTML = '';
+
+            // Rozdělení pole scansion po značce null na jednotlivé verše
+            const lines = [];
+            let currentLine = [];
+            item.scansion.forEach(entry => {
+                if (entry === null) {
+                    if (currentLine.length) lines.push(currentLine);
+                    currentLine = [];
+                } else {
+                    currentLine.push(entry);
+                }
+            });
+            if (currentLine.length) lines.push(currentLine);
+
+            lines.forEach(feet => {
+                const lineDiv = document.createElement('div');
+                lineDiv.className = 'scansion-line';
+
+                feet.forEach((foot, fIdx) => {
+                    const footSpan = document.createElement('span');
+                    footSpan.className = fIdx % 2 === 1 ? 'foot-chip foot-alt' : 'foot-chip';
+
+                    foot.forEach(([sylText, isStressed]) => {
+                        const sylSpan = document.createElement('span');
+                        sylSpan.className = isStressed ? 'syl-stressed' : 'syl-unstressed';
+                        sylSpan.textContent = sylText;
+                        footSpan.appendChild(sylSpan);
+                    });
+
+                    lineDiv.appendChild(footSpan);
+                });
+
+                container.appendChild(lineDiv);
+            });
+
+            scansionBox.classList.remove('hidden');
+        }
+
+        function nextRhythm() {
+            rhythmIdx = (rhythmIdx + 1) % rhythmQueue.length;
+            renderRhythmTask();
+        }
+
+        /* =====================================================================
+           LOGIKA ZÁLOŽKY RÝM
+           ===================================================================== */
+        function shuffleRhymeTasks() {
+            rhymeQueue = fisherYates(RHYME_ITEMS);
+            rhymeIdx = 0;
+            renderRhymeTask();
+        }
+
+        function renderRhymeTask() {
+            const item = rhymeQueue[rhymeIdx];
+            rhymeAnswered = false;
+            userRhymeMarks = new Array(item.lines.length).fill('');
+
+            document.getElementById('rhyme-counter').textContent = `${rhymeIdx + 1} / ${rhymeQueue.length}`;
+            document.getElementById('rhyme-author').textContent = item.author;
+            document.getElementById('rhyme-work').textContent = item.work;
+
+            const schemaBox = document.getElementById('rhyme-schema-box');
+            schemaBox.classList.add('hidden');
+            document.getElementById('rhyme-schema-rows').innerHTML = '';
+
+            const fb = document.getElementById('rhyme-feedback');
+            fb.classList.add('hidden');
+            fb.classList.remove('correct', 'wrong');
+
+            renderRhymeLines();
+
+            const optionsContainer = document.getElementById('rhyme-options');
+            optionsContainer.innerHTML = '';
+
+            // Zamíchání 4 možností při každém zobrazení
+            const shuffledOptions = fisherYates(RHYME_CHOICES);
+            shuffledOptions.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'option-btn';
+                btn.setAttribute('data-type', opt.type);
+                btn.onclick = () => selectRhymeAnswer(opt.type);
+
+                const span = document.createElement('span');
+                span.className = 'option-label';
+                span.textContent = opt.label;
+                btn.appendChild(span);
+
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function renderRhymeLines() {
+            const item = rhymeQueue[rhymeIdx];
+            const list = document.getElementById('rhyme-lines');
+            list.innerHTML = '';
+
+            item.lines.forEach((lineText, idx) => {
+                const mark = userRhymeMarks[idx] || '';
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'rhyme-row';
+                btn.disabled = rhymeAnswered;
+                btn.onclick = () => cycleMark(idx);
+
+                const textSpan = document.createElement('span');
+                textSpan.textContent = lineText;
+
+                const tagSpan = document.createElement('span');
+                tagSpan.className = `rhyme-tag ${mark ? 'tag-' + mark : ''}`;
+                tagSpan.textContent = mark || '—';
+
+                btn.appendChild(textSpan);
+                btn.appendChild(tagSpan);
+                list.appendChild(btn);
+            });
+        }
+
+        function cycleMark(lineIndex) {
+            if (rhymeAnswered) return;
+            const current = userRhymeMarks[lineIndex] || '';
+            const nextIndex = (RHYME_MARK_CYCLE.indexOf(current) + 1) % RHYME_MARK_CYCLE.length;
+            userRhymeMarks[lineIndex] = RHYME_MARK_CYCLE[nextIndex];
+            renderRhymeLines();
+        }
+
+        function clearRhymeMarks() {
+            if (rhymeAnswered) return;
+            userRhymeMarks = new Array(rhymeQueue[rhymeIdx].lines.length).fill('');
+            renderRhymeLines();
+        }
+
+        function selectRhymeAnswer(selectedType) {
+            if (rhymeAnswered) return;
+            rhymeAnswered = true;
+
+            const item = rhymeQueue[rhymeIdx];
+            const isCorrect = selectedType === item.type;
+            recordAnswer(isCorrect);
+
+            document.querySelectorAll('#rhyme-lines .rhyme-row').forEach(row => {
+                row.disabled = true;
+            });
+
+            document.querySelectorAll('#rhyme-options .option-btn').forEach(btn => {
+                btn.disabled = true;
+                const btnType = btn.getAttribute('data-type');
+                if (btnType === item.type) {
+                    btn.classList.add('correct');
+                } else if (btnType === selectedType && !isCorrect) {
+                    btn.classList.add('wrong');
+                } else {
+                    btn.classList.add('dimmed');
+                }
+            });
+
+            const fb = document.getElementById('rhyme-feedback');
+            fb.classList.remove('hidden', 'correct', 'wrong');
+            fb.classList.add(isCorrect ? 'correct' : 'wrong');
+
+            renderRhymeStanzaScheme(item);
+
+            document.getElementById('rhyme-feedback-heading').textContent = isCorrect
+                ? `Správně – jde o ${item.label.toLowerCase()} (schéma: ${item.pattern}).`
+                : `Nesprávně – správný druh rýmu je ${item.label.toLowerCase()} (schéma: ${item.pattern}).`;
+            document.getElementById('rhyme-feedback-detail').textContent = item.analysis;
+            document.getElementById('rhyme-feedback-source').textContent = `Ukázka: ${item.author} – ${item.work}`;
+        }
+
+        function renderRhymeStanzaScheme(item) {
+            if (!item.stanzaScheme) return;
+            const box = document.getElementById('rhyme-schema-box');
+            const rowsContainer = document.getElementById('rhyme-schema-rows');
+            rowsContainer.innerHTML = '';
+
+            document.getElementById('rhyme-schema-summary').textContent = `Schéma: ${item.pattern}`;
+
+            item.stanzaScheme.forEach(line => {
+                const row = document.createElement('div');
+                row.className = `rhyme-schema-row scheme-${line.letter}`;
+
+                const textDiv = document.createElement('div');
+                textDiv.appendChild(document.createTextNode(line.text));
+
+                const endSpan = document.createElement('span');
+                endSpan.className = 'rhyme-ending';
+                endSpan.textContent = line.end;
+                textDiv.appendChild(endSpan);
+
+                const letterSpan = document.createElement('span');
+                letterSpan.className = `rhyme-letter scheme-${line.letter}`;
+                letterSpan.textContent = line.letter;
+
+                row.appendChild(textDiv);
+                row.appendChild(letterSpan);
+                rowsContainer.appendChild(row);
+            });
+
+            box.classList.remove('hidden');
+        }
+
+        function nextRhyme() {
+            rhymeIdx = (rhymeIdx + 1) % rhymeQueue.length;
+            renderRhymeTask();
+        }
+    </script>
+<footer style="margin:32px 16px 16px;padding-top:12px;border-top:1px solid #dddddd;font:13px system-ui,sans-serif;color:#555555">Autor: Václav Havlíček · Licence <a href="https://creativecommons.org/licenses/by/4.0/deed.cs" style="color:inherit">CC BY 4.0</a> · Aktualizace: 13. 12. 2026</footer>
+</body>
+</html>
