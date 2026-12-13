@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SHA</title>
+<meta name="description" content="Interaktivní laboratoř hashovací funkce: otisk textu a souboru (SHA-1, SHA-256, SHA-512, MD5), lavinový efekt, kolize, ukládání hesel se solí a kontrola staženého souboru. Určeno zejména velké dotykové panely. Pro mobily nevhodné.">
+<meta name="author" content="Ivo Bešťák">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonty/fonty.css">
+<style>
+:root{
+--f-head:'Montserrat','Segoe UI',system-ui,sans-serif;
+--f-body:'Atkinson Hyperlegible Next','Segoe UI',system-ui,sans-serif;
+--f-mono:'Atkinson Hyperlegible Mono',ui-monospace,Consolas,monospace;
+--orange:#FF972E;--orange-t:#B85800;--orange-soft:#FFE6C8;
+--bg:#F4F1EA;--card:#FFFFFF;--ink:#17140F;--ink2:#5A5446;--line:#E2DBCC;--line2:#CFC7B5;
+--scope:#16130E;--grid:rgba(244,241,234,.08);--grid2:rgba(244,241,234,.2);
+--analog:#BDB6A7;--cream:#F4F1EA;--bad:#FF6A4D;--good:#5DB67F;
+--shadow:0 .06rem 0 rgba(60,40,10,.06),0 1.1rem 2.4rem -1.6rem rgba(60,40,10,.4);
+color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+--orange-t:#FFA94D;--orange-soft:#47311A;--bg:#12100C;--card:#1D1A14;--ink:#F4F1EA;--ink2:#B5AD9C;--line:#332F27;--line2:#463F34;
+--scope:#0A0907;--shadow:0 1.1rem 2.4rem -1.6rem rgba(0,0,0,.8);color-scheme:dark}}
+:root[data-theme=dark]{--orange-t:#FFA94D;--orange-soft:#47311A;--bg:#12100C;--card:#1D1A14;--ink:#F4F1EA;--ink2:#B5AD9C;--line:#332F27;--line2:#463F34;
+--scope:#0A0907;--shadow:0 1.1rem 2.4rem -1.6rem rgba(0,0,0,.8);color-scheme:dark}
+*{box-sizing:border-box}
+html{font-size:clamp(9px,min(calc(100vw/96),calc(100vh/54)),80px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.1rem/1.38 var(--f-body);overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:.2rem solid var(--orange);outline-offset:.15rem}
+b{font-weight:700}
+.app{height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+/* hlavička */
+.top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1.6rem;padding:.9rem 2rem .6rem}
+.brand{display:flex;flex-direction:column;gap:.15rem;min-width:15rem}
+.back{font:600 .82rem/1 var(--f-head);color:var(--ink2);text-decoration:none;letter-spacing:.02em}
+.back:hover{color:var(--orange-t)}
+.brand b{font:800 1.7rem/1 var(--f-head);letter-spacing:-.01em}
+.brand b span{background:linear-gradient(transparent 58%,var(--orange) 58%,var(--orange) 92%,transparent 92%);padding:0 .1rem}
+.brand small{font:700 .66rem/1 var(--f-head);letter-spacing:.22em;text-transform:uppercase;color:var(--orange-t)}
+.tabs{display:flex;gap:.2rem;justify-content:center;min-width:0}
+.tab-b{display:flex;flex-direction:column;align-items:flex-start;gap:.2rem;padding:.55rem .6rem .6rem;border-radius:1rem;min-width:0;flex:0 1 auto;min-height:3.6rem;transition:background .2s,color .2s}
+.tab-b .kap{font:700 .6rem/1 var(--f-head);letter-spacing:.2em;text-transform:uppercase;color:var(--orange-t)}
+.tab-b .nm{font:700 .94rem/1.1 var(--f-head);white-space:nowrap}
+.tab-b:hover{background:rgba(255,151,46,.14)}
+.tab-b[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tab-b[aria-selected=true] .kap{color:var(--orange)}
+.tools{display:flex;gap:.5rem}
+.ib{width:3.1rem;height:3.1rem;border-radius:50%;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center}
+.ib svg{width:1.5rem;height:1.5rem;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib[aria-pressed=false]{opacity:.55}
+.ib:hover{background:var(--orange);color:#17140F}
+.lang{display:grid;grid-auto-flow:column;gap:.2rem;background:var(--card);box-shadow:var(--shadow);border-radius:1.6rem;padding:.25rem;height:3.1rem;align-items:center}
+.lang button{height:2.6rem;padding:0 .8rem;border-radius:1.3rem;font:800 calc(.9rem*var(--z)) Montserrat,sans-serif;letter-spacing:.04em;color:var(--ink2)}
+.lang button.on{background:var(--ink);color:var(--bg)}
+.lang button:not(.on):hover{background:var(--orange);color:#17140F}
+#stage{padding:.3rem 2rem .5rem;min-height:0;overflow:hidden}
+.foot{display:flex;justify-content:space-between;padding:.2rem 2rem .7rem;font:500 calc(.8rem*var(--z))/1 var(--f-mono);color:var(--ink2)}
+/* rozvržení */
+.tab{height:100%;display:grid;gap:1rem;min-height:0}
+.tab[hidden]{display:none}
+.split{display:grid;grid-template-columns:minmax(0,1fr) var(--side,27rem);gap:1rem;min-height:0}
+.col{display:flex;flex-direction:column;gap:1rem;min-height:0;min-width:0}
+.col>.grow{flex:1;min-height:0}
+.card{background:var(--card);border-radius:1.2rem;padding:1rem 1.2rem;box-shadow:var(--shadow);min-width:0}
+.side{overflow:hidden}
+.side.card{display:flex;flex-direction:column;gap:.75rem}
+.lbl{font:700 calc(.68rem*var(--z))/1 var(--f-head);letter-spacing:.22em;text-transform:uppercase;color:var(--orange-t)}
+.ctl{display:flex;flex-direction:column;gap:.35rem}
+.ctl .hd{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem}
+.val{font:500 1.05rem/1 var(--f-mono);color:var(--ink)}
+.val b{font-weight:500;color:var(--orange-t)}
+h2.t{font:800 1.9rem/1.05 var(--f-head);margin:0;letter-spacing:-.01em}
+p.n{margin:0;color:var(--ink2);font-size:calc(.95rem*var(--z));line-height:1.35}
+/* scope */
+.scope{position:relative;border-radius:1.2rem;background:radial-gradient(120% 140% at 50% 0%,#241F17 0%,var(--scope) 62%);overflow:hidden;box-shadow:var(--shadow);min-height:0}
+:root[data-theme=dark] .scope,:root:not([data-theme=light]) .scope{outline:1px solid rgba(244,241,234,.07)}
+.scope canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.tag{position:absolute;left:1rem;top:.8rem;font:700 .66rem/1 var(--f-head);letter-spacing:.2em;text-transform:uppercase;color:var(--cream);opacity:.8;pointer-events:none;display:flex;gap:.7rem;align-items:center}
+.tag i{display:inline-block;width:.9rem;height:.28rem;border-radius:.2rem;background:var(--orange)}
+.tag i.a{background:var(--analog)}
+.tag i.b{background:var(--bad)}
+.badge{position:absolute;right:1rem;top:.7rem;font:500 .95rem/1 var(--f-mono);color:var(--cream);opacity:.85;pointer-events:none;text-align:right}
+.scope .over{position:absolute;inset:0;overflow:hidden}
+/* ovládací prvky */
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chip{min-height:2.7rem;padding:.45rem .95rem;border-radius:1.4rem;background:var(--bg);box-shadow:inset 0 0 0 .13rem var(--line2);font:600 calc(.95rem*var(--z))/1.1 var(--f-head);transition:background .15s,color .15s,transform .1s;white-space:nowrap}
+.chip small{font:500 calc(.78rem*var(--z)) var(--f-body);opacity:.75;margin-left:.35rem}
+.chip:hover{box-shadow:inset 0 0 0 .13rem var(--orange)}
+.chip:active{transform:scale(.96)}
+.chip.on{background:var(--ink);color:var(--bg);box-shadow:none}
+.chips.g4{display:grid;grid-template-columns:repeat(4,1fr)}
+.chips.g4 .chip{padding:.45rem .2rem;text-align:center}
+.chips.g3{display:grid;grid-template-columns:repeat(3,1fr)}
+.chips.g3 .chip{padding:.45rem .3rem;text-align:center}
+.chips.g2{display:grid;grid-template-columns:repeat(2,1fr)}
+.chips.g2 .chip{text-align:center}
+.btn{min-height:3.3rem;padding:.6rem 1.4rem;border-radius:1.7rem;background:var(--orange);color:#17140F;font:700 1.05rem/1 var(--f-head);display:inline-flex;gap:.6rem;align-items:center;justify-content:center;box-shadow:0 .25rem 0 #C86D00;transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(.2rem);box-shadow:0 .05rem 0 #C86D00}
+.btn.sec{background:var(--bg);box-shadow:inset 0 0 0 .13rem var(--line2);color:var(--ink)}
+.btn.sec:active{transform:scale(.97)}
+.btn.sec:hover{box-shadow:inset 0 0 0 .13rem var(--orange)}
+.btn svg{width:1.1rem;height:1.1rem;fill:currentColor}
+.btn.on{background:var(--ink);color:var(--bg);box-shadow:none}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.row>.btn{flex:1}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:2.4rem;background:transparent;touch-action:pan-y;margin:0;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:.65rem;border-radius:.4rem;background:linear-gradient(90deg,var(--orange) var(--p),var(--line) var(--p))}
+input[type=range]::-moz-range-track{height:.65rem;border-radius:.4rem;background:var(--line)}
+input[type=range]::-moz-range-progress{height:.65rem;border-radius:.4rem;background:var(--orange)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--card);border:.28rem solid var(--orange);margin-top:-.78rem;box-shadow:0 .2rem .6rem rgba(0,0,0,.25)}
+input[type=range]::-moz-range-thumb{width:1.7rem;height:1.7rem;border-radius:50%;background:var(--card);border:.28rem solid var(--orange)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.25rem;background:var(--bg);padding:.25rem;border-radius:1.5rem;box-shadow:inset 0 0 0 .13rem var(--line2)}
+.seg .chip{box-shadow:none;background:transparent;border-radius:1.2rem;text-align:center}
+.seg .chip.on{background:var(--ink);color:var(--bg)}
+.callout{border-radius:.9rem;background:var(--bg);padding:.7rem .9rem;border-left:.3rem solid var(--orange);font-size:calc(.9rem*var(--z));line-height:1.35;color:var(--ink2)}
+.callout b.l{display:block;font:700 calc(.62rem*var(--z))/1 var(--f-head);letter-spacing:.2em;text-transform:uppercase;color:var(--orange-t);margin-bottom:.3rem}
+.status{display:flex;align-items:center;gap:.6rem;padding:.7rem 1rem;border-radius:1rem;font:700 1rem/1.15 var(--f-head);background:rgba(93,182,127,.18);color:var(--ink)}
+.status i{width:1rem;height:1rem;border-radius:50%;background:var(--good);flex:none}
+.status.bad{background:rgba(255,106,77,.18)}
+.status.bad i{background:var(--bad)}
+.big{font:800 3rem/1 var(--f-head);letter-spacing:-.02em}
+.big u{font:600 1rem var(--f-head);text-decoration:none;color:var(--ink2);margin-left:.4rem;letter-spacing:0}
+.or{color:var(--orange-t)}
+/* RSA */
+:root{--ali:#4DA3FF;--bob:#5DB67F;--eva:#FF6A4D}
+.side{overflow:auto}
+.side hr{border:0;border-top:1px solid var(--line);margin:.2rem 0;width:100%}
+.ta{width:100%;min-height:5.2rem;resize:vertical;font:500 calc(1.05rem*var(--z))/1.4 var(--f-body);border-radius:.8rem;border:.13rem solid var(--line2);background:var(--bg);color:var(--ink);padding:.5rem .8rem;user-select:text;-webkit-user-select:text}
+textarea.ta:focus{outline:.2rem solid var(--orange);outline-offset:.1rem}
+.num{font:500 calc(.95rem*var(--z))/1.45 var(--f-mono);word-break:break-all;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+.an{position:absolute;inset:0;overflow:auto;padding:2.8rem 1.4rem 1.2rem;color:var(--cream)}
+.an .num{color:var(--cream)}
+.an h4{margin:.2rem 0 .4rem;font:800 calc(1.25rem*var(--z))/1.2 var(--f-head);color:var(--cream)}
+.an p{margin:.3rem 0;font-size:calc(1rem*var(--z));line-height:1.45;opacity:.88}
+.bars{display:flex;flex-direction:column;gap:.45rem;margin:.2rem 0 1rem}
+.bar{display:grid;grid-template-columns:8.5rem 1fr 13.5rem;gap:.8rem;align-items:center;font:600 calc(.95rem*var(--z))/1.2 var(--f-head)}
+.bar .tr{height:1.1rem;border-radius:.4rem;background:rgba(244,241,234,.08);overflow:hidden}
+.bar .tr i{display:block;height:100%;border-radius:.4rem;background:var(--c,var(--orange))}
+.bar .v{font:500 calc(.92rem*var(--z)) var(--f-mono);text-align:right;opacity:.85;white-space:nowrap}
+.bar.sel{color:var(--orange)}
+.keyc{display:flex;align-items:center;gap:.5rem;padding:.55rem .75rem;border-radius:.9rem;background:var(--bg);box-shadow:inset 0 0 0 .13rem var(--line2);font:700 calc(.92rem*var(--z))/1.2 var(--f-head);text-align:left;min-height:2.9rem}
+.keyc .dt{width:.9rem;height:.9rem;border-radius:50%;flex:none;background:var(--c)}
+.keyc .dt.o{background:transparent;box-shadow:inset 0 0 0 .22rem var(--c)}
+.keyc.on{background:var(--ink);color:var(--bg);box-shadow:none}
+.keyc.ok{box-shadow:inset 0 0 0 .22rem var(--good)}
+.keyc.no{box-shadow:inset 0 0 0 .22rem var(--bad)}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.out{background:var(--card);border-radius:1.2rem;padding:.9rem 1.2rem;box-shadow:var(--shadow);display:grid;grid-template-columns:1fr 1fr;gap:1rem;min-height:0}
+.out>div{min-width:0;display:flex;flex-direction:column;gap:.35rem}
+.box{background:var(--bg);border-radius:.8rem;padding:.55rem .8rem;max-height:9.5rem;overflow:auto}
+.box.ok{box-shadow:inset .3rem 0 0 var(--good)}
+.box.bad{box-shadow:inset .3rem 0 0 var(--bad)}
+.box .num{color:var(--ink)}
+.plain{font:500 calc(1.05rem*var(--z))/1.4 var(--f-body);word-break:break-word;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+.meta{font:500 calc(.85rem*var(--z))/1.3 var(--f-mono);color:var(--ink2)}
+.who{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;background:var(--c);margin-right:.35rem;vertical-align:-.05rem}
+.spin{display:inline-block;width:1rem;height:1rem;border-radius:50%;border:.18rem solid var(--line2);border-top-color:var(--orange);animation:sp 1s linear infinite;vertical-align:-.15rem;margin-right:.4rem}
+@keyframes sp{to{transform:rotate(360deg)}}
+.steps{display:flex;flex-direction:column;gap:.35rem}
+.stp{display:grid;grid-template-columns:2rem 1fr;gap:.6rem;align-items:start;padding:.45rem .6rem;border-radius:.8rem;text-align:left;font-size:calc(.95rem*var(--z));line-height:1.35;color:var(--ink2)}
+.stp b.n{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 .13rem var(--line2);font:800 .95rem/1 var(--f-head);color:var(--ink)}
+.stp.on{background:var(--orange-soft);color:var(--ink)}
+.stp.on b.n{background:var(--orange);box-shadow:none;color:#17140F}
+.stp.done b.n{background:var(--ink);color:var(--bg);box-shadow:none}
+.rule{border-radius:1rem;background:var(--ink);color:var(--bg);padding:.8rem 1rem;font:700 calc(1.05rem*var(--z))/1.35 var(--f-head)}
+.rule small{display:block;font:700 calc(.62rem*var(--z))/1 var(--f-head);letter-spacing:.2em;text-transform:uppercase;color:var(--orange);margin-bottom:.35rem}
+table.t{width:100%;border-collapse:collapse;font-size:calc(.95rem*var(--z));line-height:1.3}
+table.t th{text-align:left;font:700 calc(.85rem*var(--z))/1.2 var(--f-head);color:var(--ink2);padding:.35rem .45rem;border-bottom:2px solid var(--line2)}
+table.t td{padding:.35rem .45rem;border-bottom:1px solid var(--line);vertical-align:top}
+table.t td.r{text-align:right;font-family:var(--f-mono)}
+.plusb{display:inline-block;padding:.12rem .45rem;border-radius:.5rem;background:#1E3A6E;color:#fff;font:800 .7rem/1.2 var(--f-head);letter-spacing:.08em;vertical-align:.1rem}
+.chk{display:flex;gap:.5rem;align-items:baseline;font-size:calc(.95rem*var(--z));line-height:1.35}
+.chk i{font-style:normal;font-weight:800;color:var(--good)}
+.chk i.x{color:var(--bad)}
+.lxd ol{margin:.2rem 0;padding-left:1.4rem}.lxd ol li{margin:.2rem 0}
+.lxd code,#help code{font-family:var(--f-mono);background:var(--bg);padding:.05rem .3rem;border-radius:.3rem}
+@media (max-aspect-ratio:1/1){.col>.scope{flex:0 0 auto!important;height:26rem}.out{grid-template-columns:1fr}}
+@media (max-aspect-ratio:1/1){
+html{font-size:clamp(9px,1.9vw,22px)}body{overflow:auto}.app{height:auto;min-height:100vh}#stage{overflow:visible}
+.split{grid-template-columns:1fr}.scope{min-height:22rem}.top{grid-template-columns:1fr}.tabs{flex-wrap:wrap}}
+@media (max-width:520px){.tab-b .nm{white-space:normal}.keys{grid-template-columns:1fr}.bar{grid-template-columns:6rem 1fr 5.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+.hx{font:600 calc(1.25rem*var(--z))/1.5 var(--f-mono);word-break:normal;overflow-wrap:anywhere;color:var(--cream);letter-spacing:.02em}
+.hx i{font-style:normal;color:var(--orange)}
+.hx.sm{font-size:calc(1rem*var(--z))}
+.bg{display:grid;gap:2px;margin:.5rem 0 .3rem}
+.bg s{display:block;aspect-ratio:1;border-radius:2px;background:rgba(244,241,234,.12);text-decoration:none}
+.bg s.o{background:var(--c,#8FD3A8)}
+.bg s.d{background:var(--orange)}
+.big{font:800 calc(2.4rem*var(--z))/1.1 var(--f-head);color:var(--cream)}
+.drop{border:.15rem dashed var(--line2);border-radius:1rem;padding:1rem;text-align:center;color:var(--ink2);font-size:calc(.95rem*var(--z))}
+.drop.on{border-color:var(--orange);background:var(--orange-soft)}
+input.ti{width:100%;font:500 calc(1.05rem*var(--z))/1.3 var(--f-mono);border-radius:.8rem;border:.13rem solid var(--line2);background:var(--bg);color:var(--ink);padding:.55rem .8rem}
+.an table.t td,.an table.t th{color:var(--cream);border-color:rgba(244,241,234,.15)}
+.an table.t td.hit{color:var(--eva);font-weight:700}
+.an table.t td.safe{color:#8FD3A8}
+.an .num.c{color:rgba(244,241,234,.8)}
+.prog{height:.6rem;border-radius:.3rem;background:rgba(244,241,234,.12);overflow:hidden;margin:.4rem 0}
+.prog i{display:block;height:100%;background:var(--orange)}
+.pemw{position:relative}
+.pemw .num{background:rgba(244,241,234,.06);border-radius:.8rem;padding:.7rem .9rem;margin:.3rem 0 .2rem}
+.pemw.blur .num{filter:blur(.45rem);user-select:none;-webkit-user-select:none}
+.pemw .cov{position:absolute;inset:0;display:grid;place-items:center}
+.chip{min-height:2.8rem}
+table.t tr.cur td{background:var(--orange-soft)}
+table.t th.r{text-align:right}
+.card.io{display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:.9rem 1.1rem}
+.card.io>div{min-width:0;display:flex;flex-direction:column;gap:.35rem}
+.card.io .ta{min-height:9rem;flex:1}
+.ta.mono{font:500 calc(.85rem*var(--z))/1.35 var(--f-mono);word-break:break-all}
+.ta.key{font:500 calc(.8rem*var(--z))/1.35 var(--f-mono);white-space:pre;overflow:auto}
+.side .box{max-height:none}
+table.t td.bad{color:var(--bad);font-weight:700}
+.an h4 .k{font:600 calc(.85rem*var(--z))/1 var(--f-mono);opacity:.7;margin-left:.6rem}
+.warn{border-radius:1rem;padding:.7rem .9rem;background:var(--orange-soft);font-size:calc(.92rem*var(--z));line-height:1.4}
+.ib.q{font:800 1.4rem/1 var(--f-head)}
+#help{position:fixed;inset:0;z-index:50;background:rgba(10,9,7,.6);display:grid;place-items:center;padding:2rem}
+#help[hidden]{display:none}
+#help .dlg{width:min(62rem,100%);max-height:100%;overflow:auto;background:var(--card);color:var(--ink);border-radius:1.2rem;box-shadow:0 2rem 5rem rgba(0,0,0,.5);padding:1.6rem 2rem 1.8rem;user-select:text;-webkit-user-select:text}
+#help h2{margin:0 0 .2rem;font:800 1.6rem/1.15 var(--f-head)}
+#help .kap{font:700 .7rem/1 var(--f-head);letter-spacing:.2em;text-transform:uppercase;color:var(--orange-t)}
+#help h3{margin:1.1rem 0 .3rem;font:700 calc(.8rem*var(--z))/1 var(--f-head);letter-spacing:.14em;text-transform:uppercase;color:var(--orange-t)}
+#help p,#help li{font-size:1.02rem;line-height:1.45;color:var(--ink2);margin:.25rem 0}
+#help ul,#help ol{margin:.2rem 0;padding-left:1.3rem}
+#help b{color:var(--ink)}
+#help .x{float:right;margin:-.3rem -.6rem 0 1rem;width:2.8rem;height:2.8rem;border-radius:50%;background:var(--bg);font:700 1.2rem/1 var(--f-head)}
+#help .nav{display:flex;gap:.6rem;margin-top:1.2rem}
+#help .nav button{padding:.6rem 1rem;border-radius:.8rem;background:var(--bg);font:700 calc(.9rem*var(--z))/1 var(--f-head)}
+#toast{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:.7rem 1.2rem;border-radius:1rem;font:600 1rem/1.35 var(--f-head);box-shadow:0 1rem 2rem rgba(0,0,0,.35);max-width:min(48rem,90vw)}
+</style>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="gymplikace">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:title" content="SHA">
+<meta property="og:description" content="Interaktivní laboratoř hashovací funkce: otisk textu a souboru (SHA-1, SHA-256, SHA-512, MD5), lavinový efekt, kolize, ukládání hesel se solí a kontrola staženého souboru. Určeno zejména velké dotykové panely. Pro mobily nevhodné.">
+<meta property="og:url" content="https://aplikace.gympb.cz/sha/">
+<meta property="og:image" content="https://aplikace.gympb.cz/sha/nahled.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style id="cr-css">
+.cr-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box}
+.cr-row>a{width:auto!important;flex:0 1 auto;min-width:0}
+.cr-row.cr-left{width:auto;justify-content:flex-start;gap:18px}
+.cr-btn{font:inherit;font-size:14px;line-height:1.2;color:inherit;opacity:.8;background:none;border:0;padding:0 4px;margin:0;min-height:40px;width:auto;cursor:pointer;text-decoration:underline;white-space:nowrap;flex:0 0 auto}
+.cr-btn:hover,.cr-btn:focus-visible{opacity:1}
+.cr-btn.cr-stack{display:block;text-align:left;padding:0;min-height:36px}
+dialog.cr{position:fixed;inset:0;margin:auto;height:fit-content;box-sizing:border-box;width:min(30rem,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;border:1px solid #cfc9bb;border-radius:14px;padding:20px 22px;background:#fff;color:#1b2230;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+dialog.cr::backdrop{background:rgba(10,14,22,.55)}
+dialog.cr h2{margin:0 0 12px;font:700 20px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1b2230;text-transform:none;letter-spacing:0}
+dialog.cr dl{margin:0 0 14px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:16px}
+dialog.cr dt{color:#5b6475;margin:0}
+dialog.cr dd{margin:0}
+dialog.cr a{color:#1d4ed8}
+dialog.cr>p{margin:0 0 10px;font-size:15px;color:#3b4556}
+dialog.cr .cr-note{margin:0 0 14px;font-size:14px;color:#3b4556}
+dialog.cr .cr-note p{margin:0 0 8px;font-size:14px;color:#3b4556}
+dialog.cr .cr-extra{margin:0 0 14px}
+dialog.cr button.cr-x,dialog.cr .cr-extra button{font:700 16px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;width:auto;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #cfc9bb;background:#fff;color:#1b2230;cursor:pointer;margin:0}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top">
+  <div class="brand"><span class="cr-row cr-left"><a class="back" href="../" id="tBack">← Všechny školní aplikace</a><button type="button" class="cr-btn" id="crBtn" data-credits aria-haspopup="dialog">Autor a licence</button></span><b><span>SHA</span></b><small id="tSub">Gymnázium Příbram · Informatika</small></div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Záložky"></nav>
+  <div class="tools">
+   <button class="ib q" id="bHelp" data-act="help"></button>
+   <div class="lang" role="group" aria-label="Jazyk / Language"><button data-act="lang" data-v="cs" lang="cs">CZ</button><button data-act="lang" data-v="en" lang="en">EN</button></div>
+   <button class="ib" id="bThm" data-act="theme" aria-label="Světlý nebo tmavý vzhled"></button>
+   <button class="ib" id="bFul" data-act="full" aria-label="Celá obrazovka"></button>
+  </div>
+ </header>
+ <main id="stage"></main>
+ <div id="help" hidden role="dialog" aria-modal="true"><div class="dlg"></div></div></div>
+ <div id="toast" role="status" hidden></div>
+ <dialog class="cr" id="credits" aria-labelledby="crH">
+<h2 id="crH">Autor a licence</h2>
+<p id="fL"></p>
+<p id="fR"></p>
+<button type="button" class="cr-x" id="cr-x">Zavřít</button>
+</dialog>
+<script>
+(function () {
+  var dlg = document.getElementById('credits'), opener = null;
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-credits]') : null;
+    if (b) { opener = b; if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); return; }
+    if (e.target === dlg || e.target.id === 'cr-x') dlg.close();
+  });
+  dlg.addEventListener('close', function () { if (opener && document.contains(opener)) opener.focus(); });
+})();
+</script>
+<script>
+'use strict';
+/* ========== pomocné funkce ========== */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+let LANG='cs';try{LANG=localStorage.getItem('sha-lang')||''}catch(e){}
+if(LANG!=='cs'&&LANG!=='en')LANG=/^cs|^sk/i.test(navigator.language||'cs')?'cs':'en';
+const tx=(c,e)=>LANG==='en'?e:c;
+const nf=(n,d=0)=>(+n).toLocaleString(LANG==='en'?'en-US':'cs-CZ',{maximumFractionDigits:d,minimumFractionDigits:0});
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TAU=Math.PI*2;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function toast(s){const t=$('#toast');t.textContent=s;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,3800)}
+/* ========== barvy a plátno ========== */
+const C={};
+function readC(){const cs=getComputedStyle(document.documentElement);['orange','orange-t','bg','card','ink','ink2','line','line2','scope','grid','grid2','analog','cream','bad','good','ali','bob','eva'].forEach(k=>C[k]=cs.getPropertyValue('--'+k).trim())}
+const REM=()=>parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
+function setup(cv){
+ const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);
+ const w=Math.max(20,Math.round(r.width)),h=Math.max(20,Math.round(r.height));
+ if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+ const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
+ return{x,w,h,R:REM()};
+}
+let PZ=1;
+function T(x,s,px,py,size,col,al='left',font='Atkinson Hyperlegible Mono',wt=500){x.font=`${wt} ${size*PZ}px "${font}",monospace`;x.fillStyle=col;x.textAlign=al;x.textBaseline='middle';x.fillText(s,px,py)}
+function TH(x,s,px,py,size,col,al='left'){T(x,s,px,py,size,col,al,'Montserrat',700)}
+function TB(x,s,px,py,size,col,al='left'){T(x,s,px,py,size,col,al,'Atkinson Hyperlegible Next',500)}
+function line(x,x1,y1,x2,y2,col,w=1,dash){x.beginPath();x.strokeStyle=col;x.lineWidth=w*(PZ>1?1.4:1);x.setLineDash(dash||[]);x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();x.setLineDash([])}
+function dot(x,px,py,r,col){x.beginPath();x.fillStyle=col;x.arc(px,py,r,0,TAU);x.fill()}
+function rr(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
+/* osoba */
+function person(x,cx,cy,s,col,name,sub){
+ x.fillStyle=col;x.globalAlpha=.18;x.beginPath();x.arc(cx,cy,s*1.25,0,TAU);x.fill();x.globalAlpha=1;
+ dot(x,cx,cy-s*.42,s*.36,col);
+ x.beginPath();x.fillStyle=col;x.ellipse(cx,cy+s*.42,s*.62,s*.42,0,Math.PI,0);x.fill();
+ TH(x,name,cx,cy+s*1.55,s*.42,C.cream,'center');
+ if(sub)TB(x,sub,cx,cy+s*2.05,s*.3,'rgba(244,241,234,.75)','center');
+}
+/* klíč: plný = soukromý, obrys = veřejný */
+function keyI(x,cx,cy,s,col,priv){
+ x.save();x.translate(cx,cy);x.lineWidth=s*.16;x.strokeStyle=col;x.fillStyle=col;x.lineCap='round';
+ x.beginPath();x.arc(-s*.45,0,s*.32,0,TAU);priv?x.fill():x.stroke();
+ if(!priv){x.beginPath();x.arc(-s*.45,0,s*.1,0,TAU);x.fill()}
+ x.beginPath();x.moveTo(-s*.13,0);x.lineTo(s*.6,0);x.moveTo(s*.38,0);x.lineTo(s*.38,s*.26);x.moveTo(s*.58,0);x.lineTo(s*.58,s*.2);x.stroke();
+ x.restore();
+}
+/* visací zámek */
+function lockI(x,cx,cy,s,col,open){
+ x.save();x.translate(cx,cy);x.lineWidth=s*.14;x.strokeStyle=col;x.fillStyle=col;
+ x.beginPath();if(open){x.arc(-s*.02-s*.4,-s*.18,s*.28,Math.PI,0)}else{x.arc(0,-s*.18,s*.28,Math.PI,0)}x.stroke();
+ if(open){line(x,-s*.14,-s*.18,-s*.14,-s*.02,col,s*.14)}else{x.beginPath();x.moveTo(-s*.28,-s*.18);x.lineTo(-s*.28,0);x.moveTo(s*.28,-s*.18);x.lineTo(s*.28,0);x.stroke()}
+ rr(x,-s*.45,-s*.02,s*.9,s*.66,s*.1);x.fill();
+ dot(x,0,s*.26,s*.09,'#17140F');
+ x.restore();
+}
+/* krabička / dopis */
+function boxI(x,cx,cy,s,state,lockCol){
+ x.save();x.translate(cx,cy);
+ rr(x,-s*.7,-s*.45,s*1.4,s*.9,s*.12);x.fillStyle=state==='open'?'#F4F1EA':'#C9B48A';x.fill();x.strokeStyle='#6B5634';x.lineWidth=s*.06;x.stroke();
+ if(state==='open'){for(let i=0;i<3;i++)line(x,-s*.45,-s*.2+i*s*.2,s*.45-(i===2?s*.3:0),-s*.2+i*s*.2,'#5A5446',s*.05)}
+ else{line(x,-s*.7,-s*.1,s*.7,-s*.1,'#6B5634',s*.05);if(lockCol)lockI(x,0,s*.12,s*.62,lockCol,false)}
+ x.restore();
+}
+const PC=w=>w==='A'?C.ali:w==='B'?C.bob:C.eva;
+
+/* ========== stav ========== */
+const HOOK={},ACT={},OUT={};
+const S={tab:0,sc:'A',st:0,bits:2048,who:'A',comp:'n',pem:false,dir3:'AB',mode:'raw',dir4:'AB',fbits:48};
+function set(k,v){S[k]=v;HOOK[k]&&HOOK[k](v);refresh()}
+let _rq=0;
+function refresh(){if(_rq)return;_rq=requestAnimationFrame(()=>{_rq=0;sync();const t=TABS[S.tab];t&&t.render&&t.render()})}
+function sync(){
+ $$('[data-k][data-v]').forEach(el=>el.classList.toggle('on',String(S[el.dataset.k])===el.dataset.v));
+ $$('[data-o]').forEach(el=>{if(el.closest('.tab[hidden]'))return;const f=OUT[el.dataset.o];if(f){const h=f();if(el.innerHTML!==h)el.innerHTML=h}});
+}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-k][data-v],[data-act]');if(!el||el.disabled)return;
+ if(el.dataset.act){ACT[el.dataset.act]&&ACT[el.dataset.act](el.dataset.v,el,e);return}
+ let v=el.dataset.v;if(/^-?\d+(\.\d+)?$/.test(v))v=+v;else if(v==='true')v=true;else if(v==='false')v=false;set(el.dataset.k,v);
+});
+/* plynulý přesun (animace na plátně) */
+function tween(o,k,to,ms){
+ if(RM()||ms<=0){o[k]=to;refresh();return Promise.resolve()}
+ const from=o[k],t0=performance.now();
+ return new Promise(res=>{const f=t=>{const p=clamp((t-t0)/ms,0,1),q=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;o[k]=from+(to-from)*q;refresh();if(p<1)requestAnimationFrame(f);else res()};requestAnimationFrame(f)});
+}
+
+/* ================================================================
+   ČÍSLA A RSA (BigInt)
+   ================================================================ */
+const b64u2bytes=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const bytes2b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const bytes2hex=u=>[...u].map(b=>b.toString(16).padStart(2,'0')).join('');
+const bytes2big=u=>u.length?BigInt('0x'+bytes2hex(u)):0n;
+function big2bytes(n,len){let h=n.toString(16);if(h.length%2)h='0'+h;const u=new Uint8Array(len);const b=h.length/2;if(b>len)return null;for(let i=0;i<b;i++)u[len-b+i]=parseInt(h.substr(i*2,2),16);return u}
+const bitLen=n=>n===0n?0:n.toString(2).length;
+function modPow(b,e,m){let r=1n;b%=m;while(e>0n){if(e&1n)r=r*b%m;e>>=1n;b=b*b%m}return r}
+const mod=(a,m)=>((a%m)+m)%m;
+const gcd=(a,b)=>{while(b){[a,b]=[b,a%b]}return a};
+function inv(a,m){let [o,r]=[a,m],[s,t]=[1n,0n];while(r){const q=o/r;[o,r]=[r,o-q*r];[s,t]=[t,s-q*t]}return mod(s,m)}
+/* číslo jako text: desítkově po trojicích, zkrácené */
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+function dec(n,max){const s=n.toString();if(!max||s.length<=max)return grp(s);const h=Math.floor(max/2);return grp(s.slice(0,h))+' … '+grp(s.slice(-h).padStart(h,'0')).replace(/^ /,'')}
+const digits=n=>n.toString().length;
+const enc=new TextEncoder();
+function utf8(u){try{return{t:new TextDecoder('utf-8',{fatal:true}).decode(u),ok:true}}catch(e){return{t:new TextDecoder('utf-8').decode(u),ok:false}}}
+
+/* klíče: KEYS.A = {bits,n,e,d,p,q,dp,dq,qi,ms,pub,priv,spki,pkcs8} */
+
+/* ================================================================
+   HASHOVACÍ FUNKCE
+   ================================================================ */
+function md5(m){
+ const s=[7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+ const K=[];for(let i=0;i<64;i++)K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296)>>>0;
+ const L=m.length,n=Math.floor((L+8)/64)+1,b=new Uint8Array(n*64);b.set(m);b[L]=0x80;
+ const dv=new DataView(b.buffer),bits=L*8;dv.setUint32(n*64-8,bits>>>0,true);dv.setUint32(n*64-4,Math.floor(bits/4294967296),true);
+ let a0=0x67452301,b0=0xefcdab89,c0=0x98badcfe,d0=0x10325476;
+ for(let o=0;o<n*64;o+=64){let A=a0,B=b0,Cc=c0,D=d0;
+  for(let i=0;i<64;i++){let F,g;
+   if(i<16){F=(B&Cc)|(~B&D);g=i}else if(i<32){F=(D&B)|(~D&Cc);g=(5*i+1)%16}else if(i<48){F=B^Cc^D;g=(3*i+5)%16}else{F=Cc^(B|~D);g=(7*i)%16}
+   F=(F+A+K[i]+dv.getUint32(o+g*4,true))>>>0;A=D;D=Cc;Cc=B;B=(B+((F<<s[i])|(F>>>(32-s[i]))))>>>0}
+  a0=(a0+A)>>>0;b0=(b0+B)>>>0;c0=(c0+Cc)>>>0;d0=(d0+D)>>>0}
+ const out=new Uint8Array(16),ov=new DataView(out.buffer);[a0,b0,c0,d0].forEach((v,i)=>ov.setUint32(i*4,v,true));return out}
+const ALGS=[['MD5',128],['SHA-1',160],['SHA-256',256],['SHA-512',512]];
+async function digest(alg,bytes){if(alg==='MD5')return md5(bytes);return new Uint8Array(await crypto.subtle.digest(alg,bytes))}
+const hex=u=>bytes2hex(u);
+function hexHTML(a,b){const x=hex(a),y=b?hex(b):null;let s='';for(let i=0;i<x.length;i++){const c=x[i];const d=y&&y[i]!==c;s+=(d?'<i>'+c+'</i>':c)+((i%8===7&&i<x.length-1)?' ':'')}return s}
+function bitDiff(a,b){let n=0;for(let i=0;i<a.length;i++){let v=a[i]^b[i];while(v){n+=v&1;v>>=1}}return n}
+function gridHTML(a,b,col){const n=a.length*8;let s=`<div class="bg" style="grid-template-columns:repeat(32,1fr);--c:${col||'#8FD3A8'}">`;
+ for(let i=0;i<n;i++){const bit=(a[i>>3]>>(7-(i&7)))&1,d=b&&(((b[i>>3]>>(7-(i&7)))&1)!==bit);s+=`<s class="${d?'d':bit?'o':''}"></s>`}return s+'</div>'}
+const fmtB=n=>n<1024?nf(n)+' B':n<1048576?nf(n/1024,1)+' kB':n<1073741824?nf(n/1048576,1)+' MB':nf(n/1073741824,2)+' GB';
+const algChips=k=>`<div class="chips g4">${ALGS.map(a=>`<button class="chip" data-k="${k}" data-v="${a[0]}">${a[0]}</button>`).join('')}</div>`;
+const STATUS={'MD5':()=>tx('prolomená (kolize od 2004)','broken (collisions since 2004)'),'SHA-1':()=>tx('prolomená (kolize 2017)','broken (collision in 2017)'),'SHA-256':()=>tx('bezpečná, dnešní standard','secure, today’s standard'),'SHA-512':()=>tx('bezpečná','secure')};
+const TABS=[];
+const SUBT=(id,a,b)=>{const t=$('#tag'+id),d=$('#bd'+id);if(t&&t.innerHTML!==a)t.innerHTML=a;if(d&&d.innerHTML!==b)d.innerHTML=b};
+Object.assign(S,{a1:'SHA-256',src1:'text',fmt1:'hex',a2:'SHA-256',cb:24,mode3:'plain',it3:10000,a4:'SHA-256'});
+function debounce(f,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms)}}
+function readFile(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(new Uint8Array(r.result));r.onerror=()=>rej(r.error);r.readAsArrayBuffer(f)})}
+function dropZone(id,onFile){const z=$('#'+id);if(!z)return;
+ z.addEventListener('dragover',e=>{e.preventDefault();z.classList.add('on')});z.addEventListener('dragleave',()=>z.classList.remove('on'));
+ z.addEventListener('drop',e=>{e.preventDefault();z.classList.remove('on');const f=e.dataTransfer.files[0];if(f)onFile(f)})}
+
+/* ===== 1 Otisk ===== */
+const H1={text:tx('Ahoj, světe!','Hello, world!'),file:null,res:null,busy:false};
+async function calc1(){
+ const bytes=S.src1==='file'?(H1.file?H1.file.u:null):enc.encode(H1.text);if(!bytes){H1.res=null;refresh();return}
+ H1.busy=true;const t0=performance.now();const u=await digest(S.a1,bytes);H1.res={u,alg:S.a1,len:bytes.length,ms:performance.now()-t0};H1.busy=false;refresh()}
+const calc1d=debounce(calc1,120);
+HOOK.a1=()=>calc1();HOOK.src1=()=>calc1();
+async function file1(f){H1.busy=true;refresh();try{H1.file={name:f.name,size:f.size,u:await readFile(f)};S.src1='file';await calc1()}catch(e){toast(tx('Soubor se nepodařilo přečíst.','The file could not be read.'))}H1.busy=false;refresh()}
+ACT.cp1=()=>{if(H1.res)copy(S.fmt1==='hex'?hex(H1.res.u):bytes2b64(H1.res.u),tx('Otisk','The hash'))};
+async function copy(t,what){try{await navigator.clipboard.writeText(t);toast(tx(`${what} je ve schránce.`,`${what} copied.`))}catch(e){toast(tx('Kopírování se nepodařilo.','Copying failed.'))}}
+TABS.push({kap:'1',name:tx('Otisk','Hash'),side:'27rem',
+ build(){return `<div class="split"><div class="col">
+  <div class="card io" style="grid-template-columns:1fr"><div><div class="lbl">${tx('Vstup: text','Input: text')}</div><textarea class="ta" id="t1" spellcheck="false" style="min-height:5rem">${esc(H1.text)}</textarea></div></div>
+  <div class="scope grow"><div class="an" data-o="v1"></div><div class="tag" id="tag1"></div><div class="badge" id="bd1"></div></div></div>
+ <aside class="side card">
+  <div class="lbl">${tx('Vstup','Input')}</div>
+  <div class="seg"><button class="chip" data-k="src1" data-v="text">${tx('Text','Text')}</button><button class="chip" data-k="src1" data-v="file">${tx('Soubor','File')}</button></div>
+  <label class="drop" id="dz1">${tx('Přetáhni sem soubor, nebo klepni a vyber. Soubor se nikam neodesílá.','Drop a file here or tap to choose. The file is not sent anywhere.')}<input type="file" id="f1" hidden></label>
+  <div data-o="fi1"></div>
+  <div class="lbl">${tx('Algoritmus','Algorithm')}</div>${algChips('a1')}
+  <div class="lbl">${tx('Zápis otisku','Hash notation')}</div>
+  <div class="seg"><button class="chip" data-k="fmt1" data-v="hex">${tx('šestnáctkově','hexadecimal')}</button><button class="chip" data-k="fmt1" data-v="b64">Base64</button></div>
+  <button class="btn sec" data-act="cp1">${tx('Kopírovat otisk','Copy the hash')}</button>
+  <div class="rule"><small>${tx('Tři vlastnosti','Three properties')}</small>${tx('Stejný vstup dá vždy stejný otisk. Otisk má vždy stejnou délku. Z otisku nejde vstup zpětně spočítat.','The same input always gives the same hash. The hash always has the same length. The input cannot be computed back from the hash.')}</div>
+ </aside></div>`},
+ init(){$('#t1').addEventListener('input',e=>{H1.text=e.target.value;if(S.src1!=='text'){S.src1='text'}calc1d()});$('#f1').addEventListener('change',e=>{const f=e.target.files[0];if(f)file1(f);e.target.value=''});dropZone('dz1',file1);calc1()},
+ render(){SUBT(1,`<i></i>${tx('Otisk','Hash')} · ${S.a1}`,H1.res?`${H1.res.u.length*8} ${tx('bitů','bits')} · ${nf(H1.res.ms,H1.res.ms<10?2:0)} ms`:'')}});
+OUT.fi1=()=>H1.file?`<p class="n">${tx('Soubor','File')}: <b>${esc(H1.file.name)}</b> · ${fmtB(H1.file.size)}</p>`:'';
+OUT.v1=()=>{const r=H1.res;if(!r)return `<h4>${S.src1==='file'?tx('Vyber soubor vpravo.','Choose a file on the right.'):tx('Napiš text.','Type some text.')}</h4>`;
+ const v=S.fmt1==='hex'?hexHTML(r.u):bytes2b64(r.u);
+ return `<p>${tx('Vstup','Input')}: ${S.src1==='file'?esc(H1.file.name)+' · ':''}<b>${fmtB(r.len)}</b> → ${tx('otisk','hash')} ${r.alg}: <b>${r.u.length*8} ${tx('bitů','bits')}</b> (${r.u.length} B)</p>
+ <div class="hx" style="margin:.6rem 0">${v}</div>
+ ${gridHTML(r.u)}
+ <p>${tx('Každý čtvereček je jeden bit otisku, zelený je 1. Ať je vstup jedno písmeno, nebo film o několika gigabajtech, otisk má vždy stejnou délku.','Each square is one bit of the hash, green means 1. Whether the input is one letter or a multi-gigabyte film, the hash always has the same length.')}</p>
+ <p>${r.alg}: <b>${STATUS[r.alg]()}</b></p>`};
+
+/* ===== 2 Lavinový efekt a kolize ===== */
+const H2={a:tx('Zaplatím ti 100 Kč.','I will pay you 100 CZK.'),b:tx('Zaplatím ti 900 Kč.','I will pay you 900 CZK.'),ua:null,ub:null};
+async function calc2(){H2.ua=await digest(S.a2,enc.encode(H2.a));H2.ub=await digest(S.a2,enc.encode(H2.b));refresh()}
+const calc2d=debounce(calc2,100);HOOK.a2=()=>calc2();
+ACT.ch2=()=>{const s=[...H2.b];if(!s.length)return;const i=Math.floor(Math.random()*s.length);const c=s[i].codePointAt(0);s[i]=String.fromCodePoint(/[a-y]/i.test(s[i])||/[0-8]/.test(s[i])?c+1:/[zZ9]/.test(s[i])?c-1:c===32?95:c+1);H2.b=s.join('');$('#t2b').value=H2.b;calc2()};
+ACT.same2=()=>{H2.b=H2.a;$('#t2b').value=H2.b;calc2()};
+const CO={busy:false,stop:false,tries:0,res:null};
+ACT.col=async()=>{if(CO.busy){CO.stop=true;return}
+ const n=S.cb,seen=new Map();CO.busy=true;CO.stop=false;CO.tries=0;CO.res=null;const t0=performance.now();refresh();let last=0;
+ const tag=Math.random().toString(36).slice(2,6);
+ for(let base=0;!CO.stop;base+=500){
+  const msgs=[];for(let i=0;i<500;i++)msgs.push(tx(`Zpráva ${tag}-${base+i}`,`Message ${tag}-${base+i}`));
+  const hs=await Promise.all(msgs.map(m=>crypto.subtle.digest('SHA-256',enc.encode(m))));
+  for(let i=0;i<500;i++){const v=new DataView(hs[i]).getUint32(0)>>>(32-n);CO.tries++;
+   if(seen.has(v)){const m1=seen.get(v),m2=msgs[i];CO.res={m1,m2,n,v,tries:CO.tries,ms:performance.now()-t0,h1:new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(m1))),h2:new Uint8Array(hs[i])};CO.busy=false;refresh();return}
+   seen.set(v,msgs[i])}
+  if(performance.now()-last>120){last=performance.now();refresh()}
+ }
+ CO.busy=false;refresh()};
+TABS.push({kap:'2',name:tx('Lavina a kolize','Avalanche and collisions'),side:'27rem',
+ build(){return `<div class="split"><div class="col">
+  <div class="card io"><div><div class="lbl">${tx('Zpráva A','Message A')}</div><textarea class="ta" id="t2a" spellcheck="false" style="min-height:4rem">${esc(H2.a)}</textarea></div><div><div class="lbl">${tx('Zpráva B','Message B')}</div><textarea class="ta" id="t2b" spellcheck="false" style="min-height:4rem">${esc(H2.b)}</textarea></div></div>
+  <div class="scope grow"><div class="an" data-o="v2"></div><div class="tag" id="tag2"></div><div class="badge" id="bd2"></div></div></div>
+ <aside class="side card">
+  <div class="lbl">${tx('Algoritmus','Algorithm')}</div>${algChips('a2')}
+  <div class="row"><button class="btn" data-act="ch2">${tx('Změnit 1 znak','Change 1 char')}</button><button class="btn sec" data-act="same2">B = A</button></div>
+  <hr><div class="lbl">${tx('Hledání kolize ve zkráceném otisku','Finding a collision in a shortened hash')}</div>
+  <p class="n">${tx('Kolize = dvě různé zprávy se stejným otiskem. U plného SHA-256 ji nikdo nenašel, proto otisk zkrátíme na prvních n bitů.','A collision = two different messages with the same hash. Nobody has found one for full SHA-256, so we shorten the hash to its first n bits.')}</p>
+  <div class="ctl"><div class="hd"><span class="lbl">${tx('Délka zkráceného otisku','Shortened hash length')}</span><span class="val" data-o="cbv"></span></div><input type="range" id="cb" min="8" max="32" step="4" value="${S.cb}" aria-label="${tx('Bitů otisku','Hash bits')}"></div>
+  <button class="btn" data-act="col" data-o="colb"></button>
+  <div data-o="col2"></div>
+ </aside></div>`},
+ init(){$('#t2a').addEventListener('input',e=>{H2.a=e.target.value;calc2d()});$('#t2b').addEventListener('input',e=>{H2.b=e.target.value;calc2d()});
+  const r=$('#cb'),u=()=>{S.cb=+r.value;r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%');refresh()};r.addEventListener('input',u);u();calc2()},
+ render(){SUBT(2,`<i></i>${tx('Lavinový efekt','Avalanche effect')} · ${S.a2}`,H2.ua?`${bitDiff(H2.ua,H2.ub)} / ${H2.ua.length*8} ${tx('bitů jinak','bits differ')}`:'')}});
+OUT.cbv=()=>`<b>${S.cb}</b> ${tx('bitů','bits')} · ${nf(2**S.cb)} ${tx('možností','values')}`;
+OUT.colb=()=>CO.busy?tx('Zastavit','Stop'):tx('Hledat kolizi','Find a collision');
+OUT.v2=()=>{if(!H2.ua)return '';const d=bitDiff(H2.ua,H2.ub),N=H2.ua.length*8,same=H2.a===H2.b;
+ return `<p><b>A</b></p><div class="hx sm">${hexHTML(H2.ua,H2.ub)}</div><p style="margin-top:.5rem"><b>B</b></p><div class="hx sm">${hexHTML(H2.ub,H2.ua)}</div>
+ ${gridHTML(H2.ub,H2.ua)}
+ <div class="big">${same?tx('stejné zprávy → stejný otisk','same messages → same hash'):`${d} / ${N} ${tx('bitů','bits')} · ${nf(d/N*100)} %`}</div>
+ <p>${tx('Oranžové čtverečky jsou bity, které se liší. Stačí změnit jediný znak a změní se zhruba polovina bitů otisku, a to nepředvídatelně. Tomu se říká lavinový efekt. Z podobnosti otisků tak nejde nic usoudit o podobnosti zpráv.','Orange squares are bits that differ. Change a single character and about half of the hash bits change, unpredictably. This is the avalanche effect. The similarity of hashes says nothing about the similarity of messages.')}</p>`};
+OUT.col2=()=>{const exp=Math.round(1.2533*Math.sqrt(2**S.cb));
+ let h=`<p class="n">${tx(`Odhad: kolize přijde asi po ${nf(exp)} pokusech, ne po ${nf(2**S.cb)}. Je to narozeninový paradox: stačí najít jakoukoli dvojici.`,`Estimate: a collision comes after about ${nf(exp)} tries, not ${nf(2**S.cb)}. This is the birthday paradox: any pair will do.`)}</p>`;
+ if(CO.busy)h+=`<p class="msg"><span class="spin"></span>${tx('Zkouším','Trying')} ${nf(CO.tries)}…</p>`;
+ const r=CO.res;if(r)h+=`<div class="callout"><b class="l">${tx('Kolize po','Collision after')} ${nf(r.tries)} ${tx('pokusech','tries')} · ${nf(r.ms)} ms</b><span class="num">„${esc(r.m1)}“<br>„${esc(r.m2)}“<br>${tx('prvních','first')} ${r.n} ${tx('bitů','bits')}: ${r.v.toString(2).padStart(r.n,'0')}</span></div>
+ <p class="n">${tx(`Plný SHA-256 má 256 bitů. Kolize by vyžadovala asi 2<sup>128</sup> pokusů, tedy víc, než dokážou všechny počítače světa.`,`Full SHA-256 has 256 bits. A collision would need about 2<sup>128</sup> tries, more than all the computers in the world can manage.`)}</p>`;
+ return h};
+
+/* ===== 3 Hesla ===== */
+const DICT=['123456','heslo','password','123456789','12345678','qwerty','12345','1234','111111','abc123','heslo123','password1','admin','iloveyou','ahoj','ahoj123','qwertz','000000','letmein','monkey','dragon','football','welcome','1q2w3e','zaq12wsx','praha','pribram','kocka','pejsek','sparta','slavia','banik','martin','tomas','jana','petr','lucie','michal','pavel','tereza','veronika','123123','654321','666666','7777777','987654321','superman','batman','sunshine','princess','master','hello','freedom','whatever','trustno1','starwars','pokemon','minecraft','fortnite','skola','skola123','gymnazium','informatika','tajne','tajneheslo','mojeheslo','heslo1','heslo12','heslo1234','Heslo123','Password123','qwerty123','asdfgh','zxcvbn','abcdef','abcd1234','1234abcd','a1b2c3','passw0rd','p@ssword','h3slo'];
+const USERS=[['alice','heslo'],['bob','123456'],['cyril','Modra-Zirafa-Pije-Kafe-7'],['dana','heslo'],['emil','qwerty'],['filip','Tajne!2026']];
+const H3={pw:'heslo123',pwh:null,db:null,att:null,speed:null};
+const rnd16=()=>crypto.getRandomValues(new Uint8Array(16));
+async function store(pw,salt,mode){const p=enc.encode(pw);
+ if(mode==='plain')return new Uint8Array(await crypto.subtle.digest('SHA-256',p));
+ if(mode==='salt'){const b=new Uint8Array(salt.length+p.length);b.set(salt);b.set(p,salt.length);return new Uint8Array(await crypto.subtle.digest('SHA-256',b))}
+ const k=await crypto.subtle.importKey('raw',p,'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:S.it3},k,256))}
+async function buildDB(){H3.att=null;const m=S.mode3;const db=[];for(const [u,pw] of USERS){const salt=m==='plain'?null:rnd16();db.push({u,salt,h:await store(pw,salt,m)})}H3.db={mode:m,it:S.it3,rows:db};refresh()}
+HOOK.mode3=()=>{H3.db=null;buildDB()};
+async function calc3(){H3.pwh=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(H3.pw)));refresh()}
+ACT.att=async()=>{const A=H3.att;if(A&&A.busy){A.stop=true;return}
+ const db=H3.db;if(!db)return;const a={busy:true,stop:false,i:0,ops:0,found:{},t0:performance.now()};H3.att=a;refresh();let last=0;
+ for(const w of DICT){if(a.stop)break;
+  if(db.mode==='plain'){const h=hex(await store(w,null,'plain'));a.ops++;db.rows.forEach(r=>{if(!a.found[r.u]&&hex(r.h)===h)a.found[r.u]=w})}
+  else for(const r of db.rows){if(a.found[r.u])continue;const save=S.it3;S.it3=db.it;const h=await store(w,r.salt,db.mode);S.it3=save;a.ops++;if(hex(h)===hex(r.h))a.found[r.u]=w;if(a.stop)break}
+  a.i++;if(performance.now()-last>80){last=performance.now();refresh()}}
+ a.busy=false;a.ms=performance.now()-a.t0;refresh()};
+ACT.speed=async()=>{H3.speed={busy:true};refresh();await sleep(30);const p=enc.encode('heslo123');
+ let t0=performance.now(),n=0;while(performance.now()-t0<400){await Promise.all(Array.from({length:200},()=>crypto.subtle.digest('SHA-256',p)));n+=200}const sha=n/((performance.now()-t0)/1000);
+ const k=await crypto.subtle.importKey('raw',p,'PBKDF2',false,['deriveBits']);t0=performance.now();await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:rnd16(),iterations:S.it3},k,256);const pb=performance.now()-t0;
+ H3.speed={sha,pb,it:S.it3};refresh()};
+TABS.push({kap:'3',name:tx('Hesla','Passwords'),side:'29rem',
+ build(){return `<div class="split"><div class="col">
+  <div class="scope grow"><div class="an" data-o="v3"></div><div class="tag" id="tag3"></div><div class="badge" id="bd3"></div></div></div>
+ <aside class="side card">
+  <div class="lbl">${tx('Tvoje heslo a jeho otisk SHA-256','Your password and its SHA-256 hash')}</div>
+  <input class="ti" id="pw3" value="${esc(H3.pw)}" autocomplete="off" spellcheck="false" aria-label="${tx('Heslo','Password')}">
+  <div data-o="pwh3"></div><hr>
+  <div class="lbl">${tx('Jak web ukládá hesla','How the website stores passwords')}</div>
+  <div class="chips g3"><button class="chip" data-k="mode3" data-v="plain">${tx('jen hash','hash only')}</button><button class="chip" data-k="mode3" data-v="salt">${tx('hash se solí','salted hash')}</button><button class="chip" data-k="mode3" data-v="slow">${tx('pomalý hash','slow hash')}</button></div>
+  <div id="itw"><div class="ctl"><div class="hd"><span class="lbl">${tx('Počet opakování (PBKDF2)','Iterations (PBKDF2)')}</span><span class="val" data-o="itv"></span></div><input type="range" id="it3" min="1000" max="600000" step="1000" value="${S.it3}" aria-label="${tx('Počet opakování','Iterations')}"></div><p class="n">${tx('Doporučení OWASP pro PBKDF2-SHA256 je 600 000 opakování. Pro rychlou ukázku útoku stačí 10 000.','OWASP recommends 600,000 iterations for PBKDF2-SHA256. 10,000 is enough for a quick attack demo.')}</p></div>
+  <button class="btn" data-act="att" data-o="attb"></button>
+  <div data-o="att3"></div><hr>
+  <button class="btn sec" data-act="speed">${tx('Změřit rychlost útoku','Measure the attack speed')}</button>
+  <div data-o="sp3"></div>
+ </aside></div>`},
+ init(){$('#pw3').addEventListener('input',e=>{H3.pw=e.target.value;calc3()});calc3();buildDB();
+  {const r=$('#it3'),u=()=>{S.it3=+r.value;r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%');refresh()};r.addEventListener('input',u);u()}
+  document.addEventListener('change',e=>{if(e.target.id==='it3'&&S.mode3==='slow')buildDB()})},
+ render(){const w=$('#itw');if(w)w.hidden=S.mode3!=='slow';SUBT(3,`<i></i>${tx('Uniklá databáze hesel','A leaked password database')}`,H3.db?{plain:tx('jen SHA-256','SHA-256 only'),salt:tx('SHA-256 + sůl','SHA-256 + salt'),slow:`PBKDF2 · ${nf(H3.db.it)} ${tx('opakování','iterations')}`}[H3.db.mode]:'')}});
+OUT.itv=()=>`<b>${nf(S.it3)}</b>`;
+OUT.pwh3=()=>{if(!H3.pwh)return '';const inD=DICT.includes(H3.pw);return `<div class="num" style="font-size:calc(.85rem*var(--z))">${hex(H3.pwh)}</div><p class="n">${inD?`<b style="color:var(--bad)">${tx('Toto heslo je ve slovníku útočníka.','This password is in the attacker’s dictionary.')}</b>`:tx(`Délka ${[...H3.pw].length} znaků. Ve slovníku ukázkového útoku není.`,`${[...H3.pw].length} characters long. It is not in the demo attack dictionary.`)}</p>`};
+OUT.attb=()=>H3.att&&H3.att.busy?tx('Zastavit','Stop'):tx(`Útok slovníkem (${DICT.length} hesel)`,`Dictionary attack (${DICT.length} passwords)`);
+OUT.att3=()=>{const a=H3.att;if(!a)return `<p class="n">${tx('Útočník ukradl databázi otisků a zkouší nejčastější hesla.','The attacker stole the hash database and tries the most common passwords.')}</p>`;
+ const k=Object.keys(a.found).length;return `<div class="prog"><i style="width:${a.i/DICT.length*100}%"></i></div><p class="n">${tx(`Vyzkoušeno ${a.i} z ${DICT.length} slov, ${nf(a.ops)} výpočtů otisku${a.ms?`, ${nf(a.ms)} ms`:''}. Prolomeno ${k} z ${USERS.length} účtů.`,`Tried ${a.i} of ${DICT.length} words, ${nf(a.ops)} hash computations${a.ms?`, ${nf(a.ms)} ms`:''}. Cracked ${k} of ${USERS.length} accounts.`)}</p>`};
+OUT.sp3=()=>{const s=H3.speed;if(!s)return '';if(s.busy)return `<p class="msg"><span class="spin"></span>${tx('Měřím…','Measuring…')}</p>`;
+ return `<table class="t"><tr><th>${tx('Funkce','Function')}</th><th class="r">${tx('pokusů za sekundu','tries per second')}</th></tr><tr><td>SHA-256</td><td class="r">${nf(s.sha)}</td></tr><tr><td>PBKDF2 · ${nf(s.it)}×</td><td class="r">${nf(1000/s.pb,1)}</td></tr></table>
+ <p class="n">${tx(`Pomalý hash je tu asi ${nf(s.sha*s.pb/1000)}× pomalejší. Uživateli při přihlášení nevadí, že čeká ${nf(s.pb)} ms, útočníka to ale brzdí stejně. Měří se v prohlížeči; herní grafická karta zvládne SHA-256 miliardkrát za sekundu.`,`The slow hash is about ${nf(s.sha*s.pb/1000)}× slower here. A user logging in does not mind waiting ${nf(s.pb)} ms, but it slows the attacker just as much. Measured in the browser; a gaming graphics card manages SHA-256 billions of times per second.`)}</p>`};
+OUT.v3=()=>{const db=H3.db;if(!db)return `<h4><span class="spin"></span>${tx('Připravuji databázi…','Preparing the database…')}</h4>`;const a=H3.att||{found:{}};
+ const rows=db.rows.map(r=>{const f=a.found[r.u];return `<tr><td>${r.u}</td>${db.mode==='plain'?'':`<td class="r">${hex(r.salt).slice(0,8)}…</td>`}<td><span class="num c">${hex(r.h).slice(0,24)}…</span></td><td class="${f?'hit':a.busy===false?'safe':''}">${f?esc(f):a.busy===false?tx('neprolomeno','not cracked'):''}</td></tr>`}).join('');
+ const dupe=db.mode==='plain'?tx('Alice a Dana mají stejné heslo, a proto i <b>stejný otisk</b>. Útočník to vidí hned, aniž by heslo znal.','Alice and Dana share a password, so they have <b>the same hash</b>. The attacker sees it at once, without knowing the password.'):tx('Každý uživatel má náhodnou <b>sůl</b>, která se přidá k heslu před výpočtem otisku. Stejná hesla Alice a Dany mají proto různé otisky a útočník musí každý účet lámat zvlášť.','Each user has a random <b>salt</b> added to the password before hashing. Alice’s and Dana’s identical passwords therefore have different hashes and the attacker must crack each account separately.');
+ return `<h4>${tx('Tabulka uživatelů webu (unikla útočníkovi)','The website’s user table (leaked to the attacker)')}</h4>
+ <table class="t"><tr><th>${tx('uživatel','user')}</th>${db.mode==='plain'?'':`<th class="r">${tx('sůl','salt')}</th>`}<th>${tx('uložený otisk hesla','stored password hash')}</th><th>${tx('útočník zjistil','attacker found')}</th></tr>${rows}</table>
+ <p style="margin-top:.8rem">${tx('Web nikdy neukládá heslo samotné, jen jeho otisk. Při přihlášení spočítá otisk zadaného hesla a porovná ho. Útočník z otisku heslo spočítat nemůže, ale může zkoušet hádat: spočítá otisk slova ze slovníku a hledá shodu.','A website never stores the password itself, only its hash. At login it hashes the entered password and compares. The attacker cannot compute the password from the hash, but can guess: hash a dictionary word and look for a match.')}</p><p>${dupe}</p>
+ ${db.mode==='slow'?`<p>${tx(`<b>Pomalý hash</b> (PBKDF2) počítá otisk ${nf(db.it)}× za sebou. Každý pokus útočníka je tolikrát dražší. Slabá hesla jako „heslo“ ale stejně padnou, jen později.`,`A <b>slow hash</b> (PBKDF2) computes the hash ${nf(db.it)} times in a row. Each guess costs the attacker that much more. Weak passwords like “heslo” still fall, just later.`)}</p>`:''}`};
+
+/* ===== 4 Kontrola souboru ===== */
+const H4={file:null,exp:'',res:null,busy:false};
+const DEMO=tx('Instalátor programu Kalkulačka 1.0\nTento soubor si stáhni jen z webu výrobce.\n','Installer of Calculator 1.0\nDownload this file only from the vendor’s website.\n').repeat(40);
+async function calc4(){if(!H4.file){H4.res=null;refresh();return}H4.busy=true;refresh();const t0=performance.now();const u=await digest(S.a4,H4.file.u);H4.res={u,alg:S.a4,ms:performance.now()-t0};H4.busy=false;refresh()}
+HOOK.a4=()=>calc4();
+async function file4(f){H4.busy=true;refresh();try{H4.file={name:f.name,size:f.size,u:await readFile(f)};await calc4()}catch(e){toast(tx('Soubor se nepodařilo přečíst.','The file could not be read.'))}H4.busy=false;refresh()}
+ACT.demo4=async v=>{const b=enc.encode(DEMO);if(v==='eva'){b[Math.floor(b.length*0.6)]^=4}
+ H4.file={name:v==='eva'?'kalkulacka-1.0.txt ('+tx('od Evy','from Eve')+')':'kalkulacka-1.0.txt',size:b.length,u:b};S.a4='SHA-256';
+ H4.exp=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(DEMO))));$('#h4').value=H4.exp;await calc4()};
+const norm=s=>s.toLowerCase().replace(/[^0-9a-f]/g,'');
+TABS.push({kap:'4',name:tx('Kontrola souboru','File check'),side:'29rem',
+ build(){return `<div class="split"><div class="col">
+  <div class="scope grow"><div class="an" data-o="v4"></div><div class="tag" id="tag4"></div><div class="badge" id="bd4"></div></div>
+  <div class="card"><div class="lbl">${tx('Totéž v příkazové řádce','The same on the command line')}</div><table class="t"><tr><td>Windows</td><td><code>certutil -hashfile soubor.iso SHA256</code></td></tr><tr><td>PowerShell</td><td><code>Get-FileHash soubor.iso</code></td></tr><tr><td>Linux</td><td><code>sha256sum soubor.iso</code></td></tr><tr><td>macOS</td><td><code>shasum -a 256 soubor.iso</code></td></tr></table></div></div>
+ <aside class="side card">
+  <div class="lbl">${tx('Stažený soubor','Downloaded file')}</div>
+  <label class="drop" id="dz4">${tx('Přetáhni sem soubor, nebo klepni a vyber. Soubor se nikam neodesílá.','Drop a file here or tap to choose. The file is not sent anywhere.')}<input type="file" id="f4" hidden></label>
+  <div class="row"><button class="btn sec" data-act="demo4" data-v="ok">${tx('Ukázkový soubor','Sample file')}</button><button class="btn sec" data-act="demo4" data-v="eva">${tx('Soubor od Evy','File from Eve')}</button></div>
+  <div class="lbl">${tx('Algoritmus','Algorithm')}</div>${algChips('a4')}
+  <div class="lbl">${tx('Otisk zveřejněný výrobcem','Hash published by the vendor')}</div>
+  <input class="ti" id="h4" placeholder="${tx('vlož otisk z webu výrobce','paste the hash from the vendor’s website')}" spellcheck="false" autocomplete="off">
+  <div class="warn">${tx('Otisk ber z oficiálního webu výrobce přes https. Kdyby útočník podvrhl soubor i otisk na stejném místě, kontrola nepomůže.','Take the hash from the vendor’s official website over https. If an attacker replaced both the file and the hash in the same place, the check would not help.')}</div>
+ </aside></div>`},
+ init(){$('#f4').addEventListener('change',e=>{const f=e.target.files[0];if(f)file4(f);e.target.value=''});dropZone('dz4',file4);$('#h4').addEventListener('input',e=>{H4.exp=e.target.value;refresh()})},
+ render(){SUBT(4,`<i></i>${tx('Kontrola staženého souboru','Checking a downloaded file')}`,H4.res?`${H4.res.alg} · ${nf(H4.res.ms,H4.res.ms<10?1:0)} ms`:'')}});
+OUT.v4=()=>{if(H4.busy)return `<h4><span class="spin"></span>${tx('Počítám otisk…','Computing the hash…')}</h4>`;const r=H4.res;
+ if(!r)return `<h4>${tx('Vyber soubor vpravo, nebo zkus ukázkový.','Choose a file on the right or try the sample.')}</h4><p>${tx('Výrobci programů vedle souboru ke stažení často zveřejňují jeho otisk (checksum). Po stažení spočítáš otisk sám a porovnáš ho. Když se shoduje, soubor je stejný jako u výrobce a cestou se nepoškodil ani ho nikdo nepodvrhl.','Software vendors often publish a file’s hash (checksum) next to the download. After downloading, you compute the hash yourself and compare. If it matches, the file is the same as the vendor’s and was neither damaged nor replaced on the way.')}</p>`;
+ const e=norm(H4.exp),mine=hex(r.u);let cmp='';
+ if(e){const ok=e===mine,eb=e.length===mine.length?new Uint8Array(e.match(/../g).map(x=>parseInt(x,16))):null;
+  cmp=`<div class="big" style="color:${ok?'#8FD3A8':'var(--eva)'};margin:.6rem 0">${ok?tx('✓ Otisky se shodují','✓ The hashes match'):tx('✗ Otisky se liší','✗ The hashes differ')}</div>
+  ${!ok&&eb?`<p>${tx('Zveřejněný otisk','Published hash')}:</p><div class="hx sm">${hexHTML(eb,r.u)}</div>`:''}
+  ${!ok&&!eb?`<p>${tx(`Délka nesedí: vložený otisk má ${e.length*4} bitů, ${r.alg} má ${mine.length*4}. Možná je zvolený jiný algoritmus.`,`The length does not match: the pasted hash has ${e.length*4} bits, ${r.alg} has ${mine.length*4}. Maybe a different algorithm is selected.`)}</p>`:''}
+  <p>${ok?tx('Soubor je bit po bitu stejný jako ten, ze kterého výrobce otisk spočítal.','The file is bit for bit identical to the one the vendor hashed.'):tx('Soubor je jiný než u výrobce: poškozený, jiná verze, nebo podvržený. Nespouštěj ho.','The file differs from the vendor’s: damaged, a different version, or forged. Do not run it.')}</p>`}
+ return `<p>${tx('Soubor','File')}: <b>${esc(H4.file.name)}</b> · ${fmtB(H4.file.size)}</p><p>${tx('Spočítaný otisk','Computed hash')} ${r.alg}:</p><div class="hx sm">${eb2(r.u,e)}</div>${cmp||`<p>${tx('Vlož vpravo otisk zveřejněný výrobcem a porovnej.','Paste the hash published by the vendor on the right and compare.')}</p>`}`};
+function eb2(u,e){const mine=hex(u);if(!e||e.length!==mine.length)return hexHTML(u);return hexHTML(u,new Uint8Array(e.match(/../g).map(x=>parseInt(x,16))))}
+</script>
+<script>
+/* ========== záložky, start ========== */
+const ICON={
+ theme:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg>',
+ full:'<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+};
+function go(i){
+ S.tab=i;
+ $$('#stage>.tab').forEach((s,j)=>s.hidden=j!==i);
+ $$('#tabs .tab-b').forEach((b,j)=>b.setAttribute('aria-selected',j===i));
+ if(location.hash!=='#'+(i+1))history.replaceState(null,'','#'+(i+1));
+ const t=TABS[i];if(t.enter)t.enter();
+ sync();requestAnimationFrame(()=>{sync();t.render&&t.render()});
+}
+ACT.theme=()=>{const d=document.documentElement;const dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;d.dataset.theme=dark?'light':'dark';try{localStorage.setItem('sha-theme',d.dataset.theme)}catch(e){}readC();refresh()};
+ACT.lang=v=>{if(v===LANG)return;try{localStorage.setItem('sha-lang',v)}catch(e){}location.reload()};
+ACT.full=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
+function boot(){
+ try{const th=localStorage.getItem('sha-theme');if(th==='dark'||th==='light')document.documentElement.dataset.theme=th}catch(e){}
+ document.documentElement.lang=LANG;document.title='SHA';
+ $('meta[name=description]').content=tx('Interaktivní laboratoř hashovací funkce: otisk textu a souboru (SHA-1, SHA-256, SHA-512, MD5), lavinový efekt, kolize, ukládání hesel se solí a kontrola staženého souboru. Určeno zejména velké dotykové panely. Pro mobily nevhodné.','Interactive hash function lab: hashing text and files (SHA-1, SHA-256, SHA-512, MD5), avalanche effect, collisions, salted password storage and checking a downloaded file. Made for large touch panels. Not suitable for phones.');
+ {const hb=$('#bHelp');hb.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 5h16v11H4zM8 20h8M12 16v4M8 9h8M8 12h5"/></svg>';hb.setAttribute('aria-label',tx('Vysvětlení k této kapitole','Explanation of this chapter'));hb.title=hb.getAttribute('aria-label')}
+ $('#tBack').textContent=tx('← Všechny školní aplikace','← All school apps');$('#tSub').textContent=tx('Gymnázium Příbram · Informatika','Gymnázium Příbram · Computer science');
+ $('#tabs').setAttribute('aria-label',tx('Záložky','Tabs'));
+ $('#bThm').setAttribute('aria-label',tx('Světlý nebo tmavý vzhled','Light or dark theme'));$('#bFul').setAttribute('aria-label',tx('Celá obrazovka','Fullscreen'));
+ $$('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.v===LANG));
+ $('#crH').textContent=tx('Autor a licence','Author and license');$('#crBtn').textContent=tx('Autor a licence','Author and license');$('#cr-x').textContent=tx('Zavřít','Close');
+ $('#fL').textContent=tx('Autor: Ivo Bešťák · Licence CC BY 4.0 · Aktualizace: 13. 12. 2026','Author: Ivo Bešťák · License CC BY 4.0 · Updated: 13 Dec 2026');
+ $('#fR').textContent=tx('Otisky počítá šifrovací modul prohlížeče (Web Crypto), MD5 vlastní implementace. Texty, hesla ani soubory se nikam neodesílají ani neukládají.','Hashes are computed by the browser’s crypto module (Web Crypto), MD5 by its own implementation. Texts, passwords and files are neither sent nor stored anywhere.');
+ readC();$('#bThm').innerHTML=ICON.theme;$('#bFul').innerHTML=ICON.full;
+ const nav=$('#tabs'),st=$('#stage');
+ TABS.forEach((t,i)=>{
+  nav.insertAdjacentHTML('beforeend',`<button class="tab-b" role="tab" aria-selected="false" data-act="tab" data-v="${i}"><span class="kap">${tx('kap.','ch.')} ${t.kap}${t.plus?' · PLUS':''}</span><span class="nm">${t.name}</span></button>`);
+  st.insertAdjacentHTML('beforeend',`<section class="tab" hidden data-t="${i}" style="${t.side?'--side:'+t.side+';':''}">${t.build()}</section>`);
+ });
+ ACT.tab=v=>go(+v);
+ TABS.forEach(t=>t.init&&t.init());
+ document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!$('#help').hidden||$$('.lxd').some(d=>!d.hidden))return;if(e.key==='ArrowRight')go((S.tab+1)%TABS.length);if(e.key==='ArrowLeft')go((S.tab+TABS.length-1)%TABS.length)});
+ new ResizeObserver(()=>refresh()).observe(st);
+ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{readC();refresh()});
+ window.addEventListener('hashchange',()=>{const n=parseInt(location.hash.slice(1));if(n>=1&&n<=TABS.length&&n-1!==S.tab)go(n-1)});
+ const h=parseInt(location.hash.slice(1));go(h>=1&&h<=TABS.length?h-1:0);
+ document.fonts&&document.fonts.ready.then(()=>{readC();refresh()});
+
+}
+
+
+/* ===== nápověda ===== */
+(function(){
+const U=(a)=>'<ul>'+a.map(s=>'<li>'+s+'</li>').join('')+'</ul>';
+const TIT=[['Otisk zprávy','The message hash'],['Lavinový efekt a kolize','Avalanche effect and collisions'],['Jak se ukládají hesla','How passwords are stored'],['Kontrola staženého souboru','Checking a downloaded file']];
+const CH=[
+ {a:tx('<p><b>Hashovací funkce</b> vytvoří z libovolně dlouhých dat krátký <b>otisk</b> (hash, digest) pevné délky. SHA-256 dá z jednoho písmene i z celého filmu vždy 256 bitů, tedy 64 šestnáctkových číslic.</p>','<p>A <b>hash function</b> turns data of any length into a short fixed-length <b>hash</b> (digest). SHA-256 gives 256 bits, 64 hex digits, for a single letter as well as for a whole film.</p>'),
+  x:[[['Vlastnosti','Properties'],tx('<ul><li><b>Deterministická:</b> stejný vstup dá vždy stejný otisk.</li><li><b>Jednosměrná:</b> z otisku nejde vstup zpětně spočítat, jde jen hádat.</li><li><b>Pevná délka</b> bez ohledu na délku vstupu.</li><li><b>Lavinový efekt:</b> malá změna vstupu změní otisk k nepoznání (kapitola 2).</li><li><b>Odolnost vůči kolizím:</b> prakticky nejde najít dva různé vstupy se stejným otiskem.</li></ul>','<ul><li><b>Deterministic:</b> the same input always gives the same hash.</li><li><b>One-way:</b> the input cannot be computed back from the hash, only guessed.</li><li><b>Fixed length</b> whatever the input length.</li><li><b>Avalanche effect:</b> a small input change changes the hash beyond recognition (chapter 2).</li><li><b>Collision resistance:</b> two different inputs with the same hash practically cannot be found.</li></ul>')],
+     [['Hash není šifra','A hash is not a cipher'],tx('<p>Šifra se dá klíčem dešifrovat zpět. Hash žádný klíč nemá a zpět nejde. Otisk je spíš jako otisk prstu: pozná se podle něj, čí je, ale člověka z něj nesestavíš.</p>','<p>A cipher can be decrypted back with a key. A hash has no key and cannot be reversed. It is more like a fingerprint: it identifies its owner, but you cannot rebuild the person from it.</p>')],
+     [['Algoritmy','Algorithms'],tx('<p><b>MD5</b> (128 bitů, 1992) a <b>SHA-1</b> (160 bitů, 1995) jsou prolomené: lze pro ně vyrobit kolize. Dnes se používá rodina <b>SHA-2</b>: SHA-256 a SHA-512. Existuje i novější SHA-3.</p>','<p><b>MD5</b> (128 bits, 1992) and <b>SHA-1</b> (160 bits, 1995) are broken: collisions can be produced for them. Today the <b>SHA-2</b> family is used: SHA-256 and SHA-512. There is also the newer SHA-3.</p>')],
+     [['Kde se používá','Where it is used'],tx('<p>Ukládání hesel, kontrola stažených souborů, elektronický podpis (podepisuje se otisk), git (každá verze má svůj otisk), blockchain, odhalování duplicitních souborů.</p>','<p>Storing passwords, checking downloads, electronic signatures (the hash is signed), git (every version has its hash), blockchain, detecting duplicate files.</p>')]],
+  c:U([tx('Napiš „Ahoj“ a „ahoj“. Liší se otisky jen trochu?','Type “Ahoj” and “ahoj”. Do the hashes differ only a little?'),tx('Spočítej otisk velkého souboru a porovnej délku s otiskem jednoho písmene.','Hash a large file and compare the length with the hash of one letter.'),tx('Přepni algoritmus a sleduj délku otisku.','Switch the algorithm and watch the hash length.')]),
+  d:tx('Hash je krátký otisk dat pevné délky. Stejná data dají stejný otisk a zpět se z něj nedostaneš.','A hash is a short fixed-length fingerprint of data. Same data, same hash, and there is no way back.')},
+ {a:tx('<p>Změníš-li ve zprávě jediný znak, změní se zhruba <b>polovina bitů otisku</b>, a to nepředvídatelně. Podobné zprávy tak nemají podobné otisky a útočník nemůže zprávu „doladit“, aby se otisk trefil.</p>','<p>Change a single character of the message and about <b>half the hash bits</b> change, unpredictably. Similar messages do not have similar hashes, and an attacker cannot “tune” a message to hit a hash.</p>'),
+  x:[[['Kolize','Collisions'],tx('<p>Kolize jsou dvě různé zprávy se stejným otiskem. Musí existovat, protože zpráv je nekonečně mnoho a otisků jen 2<sup>256</sup>. Bezpečná funkce ale zaručuje, že žádnou nikdo nenajde.</p>','<p>A collision is two different messages with the same hash. They must exist, because there are infinitely many messages and only 2<sup>256</sup> hashes. A secure function makes sure nobody can find one.</p>')],
+     [['Narozeninový paradox','The birthday paradox'],tx('<p>Ve třídě 23 žáků mají s pravděpodobností přes 50 % dva narozeniny ve stejný den. Stejně tak u otisku o n bitech stačí na kolizi zhruba 2<sup>n/2</sup> pokusů, ne 2<sup>n</sup>. Pro 256 bitů je to 2<sup>128</sup>, což je nedosažitelné.</p>','<p>In a class of 23 pupils, two share a birthday with a probability above 50 %. Likewise, a collision in an n-bit hash needs only about 2<sup>n/2</sup> tries, not 2<sup>n</sup>. For 256 bits that is 2<sup>128</sup>, which is out of reach.</p>')],
+     [['Prolomené funkce','Broken functions'],tx('<p>Pro MD5 vědci ukázali kolize v roce 2004, dnes je najde notebook za vteřiny. Pro SHA-1 zveřejnili první kolizi v roce 2017 (dva různé soubory PDF se stejným otiskem). Proto se pro bezpečnost používají jen SHA-2 a SHA-3.</p>','<p>Researchers showed collisions for MD5 in 2004; today a laptop finds them in seconds. The first SHA-1 collision was published in 2017 (two different PDF files with the same hash). That is why only SHA-2 and SHA-3 are used for security.</p>')]],
+  c:U([tx('Klepej na Změnit 1 znak (mění zprávu B) a sleduj, kolik bitů se změní.','Tap Change 1 char (changes message B) and watch how many bits change.'),tx('Najdi kolizi pro 16, 24 a 32 bitů. Kolikrát víc pokusů je potřeba při 8 bitech navíc?','Find a collision for 16, 24 and 32 bits. How many more tries do 8 extra bits need?')]),
+  d:tx('Malá změna zprávy změní celý otisk. Kolize u dobré funkce prakticky nenajdeš, u MD5 a SHA-1 ano.','A small message change changes the whole hash. With a good function you practically cannot find a collision; with MD5 and SHA-1 you can.')},
+ {a:tx('<p>Slušný web neukládá hesla, ale jen jejich <b>otisky</b>. Při přihlášení spočítá otisk zadaného hesla a porovná ho s uloženým. Když databáze unikne, útočník hesla nevidí.</p>','<p>A decent website does not store passwords, only their <b>hashes</b>. At login it hashes the entered password and compares it with the stored one. If the database leaks, the attacker does not see the passwords.</p>'),
+  x:[[['Útok slovníkem','Dictionary attack'],tx('<p>Otisk nejde obrátit, ale jde hádat: útočník spočítá otisky milionů běžných hesel a hledá shodu. Slabá hesla jako „heslo“ nebo „123456“ tak padnou okamžitě, ať je hash jakkoli dobrý.</p>','<p>A hash cannot be reversed, but it can be guessed: the attacker hashes millions of common passwords and looks for a match. Weak passwords like “heslo” or “123456” fall at once, however good the hash.</p>')],
+     [['Sůl','Salt'],tx('<p><b>Sůl</b> je náhodný řetězec, který web vygeneruje pro každého uživatele zvlášť, přidá ho k heslu a uloží vedle otisku. Stejná hesla pak mají různé otisky, předpočítané tabulky otisků jsou k ničemu a útočník musí každý účet lámat zvlášť.</p>','<p>A <b>salt</b> is a random string the website generates for each user, adds to the password and stores next to the hash. Identical passwords then get different hashes, precomputed hash tables are useless and the attacker must crack each account separately.</p>')],
+     [['Pomalý hash','Slow hash'],tx('<p>SHA-256 je navržená, aby byla rychlá, a to útočníkovi pomáhá. Pro hesla se proto používají záměrně pomalé funkce (PBKDF2, bcrypt, scrypt, Argon2), které výpočet mnohokrát opakují. Doporučení OWASP pro PBKDF2 se SHA-256 je 600 000 opakování.</p>','<p>SHA-256 is designed to be fast, which helps the attacker. Passwords therefore use deliberately slow functions (PBKDF2, bcrypt, scrypt, Argon2) that repeat the computation many times. OWASP recommends 600,000 iterations for PBKDF2 with SHA-256.</p>')],
+     [['Co z toho plyne pro tebe','What it means for you'],tx('<p>Proti slovníku pomáhá jen dlouhé, neobvyklé heslo, nejlépe náhodná fráze z několika slov, a jiné heslo pro každou službu. Nejjednodušší je správce hesel.</p>','<p>Only a long, unusual password helps against a dictionary, ideally a random phrase of several words, and a different password for every service. A password manager makes it easy.</p>')]],
+  c:U([tx('Spusť útok při ukládání „jen hash“ a pak „hash se solí“. Porovnej počet výpočtů.','Run the attack with “hash only” and then “salted hash”. Compare the number of computations.'),tx('Změř rychlost útoku pro 10 000 a 600 000 opakování.','Measure the attack speed for 10,000 and 600,000 iterations.'),tx('Napiš své vymyšlené heslo vpravo. Je ve slovníku?','Type a made-up password on the right. Is it in the dictionary?')]),
+  d:tx('Hesla se ukládají jako pomalý otisk se solí. Proti hádání ale pomůže jen dlouhé neobvyklé heslo.','Passwords are stored as a slow salted hash. Only a long unusual password helps against guessing, though.')},
+ {a:tx('<p>Výrobci programů a operačních systémů zveřejňují vedle souboru ke stažení jeho <b>otisk</b> (checksum). Po stažení spočítáš otisk sám a porovnáš. Shoda znamená, že máš bit po bitu stejný soubor.</p>','<p>Software and operating system vendors publish a <b>hash</b> (checksum) next to the download. After downloading, you hash the file yourself and compare. A match means you have a bit-for-bit identical file.</p>'),
+  x:[[['Co kontrola odhalí','What the check detects'],tx('<p>Poškození souboru při stahování, jinou verzi a hlavně podvržený soubor, například s virem, ze zrcadla nebo z neoficiálního webu.</p>','<p>Damage during download, a different version and above all a forged file, for example one with a virus from a mirror or an unofficial site.</p>')],
+     [['Na co si dát pozor','What to watch out for'],tx('<p>Otisk musí pocházet z důvěryhodného místa: z oficiálního webu přes https. Když útočník ovládne web, podvrhne soubor i otisk. Proti tomu chrání elektronický podpis.</p>','<p>The hash must come from a trustworthy place: the official website over https. If an attacker controls the site, they replace both the file and the hash. An electronic signature protects against that.</p>')],
+     [['Bez aplikace','Without the app'],tx('<p>Otisk umí spočítat každý systém: ve Windows <code>certutil -hashfile soubor SHA256</code> nebo v PowerShellu <code>Get-FileHash soubor</code>, v Linuxu <code>sha256sum soubor</code>, v macOS <code>shasum -a 256 soubor</code>.</p>','<p>Every system can compute a hash: on Windows <code>certutil -hashfile file SHA256</code> or in PowerShell <code>Get-FileHash file</code>, on Linux <code>sha256sum file</code>, on macOS <code>shasum -a 256 file</code>.</p>')]],
+  c:U([tx('Zkontroluj ukázkový soubor a pak soubor od Evy. Kolik bajtů Eva změnila?','Check the sample file and then the file from Eve. How many bytes did Eve change?'),tx('Stáhni si obraz Linuxu nebo jiný program se zveřejněným otiskem a ověř ho.','Download a Linux image or other software with a published hash and verify it.')]),
+  d:tx('Shodný otisk znamená shodný soubor. Otisk ale ber jen z důvěryhodného zdroje.','A matching hash means a matching file. But take the hash only from a trustworthy source.')}];
+let open=false;
+function render(){
+ const n=S.tab,c=CH[n],t=TIT[n];
+ let h=`<button class="x" data-act="help" aria-label="${tx('Zavřít','Close')}">✕</button><div class="kap">${tx('kap.','ch.')} ${TABS[n].kap}${TABS[n].plus?' · PLUS':''} · ${tx('vysvětlení','explanation')}</div><h2>${tx(t[0],t[1])}</h2>`;
+ if(TABS[n].plus)h+=`<p><span class="plusb">PLUS</span> ${tx('Tato kapitola jde nad rámec učiva. Lze ji vynechat.','This chapter goes beyond the curriculum. It can be skipped.')}</p>`;
+ h+=`<h3>${tx('Co to je','What it is')}</h3>${c.a}`;
+ h+=c.x.map(s=>`<h3>${tx(s[0][0],s[0][1])}</h3>`+s[1]).join('');
+ h+=`<h3>${tx('Co zkusit','What to try')}</h3>${c.c}<h3>${tx('Co si odnést','Takeaway')}</h3><p><b>${c.d}</b></p>`+(CH.length>1?`<div class="nav"><button data-act="hnav" data-v="-1">← ${tx('Předchozí kapitola','Previous chapter')}</button><button data-act="hnav" data-v="1">${tx('Další kapitola','Next chapter')} →</button></div>`:``)+``;
+ $('#help .dlg').innerHTML=h;
+}
+ACT.help=()=>{open=!open;const e=$('#help');e.hidden=!open;if(open){render();$('#help .dlg').scrollTop=0;$('#help .x').focus()}else $('#bHelp').focus()};
+ACT.hnav=v=>{go((S.tab+ +v+CH.length)%CH.length);render();$('#help .dlg').scrollTop=0};
+document.addEventListener('keydown',e=>{if(open&&e.key==='Escape')ACT.help()});
+document.addEventListener('click',e=>{if(open&&e.target.id==='help')ACT.help()});
+})();
+</script>
+<script>
+const A=(u,t)=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+window.LXC={ns:'sha',num:false,min:tx('asi 45 minut','about 45 minutes'),
+PRE:[
+ {t:tx('Ahoj a ahoj','Ahoj and ahoj'),d:tx('Kapitola 1: otisk SHA-256 slova „Ahoj“. Pak napiš „ahoj“ a porovnej.','Chapter 1: the SHA-256 hash of “Ahoj”. Then type “ahoj” and compare.'),f:()=>{S.src1='text';S.a1='SHA-256';H1.text='Ahoj';const t=$('#t1');if(t)t.value='Ahoj';go(0);calc1()}},
+ {t:tx('100 Kč a 900 Kč','100 CZK and 900 CZK'),d:tx('Kapitola 2: dvě zprávy lišící se jedním znakem, SHA-256.','Chapter 2: two messages differing in one character, SHA-256.'),f:()=>{S.a2='SHA-256';go(1);calc2()}},
+ {t:tx('Kolize 24 bitů','A 24-bit collision'),d:tx('Kapitola 2: nastaví zkrácený otisk na 24 bitů. Hledání spusť až po odhadu třídy.','Chapter 2: sets the shortened hash to 24 bits. Start searching after the class has guessed.'),f:()=>{S.cb=24;const r=$('#cb');if(r){r.value=24;r.dispatchEvent(new Event('input'))}go(1)}},
+ {t:tx('Únik hesel bez soli','A password leak without salt'),d:tx('Kapitola 3: ukládání „jen hash“. Spusť útok slovníkem.','Chapter 3: “hash only” storage. Run the dictionary attack.'),f:()=>{go(2);if(S.mode3!=='plain')set('mode3','plain')}},
+ {t:tx('Podvržený soubor','A forged file'),d:tx('Kapitola 4: soubor od Evy a otisk zveřejněný výrobcem.','Chapter 4: the file from Eve and the hash published by the vendor.'),f:()=>{go(3);ACT.demo4('eva')}}],
+PLAN:[
+ [tx('Co je otisk','What a hash is'),'8 min',tx('Kapitola 1: vlastnosti, pevná délka, jednosměrnost, algoritmy.','Chapter 1: properties, fixed length, one-wayness, algorithms.')],
+ [tx('Lavinový efekt','Avalanche effect'),'7 min',tx('Kapitola 2: změna jednoho znaku, polovina bitů.','Chapter 2: one character changed, half the bits.')],
+ [tx('Kolize','Collisions'),'8 min',tx('Kapitola 2: narozeninový paradox, hledání kolize ve zkráceném otisku, MD5 a SHA-1.','Chapter 2: the birthday paradox, finding a collision in a shortened hash, MD5 and SHA-1.')],
+ [tx('Hesla','Passwords'),'14 min',tx('Kapitola 3: útok slovníkem, sůl, pomalý hash, jaké heslo zvolit.','Chapter 3: dictionary attack, salt, slow hash, choosing a password.')],
+ [tx('Kontrola souboru','File check'),'8 min',tx('Kapitola 4: ukázkový a podvržený soubor, příkazy v systému.','Chapter 4: sample and forged file, system commands.')]],
+NOTES:[tx('Všechny výpočty běží v prohlížeči, texty, hesla ani soubory se nikam neodesílají.','All computing runs in the browser; texts, passwords and files are sent nowhere.'),tx('Hesla v kapitole 3 jsou vymyšlená. Žáci by do aplikace neměli psát svá skutečná hesla, zvlášť při promítání.','The passwords in chapter 3 are made up. Pupils should not type their real passwords into the app, especially on the projector.'),tx('Elektronický podpis a certifikáty aplikace neřeší.','The app does not cover electronic signatures and certificates.')],
+F:[[['SHA-256',tx('libovolná data → 256 bitů','any data → 256 bits')]],[[tx('Kolize (narozeninový paradox)','Collision (birthday paradox)'),tx('asi 2^(n/2) pokusů pro otisk o n bitech','about 2^(n/2) tries for an n-bit hash')]],[[tx('Uložené heslo','Stored password'),tx('sůl, PBKDF2(heslo, sůl, opakování)','salt, PBKDF2(password, salt, iterations)')]],[[tx('Kontrola','Check'),tx('SHA-256(stažený soubor) = zveřejněný otisk','SHA-256(downloaded file) = published hash')]]],
+GL:[
+ [tx('Hashovací funkce','Hash function'),tx('Funkce, která z libovolných dat spočítá otisk pevné délky.','A function computing a fixed-length hash from any data.'),[0,1,2,3]],
+ [tx('Otisk (hash, digest)','Hash (digest)'),tx('Výsledek hashovací funkce, například 256 bitů u SHA-256.','The result of a hash function, for example 256 bits for SHA-256.'),[0,1,2,3]],
+ ['SHA',tx('Secure Hash Algorithm, rodina hashovacích funkcí normalizovaná americkým NIST (SHA-1, SHA-2, SHA-3).','Secure Hash Algorithm, a family of hash functions standardised by the US NIST (SHA-1, SHA-2, SHA-3).'),[0,1]],
+ [tx('Lavinový efekt','Avalanche effect'),tx('Malá změna vstupu změní zhruba polovinu bitů otisku.','A small input change flips about half the hash bits.'),[1]],
+ [tx('Kolize','Collision'),tx('Dva různé vstupy se stejným otiskem.','Two different inputs with the same hash.'),[1]],
+ [tx('Sůl','Salt'),tx('Náhodný řetězec přidaný k heslu před výpočtem otisku, pro každého uživatele jiný.','A random string added to a password before hashing, different for each user.'),[2]],
+ ['PBKDF2',tx('Záměrně pomalá funkce pro hesla, mnohokrát opakuje HMAC-SHA-256.','A deliberately slow password function repeating HMAC-SHA-256 many times.'),[2]],
+ [tx('Útok slovníkem','Dictionary attack'),tx('Zkoušení otisků běžných hesel a hledání shody.','Trying hashes of common passwords and looking for a match.'),[2]],
+ [tx('Kontrolní součet (checksum)','Checksum'),tx('Otisk zveřejněný ke stahovanému souboru.','A hash published for a downloadable file.'),[3]]],
+SRC:[[A('https://csrc.nist.gov/pubs/fips/180-4/upd1/final','NIST FIPS 180-4: Secure Hash Standard')],[A('https://shattered.io/','SHAttered: první kolize SHA-1 (2017)')],[A('https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html','OWASP: Password Storage Cheat Sheet')],[A('https://csrc.nist.gov/pubs/fips/180-4/upd1/final','NIST FIPS 180-4')]],
+D:{}};
+</script>
+<script>
+/* ===== Lab Pro: profil obrazovky, projekční režim, strukturovaná nápověda, okno Pro učitele, popisy grafů ===== */
+(function(){
+const C=window.LXC,NS=C.ns;
+/* ---- styly ---- */
+const st=document.createElement('style');st.textContent=`
+.lxd{position:fixed;inset:0;z-index:50;background:rgba(10,9,7,.6);display:grid;place-items:center;padding:2rem}
+.lxd[hidden]{display:none}
+.lxd .dlg{width:min(54rem,100%);max-height:100%;overflow:auto;background:var(--card);color:var(--ink);border-radius:1.2rem;box-shadow:0 2rem 5rem rgba(0,0,0,.5);padding:1.6rem 2rem 1.8rem;user-select:text;-webkit-user-select:text}
+.lxd h2{margin:0 0 .2rem;font:800 1.6rem/1.15 var(--f-head)}
+.lxd .kap{font:700 .7rem/1 var(--f-head);letter-spacing:.2em;text-transform:uppercase;color:var(--orange-t)}
+.lxd h3{margin:1.1rem 0 .3rem;font:700 .8rem/1 var(--f-head);letter-spacing:.14em;text-transform:uppercase;color:var(--orange-t)}
+.lxd p,.lxd li{font-size:1.02rem;line-height:1.45;color:var(--ink2);margin:.25rem 0}
+.lxd ul{margin:.2rem 0;padding-left:1.3rem}.lxd b{color:var(--ink)}
+.lxd .x{float:right;margin:-.3rem -.6rem 0 1rem;width:2.8rem;height:2.8rem;border-radius:50%;background:var(--bg);font:700 1.2rem/1 var(--f-head)}
+.lxd .opt{display:block;width:100%;text-align:left;margin:.4rem 0;padding:.65rem 1rem;border-radius:.9rem;background:var(--bg);box-shadow:inset 0 0 0 .13rem var(--line2)}
+.lxd .opt.on{box-shadow:inset 0 0 0 .2rem var(--orange);background:var(--orange-soft)}
+.lxd .opt b{display:block;font:700 1.05rem/1.2 var(--f-head)}
+.lxd .opt span{display:block;margin-top:.15rem;font-size:.92rem;line-height:1.35;color:var(--ink2)}
+.lxd .chp{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.3rem 0}
+.lxd .chp button{padding:.6rem .8rem;border-radius:.9rem;background:var(--bg);box-shadow:inset 0 0 0 .13rem var(--line2);font:700 .95rem/1.1 var(--f-head)}
+.lxd .chp button.on{background:var(--ink);color:var(--card);box-shadow:none}
+.lxd .det{margin-top:.8rem;padding:.7rem .9rem;border-radius:.9rem;background:var(--bg);font-size:.92rem;line-height:1.4;color:var(--ink2)}
+.lxd table{width:100%;border-collapse:collapse;margin:.3rem 0;font-size:.95rem}
+.lxd td,.lxd th{padding:.4rem .5rem;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top;color:var(--ink2)}
+.lxd th{font:700 .8rem/1.2 var(--f-head);color:var(--ink)}
+.lxh{margin:1.2rem 0 .2rem!important;font:700 1.12rem/1.25 var(--f-head)!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink)!important;scroll-margin-top:.5rem}
+.fb{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:.5rem;margin:.7rem 0 .2rem}
+.fbox{padding:.55rem .8rem;border-radius:.8rem;background:var(--bg);font:500 .9rem/1.4 var(--f-mono);color:var(--ink);border-left:.25rem solid var(--orange)}
+.fbox b{display:block;font:700 .66rem/1.2 var(--f-head);letter-spacing:.14em;text-transform:uppercase;color:var(--orange-t);margin-bottom:.2rem}
+.toc{display:flex;flex-wrap:wrap;gap:.35rem .45rem;margin:.6rem 0 .1rem}
+.toc button,.lnk{padding:.35rem .75rem;border-radius:1rem;background:var(--bg);font:600 .85rem/1 var(--f-head)}
+.lnk{margin-top:.2rem}
+.gl{margin:.3rem 0}.gl dt{font-weight:700;color:var(--ink);font-size:1rem}.gl dd{margin:0 0 .4rem;color:var(--ink2);font-size:.98rem;line-height:1.4}
+.srcl{font-size:.92rem}.srcl a{color:var(--orange-t);text-decoration:underline}.srcn{font-size:.85rem}
+/* hlavička: dvě tlačítka navíc */
+.top{gap:1rem}.tab-b{padding:.5rem .4rem .55rem}.tab-b .nm{font-size:.88rem}.ib{width:2.8rem;height:2.8rem}.lang{height:2.8rem}.lang button{height:2.3rem;padding:0 .65rem}
+html{--z:1}html[data-proj]{--z:1.15;--grid:rgba(244,241,234,.16);--grid2:rgba(244,241,234,.34)}
+`;document.head.appendChild(st);
+/* ---- profil a projekční režim ---- */
+const PROF={panel:{proj:true},monitor:{proj:false}};
+const PN={panel:{n:tx('Panel ve třídě','Classroom panel'),s:tx('Zrcadlení z počítače na interaktivní panel 4K, světlá třída, diváci 6 až 8 m daleko. Větší písmo a výraznější čáry. Výchozí volba.','Mirrored from a computer to a 4K interactive panel, bright classroom, viewers 6 to 8 m away. Larger text and stronger lines. Default.')},
+ monitor:{n:tx('Monitor','Monitor'),s:tx('Běžný monitor (například 24 palců) nebo notebook, práce zblízka.','An ordinary monitor (for example 24 inch) or a laptop, working up close.')}};
+S.prof='panel';S.proj=false;
+function applyProj(on){S.proj=!!on;document.documentElement.toggleAttribute('data-proj',!!on);PZ=on?1.12:1;try{readC()}catch(e){}}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(NS+'-'+k);if(v===null)localStorage.removeItem(NS+'-'+k);else localStorage.setItem(NS+'-'+k,v)}catch(e){return null}}
+function applyProfile(id,explicit){if(!PROF[id])id='panel';S.prof=id;ls('prof',id);if(explicit)ls('proj',null);applyProj(PROF[id].proj)}
+function detect(){const d=window.devicePixelRatio||1;return{w:Math.round((screen.width||0)*d),h:Math.round((screen.height||0)*d),dpr:d}}
+{const p=ls('prof'),j=ls('proj');applyProfile(PROF[p]?p:'panel',false);if(j==='1'||j==='0')applyProj(j==='1')}
+/* ---- dialogy ---- */
+const $0=document.querySelector.bind(document);
+function mk(id){const d=document.createElement('div');d.id=id;d.className='lxd';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.innerHTML='<div class="dlg"></div>';($0('.app')||document.body).appendChild(d);return d}
+const dP=mk('lxprof'),dT=mk('lxtch');
+const helpEl=()=>$0('#hlp')||$0('#help');
+function closeHelp(){const h=helpEl();if(h&&!h.hidden)ACT.help()}
+const nfx=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+function renderProf(){
+ const d=detect();
+ dP.firstChild.innerHTML=`<button class="x" data-act="lxprof" aria-label="${tx('Zavřít','Close')}">✕</button>
+ <div class="kap">${tx('nastavení','settings')}</div><h2>${tx('Obrazovka a promítání','Screen and projection')}</h2>
+ <h3>${tx('Kde se aplikace promítá','Where the app is shown')}</h3>
+ ${Object.keys(PROF).map(id=>`<button class="opt${S.prof===id?' on':''}" data-act="lxprofset" data-v="${id}"><b>${PN[id].n}</b><span>${PN[id].s}</span></button>`).join('')}
+ <h3>${tx('Projekční režim','Projection mode')}</h3>
+ <div class="chp"><button class="${S.proj?'on':''}" data-act="lxproj" data-v="1">${tx('Zapnuto: větší písmo a čáry','On: larger text and lines')}</button><button class="${S.proj?'':'on'}" data-act="lxproj" data-v="0">${tx('Vypnuto','Off')}</button></div>
+ <div class="det">${tx(`Prohlížeč hlásí: ${nfx(d.w)}×${nfx(d.h)} bodů · zvětšení ${String(Math.round(d.dpr*100)/100).replace('.',',')}×. Aplikace se přizpůsobí velikosti okna v poměru 16:9, na 4K i Full HD.`,`The browser reports: ${nfx(d.w)}×${nfx(d.h)} dots · scaling ${Math.round(d.dpr*100)/100}×. The app adapts to the window size at 16:9, on 4K and Full HD alike.`)}</div>`;
+}
+function renderTch(){
+ dT.firstChild.innerHTML=`<button class="x" data-act="lxtch" aria-label="${tx('Zavřít','Close')}">✕</button>
+ <div class="kap">${tx('pro učitele','for teachers')}</div><h2>${tx('Předvolby a postup hodiny','Presets and lesson flow')}</h2>
+ <h3>${tx('Předvolby jedním klepnutím','One-tap presets')}</h3>
+ ${C.PRE.map((p,i)=>`<button class="opt" data-act="lxtchgo" data-v="${i}"><b>${p.t}</b><span>${p.d}</span></button>`).join('')}
+ <h3>${tx('Doporučený postup','Suggested flow')} (${C.min})</h3>
+ <table><tr><th>#</th><th>${tx('Téma','Topic')}</th><th>${tx('Čas','Time')}</th><th>${tx('Co ukázat','What to show')}</th></tr>${C.PLAN.map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
+ <h3>${tx('Poznámky','Notes')}</h3><ul>${C.NOTES.map(n=>`<li>${n}</li>`).join('')}<li>${tx('Ovládání: klávesy ← a → přepínají kapitoly, tlačítko ? otevře vysvětlení, tlačítko obrazovky nastaví promítání.','Controls: the ← and → keys switch chapters, the ? button opens the explanation, the screen button sets projection.')}</li></ul>`;
+}
+let oP=false,oT=false;
+function setP(v){oP=v;dP.hidden=!v;if(v){closeHelp();if(oT)setT(false);renderProf();dP.querySelector('.x').focus()}else $0('#bProf').focus()}
+function setT(v){oT=v;dT.hidden=!v;if(v){closeHelp();if(oP)setP(false);renderTch();dT.querySelector('.x').focus()}else $0('#bTch').focus()}
+ACT.lxprof=()=>setP(!oP);ACT.lxtch=()=>setT(!oT);
+ACT.lxprofset=v=>{applyProfile(v,true);renderProf();refresh()};
+ACT.lxproj=v=>{applyProj(v==='1');ls('proj',v==='1'?'1':'0');renderProf();refresh()};
+ACT.lxtchgo=v=>{C.PRE[+v].f();setT(false);refresh()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(oP)setP(false);if(oT)setT(false)}});
+[dP,dT].forEach(d=>d.addEventListener('click',e=>{if(e.target===d){oP&&setP(false);oT&&setT(false)}}));
+window.addEventListener('keydown',e=>{if((oP||oT)&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))e.stopPropagation()},true);
+/* tlačítka v záhlaví */
+{const tools=$0('.tools'),h=$0('#bHelp')||$0('#bHlp');
+ const mkb=(id,act,svg,t)=>{const b=document.createElement('button');b.className='ib';b.id=id;b.dataset.act=act;b.innerHTML='<svg viewBox="0 0 24 24">'+svg+'</svg>';b.title=t;b.setAttribute('aria-label',t);tools.insertBefore(b,h||tools.firstChild)};
+ mkb('bTch','lxtch','<path d="M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5M22 9v6"/>',tx('Pro učitele: předvolby a postup','For teachers: presets and flow'));
+ mkb('bProf','lxprof','<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/>',tx('Obrazovka a promítání','Screen and projection'));{const hp=$0('#bHelp')||$0('#bHlp'),tc=$0('#bTch'),pr=$0('#bProf');if(hp&&tc&&pr){tools.insertBefore(hp,tc);pr.after(tc)}}}
+/* ---- strukturovaná nápověda: úprava hotového okna ---- */
+let allGl=false;
+const hc=()=>$0('#hlp .box')||$0('#help .dlg');
+function enhance(){
+ const c=hc();if(!c||!c.parentElement||c.parentElement.hidden||c.querySelector('.toc'))return;
+ const n=S.tab,h2=c.querySelector('h2');if(!h2)return;
+ const hs=[...c.querySelectorAll('h3')].filter(h=>!h.closest('.fb'));
+ hs.forEach((h,k)=>{h.id='lxs'+k;h.classList.add('lxh');h.textContent=(C.num?(n+1)+'.'+(k+1):(k+1)+'.')+' '+h.textContent});
+ const toc=hs.map(h=>`<button data-act="lxgo" data-v="${h.id}">${h.textContent.replace(/^[\d.]+\s/,'')}</button>`).join('')+`<button data-act="lxgo" data-v="lxG">${tx('Slovníček','Glossary')}</button>`+((C.SRC[n]||[]).length?`<button data-act="lxgo" data-v="lxS">${tx('Zdroje','Sources')}</button>`:'');
+ const fb=(C.F[n]||[]).map(f=>`<div class="fbox"><b>${f[0]}</b>${f[1].replace(/\n/g,'<br>')}</div>`).join('');
+ h2.insertAdjacentHTML('afterend',`<div class="toc" aria-label="${tx('Obsah','Contents')}">${toc}</div>${fb?`<div class="fb">${fb}</div>`:''}`);
+ const gl=C.GL.filter(g=>allGl||g[2].includes(n)),src=C.SRC[n]||[];
+ const anchor=c.querySelector('.pl')||c.querySelector('.nav');
+ const html=`<h3 id="lxG" class="lxh">${tx('Slovníček','Glossary')}${allGl?'':' · '+tx('této kapitoly','of this chapter')}</h3><dl class="gl">${gl.map(g=>`<dt>${g[0]}</dt><dd>${g[1]}</dd>`).join('')}</dl><button class="lnk" data-act="lxgl">${allGl?tx('Jen pojmy této kapitoly','Only this chapter\'s terms'):tx('Zobrazit celý slovníček','Show the whole glossary')}</button>`+(src.length?`<h3 id="lxS" class="lxh">${tx('Zdroje','Sources')}</h3><ul class="srcl">${src.map(s=>`<li>${s}</li>`).join('')}</ul><p class="srcn">${tx('Obsah vychází z těchto zdrojů, nebyl znovu porovnán s jejich textem.','The content is based on these sources and was not re-checked against their text.')}</p>`:'');
+ anchor?anchor.insertAdjacentHTML('beforebegin',html):c.insertAdjacentHTML('beforeend',html);
+}
+ACT.lxgo=v=>{const e=document.getElementById(v);e&&e.scrollIntoView({block:'start'})};
+ACT.lxgl=()=>{allGl=!allGl;ACT.hnav('0');requestAnimationFrame(()=>ACT.lxgo('lxG'))};
+['help','hnav'].forEach(k=>{const f=ACT[k];ACT[k]=function(){const r=f.apply(this,arguments);enhance();return r}});
+/* ---- popisy grafů pro čtečky ---- */
+function a11y(){
+ Object.keys(C.D).forEach(id=>{const c=document.getElementById(id);if(c){c.setAttribute('role','img');try{c.setAttribute('aria-label',C.D[id]())}catch(e){}}});
+}
+const _sync=window.sync;window.sync=sync=function(){_sync();a11y()};
+/* GL má u pojmu [cs,en] jako tx() texty, v lang už je rozhodnuto */
+})();
+</script>
+<script>boot();</script>
+</body>
+</html>
