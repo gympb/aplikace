@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>RSA Key Generator</title>
-<meta name="description" content="Generátor páru klíčů RSA: veřejný a soukromý klíč o síle 1024 až 4096 bitů ve formátu PEM, ke zkopírování a stažení. Klíče vznikají jen v prohlížeči. Určeno zejména velké dotykové panely. Pro mobily nevhodné.">
+<meta name="description" content="Generátor páru klíčů RSA o síle 1024 až 4096 bitů ve formátu PEM, šifrování textu veřejným nebo soukromým klíčem a dešifrování druhým klíčem z páru. Vše probíhá jen v prohlížeči. Určeno zejména velké dotykové panely. Pro mobily nevhodné.">
 <meta name="author" content="Ivo Bešťák">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/fonty/fonty.css">
@@ -191,6 +191,12 @@ html{font-size:clamp(9px,1.9vw,22px)}body{overflow:auto}.app{height:auto;min-hei
 .chip{min-height:2.8rem}
 table.t tr.cur td{background:var(--orange-soft)}
 table.t th.r{text-align:right}
+.card.io{display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:.9rem 1.1rem}
+.card.io>div{min-width:0;display:flex;flex-direction:column;gap:.35rem}
+.card.io .ta{min-height:9rem;flex:1}
+.ta.mono{font:500 calc(.85rem*var(--z))/1.35 var(--f-mono);word-break:break-all}
+.ta.key{font:500 calc(.8rem*var(--z))/1.35 var(--f-mono);white-space:pre;overflow:auto}
+.side .box{max-height:none}
 table.t td.bad{color:var(--bad);font-weight:700}
 .an h4 .k{font:600 calc(.85rem*var(--z))/1 var(--f-mono);opacity:.7;margin-left:.6rem}
 .warn{border-radius:1rem;padding:.7rem .9rem;background:var(--orange-soft);font-size:calc(.92rem*var(--z));line-height:1.4}
@@ -213,7 +219,7 @@ table.t td.bad{color:var(--bad);font-weight:700}
 <meta property="og:site_name" content="gymplikace">
 <meta property="og:locale" content="cs_CZ">
 <meta property="og:title" content="RSA Key Generator">
-<meta property="og:description" content="Generátor páru klíčů RSA: veřejný a soukromý klíč o síle 1024 až 4096 bitů ve formátu PEM, ke zkopírování a stažení. Klíče vznikají jen v prohlížeči. Určeno zejména velké dotykové panely. Pro mobily nevhodné.">
+<meta property="og:description" content="Generátor páru klíčů RSA o síle 1024 až 4096 bitů ve formátu PEM, šifrování textu veřejným nebo soukromým klíčem a dešifrování druhým klíčem z páru. Vše probíhá jen v prohlížeči. Určeno zejména velké dotykové panely. Pro mobily nevhodné.">
 <meta property="og:url" content="https://aplikace.gympb.cz/rsa-key-generator/">
 <meta property="og:image" content="https://aplikace.gympb.cz/rsa-key-generator/nahled.png">
 <meta property="og:image:width" content="1200">
@@ -455,6 +461,122 @@ OUT.view=()=>{
  <p>${tx('Obsahuje d, prvočísla p a q a další pomocná čísla. Na projekci je skrytý, aby ho třída neviděla.','Holds d, the primes p and q and further helper numbers. It is hidden on the projector so the class does not see it.')}</p>`};
 </script>
 <script>
+/* ================================================================
+   ŠIFROVÁNÍ A DEŠIFROVÁNÍ
+   ================================================================ */
+const KC=new Map();
+function pemParse(t){
+ const m=/-----BEGIN ([A-Z ]+)-----([\s\S]*?)-----END \1-----/.exec(t||'');if(!m)return null;
+ try{return{label:m[1],der:b64u2bytes(m[2].replace(/\s+/g,''))}}catch(e){return null}
+}
+async function loadKey(t){
+ const s=(t||'').trim();if(!s)return{err:'empty'};
+ if(KC.has(s))return KC.get(s);
+ const p=pemParse(s);let r;
+ if(!p)r={err:tx('Tohle není klíč ve formátu PEM. Vlož celý text včetně řádků BEGIN a END.','This is not a PEM key. Paste the whole text including the BEGIN and END lines.')};
+ else if(p.label==='RSA PUBLIC KEY'||p.label==='RSA PRIVATE KEY')r={err:tx('Klíč je ve starším tvaru PKCS #1. Aplikace čte tvary PUBLIC KEY a PRIVATE KEY, jaké vytváří kapitola 1.','The key uses the older PKCS #1 form. The app reads the PUBLIC KEY and PRIVATE KEY forms that chapter 1 creates.')};
+ else if(p.label!=='PUBLIC KEY'&&p.label!=='PRIVATE KEY')r={err:tx(`Neznámý typ „${p.label}“. Očekávám PUBLIC KEY nebo PRIVATE KEY.`,`Unknown type “${p.label}”. PUBLIC KEY or PRIVATE KEY expected.`)};
+ else try{
+  const pub=p.label==='PUBLIC KEY';
+  const ck=await crypto.subtle.importKey(pub?'spki':'pkcs8',p.der,{name:'RSA-OAEP',hash:'SHA-256'},true,[pub?'encrypt':'decrypt']);
+  const j=await crypto.subtle.exportKey('jwk',ck),g=k=>j[k]?bytes2big(b64u2bytes(j[k])):null;
+  r={type:pub?'pub':'priv',ck,n:g('n'),e:g('e'),d:g('d'),p:g('p'),q:g('q'),dp:g('dp'),dq:g('dq'),qi:g('qi')};r.k=Math.ceil(bitLen(r.n)/8);r.bits=bitLen(r.n);
+ }catch(e){r={err:tx('Klíč se nepodařilo načíst. Není to klíč RSA, nebo je text poškozený.','The key could not be loaded. It is not an RSA key or the text is damaged.')}}
+ KC.set(s,r);return r;
+}
+function privOp(K,m){const m1=modPow(m%K.p,K.dp,K.p),m2=modPow(m%K.q,K.dq,K.q),h=mod(K.qi*(m1-m2),K.p);return m2+h*K.q}
+const concat=a=>{const n=a.reduce((s,b)=>s+b.length,0),u=new Uint8Array(n);let o=0;a.forEach(b=>{u.set(b,o);o+=b.length});return u};
+async function rsaEncrypt(K,bytes){
+ const out=[];
+ if(K.type==='pub'){const ch=K.k-66;for(let i=0;i<Math.max(1,bytes.length);i+=ch)out.push(new Uint8Array(await crypto.subtle.encrypt({name:'RSA-OAEP'},K.ck,bytes.subarray(i,i+ch))))}
+ else{const ch=K.k-11;for(let i=0;i<Math.max(1,bytes.length);i+=ch){const d=bytes.subarray(i,i+ch),em=new Uint8Array(K.k);em[1]=1;em.fill(255,2,K.k-d.length-1);em[K.k-d.length-1]=0;em.set(d,K.k-d.length);out.push(big2bytes(privOp(K,bytes2big(em)),K.k))}}
+ return{u:concat(out),blocks:out.length};
+}
+async function rsaDecrypt(K,u){
+ if(u.length%K.k)return{err:tx(`Délka šifry (${u.length} B) neodpovídá klíči, který má bloky po ${K.k} B. Klíč nepatří k šifře, nebo šifra není celá.`,`The ciphertext length (${u.length} B) does not fit the key, which uses ${K.k}-byte blocks. The key does not belong to the ciphertext, or the ciphertext is incomplete.`)};
+ const parts=[];
+ if(K.type==='priv'){
+  try{for(let i=0;i<u.length;i+=K.k)parts.push(new Uint8Array(await crypto.subtle.decrypt({name:'RSA-OAEP'},K.ck,u.subarray(i,i+K.k))))}
+  catch(e){return{err:tx('Dešifrování selhalo. Šifra nevznikla veřejným klíčem z tohoto páru. Šifra vytvořená soukromým klíčem se dešifruje veřejným klíčem.','Decryption failed. The ciphertext was not made with the public key of this pair. A ciphertext made with a private key is decrypted with the public key.')}}
+ }else{
+  for(let i=0;i<u.length;i+=K.k){const c=bytes2big(u.subarray(i,i+K.k));if(c>=K.n)return{err:tx('Šifra nepatří k tomuto klíči.','The ciphertext does not belong to this key.')};
+   const em=big2bytes(modPow(c,K.e,K.n),K.k);let j=2;while(j<em.length&&em[j]===255)j++;
+   if(em[0]!==0||em[1]!==1||j<10||em[j]!==0)return{err:tx('Dešifrování selhalo. Šifra nevznikla soukromým klíčem z tohoto páru. Šifra vytvořená veřejným klíčem se dešifruje soukromým klíčem.','Decryption failed. The ciphertext was not made with the private key of this pair. A ciphertext made with a public key is decrypted with the private key.')};
+   parts.push(em.subarray(j+1))}
+ }
+ const r=utf8(concat(parts));return{text:r.t,ok:r.ok,len:concat(parts).length};
+}
+const keyLabel=K=>K.type==='pub'?tx('veřejný klíč','public key'):tx('soukromý klíč','private key');
+const schemeOf=(K,enc)=>K.type==='pub'?(enc?'RSA-OAEP (SHA-256)':'RSA PKCS #1 v1.5'):(enc?'RSA PKCS #1 v1.5':'RSA-OAEP (SHA-256)');
+
+/* stav kapitol 2 a 3 */
+const E2={key:'',text:tx('Ahoj, tohle je tajná zpráva pro informatiku.','Hello, this is a secret message for computer science.'),K:null,res:null,err:null,busy:false};
+const D3={key:'',c:'',K:null,res:null,err:null,busy:false};
+async function checkKey(o){const r=await loadKey(o.key);o.K=r&&!r.err?r:null;o.kerr=r&&r.err&&r.err!=='empty'?r.err:null;refresh()}
+function setTA(id,v){const t=$('#'+id);if(t)t.value=v}
+ACT.k1=(v,el)=>{const o=el.dataset.m==='3'?D3:E2,id=el.dataset.m==='3'?'d3k':'e2k';if(!S2.key){toast(tx('V kapitole 1 zatím není vygenerovaný klíč.','No key has been generated in chapter 1 yet.'));return}
+ o.key=v==='priv'?S2.key.priv:S2.key.pub;setTA(id,o.key);o.res=null;o.err=null;checkKey(o)};
+ACT.enc2=async()=>{const o=E2;if(o.busy)return;o.err=null;o.res=null;
+ const K=await loadKey(o.key);if(!K||K.err){o.err=K&&K.err!=='empty'?K.err:tx('Nejdřív vlož klíč.','Paste a key first.');refresh();return}
+ o.busy=true;refresh();try{const bytes=enc.encode(o.text);const r=await rsaEncrypt(K,bytes);o.res={b64:bytes2b64(r.u),blocks:r.blocks,len:bytes.length,cl:r.u.length,type:K.type,bits:K.bits,scheme:schemeOf(K,true)}}
+ catch(e){o.err=tx('Šifrování selhalo: ','Encryption failed: ')+(e&&e.message||e)}o.busy=false;refresh()};
+ACT.cp2=()=>{if(E2.res)copy(E2.res.b64,tx('Šifra','The ciphertext'))};
+ACT.to3=()=>{if(!E2.res)return;D3.c=E2.res.b64;D3.res=null;D3.err=null;go(2);setTA('d3c',D3.c);toast(tx('Šifra je vložená. Teď vlož klíč, kterým se má dešifrovat.','The ciphertext is pasted. Now paste the key to decrypt with.'))};
+ACT.dec3=async()=>{const o=D3;if(o.busy)return;o.err=null;o.res=null;
+ const K=await loadKey(o.key);if(!K||K.err){o.err=K&&K.err!=='empty'?K.err:tx('Nejdřív vlož klíč.','Paste a key first.');refresh();return}
+ let u;try{u=b64u2bytes(o.c.replace(/\s+/g,''));if(!u.length)throw 0}catch(e){o.err=tx('Šifra musí být text v Base64, jak ho vytvoří kapitola 2.','The ciphertext must be Base64 text as chapter 2 creates it.');refresh();return}
+ o.busy=true;refresh();const r=await rsaDecrypt(K,u);o.busy=false;
+ if(r.err)o.err=r.err;else o.res={...r,type:K.type,bits:K.bits,scheme:schemeOf(K,false)};refresh()};
+ACT.cp3=()=>{if(D3.res)copy(D3.res.text,tx('Text','The text'))};
+ACT.clr=v=>{if(v==='2'){E2.key='';E2.K=null;E2.kerr=null;E2.res=null;E2.err=null;setTA('e2k','')}else{D3.key='';D3.c='';D3.K=null;D3.kerr=null;D3.res=null;D3.err=null;setTA('d3k','');setTA('d3c','')}refresh()};
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='e2k'){E2.key=t.value;E2.res=null;checkKey(E2)}if(t.id==='e2t'){E2.text=t.value;E2.res=null;refresh()}
+ if(t.id==='d3k'){D3.key=t.value;D3.res=null;checkKey(D3)}if(t.id==='d3c'){D3.c=t.value;D3.res=null;refresh()}});
+const kinfo=o=>{if(o.kerr)return `<div class="box bad"><p class="n">${o.kerr}</p></div>`;if(!o.K)return `<p class="n">${tx('Vlož klíč PEM, nebo ho převezmi z kapitoly 1.','Paste a PEM key or take it from chapter 1.')}</p>`;
+ return `<div class="box ok"><p class="n"><b>${keyLabel(o.K)}</b> · RSA ${o.K.bits}</p></div>`};
+const take1=n=>`<div class="lbl">${tx('Převzít z kapitoly 1','Take from chapter 1')}</div><div class="row"><button class="btn sec" data-act="k1" data-m="${n}" data-v="pub">${tx('Veřejný klíč','Public key')}</button><button class="btn sec" data-act="k1" data-m="${n}" data-v="priv">${tx('Soukromý klíč','Private key')}</button></div>`;
+const KEYPH=tx('-----BEGIN PUBLIC KEY-----\n…\n-----END PUBLIC KEY-----','-----BEGIN PUBLIC KEY-----\n…\n-----END PUBLIC KEY-----');
+TABS.push({kap:'2',name:tx('Šifrování','Encryption'),side:'27rem',
+ build(){return `<div class="split"><div class="col">
+  <div class="card io"><div><div class="lbl">${tx('Otevřený text','Plain text')}</div><textarea class="ta" id="e2t" maxlength="2000" spellcheck="false">${esc(E2.text)}</textarea></div>
+   <div><div class="lbl">${tx('Klíč (PEM)','Key (PEM)')}</div><textarea class="ta key" id="e2k" spellcheck="false" placeholder="${esc(KEYPH)}"></textarea></div></div>
+  <div class="scope grow"><div class="an" data-o="v2"></div><div class="tag" id="tag2"></div><div class="badge" id="bd2"></div></div></div>
+ <aside class="side card">
+  ${take1(2)}<div data-o="ki2"></div>
+  <button class="btn" data-act="enc2">${tx('Zašifrovat','Encrypt')}</button>
+  <div class="row"><button class="btn sec" data-act="cp2">${tx('Kopírovat šifru','Copy ciphertext')}</button><button class="btn sec" data-act="to3">${tx('Do kapitoly 3','To chapter 3')} →</button></div>
+  <button class="btn sec" data-act="clr" data-v="2">${tx('Vymazat klíč','Clear the key')}</button>
+  <div data-o="sch2"></div>
+ </aside></div>`},
+ render(){SUBT(2,`<i></i>${tx('Šifrování','Encryption')}`,E2.res?`${E2.res.scheme} · RSA ${E2.res.bits}`:'')}});
+TABS.push({kap:'3',name:tx('Dešifrování','Decryption'),side:'27rem',
+ build(){return `<div class="split"><div class="col">
+  <div class="card io"><div><div class="lbl">${tx('Šifra (Base64)','Ciphertext (Base64)')}</div><textarea class="ta mono" id="d3c" spellcheck="false" placeholder="${tx('Vlož šifru z kapitoly 2','Paste the ciphertext from chapter 2')}"></textarea></div>
+   <div><div class="lbl">${tx('Klíč (PEM)','Key (PEM)')}</div><textarea class="ta key" id="d3k" spellcheck="false" placeholder="${esc(KEYPH)}"></textarea></div></div>
+  <div class="scope grow"><div class="an" data-o="v3"></div><div class="tag" id="tag3"></div><div class="badge" id="bd3"></div></div></div>
+ <aside class="side card">
+  ${take1(3)}<div data-o="ki3"></div>
+  <button class="btn" data-act="dec3">${tx('Dešifrovat','Decrypt')}</button>
+  <button class="btn sec" data-act="cp3">${tx('Kopírovat text','Copy text')}</button>
+  <button class="btn sec" data-act="clr" data-v="3">${tx('Vymazat','Clear')}</button>
+  <div data-o="sch3"></div>
+ </aside></div>`},
+ render(){SUBT(3,`<i></i>${tx('Dešifrování','Decryption')}`,D3.res?`${D3.res.scheme} · RSA ${D3.res.bits}`:'')}});
+OUT.ki2=()=>kinfo(E2);OUT.ki3=()=>kinfo(D3);
+OUT.sch2=()=>`<div class="warn">${E2.K?(E2.K.type==='pub'?tx('<b>Veřejným klíčem</b> vznikne tajná zpráva. Přečte ji jen majitel soukromého klíče. Použije se RSA-OAEP s náhodným doplněním, proto je šifra pokaždé jiná.','A <b>public key</b> makes a secret message. Only the private key owner can read it. RSA-OAEP with random padding is used, so the ciphertext differs every time.'):tx('<b>Soukromým klíčem</b> vznikne zpráva, kterou přečte kdokoli s veřejným klíčem. Prokazuje ale, kdo ji vytvořil. Použije se doplnění PKCS #1 v1.5, šifra je pokaždé stejná.','A <b>private key</b> makes a message anyone with the public key can read. But it proves who made it. PKCS #1 v1.5 padding is used, the ciphertext is the same every time.')):tx('Šifruje se tím klíčem, který vložíš: veřejným, nebo soukromým.','Encryption uses the key you paste: public or private.')}</div>`;
+OUT.sch3=()=>`<div class="warn">${tx('Dešifruje se druhým klíčem z páru. Šifru vytvořenou veřejným klíčem otevře soukromý, šifru vytvořenou soukromým otevře veřejný.','Decrypt with the other key of the pair. A ciphertext made with the public key opens with the private one, a ciphertext made with the private key opens with the public one.')}</div>`;
+OUT.v2=()=>{const o=E2;if(o.busy)return `<h4><span class="spin"></span>${tx('Šifruji…','Encrypting…')}</h4>`;
+ if(o.err)return `<h4>${tx('Nelze zašifrovat','Cannot encrypt')}</h4><p>${o.err}</p>`;
+ if(!o.res)return `<h4>${tx('Šifra','Ciphertext')}</h4><p>${tx('Napiš text, vlož klíč a klepni na Zašifrovat.','Write the text, paste a key and tap Encrypt.')}</p>`;
+ const r=o.res;return `<h4>${tx('Šifra','Ciphertext')}<span class="k">Base64 · ${r.scheme}</span></h4><div class="pemw"><div class="num">${r.b64}</div></div>
+ <p>${tx(`${nf(r.len)} B textu → ${nf(r.cl)} B šifry (${r.blocks} ${r.blocks===1?'blok':r.blocks<5?'bloky':'bloků'}), zašifrováno: ${r.type==='pub'?'veřejný klíč':'soukromý klíč'}.`,`${nf(r.len)} B of text → ${nf(r.cl)} B of ciphertext (${r.blocks} block${r.blocks===1?'':'s'}), encrypted with the ${r.type==='pub'?'public':'private'} key.`)}</p>`};
+OUT.v3=()=>{const o=D3;if(o.busy)return `<h4><span class="spin"></span>${tx('Dešifruji…','Decrypting…')}</h4>`;
+ if(o.err)return `<h4 style="color:var(--eva)">✗ ${tx('Nelze dešifrovat','Cannot decrypt')}</h4><p>${o.err}</p>`;
+ if(!o.res)return `<h4>${tx('Otevřený text','Plain text')}</h4><p>${tx('Vlož šifru a klíč a klepni na Dešifrovat.','Paste the ciphertext and a key and tap Decrypt.')}</p>`;
+ const r=o.res;return `<h4 style="color:#8FD3A8">✓ ${tx('Otevřený text','Plain text')}<span class="k">${r.scheme}</span></h4><div class="pemw"><div class="num" style="font-family:var(--f-body);font-size:calc(1.3rem*var(--z));word-break:normal;overflow-wrap:anywhere">${esc(r.text)||'∅'}</div></div>
+ <p>${tx(`Dešifrováno: ${r.type==='pub'?'veřejný klíč':'soukromý klíč'}, RSA ${r.bits}, ${nf(r.len)} B textu.`,`Decrypted with the ${r.type==='pub'?'public':'private'} key, RSA ${r.bits}, ${nf(r.len)} B of text.`)}</p>`};
+</script>
+<script>
 /* ========== záložky, start ========== */
 const ICON={
  theme:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg>',
@@ -474,7 +596,7 @@ ACT.full=()=>{if(document.fullscreenElement)document.exitFullscreen();else docum
 function boot(){
  try{const th=localStorage.getItem('rkg-theme');if(th==='dark'||th==='light')document.documentElement.dataset.theme=th}catch(e){}
  document.documentElement.lang=LANG;document.title='RSA Key Generator';
- $('meta[name=description]').content=tx('Generátor páru klíčů RSA: veřejný a soukromý klíč o síle 1024 až 4096 bitů ve formátu PEM, ke zkopírování a stažení. Klíče vznikají jen v prohlížeči. Určeno zejména velké dotykové panely. Pro mobily nevhodné.','RSA key pair generator: a public and a private key of 1024 to 4096 bits in PEM format, to copy and download. The keys are made only in the browser. Made for large touch panels. Not suitable for phones.');
+ $('meta[name=description]').content=tx('Generátor páru klíčů RSA o síle 1024 až 4096 bitů ve formátu PEM, šifrování textu veřejným nebo soukromým klíčem a dešifrování druhým klíčem z páru. Vše probíhá jen v prohlížeči. Určeno zejména velké dotykové panely. Pro mobily nevhodné.','RSA key pair generator of 1024 to 4096 bits in PEM format, encrypting text with the public or the private key and decrypting with the other key of the pair. Everything happens only in the browser. Made for large touch panels. Not suitable for phones.');
  {const hb=$('#bHelp');hb.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 5h16v11H4zM8 20h8M12 16v4M8 9h8M8 12h5"/></svg>';hb.setAttribute('aria-label',tx('Vysvětlení k této kapitole','Explanation of this chapter'));hb.title=hb.getAttribute('aria-label')}
  $('#tBack').textContent=tx('← Všechny školní aplikace','← All school apps');$('#tSub').textContent=tx('Gymnázium Příbram · Informatika','Gymnázium Příbram · Computer science');
  $('#tabs').setAttribute('aria-label',tx('Záložky','Tabs'));
@@ -503,16 +625,27 @@ function boot(){
 /* ===== nápověda ===== */
 (function(){
 const U=(a)=>'<ul>'+a.map(s=>'<li>'+s+'</li>').join('')+'</ul>';
-const TIT=[['Generátor páru klíčů RSA','RSA key pair generator']];
+const TIT=[['Generátor páru klíčů RSA','RSA key pair generator'],['Šifrování veřejným nebo soukromým klíčem','Encrypting with the public or the private key'],['Dešifrování druhým klíčem z páru','Decrypting with the other key of the pair']];
 const CH=[
  {a:tx('<p>Aplikace vytvoří skutečný pár klíčů RSA: <b>veřejný klíč</b>, který smíš rozdat komukoli, a <b>soukromý klíč</b>, který si necháš. Generuje je šifrovací modul prohlížeče (Web Crypto), stejně kvalitní jako v běžných programech. Klíče se nikam neodesílají.</p>','<p>The app creates a real RSA key pair: a <b>public key</b> you may hand to anyone and a <b>private key</b> you keep. The browser’s crypto module (Web Crypto) generates them, as good as in common software. The keys are not sent anywhere.</p>'),
-  x:[[['Co se děje při generování','What happens during generation'],tx('<p>Počítač najde dvě náhodná velká prvočísla p a q (každé o polovině zvolené délky), spočítá modul n = p · q, zvolí veřejný exponent e = 65 537 a dopočítá soukromý exponent d. Hledání prvočísel trvá pokaždé jinak dlouho.</p>','<p>The computer finds two random large primes p and q (each half the chosen length), computes the modulus n = p · q, chooses the public exponent e = 65,537 and computes the private exponent d. Finding the primes takes a different time each run.</p>')],
+  x:[[['Co se děje při generování','What happens during generation'],tx('<p>Počítač najde dvě náhodná velká prvočísla p a q, každé o polovině zvolené délky <b>v bitech</b>. U RSA 1024 má tedy každé prvočíslo 512 bitů, což je asi 155 desítkových číslic, a modul n 1024 bitů, asi 309 číslic. (Jeden bit odpovídá zhruba 0,3 desítkové číslice, protože log₁₀ 2 ≈ 0,301.) Pak spočítá modul n = p · q, zvolí veřejný exponent e = 65 537 a dopočítá soukromý exponent d. Hledání prvočísel trvá pokaždé jinak dlouho.</p>','<p>The computer finds two random large primes p and q, each half the chosen length <b>in bits</b>. For RSA 1024 each prime has 512 bits, about 155 decimal digits, and the modulus n has 1024 bits, about 309 digits. (One bit is roughly 0.3 decimal digits, because log₁₀ 2 ≈ 0.301.) It then computes the modulus n = p · q, chooses the public exponent e = 65,537 and computes the private exponent d. Finding the primes takes a different time each run.</p>')],
      [['Co jsou exponenty e a d','What the exponents e and d are'],tx('<p><b>Exponent</b> je mocnitel, tedy číslo, na které se umocňuje (ve 5³ je exponentem 3). RSA šifruje a dešifruje umocňováním se zbytkem po dělení modulem n:</p><ul><li><b>Veřejný exponent e</b> je součástí veřejného klíče (n, e). Šifruje se výpočtem c = m<sup>e</sup> mod n, kde m je zpráva převedená na číslo. Skoro všechny klíče mají e = 65 537 = 2<sup>16</sup> + 1: je to prvočíslo a má ve dvojkové soustavě jen dvě jedničky, takže výpočet je rychlý. Tajné na něm nic není.</li><li><b>Soukromý exponent d</b> je součástí soukromého klíče (n, d). Dešifruje se výpočtem m = c<sup>d</sup> mod n. Číslo d je zhruba stejně dlouhé jako n (u klíče 2048 bitů má kolem 617 číslic) a je tajné.</li></ul><p>Exponenty jsou spárované: d se spočítá tak, aby e · d dávalo po dělení číslem λ(n) (nebo φ(n) = (p − 1)(q − 1)) zbytek 1. Díky tomu se umocnění na e a na d navzájem ruší: (m<sup>e</sup>)<sup>d</sup> mod n = m. Bez znalosti p a q nelze d z veřejných n a e v rozumném čase spočítat.</p><p><b>Malý příklad:</b> p = 61, q = 53, n = 3 233, φ(n) = 3 120, e = 17, d = 2 753 (17 · 2 753 = 15 · 3 120 + 1). Zpráva 65 → 65<sup>17</sup> mod 3 233 = 2 790 → 2 790<sup>2 753</sup> mod 3 233 = 65.</p>','<p>An <b>exponent</b> is the power a number is raised to (in 5³ the exponent is 3). RSA encrypts and decrypts by raising to a power with the remainder after dividing by the modulus n:</p><ul><li>The <b>public exponent e</b> is part of the public key (n, e). Encryption computes c = m<sup>e</sup> mod n, where m is the message turned into a number. Almost all keys use e = 65,537 = 2<sup>16</sup> + 1: it is a prime with only two ones in binary, so computing is fast. Nothing about it is secret.</li><li>The <b>private exponent d</b> is part of the private key (n, d). Decryption computes m = c<sup>d</sup> mod n. The number d is about as long as n (around 617 digits for a 2048-bit key) and it is secret.</li></ul><p>The exponents form a pair: d is computed so that e · d leaves remainder 1 when divided by λ(n) (or φ(n) = (p − 1)(q − 1)). That is why raising to e and to d cancel each other out: (m<sup>e</sup>)<sup>d</sup> mod n = m. Without knowing p and q, d cannot be computed from the public n and e in reasonable time.</p><p><b>A small example:</b> p = 61, q = 53, n = 3,233, φ(n) = 3,120, e = 17, d = 2,753 (17 · 2,753 = 15 · 3,120 + 1). Message 65 → 65<sup>17</sup> mod 3,233 = 2,790 → 2,790<sup>2,753</sup> mod 3,233 = 65.</p>')],
      [['Formát PEM','The PEM format'],tx('<p>Klíče jsou textové soubory PEM: binární data zapsaná v Base64 mezi řádky BEGIN a END. Veřejný klíč je ve tvaru <code>PUBLIC KEY</code> (SPKI), soukromý <code>PRIVATE KEY</code> (PKCS #8). Tyto soubory přečte například OpenSSL, programovací jazyky i šifrovací knihovny.</p>','<p>The keys are PEM text files: binary data written in Base64 between BEGIN and END lines. The public key uses <code>PUBLIC KEY</code> (SPKI), the private key <code>PRIVATE KEY</code> (PKCS #8). OpenSSL, programming languages and crypto libraries read these files.</p>')],
      [['Jak klíč prohlédnout','How to inspect a key'],tx('<p>Uložené klíče si můžeš rozepsat v OpenSSL: <code>openssl pkey -in rsa-2048-private.pem -text -noout</code> ukáže n, e, d, p a q, <code>openssl pkey -pubin -in rsa-2048-public.pem -text -noout</code> jen veřejnou část.</p>','<p>You can dump saved keys with OpenSSL: <code>openssl pkey -in rsa-2048-private.pem -text -noout</code> shows n, e, d, p and q, <code>openssl pkey -pubin -in rsa-2048-public.pem -text -noout</code> only the public part.</p>')],
      [['Bezpečnost','Security'],tx('<p>Soukromý klíč nikomu neposílej a neukazuj. Stažený soubor není chráněný heslem, ulož ho tam, kam se nikdo jiný nedostane. Pro výuku stačí 2048 bitů. Klíče z této stránky slouží k výuce a zkouškám.</p>','<p>Never send or show the private key to anyone. The downloaded file is not password-protected, keep it where no one else can reach it. 2048 bits is enough for teaching. Keys from this page are for teaching and experiments.</p>')]],
   c:U([tx('Vygeneruj pár 1024 a 4096 bitů a porovnej dobu i délku textu PEM.','Generate a 1024-bit and a 4096-bit pair and compare the time and the length of the PEM text.'),tx('Stáhni oba klíče a prohlédni je v OpenSSL.','Download both keys and inspect them in OpenSSL.')]),
-  d:tx('Pár klíčů RSA tvoří veřejný a soukromý klíč. Veřejný rozdáváš, soukromý chráníš.','An RSA key pair is a public and a private key. You hand out the public one and protect the private one.')}];
+  d:tx('Pár klíčů RSA tvoří veřejný a soukromý klíč. Veřejný rozdáváš, soukromý chráníš.','An RSA key pair is a public and a private key. You hand out the public one and protect the private one.')},
+ {a:tx('<p>Kapitola zašifruje otevřený text klíčem, který vložíš. Klíč převezmeš z kapitoly 1 tlačítkem, nebo vložíš libovolný klíč PEM (například od spolužáka). Podle záhlaví PEM aplikace pozná, zda jde o veřejný, nebo soukromý klíč.</p>','<p>This chapter encrypts the plain text with the key you paste. Take the key from chapter 1 with a button, or paste any PEM key (for example a classmate’s). The app tells from the PEM header whether it is a public or a private key.</p>'),
+  x:[[['Veřejným klíčem','With the public key'],tx('<p>Tajná zpráva pro majitele klíče. Použije se standard <b>RSA-OAEP</b> s hashovací funkcí SHA-256: ke zprávě se přidá náhodné doplnění, a proto je šifra stejného textu pokaždé jiná. Dešifrovat ji jde jen soukromým klíčem.</p>','<p>A secret message for the key owner. The <b>RSA-OAEP</b> standard with SHA-256 is used: random padding is added to the message, so the same text gives a different ciphertext each time. Only the private key decrypts it.</p>')],
+     [['Soukromým klíčem','With the private key'],tx('<p>Zprávu přečte každý, kdo má veřejný klíč, ale vytvořit ji mohl jen majitel soukromého klíče. Použije se doplnění <b>PKCS #1 v1.5</b> (typ 1), šifra je pro stejný text vždy stejná. Odpovídá příkazu <code>openssl pkeyutl -sign</code> nad krátkým textem.</p>','<p>Anyone with the public key can read the message, but only the private key owner could make it. <b>PKCS #1 v1.5</b> padding (type 1) is used, the ciphertext is always the same for the same text. It matches <code>openssl pkeyutl -sign</code> on a short text.</p>')],
+     [['Délka textu','Text length'],tx('<p>RSA zašifruje najednou jen pár set bajtů (u RSA 2048 nejvýš 190 B s OAEP a 245 B s PKCS #1 v1.5). Delší text aplikace rozdělí na bloky a šifry bloků spojí. V praxi se dlouhé zprávy šifrují rychlou symetrickou šifrou a RSA chrání jen její klíč.</p>','<p>RSA encrypts only a few hundred bytes at once (for RSA 2048 at most 190 B with OAEP and 245 B with PKCS #1 v1.5). The app splits longer text into blocks and joins the block ciphertexts. In practice long messages are encrypted with a fast symmetric cipher and RSA protects only its key.</p>')]],
+  c:U([tx('Zašifruj stejný text dvakrát veřejným klíčem a porovnej šifry. Pak totéž soukromým.','Encrypt the same text twice with the public key and compare. Then do the same with the private key.'),tx('Vyměňte si se spolužákem veřejné klíče a pošlete si tajnou zprávu.','Swap public keys with a classmate and send each other a secret message.')]),
+  d:tx('Veřejným klíčem šifruješ tajnou zprávu, soukromým klíčem zprávu, která prokazuje odesílatele.','You encrypt a secret message with the public key and a message proving the sender with the private key.')},
+ {a:tx('<p>Kapitola dešifruje šifru v Base64 klíčem, který vložíš. Šifru převezmeš z kapitoly 2 tlačítkem Do kapitoly 3, nebo ji vložíš ze schránky.</p>','<p>This chapter decrypts a Base64 ciphertext with the key you paste. Take the ciphertext from chapter 2 with the To chapter 3 button, or paste it from the clipboard.</p>'),
+  x:[[['Který klíč','Which key'],tx('<p>Dešifruje se vždy <b>druhým klíčem z téhož páru</b>. Šifru vytvořenou veřejným klíčem otevře jen soukromý klíč (RSA-OAEP). Šifru vytvořenou soukromým klíčem otevře veřejný klíč (PKCS #1 v1.5).</p>','<p>Always decrypt with <b>the other key of the same pair</b>. A ciphertext made with the public key opens only with the private key (RSA-OAEP). A ciphertext made with the private key opens with the public key (PKCS #1 v1.5).</p>')],
+     [['Když to nejde','When it fails'],tx('<p>Se špatným klíčem nevyjde nesmysl, ale chyba: doplnění (OAEP nebo PKCS #1) po dešifrování nesedí, a tak program pozná, že klíč k šifře nepatří. Stejně se pozná i změna jediného znaku šifry.</p>','<p>A wrong key gives an error, not nonsense: the padding (OAEP or PKCS #1) does not match after decryption, so the program knows the key does not belong to the ciphertext. Changing a single character of the ciphertext is detected the same way.</p>')]],
+  c:U([tx('Dešifruj šifru z kapitoly 2 správným klíčem a pak tím druhým.','Decrypt the chapter 2 ciphertext with the right key and then with the other one.'),tx('Změň v šifře jeden znak a zkus to znovu.','Change one character of the ciphertext and try again.'),tx('Vygeneruj v kapitole 1 nový pár a zkus starou šifru otevřít novým klíčem.','Generate a new pair in chapter 1 and try to open the old ciphertext with the new key.')]),
+  d:tx('Co zašifruje jeden klíč z páru, odemkne jen ten druhý.','What one key of the pair locks, only the other one unlocks.')}];
 let open=false;
 function render(){
  const n=S.tab,c=CH[n],t=TIT[n];
@@ -531,23 +664,27 @@ document.addEventListener('click',e=>{if(open&&e.target.id==='help')ACT.help()})
 </script>
 <script>
 const A=(u,t)=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
-window.LXC={ns:'rkg',num:false,min:tx('asi 10 minut','about 10 minutes'),
+window.LXC={ns:'rkg',num:false,min:tx('asi 25 minut','about 25 minutes'),
 PRE:[
+ {t:tx('Tajná zpráva veřejným klíčem','Secret message with the public key'),d:tx('Kapitola 2: převezme veřejný klíč z kapitoly 1 a zašifruje ukázkový text.','Chapter 2: takes the public key from chapter 1 and encrypts the sample text.'),f:async()=>{go(1);const b=document.querySelector('[data-act=k1][data-m="2"][data-v=pub]');b&&b.click();await sleep(300);ACT.enc2()}},
  {t:tx('Pár 2048 bitů','A 2048-bit pair'),d:tx('Vygeneruje nový pár o běžné délce 2048 bitů.','Generates a new pair of the common length of 2048 bits.'),f:()=>{S.bits=2048;generate()}},
  {t:tx('Pár 4096 bitů','A 4096-bit pair'),d:tx('Vygeneruje silný pár 4096 bitů, generování trvá déle.','Generates a strong 4096-bit pair, generation takes longer.'),f:()=>{S.bits=4096;generate()}}],
 PLAN:[
  [tx('Vygenerovat pár','Generate a pair'),'3 min',tx('Zvolit sílu klíče a vygenerovat. Porovnat délku veřejného a soukromého klíče.','Choose the key strength and generate. Compare the length of the public and the private key.')],
  [tx('Uložit a prohlédnout','Save and inspect'),'7 min',tx('Stáhnout oba soubory a rozepsat je v OpenSSL (příkazy v nápovědě).','Download both files and dump them in OpenSSL (commands in the help).')]],
 NOTES:[tx('Soukromý klíč je na projekci skrytý, dokud ho neukážeš.','The private key is hidden on the projector until you show it.'),tx('Princip RSA a šifrování zpráv ukazuje aplikace RSA Lab Pro.','RSA Lab Pro shows the principle of RSA and message encryption.')],
-F:[[['n','n = p · q'],[tx('Exponenty','Exponents'),tx('e = 65 537\ne · d ≡ 1 (mod λ(n))','e = 65,537\ne · d ≡ 1 (mod λ(n))')]]],
+F:[[['n','n = p · q'],[tx('Exponenty','Exponents'),tx('e = 65 537\ne · d ≡ 1 (mod λ(n))','e = 65,537\ne · d ≡ 1 (mod λ(n))')]],[[tx('Veřejným klíčem','With the public key'),'c = mᵉ mod n'],[tx('Soukromým klíčem','With the private key'),'c = mᵈ mod n']],[[tx('Soukromým klíčem','With the private key'),'m = cᵈ mod n'],[tx('Veřejným klíčem','With the public key'),'m = cᵉ mod n']]],
 GL:[
+ ['OAEP',tx('Optimal Asymmetric Encryption Padding: náhodné doplnění zprávy před šifrováním veřejným klíčem.','Optimal Asymmetric Encryption Padding: random padding before public-key encryption.'),[1,2]],
+ ['PKCS #1 v1.5',tx('Starší pevné doplnění; typ 1 se používá při šifrování soukromým klíčem.','An older fixed padding; type 1 is used when encrypting with the private key.'),[1,2]],
+ ['Base64',tx('Zápis bajtů tisknutelnými znaky. Tak se šifra dá zkopírovat jako text.','Writing bytes with printable characters. This lets a ciphertext be copied as text.'),[1,2]],
  [tx('Veřejný klíč','Public key'),tx('Dvojice (n, e). Smí ji znát kdokoli.','The pair (n, e). Anyone may know it.'),[0]],
  [tx('Soukromý klíč','Private key'),tx('Dvojice (n, d), uložená i s p a q. Zná ji jen majitel.','The pair (n, d), stored with p and q. Only the owner knows it.'),[0]],
  ['PEM',tx('Textový zápis klíče: Base64 mezi řádky BEGIN a END.','A text form of a key: Base64 between BEGIN and END lines.'),[0]],
  ['SPKI',tx('SubjectPublicKeyInfo, standardní tvar veřejného klíče.','SubjectPublicKeyInfo, the standard form of a public key.'),[0]],
- ['PKCS #8',tx('Standardní tvar soukromého klíče.','The standard form of a private key.'),[0]],
+ ['PKCS #8',tx('Standardní tvar soukromého klíče.','The standard form of a private key.'),[0,1,2]],
  [tx('Exponent','Exponent'),tx('Mocnitel. V RSA veřejný exponent e (šifruje) a soukromý exponent d (dešifruje).','The power. In RSA the public exponent e (encrypts) and the private exponent d (decrypts).'),[0]]],
-SRC:[[A('https://www.rfc-editor.org/rfc/rfc8017','RFC 8017: PKCS #1 v2.2, RSA Cryptography Specifications'),A('https://www.rfc-editor.org/rfc/rfc7468','RFC 7468: Textual Encodings (PEM)'),A('https://www.w3.org/TR/WebCryptoAPI/','W3C: Web Cryptography API')]],
+SRC:[[A('https://www.rfc-editor.org/rfc/rfc8017','RFC 8017: PKCS #1 v2.2, RSA Cryptography Specifications'),A('https://www.rfc-editor.org/rfc/rfc7468','RFC 7468: Textual Encodings (PEM)'),A('https://www.w3.org/TR/WebCryptoAPI/','W3C: Web Cryptography API')],[A('https://www.rfc-editor.org/rfc/rfc8017','RFC 8017: RSAES-OAEP, EMSA-PKCS1-v1_5')],[A('https://www.rfc-editor.org/rfc/rfc8017','RFC 8017: RSAES-OAEP, EMSA-PKCS1-v1_5')]],
 D:{}};
 </script>
 <script>
