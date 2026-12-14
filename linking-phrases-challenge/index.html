@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta name="description" content="Týmová hra na procvičení anglických spojovacích výrazů. Losuj karty, tvoř věty a získávej body pro svůj tým.">
+<meta name="author" content="Josef Fryš">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="gymplikace">
+<meta property="og:locale" content="cs_CZ">
+<meta property="og:title" content="Linking phrases challenge">
+<meta property="og:description" content="Týmová hra na procvičení anglických spojovacích výrazů. Losuj karty, tvoř věty a získávej body pro svůj tým.">
+<meta property="og:url" content="https://aplikace.gympb.cz/linking-phrases-challenge/">
+<meta property="og:image" content="https://aplikace.gympb.cz/linking-phrases-challenge/nahled.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Linking Expressions Challenge</title>
+<meta name="claude:search" content="A one-screen 16:9 classroom game for English learners, built for a projector. Students draw a situation card and a linking expression card and have 20 seconds to say a sentence using both. Has a countdown timer, a draw button and a scoreboard with a choice of 2 to 6 teams. Like a card-draw speaking challenge or quiz board.">
+<style>
+:root{color-scheme:light dark;--blue:#1f3bd1;--deep:#152a9e;--coral:#ff6b4a;--good:#13a36b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0d1a66;overflow:hidden}
+body{font:16px/1.4 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:#fff;display:grid;place-items:center}
+button,select{font:inherit;cursor:pointer;border:0;border-radius:1.2cqh;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:.5cqh solid var(--coral);outline-offset:.3cqh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a href="../" style="display:inline-block;margin:12px 16px;font:600 14px system-ui,sans-serif;color:#555555;text-decoration:none">← Všechny školní aplikace</a>
+
+<style>
+.screen{width:min(100vw,177.78vh);height:min(56.25vw,100vh);background:var(--blue);container-type:size;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:3cqh;padding:3.5cqh 3cqw}
+.bar{display:flex;align-items:center;gap:2cqw}
+.bar h1{font:800 5cqh/1 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;margin:0;flex:1}
+.turn{font-size:3.4cqh}
+.turn b{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:#fff;color:var(--blue);padding:.4cqh 1.4cqh;border-radius:1cqh;margin-left:.6cqw}
+.bar button{font-size:2.8cqh;padding:1.2cqh 2cqh}
+.bok{background:var(--good);color:#fff}.bno{background:rgba(255,255,255,.18);color:#fff}
+.fsb{background:transparent;color:#fff;opacity:.7}
+</style>
+<div class="screen" id="screen">
+  <div class="bar">
+    <h1>The Linking Expressions Challenge</h1>
+    <span class="turn">Turn:<b id="turnName">Team 1</b></span>
+    <button class="bok" id="bOk">✓ Correct +1</button>
+    <button class="bno" id="bNo">✗ Not quite</button>
+    <button class="fsb" id="bFs" aria-label="Full screen" title="Full screen (F)">⛶</button>
+  </div>
+
+<style>
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 24cqw;gap:2cqw;min-height:0}
+.cd{background:#fff;color:#14172b;border-radius:3cqh;padding:3cqh 2.5cqw;display:flex;flex-direction:column;justify-content:center;text-align:center;box-shadow:0 1.2cqh 0 rgba(0,0,0,.2);transition:transform .35s}
+.cd.flip{transform:rotateY(90deg)}
+.cd small{font-size:3cqh;color:#5a5f7a;font-weight:600}
+.cd .big{font:800 7.5cqh/1.08 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;margin:3cqh 0}
+.cd.lk{background:var(--coral);color:#1b0c07}.cd.lk small{color:#4a1a10}
+.tip{font-size:2.6cqh;min-height:7cqh}
+.tipf{display:inline-block;background:rgba(0,0,0,.12);border-radius:3cqh;padding:.3cqh 1.4cqh;font-weight:600;margin-bottom:.8cqh}
+.side{display:flex;flex-direction:column;gap:2cqh;justify-content:center;min-height:0}
+.ring{position:relative;flex:1;min-height:0;aspect-ratio:1;margin:0 auto;max-width:100%}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:11}
+.ring .bgc{stroke:rgba(255,255,255,.2)}
+.ring .fg{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;font:800 11cqh "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.ring.low .fg{stroke:var(--coral)}.ring.low .num{color:var(--coral)}
+.ring.done .num{font-size:5.5cqh}
+.side button{width:100%;padding:1.6cqh 1cqw}
+.bdraw{background:#fff;color:var(--blue);font-size:3.6cqh}
+.bstart{background:rgba(255,255,255,.18);color:#fff;font-size:2.8cqh}
+</style>
+  <div class="board">
+    <div class="cd" id="cS"><small>Situation</small><div class="big" id="tS">Draw two cards</div><div class="tip">&nbsp;</div></div>
+    <div class="cd lk" id="cL"><small>Linking expression</small><div class="big" id="tL">…</div><div class="tip" id="tip">&nbsp;</div></div>
+    <div class="side">
+      <div class="ring" id="ring"><svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52"/><circle class="fg" id="arc" cx="60" cy="60" r="52"/></svg><div class="num" id="num">20</div></div>
+      <button class="bdraw" id="bDraw">⤨ Draw two cards</button>
+      <button class="bstart" id="bStart">Start timer</button>
+    </div>
+  </div>
+
+<style>
+.score{display:flex;gap:1.4cqw;align-items:stretch}
+.teams{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:1.4cqw}
+.tm{background:var(--deep);border-radius:2cqh;padding:1.4cqh 1.2cqw;display:flex;align-items:center;gap:1cqw;border:.5cqh solid transparent;cursor:pointer}
+.tm.on{border-color:#fff;background:#2a49e8}
+.tm input{flex:1;font:600 2.6cqh "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:#fff;background:transparent;border:0;padding:0;width:100%}
+.tm .sc{font:800 6cqh/1 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.tm .pm{display:flex;flex-direction:column;gap:.5cqh}
+.tm .pm button{background:rgba(255,255,255,.16);color:#fff;font-size:2.2cqh;width:4.4cqh;height:4.4cqh;padding:0}
+.cfg{display:flex;flex-direction:column;justify-content:center;gap:.8cqh;font-size:2.2cqh;opacity:.9}
+.cfg select{font-size:2.4cqh;padding:.6cqh 1cqh;background:var(--deep);color:#fff}
+.cfg label{display:flex;gap:.8cqh;align-items:center;justify-content:space-between}
+</style>
+  <div class="score">
+    <div class="teams" id="teams"></div>
+    <div class="cfg">
+      <label>Teams <select id="nT"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+      <label>Seconds <select id="secs"><option>10</option><option>15</option><option selected>20</option><option>30</option><option>45</option></select></label>
+      <button class="bno" id="bReset" style="font-size:2.2cqh;padding:.6cqh 1cqh">Reset scores</button>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const SIT=["A cancelled flight","A broken mobile phone","An unexpected visitor","A terrible holiday","A lottery winner","An unsuccessful job interview","A school without teachers","A dishonest politician","A missing suitcase","An expensive restaurant","A social media scandal","An unusual invention"];
+const LK=[
+ ["Contrast",[["however","New sentence: … . However, …"],["although","Although + clause, …"],["even though","Even though + clause"],["despite","Despite + noun / -ing"],["in spite of","In spite of + noun / -ing"],["whereas","X …, whereas Y …"],["on the other hand","The other side of an argument"],["nevertheless","Formal: … . Nevertheless, …"]]],
+ ["Cause",[["because","… because + clause"],["as","As + clause, … (reason)"],["since","Since + clause, … (reason)"],["because of","Because of + noun"],["due to","Due to + noun"]]],
+ ["Result",[["so","…, so …"],["therefore","… . Therefore, …"],["as a result","… . As a result, …"],["consequently","Formal: … . Consequently, …"],["that's why","… . That's why …"]]],
+ ["Addition",[["moreover","… . Moreover, …"],["in addition","… . In addition, …"],["furthermore","Formal: … . Furthermore, …"],["what's more","Informal: … . What's more, …"]]],
+ ["Condition & time",[["unless","… unless + clause (= if … not)"],["as long as","… as long as + clause"],["while","While + clause (time or contrast)"],["as soon as","As soon as + clause, …"]]]
+].flatMap(([f,a])=>a.map(([t,h])=>({t,h,f})));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let st={teams:[],turn:0};
+try{const s=JSON.parse(localStorage.getItem("lec2")||"null");if(s&&s.teams)st=s}catch(e){}
+const save=()=>{try{localStorage.setItem("lec2",JSON.stringify(st))}catch(e){}};
+const nT=$("nT");
+if(st.teams.length)nT.value=String(st.teams.length);
+function fixTeams(){const n=+nT.value;while(st.teams.length<n)st.teams.push({n:"Team "+(st.teams.length+1),s:0});st.teams.length=n;if(st.turn>=n)st.turn=0}
+fixTeams();
+function renderTeams(){
+ $("teams").innerHTML=st.teams.map((t,i)=>`<div class="tm ${i===st.turn?"on":""}" data-i="${i}"><input value="${esc(t.n)}" data-i="${i}" aria-label="Team name"><div class="sc">${t.s}</div><div class="pm"><button data-d="1" data-i="${i}" aria-label="Plus one">+</button><button data-d="-1" data-i="${i}" aria-label="Minus one">−</button></div></div>`).join("");
+ $("turnName").textContent=st.teams[st.turn].n;
+}
+const usedS=new Set(),usedL=new Set();
+function pick(n,used){let f=[...Array(n).keys()].filter(i=>!used.has(i));if(!f.length){used.clear();f=[...Array(n).keys()]}const i=f[Math.floor(Math.random()*f.length)];used.add(i);return i}
+function draw(){
+ const s=pick(SIT.length,usedS),l=pick(LK.length,usedL);
+ const a=$("cS"),b=$("cL");a.classList.add("flip");b.classList.add("flip");
+ setTimeout(()=>{$("tS").textContent=SIT[s];$("tL").textContent=LK[l].t;$("tip").innerHTML=`<span class="tipf">${esc(LK[l].f)}</span><br>${esc(LK[l].h)}`;a.classList.remove("flip");b.classList.remove("flip")},180);
+ stopT();resetRing();
+}
+const arc=$("arc"),C=2*Math.PI*52;arc.style.strokeDasharray=C;
+let left=0,tick=null,ctx=null;
+const total=()=>+$("secs").value;
+function paint(){$("num").textContent=left>0?left:"Time!";arc.style.strokeDashoffset=C*(1-left/total());$("ring").classList.toggle("low",left<=5&&left>0);$("ring").classList.toggle("done",left<=0)}
+function resetRing(){left=total();paint();$("bStart").textContent="Start timer"}
+function beep(f,d){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.15,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d);o.start();o.stop(ctx.currentTime+d)}catch(e){}}
+function startT(){
+ if(tick){stopT();$("bStart").textContent="Resume timer";return}
+ if(left<=0)resetRing();
+ beep(660,.12);$("bStart").textContent="Pause timer";
+ tick=setInterval(()=>{left--;paint();if(left>0&&left<=3)beep(880,.08);if(left<=0){stopT();beep(330,.6);$("bStart").textContent="Restart timer"}},1000);
+}
+function stopT(){clearInterval(tick);tick=null}
+function mark(ok){if(ok)st.teams[st.turn].s++;stopT();st.turn=(st.turn+1)%st.teams.length;save();renderTeams()}
+function fs(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}}
+$("bDraw").onclick=draw;$("bStart").onclick=startT;$("bFs").onclick=fs;
+$("bOk").onclick=()=>mark(true);$("bNo").onclick=()=>mark(false);
+$("bReset").onclick=()=>{st.teams.forEach(t=>t.s=0);st.turn=0;save();renderTeams()};
+nT.onchange=()=>{fixTeams();save();renderTeams()};
+$("secs").onchange=()=>{stopT();resetRing()};
+$("teams").addEventListener("click",e=>{
+ const b=e.target.closest("button");
+ if(b){const t=st.teams[+b.dataset.i];t.s=Math.max(0,t.s+ +b.dataset.d);save();renderTeams();return}
+ const c=e.target.closest(".tm");if(c&&e.target.tagName!=="INPUT"){st.turn=+c.dataset.i;save();renderTeams()}
+});
+$("teams").addEventListener("input",e=>{const i=+e.target.dataset.i;st.teams[i].n=e.target.value;save();if(i===st.turn)$("turnName").textContent=e.target.value});
+document.addEventListener("keydown",e=>{
+ if(/INPUT|SELECT/.test(e.target.tagName))return;
+ const k=e.key.toLowerCase();
+ if(k===" "){e.preventDefault();draw()}else if(k==="t")startT();else if(k==="enter"&&e.target.tagName!=="BUTTON")mark(true);else if(k==="x")mark(false);else if(k==="f")fs();
+});
+renderTeams();resetRing();
+}
+</script>
+<footer style="margin:32px 16px 16px;padding-top:12px;border-top:1px solid #dddddd;font:13px system-ui,sans-serif;color:#555555">Autor: Josef Fryš · Licence <a href="https://creativecommons.org/licenses/by/4.0/deed.cs" style="color:inherit">CC BY 4.0</a> · Aktualizace: 14. 12. 2026</footer>
+</body>
+</html>
