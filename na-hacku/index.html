@@ -528,7 +528,7 @@ function msg(keep){
  const att=m.att?`<button type="button" class="att" data-att><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 11l-8 8a5 5 0 01-7-7l9-9a3.500 3.500 0 015 5l-9 9a2 2 0 01-3-3l8-8"/></svg><span>${esc(m.att)}</span></button>`:'';
  const inner=m.k==='email'?`<h2>${esc(m.subj)}</h2><div class="from">${ico('email')}<div class="who"><b>${esc(m.name)}${num('from')}</b>${showF?`<span class="addr">${rev?dom(m.from):esc(m.from)}</span>`:`<button type="button" class="exp" data-from aria-expanded="false">Zobrazit adresu odesílatele</button>`}</div></div>${m.body.map(P).join('')}${link}${(m.after||[]).map(p=>`<p style="margin-top:12px">${esc(p)}</p>`).join('')}${att}${m.old?`<div class="old">${esc(m.old)}</div>`:''}`
  :`<div class="from">${ico(m.k)}<div class="who"><b>${esc(m.name)}${num('from')}</b></div></div><div class="bubble">${m.body.map(P).join('')}${L?`<div><button type="button" class="lnk" data-link title="${esc(L[1])}"><span class="addr">${esc(L[0])}</span></button>${num('link')}</div>`:''}</div>${att?`<div style="margin-top:10px">${att}</div>`:''}${rev&&L?`<div class="peek"><small>Odkaz vede na:</small><span class="addr">${dom(L[1])}</span></div>`:''}`;
- const pos=cur().order.indexOf(mid),stage=pos<2?0:pos<6?1:2,showK=rev||stage<2||looked.know;
+ const pos=cur().order.indexOf(mid),stage=pos<2?0:pos<6?1:2;
  let after='';
  if(rev){const A=m.act[a.a],g=A[1],nx=nextId(),k=m.why[0],li=(w,i)=>`<li><span class="n">${i+1}</span><span>${esc(w[1])}</span></li>`;
   const est=a.v===2?`${V('Nebyli jste si jistí','Nebyl(a) sis jistý(á)')}${g?', a přesto to dopadlo dobře. O to jde.':'. Právě tehdy je na místě ověřit zprávu jinou cestou.'}`:a.v===m.bad?`${V('Odhadli jste','Odhadl(a) jsi')} to správně.`:`${V('Odhadovali jste','Odhadoval(a) jsi')}, že ${m.bad?'je v pořádku':'je to podvod'}.${g?' I s mylným odhadem jde jednat bezpečně.':''}`;
@@ -542,7 +542,7 @@ function msg(keep){
   if(stage===1)after+=`<details class="card"><summary>Poradit</summary><ol class="steps"><li><span>${V('Čekáte','Čekáš')} takovou zprávu?</span></li><li><span>Co po ${V('vás','tobě')} chce? Heslo, kód, peníze, otevření přílohy?</span></li><li><span>Jak ji ${V('ověříte','ověříš')} jinou cestou, bez kontaktu ze zprávy?</span></li></ol><p>V adrese rozhodují poslední dvě slova před prvním lomítkem.</p></details>`;
   if(ready)after+=pend==null?`<h2 id="act" tabindex="-1" style="margin:22px 0 12px">${!stage&&G?'3. ':''}Co ${V('uděláte','uděláš')}?</h2>${cur().opt[mid].map(i=>`<button type="button" class="btn left" data-a="${i}">${esc(m.act[i][0])}</button>`).join('')}`
    :`<div class="card"><p class="small muted" style="margin:0">${V('Zvolili jste','Zvolil(a) jsi')}:</p><p><b>${esc(m.act[pend][0])}</b></p><button type="button" class="exp" data-chg>Změnit</button></div><h2 id="est" tabindex="-1" style="margin:22px 0 12px">A co si o zprávě ${V('myslíte','myslíš')}?</h2><div class="three"><button type="button" class="btn" data-v="1">Podvod</button><button type="button" class="btn" data-v="2">Nevím</button><button type="button" class="btn" data-v="0" style="white-space:nowrap;padding:8px 4px">V pořádku</button></div>`}
- frame(`<p class="small muted" style="margin:0 0 6px">Zpráva ${pos+1} z 10</p>${showK?`<div class="know"><h3>Co ${V('víte','víš')}${num('ctx')}</h3><p>${esc(m.ctx)}</p></div>`:`<button type="button" class="btn left" data-know style="margin-bottom:14px">Co o tom ${V('víte','víš')}?</button>`}
+ frame(`<p class="small muted" style="margin:0 0 6px">Zpráva ${pos+1} z 10</p><div class="know"><h3>Co ${V('víte','víš')}${num('ctx')}</h3><p>${esc(m.ctx)}</p></div>
  <article class="msg" aria-label="Ukázková zpráva"><div class="lab"><span>${KIND[m.k]}</span><span>smyšlená ukázka</span></div><div class="in">${inner}<p class="hint" id="hint" role="status" ${looked.hint&&!rev?'':'hidden'}>${looked.hint||''}</p></div></article>${after}`,{back:['box','Schránka'],side:listHtml(),keep,focus:false})}
 function nextId(){const c=cur(),i=c.order.indexOf(mid),r=c.order.slice(i+1).concat(c.order.slice(0,i));return r.find(id=>!c.ans[id])}
 
@@ -580,7 +580,6 @@ document.addEventListener('click',e=>{
  else if('peek'in d){looked.link=1;re()}
  else if('link'in d){if(held){held=false;return}if(cur().ans[mid])return;looked.hint=byId(mid).k==='email'?V('Odkaz je v ukázce vypnutý. Podržením prstu nebo najetím myší zjistíte, kam vede.','Odkaz je v ukázce vypnutý. Podržením prstu nebo najetím myší zjistíš, kam vede.'):'Odkaz je v ukázce vypnutý. Kam vede, je vidět přímo ve zprávě.';re();refocus('[data-link]')}
  else if('att'in d){looked.hint='Příloha je v ukázce vypnutá.';re();refocus('[data-att]')}
- else if('know'in d){looked.know=1;re()}
  else if('a'in d){pend=+d.a;re();const h=$('#est');h.focus({preventScroll:true});h.scrollIntoView({block:'center'})}
  else if('chg'in d){pend=null;re();refocus('#act')}
  else if('v'in d){cur().ans[mid]={a:pend,v:+d.v,f:looked.f?1:0,l:looked.link?1:0};save();pend=null;render(true);$('#fb').scrollIntoView({block:'start'});$('.verdict').focus({preventScroll:true})}
