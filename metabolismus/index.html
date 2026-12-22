@@ -3479,9 +3479,9 @@ function scene(p,k){const W=300,H=262,y0=126,T=48;let s=card(W,H)+band(p,W,y0,T,
  if(k===3){s+=ttl('③ Tvorba NADPH');
   s+=box(26,72,'PS','#3E6A10','PS I');
   s+=`<circle cx="122" cy="${y0-14}" r="13" fill="url(#${p}Fd)" stroke="#7A2A16" stroke-width="1.3"/>`+SVL(122,y0-14,'Fd',{fs:11,w:800,c:'#4A1608',a:'middle',cc:1});
-  s+=`<rect x="146" y="${y0-38}" width="62" height="36" rx="13" fill="url(#${p}N)" stroke="#1F5F87" stroke-width="1.4"/>`+SVL(177,y0-20,'FNR',{fs:12.5,w:800,c:'#0B2F4A',a:'middle',cc:1});
-  s+=ln([96,y0-4],[[108,y0-10]],EC,p+'mE',{w:2.2})+ln([135,y0-16],[[144,y0-18]],EC,p+'mE',{w:2.2});
-  s+=ln([177,y0-40],[[177,y0-54]],'#3E6890',p+'mB',{w:2.2})+SVL(177,y0-62,'NADP^+^ + H^+^ → NADPH',{fs:11.5,w:700,dk:'#3E6890',a:'middle'});
+  s+=`<rect x="156" y="${y0-38}" width="62" height="36" rx="13" fill="url(#${p}N)" stroke="#1F5F87" stroke-width="1.4"/>`+SVL(187,y0-20,'FNR',{fs:12.5,w:800,c:'#0B2F4A',a:'middle',cc:1});
+  s+=ln([96,y0-4],[[108,y0-10]],EC,p+'mE',{w:2.2})+ln([136,y0-16],[[152,y0-19]],EC,p+'mE',{w:2.2});
+  s+=ln([187,y0-40],[[187,y0-54]],'#3E6890',p+'mB',{w:2.2})+SVL(187,y0-62,'NADP^+^ + H^+^ → NADPH',{fs:11.5,w:700,dk:'#3E6890',a:'middle'});
   s+=minus(262,y0-16,'− H^+^')}
  return s}
 function psgrFig(v){const p='pg',W=v?320:950,H=v?836:282;
@@ -3774,7 +3774,14 @@ function bp(n,tx,ty,pad){const dx=tx-n.x,dy=ty-n.y;if(!dx&&!dy)return[n.x,n.y];c
 const ST={k:['#5B6573',2.2,'sqA'],e:['#D9932A',2.6,'sqE'],o:['#2F6A3A',2.4,'sqO']};
 function arrow(a,b,bend,sty){const [c,sw,mk]=ST[sty||'k'];let d;
  if(bend){let cx,cy;if(Array.isArray(bend))[cx,cy]=bend;else{const L=Math.hypot(b.x-a.x,b.y-a.y);cx=(a.x+b.x)/2-(b.y-a.y)/L*bend;cy=(a.y+b.y)/2+(b.x-a.x)/L*bend}
-  const p=bp(a,cx,cy,a.w?5:0),q=bp(b,cx,cy,b.w?7:0);d=`M${R1(p[0])} ${R1(p[1])}Q${R1(cx)} ${R1(cy)} ${R1(q[0])} ${R1(q[1])}`}
+  /* křivka mezi středy uzlů, oříznutá na okrajích obdélníků: hrot pak míří ve směru čáry */
+  const Q=t=>[(1-t)*(1-t)*a.x+2*(1-t)*t*cx+t*t*b.x,(1-t)*(1-t)*a.y+2*(1-t)*t*cy+t*t*b.y],
+   inB=(n,p,pad)=>n.w&&Math.abs(p[0]-n.x)<=n.w/2+pad&&Math.abs(p[1]-n.y)<=n.h/2+pad;
+  let t0=0,t1=1;const N=400;
+  if(a.w){for(let i=0;i<=N;i++){if(!inB(a,Q(i/N),5)){t0=i/N;break}}}
+  if(b.w){for(let i=N;i>=0;i--){if(!inB(b,Q(i/N),7)){t1=i/N;break}}}
+  const bl=(u,v)=>{const k0=(1-u)*(1-v),k1=(1-u)*v+u*(1-v),k2=u*v;return[k0*a.x+k1*cx+k2*b.x,k0*a.y+k1*cy+k2*b.y]};
+  const p=bl(t0,t0),m=bl(t0,t1),q=bl(t1,t1);d=`M${R1(p[0])} ${R1(p[1])}Q${R1(m[0])} ${R1(m[1])} ${R1(q[0])} ${R1(q[1])}`}
  else{const p=bp(a,b.x,b.y,a.w?5:0),q=bp(b,a.x,a.y,b.w?7:0);d=`M${R1(p[0])} ${R1(p[1])}L${R1(q[0])} ${R1(q[1])}`}
  return`<path d="${d}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" marker-end="url(#${mk}#ID#)"/>`}
 let UID=0;
@@ -3795,12 +3802,12 @@ function render(T,qk){const N={};for(const k in T.n){const n=Object.assign({k},T
 /* ---------- šablony ---------- */
 const TPL=[];
 /* citrátový cyklus */
-(()=>{const cx=220,cy=222,r=136,A=[-67.5,-22.5,22.5,67.5,112.5,157.5,202.5,247.5],K=['cit','icit','og','scoa','suc','fum','mal','oaa'],
-  L=['citrát','isocitrát','2-oxoglutarát','sukcinyl-CoA','sukcinát','fumarát','malát','oxalacetát'],P=(a,rr)=>[R1(cx+rr*Math.cos(a*Math.PI/180)),R1(cy+rr*Math.sin(a*Math.PI/180))];
- const n={acc:{t:'acetyl-CoA',x:cx,y:26}};K.forEach((k,i)=>{const [x,y]=P(A[i],r);n[k]={t:L[i],x,y}});
- const e=K.map((k,i)=>[k,K[(i+1)%8],P(A[i]+22.5,r*1.13)]);e.push(['acc',[cx,72]]);
- TPL.push({k:'cyk',W:440,H:400,g:'draha-cyklus',title:'citrátový cyklus',c:[cx,cy,'citrátový\ncyklus'],n,e,
-  s:{s1:['CO_2_\nNADH',298,216],s2:['CO_2_\nNADH',258,282],s3:['GTP',220,302],s4:['FADH_2_',170,284],s5:['H_2_O',142,226],s6:['NADH',168,164]},
+(()=>{const cx=236,cy=222,rx=186,ry=136,A=[-67.5,-22.5,22.5,67.5,112.5,157.5,202.5,247.5],K=['cit','icit','og','scoa','suc','fum','mal','oaa'],
+  L=['citrát','isocitrát','2-oxoglutarát','sukcinyl-CoA','sukcinát','fumarát','malát','oxalacetát'],P=(a,k)=>[R1(cx+rx*k*Math.cos(a*Math.PI/180)),R1(cy+ry*k*Math.sin(a*Math.PI/180))];
+ const n={acc:{t:'acetyl-CoA',x:cx,y:26}};K.forEach((k,i)=>{const [x,y]=P(A[i],1);n[k]={t:L[i],x,y}});
+ const e=K.map((k,i)=>[k,K[(i+1)%8],P(A[i]+22.5,1.1)]);e.push(['acc',[cx,72]]);
+ TPL.push({k:'cyk',W:472,H:400,g:'draha-cyklus',title:'citrátový cyklus',c:[cx,cy,'citrátový\ncyklus'],n,e,
+  s:{s1:['CO_2_\nNADH',cx+96,216],s2:['CO_2_\nNADH',cx+50,286],s3:['GTP',cx,306],s4:['FADH_2_',cx-58,286],s5:['H_2_O',cx-100,226],s6:['NADH',cx-80,162]},
   q:'Který meziprodukt citrátového cyklu patří na místo otazníku?',
   pool:{m:L.concat(['pyruvát','laktát','fosfoenolpyruvát','glutamát','acetaldehyd','3-fosfoglycerát'])},
   b:[...K.map(k=>({k})),{k:'acc',q:'Která látka vstupuje do citrátového cyklu a slučuje se s oxalacetátem?',d:['pyruvát','acetaldehyd','laktát']},
@@ -3837,19 +3844,19 @@ TPL.push({k:'box',W:440,H:364,g:'draha-betaox',title:'β-oxidace (jedno kolo)',c
   {k:'sfad',q:'Který koenzym přijímá vodík v označeném kroku (1. dehydrogenace)?',ans:'FAD → FADH₂',d:['NAD⁺ → NADH','NADP⁺ → NADPH','ATP → ADP'],e:'Acyl-CoA-dehydrogenasa vytvoří dvojnou vazbu a vodík předá na FAD.'},
   {k:'snad',q:'Který koenzym přijímá vodík v označeném kroku (2. dehydrogenace)?',ans:'NAD⁺ → NADH',d:['FAD → FADH₂','NADPH → NADP⁺','GTP → GDP'],e:'Sekundární hydroxyskupina se oxiduje na oxoskupinu, vodík přijme NAD⁺.'}]});
 /* dýchací řetězec */
-TPL.push({k:'dr',W:420,H:356,g:'kap-dychani',title:'dýchací řetězec',
- n:{nadh:{t:'NADH',x:130,y:28},k1:{t:'komplex I',x:130,y:78,ty:'c'},q:{t:'ubichinon (Q)',x:130,y:128,ty:'c'},k3:{t:'komplex III',x:130,y:178,ty:'c'},cyc:{t:'cytochrom c',x:130,y:228,ty:'c'},k4:{t:'komplex IV',x:130,y:278,ty:'c'},o2:{t:'O_2_',x:130,y:328},k2:{t:'komplex II',x:316,y:128,ty:'c'}},
+TPL.push({k:'dr',W:420,H:404,g:'kap-dychani',title:'dýchací řetězec',
+ n:{nadh:{t:'NADH',x:130,y:28},k1:{t:'komplex I',x:130,y:86,ty:'c'},q:{t:'ubichinon (Q)',x:130,y:144,ty:'c'},k3:{t:'komplex III',x:130,y:202,ty:'c'},cyc:{t:'cytochrom c',x:130,y:260,ty:'c'},k4:{t:'komplex IV',x:130,y:318,ty:'c'},o2:{t:'O_2_',x:130,y:376},k2:{t:'komplex II',x:316,y:144,ty:'c'}},
  e:[['nadh','k1',0,'e'],['k1','q',0,'e'],['q','k3',0,'e'],['k3','cyc',0,'e'],['cyc','k4',0,'e'],['k4','o2',0,'e'],['k2','q',0,'e']],
- s:{h1:['4 H^+^ do mezimembr. prostoru',206,78,'start',12],h3:['4 H^+^',206,178,'start'],h4:['2 H^+^',206,278,'start'],sw:['→ H_2_O',176,328,'start'],sf:['FADH_2_ (sukcinát)',316,98]},
+ s:{h1:['4 H^+^ do mezimembr. prostoru',206,86,'start',12],h3:['4 H^+^',206,202,'start'],h4:['2 H^+^',206,318,'start'],sw:['→ H_2_O',176,376,'start'],sf:['FADH_2_ (sukcinát)',316,112]},
  q:'Která součást dýchacího řetězce patří na místo otazníku?',
  pool:{c:['komplex I','komplex II','komplex III','komplex IV','ubichinon (Q)','cytochrom c','ATP synthasa','cytochrom b₆f','plastocyanin','ferredoxin'],m:['NADH','FADH₂','NADPH','ATP','O₂','H₂O','CO₂','NAD⁺']},
  b:[{k:'k1'},{k:'q'},{k:'k3'},{k:'cyc'},{k:'k4'},{k:'k2'},{k:'nadh',q:'Který redukovaný koenzym předává elektrony komplexu I?',d:['FADH₂','NADPH','ATP']},
   {k:'o2',q:'Co je konečným příjemcem elektronů v dýchacím řetězci?',d:['H₂O','CO₂','NAD⁺'],e:'Komplex IV předá elektrony kyslíku: ½ O₂ + 2 H⁺ + 2 e⁻ → H₂O.'}]});
 /* tok elektronů v thylakoidu (schéma Z bez energií) */
-TPL.push({k:'zs',W:420,H:404,g:'kap-fotosynteza',title:'primární fáze – tok elektronů',
- n:{w:{t:'H_2_O',x:150,y:26},ps2:{t:'fotosystém II',x:150,y:70,ty:'g'},pq:{t:'plastochinon (PQ)',x:150,y:114,ty:'c'},b6f:{t:'cytochrom b_6_f',x:150,y:158,ty:'c'},pc:{t:'plastocyanin (PC)',x:150,y:202,ty:'c'},ps1:{t:'fotosystém I',x:150,y:246,ty:'g'},fd:{t:'ferredoxin (Fd)',x:150,y:290,ty:'c'},fnr:{t:'NADP^+^-reduktasa',x:150,y:334,ty:'c'},nadph:{t:'NADPH',x:150,y:378}},
+TPL.push({k:'zs',W:420,H:484,g:'kap-fotosynteza',title:'primární fáze – tok elektronů',
+ n:{w:{t:'H_2_O',x:150,y:26},ps2:{t:'fotosystém II',x:150,y:80,ty:'g'},pq:{t:'plastochinon (PQ)',x:150,y:134,ty:'c'},b6f:{t:'cytochrom b_6_f',x:150,y:188,ty:'c'},pc:{t:'plastocyanin (PC)',x:150,y:242,ty:'c'},ps1:{t:'fotosystém I',x:150,y:296,ty:'g'},fd:{t:'ferredoxin (Fd)',x:150,y:350,ty:'c'},fnr:{t:'NADP^+^-reduktasa',x:150,y:404,ty:'c'},nadph:{t:'NADPH',x:150,y:458}},
  e:[['w','ps2',0,'e'],['ps2','pq',0,'e'],['pq','b6f',0,'e'],['b6f','pc',0,'e'],['pc','ps1',0,'e'],['ps1','fd',0,'e'],['fd','fnr',0,'e'],['fnr','nadph',0,'e']],
- s:{l2:['světlo',244,70,'start'],o2:['O_2_ + H^+^',244,46,'start'],at:['H^+^ do lumen → ATP',244,158,'start'],l1:['světlo',244,246,'start'],np:['NADP^+^ + H^+^',244,334,'start']},
+ s:{l2:['světlo',244,80,'start'],o2:['O_2_ + H^+^',244,50,'start'],at:['H^+^ do lumen → ATP',244,188,'start'],l1:['světlo',244,296,'start'],np:['NADP^+^ + H^+^',244,404,'start']},
  q:'Která součást primární fáze patří na místo otazníku?',
  pool:{c:['plastochinon (PQ)','cytochrom b₆f','plastocyanin (PC)','ferredoxin (Fd)','NADP⁺-reduktasa','ubichinon (Q)','cytochrom c','komplex IV','ATP synthasa'],g:['fotosystém II','fotosystém I','komplex I','Rubisco'],m:['H₂O','NADPH','NADH','ATP','CO₂','FADH₂','glukosa','O₂']},
  b:[{k:'ps2'},{k:'pq'},{k:'b6f'},{k:'pc'},{k:'ps1'},{k:'fd'},{k:'fnr'},{k:'w',q:'Odkud fotosystém II získává elektrony?',d:['CO₂','NADPH','glukosa'],e:'Fotolýza vody: 2 H₂O → O₂ + 4 H⁺ + 4 e⁻.'},
